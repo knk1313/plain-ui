@@ -23,12 +23,12 @@
 | セクション見出し（h2） | `text-xl` | `font-semibold` | `leading-normal` |
 | 小見出し（h3） | `text-lg` | `font-medium` | `leading-normal` |
 | 読ませる文章（お知らせ、記事など）、フォームの値 | `text-base` | `font-normal` | `leading-relaxed` |
-| 業務画面の説明文 | `text-sm` | `font-normal` | `leading-relaxed` |
+| 一覧や設定のように、情報の多い画面の説明文 | `text-sm` | `font-normal` | `leading-relaxed` |
 | 補助的な文字、ラベル、キャプション | `text-sm` | `font-normal` | 文章は `leading-relaxed`、表のセルとラベルは `leading-tight` |
 | 注釈、メタ情報 | `text-xs` | `font-normal` | 1行なら既定のまま |
 | 主役の数値 | `text-4xl` | `font-bold` | `leading-none` |
 
-迷ったら `text-sm` にする。業務画面では、ラベル、表のセル、説明文の大半が `text-sm` に収まる。本文か補助かで迷ったときは、`text-sm text-muted-foreground` に寄せる。補助的な文字は、`text-sm` と `text-muted-foreground` を組で使う。
+迷ったら `text-sm` にする。一覧や設定のように情報の多い画面では、ラベル、表のセル、説明文の大半が `text-sm` に収まる。本文か補助かで迷ったときは、`text-sm text-muted-foreground` に寄せる。補助的な文字は、`text-sm` と `text-muted-foreground` を組で使う。
 
 文字の大きさの下限は `text-xs`（12px）とする。12pxを使ってよいのは、注釈とメタ情報だけにする。本文と操作要素（ボタン、リンク、入力欄）は `text-sm`（14px）以上にする。押せるものと読ませるものを小さくしない。
 

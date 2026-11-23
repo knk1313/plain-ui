@@ -9,7 +9,8 @@ Plain UIは、デザイン、デザイントークン、デザインルールと
 
 | 場所 | 内容 |
 | --- | --- |
-| [docs/design-rules.md](./docs/design-rules.md) | デザインの原則と、ドキュメントの一覧 |
+| [docs/design.md](./docs/design.md) | デザインの原則と、ドキュメントの一覧 |
+| [docs/manual.md](./docs/manual.md) | 導入と使用方法 |
 | [docs/color.md](./docs/color.md) | カラートークン |
 | [tokens/](./tokens/) | デザイントークン |
 | [scripts/](./scripts/) | トークンの検査と、`tokens.css` の生成のスクリプト |

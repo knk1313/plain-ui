@@ -4,24 +4,24 @@
 
 ## 導入
 
-Plain UIは、npmのパッケージとして入れる。書体のNoto Sans JP（`@fontsource-variable/noto-sans-jp`）も、依存パッケージとして一緒に入る。
+Plain UIは、npmのパッケージとして入れる。書体のNoto Sans JPと、アイコンのLucideも、依存パッケージとして一緒に入る。
 
 ```bash
 pnpm add @knk1313/plain-ui
 ```
 
-CSSで、Tailwind CSSのあとに `tokens.css` を読み込む。
+### スタイル
+
+CSSで、Tailwind CSSのあとに `tokens.css` を読み込む。色のトークンのクラス（`bg-card`、`text-danger-text` など）が使えるようになり、`font-sans` もNoto Sans JPになる。`font-mono` は、Tailwindの既定のまま使う。
 
 ```css
 @import "tailwindcss";
 @import "@knk1313/plain-ui/tokens.css";
 ```
 
-`tokens.css` を読み込むと、色のトークンのクラス（`bg-card`、`text-danger-text` など）が使えるようになる。`font-sans` もNoto Sans JPになる。`font-mono` は、Tailwindの既定のまま使う。
+### アイコン
 
-## アイコン
-
-アイコンは、Lucideを使う。Plain UIを入れると一緒に入るので、`@knk1313/plain-ui/icons` から読み込む。Reactが必要になる。
+アイコンは、`@knk1313/plain-ui/icons` から読み込む。Reactのコンポーネントなので、Reactを使うプロジェクトで使える。
 
 ```tsx
 import { FolderIcon } from "@knk1313/plain-ui/icons";

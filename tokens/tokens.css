@@ -12,7 +12,7 @@
   --popover: hsl(0 0% 100%);
   --muted: hsl(0 0% 90%);
   --primary: hsl(0 0% 10%);
-  --secondary: hsl(0 0% 90%);
+  --secondary: hsl(0 0% 93%);
   --accent: hsl(0 0% 85.9%);
   --foreground: hsl(0 0% 10%);
   --card-foreground: hsl(0 0% 10%);
@@ -78,7 +78,7 @@
     --popover: hsl(0 0% 11%);
     --muted: hsl(0 0% 16%);
     --primary: hsl(0 0% 40%);
-    --secondary: hsl(0 0% 16%);
+    --secondary: hsl(0 0% 13%);
     --accent: hsl(0 0% 20%);
     --foreground: hsl(0 0% 96%);
     --card-foreground: hsl(0 0% 96%);
@@ -144,7 +144,7 @@
   --popover: hsl(0 0% 11%);
   --muted: hsl(0 0% 16%);
   --primary: hsl(0 0% 40%);
-  --secondary: hsl(0 0% 16%);
+  --secondary: hsl(0 0% 13%);
   --accent: hsl(0 0% 20%);
   --foreground: hsl(0 0% 96%);
   --card-foreground: hsl(0 0% 96%);
@@ -200,6 +200,12 @@
   --inactive-surface-icon: hsl(0 0% 49.8%);
   --inactive-solid: hsl(0 0% 58%);
   --inactive-icon: hsl(0 0% 46.3%);
+}
+
+@layer base {
+  *, ::before, ::after, ::backdrop, ::file-selector-button {
+    border-color: var(--border);
+  }
 }
 
 @theme {

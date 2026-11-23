@@ -280,5 +280,5 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 
 // OK：768px以上では常に表示する
 <nav className="hidden md:block">…</nav>
-<button className="inline-flex size-10 items-center justify-center md:hidden" aria-label="メニューを開く"><MenuIcon className="size-4" /></button>
+<button className="inline-flex size-11 items-center justify-center md:hidden" aria-label="メニューを開く"><MenuIcon className="size-4" /></button>
 ```

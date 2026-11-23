@@ -32,7 +32,9 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 
 動きは、状態の変化を分かりやすくするときだけに使う。動きだけで状態を伝えず、文言か表示の変化でも分かるようにする。長さは150〜200ms（`duration-150`、`duration-200`）にし、動かすのは不透明度と位置（`transition-opacity`、`transition-transform`）だけにする。
 
-利用者がOSで動きを減らす設定にしている場合は、動きを止める（`motion-reduce:transition-none`）。
+処理中を示すスピナーの回転だけは例外で、処理が終わるまで続けてよい（`animate-spin`）。
+
+利用者がOSで動きを減らす設定にしている場合は、動きを止める（`motion-reduce:transition-none`、スピナーは `motion-reduce:animate-none`）。
 
 ## 禁止事項
 
@@ -137,7 +139,7 @@ hoverしたときだけ現れるボタンを作らない。タッチの画面で
 // OK
 <li>
   週次の定例の議事録
-  <button aria-label="週次の定例の議事録の操作" className="inline-flex size-10 items-center justify-center"><EllipsisIcon className="size-4" /></button>
+  <button aria-label="週次の定例の議事録の操作" className="inline-flex size-11 items-center justify-center"><EllipsisIcon className="size-4" /></button>
 </li>
 ```
 

@@ -1,9 +1,30 @@
-name: CI
+name: パッケージの検査
 
+# 配布する中身と、依存パッケージが変わったときだけ動かす
 on:
   push:
     branches: [main]
+    paths:
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tokens/tokens.css"
+      - "icons/**"
+      - "scripts/check-package.mjs"
+      - "test/**"
+      - ".nvmrc"
+      - ".github/workflows/package.yml"
   pull_request:
+    paths:
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tokens/tokens.css"
+      - "icons/**"
+      - "scripts/check-package.mjs"
+      - "test/**"
+      - ".nvmrc"
+      - ".github/workflows/package.yml"
 
 # ワークフローの権限は、コードを読むことだけにする（リポジトリの既定が変わっても広がらないように）
 permissions:
@@ -26,7 +47,5 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # tokens.json の検査と、tokens.css が最新かの確認
-      - run: pnpm check:tokens
       # 使う側と同じ形で、アイコンと tokens.css を読み込めるかの確認
       - run: pnpm check:package

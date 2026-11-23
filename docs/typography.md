@@ -11,7 +11,7 @@
 | 本文、見出し、標準UI | `font-sans` | Noto Sans JP |
 | 人が目で照合する英数字の文字列 | `font-mono` | ui-monospace |
 
-`font-sans` のNoto Sans JPは、npmのパッケージ（`@fontsource-variable/noto-sans-jp`）で読み込む。読み込みと `font-sans` への結び付けは `tokens.css` が行うので、使う側での設定は要らない。導入のしかたは [manual.md](./manual.md) に書く。
+`font-sans` のNoto Sans JPは、npmのパッケージ（`@fontsource-variable/noto-sans-jp`）で読み込む。読み込みと `font-sans` への結び付けは `tokens.css` が行うので、使う側での設定は要らない。
 
 `font-mono` は、APIキー、トークン、URL、ハッシュ、識別コードのように、人が目で照合する英数字の文字列だけに使う。0とO、1とlの読み違いを防ぐためにも使う。金額、ポイント、件数などの数値と、画面の上で照合しないIDには、`font-mono` を使わない。
 
@@ -48,7 +48,7 @@
 
 1行は全角40字までにする。本文の親要素に `max-w-prose` を付ける。
 
-段落の間は、文字の大きさの1倍にする（`text-base` なら16px）。具体的な余白のクラスは [spacing.md](./spacing.md) で決める。
+段落の間は、文字の大きさにかかわらずM（16px）にする。余白の段階は [spacing.md](./spacing.md) で決める。
 
 ## 太さ
 
@@ -90,7 +90,7 @@
 <p className="text-[15px]">最終更新：2026年11月24日</p>
 
 // OK
-<p className="text-sm">最終更新：2026年11月24日</p>
+<p className="text-xs text-muted-foreground">最終更新：2026年11月24日</p>
 ```
 
 ### 字間を変えない

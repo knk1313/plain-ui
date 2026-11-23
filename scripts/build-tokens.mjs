@@ -6,6 +6,7 @@
 // - :root にライトの値、ダークの条件の下にダークの値を、トークン名そのままのCSS変数で置く
 // - @theme inline で --color-<トークン名> に結び付け、bg-card や text-danger-text などのクラスを生成させる
 // - 書体のパッケージを読み込み、@theme の --font-sans に結び付ける
+// - 枠線の既定の色を border のトークンにする（Tailwind v4 の既定は currentColor のため）
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -46,6 +47,12 @@ ${block("    ", "dark")}
 
 :root[data-theme="dark"] {
 ${block("  ", "dark")}
+}
+
+@layer base {
+  *, ::before, ::after, ::backdrop, ::file-selector-button {
+    border-color: var(--border);
+  }
 }
 
 @theme {

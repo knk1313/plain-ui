@@ -1,5 +1,7 @@
 # タイポグラフィ
 
+このドキュメントでは、書体、文字の大きさ、行間、太さを決める。
+
 ## 書体
 
 **独自の書体クラスは定義しない。** Tailwind標準の書体クラスを用途にマップして使う。
@@ -7,3 +9,195 @@
 | 用途 | Tailwindクラス | 書体 |
 | --- | --- | --- |
 | 本文、見出し、標準UI | `font-sans` | Noto Sans JP |
+| 人が目で照合する英数字の文字列 | `font-mono` | ui-monospace |
+
+`font-sans` のNoto Sans JPは、npmのパッケージ（`@fontsource-variable/noto-sans-jp`）で読み込む。読み込みと `font-sans` への結び付けは `tokens.css` が行うので、使う側での設定は要らない。導入のしかたは [manual.md](./manual.md) に書く。
+
+`font-mono` は、APIキー、トークン、URL、ハッシュ、識別コードのように、人が目で照合する英数字の文字列だけに使う。0とO、1とlの読み違いを防ぐためにも使う。金額、ポイント、件数などの数値と、画面の上で照合しないIDには、`font-mono` を使わない。
+
+## サイズ
+
+| 用途 | 大きさ | 太さ | 行間 |
+| --- | --- | --- | --- |
+| ページ見出し（h1） | `text-2xl md:text-3xl` | `font-bold` | `leading-normal md:leading-snug` |
+| セクション見出し（h2） | `text-xl` | `font-semibold` | `leading-normal` |
+| 小見出し（h3） | `text-lg` | `font-medium` | `leading-normal` |
+| 読ませる文章（お知らせ、記事など）、フォームの値 | `text-base` | `font-normal` | `leading-relaxed` |
+| 業務画面の説明文 | `text-sm` | `font-normal` | `leading-relaxed` |
+| 補助的な文字、ラベル、キャプション | `text-sm` | `font-normal` | 文章は `leading-relaxed`、表のセルとラベルは `leading-tight` |
+| 注釈、メタ情報 | `text-xs` | `font-normal` | 1行なら既定のまま |
+| 主役の数値 | `text-4xl` | `font-bold` | `leading-none` |
+
+迷ったら `text-sm` にする。業務画面では、ラベル、表のセル、説明文の大半が `text-sm` に収まる。本文か補助かで迷ったときは、`text-sm text-muted-foreground` に寄せる。補助的な文字は、`text-sm` と `text-muted-foreground` を組で使う。
+
+文字の大きさの下限は `text-xs`（12px）とする。12pxを使ってよいのは、注釈とメタ情報だけにする。本文と操作要素（ボタン、リンク、入力欄）は `text-sm`（14px）以上にする。押せるものと読ませるものを小さくしない。
+
+入力欄（Input、Textarea、Selectなど）の中の文字は、画面の密度にかかわらず `text-base` にする。
+
+ページ見出し（h1）は、1つの画面に1つだけにする。1つの画面で使う見出しの大きさは、2〜3段階までにする。
+
+## 行間
+
+| 用途 | Tailwindクラス | 値 |
+| --- | --- | --- |
+| 読ませる文章（説明文、本文、お知らせなど、複数行になるもの） | `leading-relaxed` | 1.625 |
+| 見出し（`text-lg`〜`text-2xl`） | `leading-normal` | 1.5 |
+| 大見出し（`text-3xl` 以上） | `leading-snug` | 1.375 |
+| 表のセル、ラベル、3行までの補足 | `leading-tight` | 1.25 |
+| 1行で収まるUI（ボタン、バッジ、タブ） | `leading-none`、または `text-*` の既定のまま | 1 |
+
+1行は全角40字までにする。本文の親要素に `max-w-prose` を付ける。
+
+段落の間は、文字の大きさの1倍にする（`text-base` なら16px）。具体的な余白のクラスは [spacing.md](./spacing.md) で決める。
+
+## 太さ
+
+| 用途 | Tailwindクラス |
+| --- | --- |
+| 標準 | `font-normal` |
+| 小見出し | `font-medium` |
+| セクション見出し | `font-semibold` |
+| ページ見出し、主役の数値 | `font-bold` |
+
+強調は太さで表し、色では強調しない。色は、状態を示すときだけに使う（[color.md](./color.md)）。
+
+太さは `font-normal`、`font-medium`、`font-semibold` の3種類と、ページ見出しと主役の数値に使う `font-bold` までにする。
+
+## 揃え
+
+文字は左揃えを基本にする。表の列は、中身の種類ごとに次のように揃える。
+
+| 中身の種類 | 揃え方 | Tailwindクラス |
+| --- | --- | --- |
+| 文章、名称 | 左揃え | `text-left` |
+| 数値、金額、数量 | 右揃え | `text-right` |
+| 日付、ID、コード | 左揃え、または中央揃え | `text-left`、`text-center` |
+| ステータス（バッジ）、アイコン | 中央揃え | `text-center` |
+
+右揃えにする数値には `tabular-nums` を付けて、桁の幅をそろえる。
+
+中央揃えは、1行に収まる見出し、空の状態の案内、1行に収まる表のセルだけに使う。複数行になる文章を中央揃えにすると、行の頭がそろわず読みにくい。
+
+## 禁止事項
+
+### 文字の大きさを直接指定しない
+
+`style` でpxを直接書いたり、`text-[15px]` のような任意値のクラスを使ったりしない。サイズの表のクラスから選ぶ。独自の `fontSize` トークンをTailwindの設定に足すこともしない。Tailwind標準のスケールで足りる。
+
+```tsx
+// NG
+<p style={{ fontSize: "13px" }}>最終更新：2026年11月24日</p>
+<p className="text-[15px]">最終更新：2026年11月24日</p>
+
+// OK
+<p className="text-sm">最終更新：2026年11月24日</p>
+```
+
+### 字間を変えない
+
+`tracking-*` で字間を詰めたり広げたりしない。字間は既定のまま使う。
+
+```tsx
+// NG
+<h2 className="text-xl tracking-wide">共有中のドキュメント</h2>
+
+// OK
+<h2 className="text-xl">共有中のドキュメント</h2>
+```
+
+### 書体を直接指定しない
+
+`font-family` を直接書かない。書体は `font-sans` か `font-mono` で選ぶ。
+
+```tsx
+// NG
+<p style={{ fontFamily: "Hiragino Sans" }}>週次の定例の議事録</p>
+
+// OK
+<p className="font-sans">週次の定例の議事録</p>
+```
+
+### 数値に `font-mono` を使わない
+
+金額、ポイント、件数、画面の上で照合しないIDには、`font-mono` を使わない。`font-sans` のまま使う。
+
+```tsx
+// NG
+<td className="font-mono">12.8 MB</td>
+
+// OK
+<td>12.8 MB</td>
+```
+
+### 斜体にしない
+
+日本語の書体には斜体がないため、`italic` を使わない。強調は太さで表す。
+
+```tsx
+// NG
+<em className="italic">必ず確認してください</em>
+
+// OK
+<strong className="font-semibold">必ず確認してください</strong>
+```
+
+### 入力欄の文字を小さくしない
+
+入力欄の中の文字に `text-sm` を使わない。画面の密度にかかわらず `text-base` にする。
+
+```tsx
+// NG
+<input className="text-sm" />
+
+// OK
+<input className="text-base" />
+```
+
+### 本文と操作要素に `text-xs` を使わない
+
+本文、ボタン、リンクに `text-xs` を使わない。`text-sm` 以上にする。
+
+```tsx
+// NG
+<button className="text-xs">保存する</button>
+
+// OK
+<button className="text-sm">保存する</button>
+```
+
+### 表の外の大きさと太さを使わない
+
+`text-5xl` 以上の大きな見出しや、`font-extrabold`、`font-black` を使わない。サイズと太さの表から選ぶ。
+
+```tsx
+// NG
+<h1 className="text-6xl font-black">最近のドキュメント</h1>
+
+// OK
+<h1 className="text-2xl md:text-3xl font-bold">最近のドキュメント</h1>
+```
+
+### 英字の大文字の小見出しを付けない
+
+見出しの上に、`uppercase tracking-widest text-xs` のような英字の大文字の小見出しを付けない。日本語の画面では意味が伝わらず、字間と大きさの決まりにも反する。
+
+```tsx
+// NG
+<p className="text-xs uppercase tracking-widest">Recent</p>
+<h2 className="text-xl font-semibold">主な機能</h2>
+
+// OK
+<h2 className="text-xl font-semibold">主な機能</h2>
+```
+
+### 複数行の文章を中央揃えにしない
+
+説明の文やお知らせなど、複数行になる文章を `text-center` にしない。左揃えにする。
+
+```tsx
+// NG
+<p className="text-center">ゴミ箱のファイルは、移動してから30日後に完全に削除されます。必要なファイルは、それまでに元の場所に戻してください。</p>
+
+// OK
+<p>ゴミ箱のファイルは、移動してから30日後に完全に削除されます。必要なファイルは、それまでに元の場所に戻してください。</p>
+```

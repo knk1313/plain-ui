@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.23.0",
   "exports": {
     "./tokens.css": "./tokens/tokens.css",
     "./icons": {
@@ -16,11 +17,17 @@
   ],
   "scripts": {
     "check:tokens": "node scripts/check-tokens.mjs && node scripts/build-tokens.mjs --check",
-    "build:tokens": "node scripts/check-tokens.mjs && node scripts/build-tokens.mjs"
+    "build:tokens": "node scripts/check-tokens.mjs && node scripts/build-tokens.mjs",
+    "check:package": "node scripts/check-package.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "^5.3.1",
-    "lucide-react": "^1.78.0"
+    "lucide-react": "^1.70.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "react": "^19.3.1",
+    "tailwindcss": "^4.3.5"
   },
   "peerDependencies": {
     "react": ">=18",

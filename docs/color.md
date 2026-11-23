@@ -1,0 +1,226 @@
+# カラー
+
+このドキュメントは、プロジェクトで使う意味付きカラートークンの一覧とする。
+**新しい色を作らず、まずこのカタログからトークンを選ぶこと。**
+
+## 色の組み方
+
+- 色は白黒とアクセント1色を基本とし、状態を示すときだけ状態の色を使う。
+- ライトモードとダークモードでは、同じトークン名を維持し、CSS変数の値だけを切り替える。
+- ダークモードは、OSの設定に従って切り替わる。ルート要素に `data-theme="light"` または `data-theme="dark"` を付けると、OSの設定より優先される。
+- 部品の実装では、下の表のTailwindクラスを使う。
+
+## トークン
+
+### ニュートラル
+
+背景、面、文字、線に使う色。
+
+#### 面
+
+| トークン | 用途 | Tailwindクラス |
+| --- | --- | --- |
+| `background` | ページ全体の背景 | `bg-background` |
+| `card` | カード、パネルの面 | `bg-card` |
+| `popover` | ポップオーバー、ドロップダウンの面 | `bg-popover` |
+| `muted` | 控えめな面 | `bg-muted` |
+| `primary` | 主要な操作 | `bg-primary` |
+| `secondary` | 副次的な操作、控えめな強調 | `bg-secondary` |
+| `accent` | 選択中の項目の背景 | `bg-accent` |
+
+#### 文字
+
+| トークン | 用途 | Tailwindクラス |
+| --- | --- | --- |
+| `foreground` | `background` の上の文字。本文、主要な文字 | `text-foreground` |
+| `card-foreground` | `card` の上の文字 | `text-card-foreground` |
+| `popover-foreground` | `popover` の上の文字 | `text-popover-foreground` |
+| `muted-foreground` | `muted` の上の文字。補助的な文字、ラベル | `text-muted-foreground` |
+| `primary-foreground` | `primary` と `danger-solid` の上の文字 | `text-primary-foreground` |
+| `secondary-foreground` | `secondary` の上の文字 | `text-secondary-foreground` |
+| `accent-foreground` | `accent` の上の文字 | `text-accent-foreground` |
+| `icon` | `background`、`card`、`popover`、`muted` の上のアイコン | `text-icon` |
+| `primary-icon` | `primary` と `bg-*-solid` の上のアイコン | `text-primary-icon` |
+| `secondary-icon` | `secondary` の上のアイコン | `text-secondary-icon` |
+| `accent-icon` | `accent` の上のアイコン | `text-accent-icon` |
+
+`primary-foreground` と `primary-icon` は、ライトモードとダークモードの両方で白にする。`secondary-foreground` と `secondary-icon` は、ライトモードでは `primary` の面と同じ色、ダークモードでは `foreground` と同じ色にする。
+
+> [!IMPORTANT]
+> 背景と文字は組で使う。`bg-card` の上には `text-card-foreground`、`bg-danger-surface` の上には `text-danger-surface-foreground` のように、面と同じ名前の `-foreground` を選ぶ。`bg-*-solid` の上のアイコンには `text-primary-icon` を使う。`bg-*-solid` の上に文字を置くのは `bg-danger-solid` だけで、`text-primary-foreground` を使う。`text-white` などの生の色で済ませない。
+
+#### 線
+
+| トークン | 用途 | Tailwindクラス |
+| --- | --- | --- |
+| `border` | 枠線や区切り線 | `border-border` |
+| `input` | フォームの入力欄の枠線 | `border-input` |
+| `ring` | フォーカスリング | `ring-ring` |
+
+#### 暗幕
+
+| トークン | 用途 | Tailwindクラス |
+| --- | --- | --- |
+| `overlay` | モーダル、ドロワーの後ろの暗幕 | `bg-overlay/50` |
+
+`overlay` は、`bg-overlay/50` のように不透明度を付けて使う。
+
+### 操作と状態
+
+操作できることや、成功やエラーなどの状態を示す色。意味ごとに6つのくくりに分け、くくりごとに同じ6つのトークンを持つ。
+
+| くくり | 意味 |
+| --- | --- |
+| `interactive` | リンク、クリックできるもの |
+| `danger` | 破壊的な操作、エラー |
+| `success` | 成功、完了、確定 |
+| `warning` | 注意、確認が必要なこと |
+| `info` | 情報、区分のラベル |
+| `inactive` | 非アクティブ、期限切れ |
+
+くくりの名前そのものはトークンではない。部品では、くくりの名前に次の接尾辞を付けたトークンを使う。
+
+| 接尾辞 | 用途 | Tailwindクラスの例 |
+| --- | --- | --- |
+| `-text` | `background`、`card`、`popover`、`muted`、`secondary` の上に置く文字 | `text-danger-text` |
+| `-surface` | 薄く塗った面 | `bg-danger-surface` |
+| `-surface-foreground` | `-surface` の上の文字 | `text-danger-surface-foreground` |
+| `-surface-icon` | `-surface` の上のアイコン | `text-danger-surface-icon` |
+| `-solid` | 濃く塗った面。アイコンの背景、ステータスドットに使う | `bg-danger-solid` |
+| `-icon` | `background`、`card`、`popover`、`muted`、`secondary` の上に置くアイコン | `text-danger-icon` |
+
+くくりによって用途が違うトークンと、1つのくくりだけが持つトークンは、次の表に個別に書く。この表にあるトークンは、上の表の用途の代わりに、この表の用途に従う。
+
+| トークン | 用途 | Tailwindクラス |
+| --- | --- | --- |
+| `danger-solid` | 濃く塗った面。アイコンの背景、ステータスドット、確認ダイアログの破壊的な操作のボタンに使う | `bg-danger-solid` |
+| `interactive-visited` | 訪問済みのリンクの文字 | `visited:text-interactive-visited` |
+
+## コントラスト
+
+値はWCAG 2.2のAAを満たすように決める。
+
+| 組 | 必要な比 |
+| --- | --- |
+| 文字と、その下の面 | 4.5:1以上 |
+| `primary-icon` と、`primary`、`*-solid` | 3:1以上 |
+| `icon`、`accent-icon`、`*-icon`、`input`、`ring` と、隣の面 | 3:1以上 |
+
+- 大きな文字（24px以上、または太字で18.67px以上）は、3:1以上でよい。
+- 無効（`disabled`）の部品、飾りだけの文字、ロゴは、比の対象から外す。
+- 文字の色を指定するときは、その文字が置かれる面の色も必ず指定する。ブラウザの既定の背景に頼らない。
+- 色だけで情報を区別しない。特に赤と緑は見分けにくい人が多いため、状態には記号や文言を添える。
+
+### グラフ、チャート
+
+- 線、棒、面などのグラフの要素は、背景に対して3:1以上にする。隣り合う系列どうしは、色の差の代わりに隙間や境界の線で区切ってよい。
+- 目盛りの線が3:1に届かないときは、値を読み取れるように、4.5:1以上の文字のラベルを要素のすぐ近くに置く。
+- 系列を色だけで区別しない。直接のラベル、線の種類、マーカーの形のどれかを添える。
+- グラフが伝える要点を、短い説明の文でも示す。細かい値まで伝える必要があるときは、表を添える。
+
+## 禁止事項
+
+### 生のカラーパレットを使わない
+
+`blue-500` や `gray-200` のような、Tailwindの生カラーパレットを直接使わない。実装では、`pnpm lint:colors` で検出する（準備中）。
+
+```tsx
+// NG
+<p className="text-gray-500">補足</p>
+
+// OK
+<p className="text-muted-foreground">補足</p>
+```
+
+### クラス名を組み立てない
+
+クラス名を、テンプレートリテラルや文字列の連結で組み立てない。Tailwindが検出できず、エラーや警告のないまま色が付かなくなる。
+
+```tsx
+// NG
+<div className={`bg-${tone}-solid`} />
+
+// OK
+const SOLID = { danger: "bg-danger-solid", success: "bg-success-solid" } as const;
+<div className={SOLID[tone]} />
+```
+
+### 本文の中のリンクを色だけで区別しない
+
+本文の中のリンクには、常に下線を付け、訪問済み（`visited:`）の色も付ける。ナビゲーション、ボタンの形のリンク、カード全体のリンク、アプリの画面の一覧のリンクには、訪問済みの色を付けない。形と位置で押せると分かるなら、下線も付けない。
+
+```tsx
+// NG
+<a className="text-interactive-text">利用規約</a>
+
+// OK：本文の中のリンクに下線を付ける
+<a className="text-interactive-text underline visited:text-interactive-visited">利用規約</a>
+
+// OK：ナビゲーションに下線、訪問済みの色を付けない
+<nav><a className="text-foreground">設定</a></nav>
+```
+
+### 状態色をコンポーネントに直書きしない
+
+ステータス、ロール、増減のような意味のある状態色を、コンポーネントの中にクラス文字列で直書きしない。`constants/`（またはプロジェクトで同じ役割の場所）の色マップを、唯一の参照元にする。
+
+```tsx
+// NG
+<Badge className={status === "error" ? "bg-danger-surface text-danger-surface-foreground" : "bg-success-surface text-success-surface-foreground"} />
+
+// OK：constants/status.ts
+export const STATUS_COLOR = {
+  error: "bg-danger-surface text-danger-surface-foreground",
+  done: "bg-success-surface text-success-surface-foreground",
+} as const;
+
+// OK：コンポーネント
+<Badge className={STATUS_COLOR[status]} />
+```
+
+### 前景色を一律に白にしない
+
+色の付いた面の上の文字とアイコンを、まとめて白にしない。面ごとに組になる `-foreground` を選ぶ。白を使うのは、`primary` の上の文字とアイコン、`bg-*-solid` の上のアイコン、`bg-danger-solid` の上の文字だけにする。
+
+```tsx
+// NG
+<span className="bg-warning-surface text-primary-foreground">確認が必要</span>
+
+// OK
+<span className="bg-warning-surface text-warning-surface-foreground">確認が必要</span>
+```
+
+### 同じ色を別の意味に流用しない
+
+リンクと情報のラベル、お気に入りとエラーのように、意味の違うものに同じくくりの色を使わない。意味に合うくくりがなければ、ニュートラルの色で描くか、くくりを足す。
+
+```tsx
+// NG：情報のラベルにリンクの色を使う
+<span className="text-interactive-text">新着</span>
+// NG：お気に入りにエラーの色を使う
+<HeartIcon className="text-danger-icon" />
+
+// OK
+<span className="text-info-text">新着</span>
+<HeartIcon className="text-icon" />
+```
+
+### `-solid` をボタンの背景に使わない
+
+`-solid` は、アイコンの背景やステータスドットに使う。主要なボタンには `primary` を使う。ボタンに `-solid` を使ってよいのは、確認ダイアログの中の、削除のような破壊的な操作のボタンだけにする。画面に置いておく削除のボタンは、`secondary` の面に `-text` の文字で描く。
+
+```tsx
+// NG
+<button className="bg-success-solid text-primary-foreground">保存</button>
+<button className="bg-danger-surface text-danger-surface-foreground">削除</button>
+
+// OK
+<button className="bg-primary text-primary-foreground">保存</button>
+<span className="size-2 rounded-full bg-success-solid" />
+
+// OK：画面に置いておく削除のボタン
+<button className="bg-secondary text-danger-text">削除</button>
+
+// OK：確認ダイアログの中の削除のボタン
+<button className="bg-danger-solid text-primary-foreground">削除する</button>
+```

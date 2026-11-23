@@ -101,7 +101,7 @@
     --interactive-surface-icon: hsl(207.8 92.8% 43.7%);
     --interactive-solid: hsl(205.5 100% 47.5%);
     --interactive-icon: hsl(207.8 92.8% 43.7%);
-    --interactive-visited: hsl(300 86.9% 58%);
+    --interactive-visited: hsl(300 30% 68%);
     --danger-text: hsl(0 100% 66.5%);
     --danger-surface: hsl(0 100% 19.2%);
     --danger-surface-foreground: hsl(0 100% 72.2%);
@@ -110,8 +110,8 @@
     --danger-icon: hsl(0 100% 46.3%);
     --success-text: hsl(150.9 59.3% 42.4%);
     --success-surface: hsl(151 83.8% 7.3%);
-    --success-surface-foreground: hsl(151 61.9% 38%);
-    --success-surface-icon: hsl(150.9 66% 28.8%);
+    --success-surface-foreground: hsl(150.9 59.3% 42.4%);
+    --success-surface-icon: hsl(151 61.9% 38%);
     --success-solid: hsl(151 61.9% 38%);
     --success-icon: hsl(151.1 65.5% 32.9%);
     --warning-text: hsl(46.9 100% 35.9%);
@@ -167,7 +167,7 @@
   --interactive-surface-icon: hsl(207.8 92.8% 43.7%);
   --interactive-solid: hsl(205.5 100% 47.5%);
   --interactive-icon: hsl(207.8 92.8% 43.7%);
-  --interactive-visited: hsl(300 86.9% 58%);
+  --interactive-visited: hsl(300 30% 68%);
   --danger-text: hsl(0 100% 66.5%);
   --danger-surface: hsl(0 100% 19.2%);
   --danger-surface-foreground: hsl(0 100% 72.2%);
@@ -176,8 +176,8 @@
   --danger-icon: hsl(0 100% 46.3%);
   --success-text: hsl(150.9 59.3% 42.4%);
   --success-surface: hsl(151 83.8% 7.3%);
-  --success-surface-foreground: hsl(151 61.9% 38%);
-  --success-surface-icon: hsl(150.9 66% 28.8%);
+  --success-surface-foreground: hsl(150.9 59.3% 42.4%);
+  --success-surface-icon: hsl(151 61.9% 38%);
   --success-solid: hsl(151 61.9% 38%);
   --success-icon: hsl(151.1 65.5% 32.9%);
   --warning-text: hsl(46.9 100% 35.9%);

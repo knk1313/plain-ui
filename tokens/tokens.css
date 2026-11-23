@@ -6,6 +6,8 @@
 @import "@fontsource-variable/noto-sans-jp";
 
 :root {
+  color-scheme: light;
+
   /* neutral */
   --background: hsl(0 0% 96%);
   --card: hsl(0 0% 100%);
@@ -13,7 +15,7 @@
   --muted: hsl(0 0% 90%);
   --primary: hsl(0 0% 10%);
   --secondary: hsl(0 0% 93%);
-  --accent: hsl(0 0% 85.9%);
+  --accent: hsl(0 0% 82%);
   --foreground: hsl(0 0% 10%);
   --card-foreground: hsl(0 0% 10%);
   --popover-foreground: hsl(0 0% 10%);
@@ -72,6 +74,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
     /* neutral */
     --background: hsl(0 0% 7%);
     --card: hsl(0 0% 11%);
@@ -79,7 +83,7 @@
     --muted: hsl(0 0% 16%);
     --primary: hsl(0 0% 40%);
     --secondary: hsl(0 0% 13%);
-    --accent: hsl(0 0% 20%);
+    --accent: hsl(0 0% 25%);
     --foreground: hsl(0 0% 96%);
     --card-foreground: hsl(0 0% 96%);
     --popover-foreground: hsl(0 0% 96%);
@@ -138,6 +142,8 @@
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
+
   /* neutral */
   --background: hsl(0 0% 7%);
   --card: hsl(0 0% 11%);
@@ -145,7 +151,7 @@
   --muted: hsl(0 0% 16%);
   --primary: hsl(0 0% 40%);
   --secondary: hsl(0 0% 13%);
-  --accent: hsl(0 0% 20%);
+  --accent: hsl(0 0% 25%);
   --foreground: hsl(0 0% 96%);
   --card-foreground: hsl(0 0% 96%);
   --popover-foreground: hsl(0 0% 96%);

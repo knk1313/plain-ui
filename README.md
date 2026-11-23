@@ -13,6 +13,7 @@ Plain UIは、デザイン、デザイントークン、デザインルールと
 | [docs/manual.md](./docs/manual.md) | 導入と使用方法 |
 | [docs/color.md](./docs/color.md) | カラートークン |
 | [tokens/](./tokens/) | デザイントークン |
+| [icons/](./icons/) | アイコンの読み込み口（Lucide） |
 | [scripts/](./scripts/) | トークンの検査と、`tokens.css` の生成のスクリプト |
 
 ## コマンド

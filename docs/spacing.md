@@ -14,7 +14,7 @@
 | L | `gap-6`、`p-6`、`space-y-6` | 24px |
 | LL | `gap-8`、`py-8`、`space-y-8` | 32px |
 
-迷ったらMにする。本文の段落の間も、`text-base` の文字の大きさと同じMにする。
+迷ったらMにする。本文の段落の間も、文字の大きさにかかわらずMにする。
 
 `px-*`、`gap-x-*`、`space-x-*` などの向きのあるクラスも、同じ段階の数字（1、2、4、6、8）だけを使う。
 
@@ -244,8 +244,10 @@
 
 // OK
 <section className="space-y-4">
-  <h2>最近のドキュメント</h2>
-  <p>最後に開いた10件を表示します。</p>
+  <div className="space-y-2">
+    <h2>最近のドキュメント</h2>
+    <p>最後に開いた10件を表示します。</p>
+  </div>
   <div className="flex gap-2">
     <button>ドキュメントを作成する</button>
   </div>

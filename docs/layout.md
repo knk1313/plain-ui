@@ -6,7 +6,7 @@
 
 ## 幅とレスポンシブ
 
-ブレークポイントは、画面の構成を切り替えるときだけに使う。使うのは `md`（768px）と `lg`（1024px）の2つにする。幅の小さな違いは、折り返しや伸縮で吸収する。ただし、ページの見出しの大きさと行間（`text-2xl md:text-3xl`、`leading-normal md:leading-snug`）と、ページの外周の余白（`p-4 md:p-6`）は、`md` で切り替える。
+ブレークポイントは、画面の構成を切り替えるときだけに使う。使うのは `md`（768px）と `lg`（1024px）の2つにする。幅の小さな違いは、折り返しや伸縮で吸収する。ただし、ページの外周の余白（`p-4 md:p-6`）は、`md` で切り替える。
 
 読み物や案内のページは、最大幅を `max-w-3xl`（768px）にして中央に寄せる。本文の1行の長さは、ページの幅とは別に [typography.md](./typography.md) で決める。
 
@@ -36,6 +36,14 @@
 1件ずつ読む一覧は、768px未満では縦に並べる。行と列を見比べる表は、表のまま保ち、必要なら表の枠の中だけを横にスクロールさせる。
 
 表の縦のスクロールは、ページのスクロールに任せる。横にスクロールする表は、キーボードでも操作できるようにする。
+
+## 並びの揃え
+
+横に並べる要素は、縦の中央で揃える（`items-center`）。アイコンと文字、並べたボタン、見出しの横のバッジが当てはまる。
+
+複数行になる文章の横に置くアイコンは、文章の1行目に揃える。並びを `items-start` にし、アイコンを1行の高さ（`text-sm` なら `h-5`）の枠に入れて、その中で中央に置く。
+
+ボタンの文言は折り返さない（`whitespace-nowrap`）。並べたボタンが1行に収まらないときは、ボタンごと次の行に送る（`flex-wrap`）。
 
 ## 押せる範囲
 
@@ -247,4 +255,52 @@
 
 // OK
 <div role="dialog" className="rounded-lg bg-popover shadow-lg">…</div>
+```
+
+### 横に並べた要素の縦の位置をずらさない
+
+アイコンと文字のように横に並べる要素を、`items-center` なしで並べない。上に寄って、縦の位置がずれる。
+
+```tsx
+// NG
+<span className="flex gap-2"><FolderIcon className="size-4" />マイフォルダ</span>
+
+// OK
+<span className="flex items-center gap-2"><FolderIcon className="size-4" />マイフォルダ</span>
+```
+
+### 複数行の文章の横のアイコンを、中央に置かない
+
+複数行になる文章の横のアイコンを、`items-center` で文章全体の中央に置かない。1行目に揃える。
+
+```tsx
+// NG
+<div className="flex items-center gap-2">
+  <TriangleAlertIcon className="size-4" />
+  <p>容量が残りわずかです。不要なファイルをゴミ箱に移動してください。</p>
+</div>
+
+// OK
+<div className="flex items-start gap-2">
+  <span className="flex h-5 items-center"><TriangleAlertIcon className="size-4" /></span>
+  <p>容量が残りわずかです。不要なファイルをゴミ箱に移動してください。</p>
+</div>
+```
+
+### ボタンの文言を折り返さない
+
+狭い幅で、ボタンの中の文言を2行に折り返さない。文言は1行のまま、ボタンの並びごと折り返す。
+
+```tsx
+// NG
+<div className="flex gap-2">
+  <button>キャンセル</button>
+  <button>ドキュメントを共有する</button>
+</div>
+
+// OK
+<div className="flex flex-wrap gap-2">
+  <button className="whitespace-nowrap">キャンセル</button>
+  <button className="whitespace-nowrap">ドキュメントを共有する</button>
+</div>
 ```

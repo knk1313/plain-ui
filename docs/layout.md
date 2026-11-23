@@ -29,13 +29,19 @@
 
 影は、手前に重なる要素だけに付ける。メニューとポップオーバーは `shadow-md`、ダイアログは `shadow-lg` にする。カードのような、手前に重ならない面には付けない。
 
-## スクロールと表
+## スクロール
 
-ページ全体のスクロールは、縦方向だけにする。横にはみ出すときは、固定の幅などの原因を直す。
+ページ全体のスクロールは、縦方向だけにする。横にはみ出すときは、固定の幅などの原因を直す。表の縦のスクロールも、ページのスクロールに任せる。
 
-1件ずつ読む一覧は、768px未満では縦に並べる。行と列を見比べる表は、表のまま保ち、必要なら表の枠の中だけを横にスクロールさせる。
+## モバイルのレイアウト
 
-表の縦のスクロールは、ページのスクロールに任せる。横にスクロールする表は、キーボードでも操作できるようにする。
+画面の幅が768px未満では、内容を上から下へ読めるように並べる。
+
+1件ずつ読む一覧は、縦に並べる。各項目は、名前やタイトルを先頭に置き、状態と、判断に必要な情報を続ける。それ以外の補足は、詳細の画面で確かめられるようにする。
+
+行と列を見比べる表は、表のまま保つ。収まらない場合は、表の枠の中だけを横にスクロールさせ、キーボードでも操作できるようにする。
+
+768px以上の表と、768px未満の縦並びの一覧は、同じデータから表示する。画面の幅が変わっても、並び順と絞り込みの状態を保つ。
 
 ## 並びの揃え
 
@@ -47,7 +53,7 @@
 
 ## 押せる範囲
 
-ボタンとリンクは、見た目の大きさとは別に、押せる範囲を決める。押せる範囲は、縦横24px以上にする（WCAG 2.2 AA）。アイコンだけのボタンは、押せる範囲を `size-10`（40px）にする。
+ボタンとリンクは、見た目の大きさとは別に、押せる範囲を決める。ボタン、行の操作、アイコンだけのボタンのように単独で押す要素は、押せる範囲を44×44px（`size-11`）以上にする。アイコンの見た目は小さくても、周りの余白を含めて押せるようにする。WCAG 2.2 AAの24pxは、どうしても44pxを取れない場合の下限とする。
 
 ## 禁止事項
 
@@ -201,7 +207,7 @@
 
 ### アイコンだけのボタンを小さくしない
 
-アイコンだけのボタンの押せる範囲を、アイコンの大きさに合わせて小さくしない。押せる範囲を `size-10` にする。
+アイコンだけのボタンの押せる範囲を、アイコンの大きさに合わせて小さくしない。押せる範囲を `size-11` にする。
 
 ```tsx
 // NG
@@ -210,7 +216,7 @@
 </button>
 
 // OK
-<button aria-label="ドキュメントを共有する" className="inline-flex size-10 items-center justify-center">
+<button aria-label="ドキュメントを共有する" className="inline-flex size-11 items-center justify-center">
   <ShareIcon className="size-4" />
 </button>
 ```
@@ -302,5 +308,112 @@
 <div className="flex flex-wrap gap-2">
   <button className="whitespace-nowrap">キャンセル</button>
   <button className="whitespace-nowrap">ドキュメントを共有する</button>
+</div>
+```
+
+### 1件ずつ読む一覧に、表の列をすべて詰め込まない
+
+768px未満の縦並びの一覧に、表のすべての列を並べない。タイトル、状態、判断に必要な情報だけにし、ほかは詳細の画面で見せる。
+
+```tsx
+// NG
+<li>週次の定例の議事録 / マイフォルダ / 共有中 / 2026年11月24日 / 12.8 MB / 山田</li>
+
+// OK
+<li className="space-y-1">
+  <a href="/documents/1">週次の定例の議事録</a>
+  <p className="flex items-center gap-2 text-xs text-muted-foreground">
+    <span className="rounded-sm bg-info-surface px-2 py-1 text-info-surface-foreground">共有中</span>
+    2026年11月24日
+  </p>
+</li>
+```
+
+### 画面の幅で並び順や絞り込みを失わない
+
+表と縦並びの一覧を、別々のデータや状態から表示しない。幅が変わったときに、並び順や絞り込みが元に戻ってしまう。
+
+```tsx
+// NG：それぞれが自分で並べ替えの状態を持つ
+<DocumentTable sort={tableSort} />
+<DocumentList sort={listSort} />
+
+// OK：同じデータと状態から表示する
+const rows = sortAndFilter(documents, sort, filter);
+<DocumentTable rows={rows} className="hidden md:table" />
+<DocumentList rows={rows} className="md:hidden" />
+```
+
+### 画面の高さに `h-screen` を使わない
+
+画面の高さいっぱいの要素に、`h-screen`（`100vh`）を使わない。スマートフォンでは、アドレスバーの分だけはみ出す。`h-dvh` か `min-h-dvh` を使う。
+
+```tsx
+// NG
+<div className="flex h-screen flex-col">…</div>
+
+// OK
+<div className="flex h-dvh flex-col">…</div>
+```
+
+### 固定した要素をセーフエリアに重ねない
+
+画面の下に固定するボタンやトーストを、ホームバーや画面の角の下に重ねない。セーフエリアの分の余白を足す。
+
+```tsx
+// NG
+<div className="fixed inset-x-0 bottom-0 p-4">…</div>
+
+// OK
+<div className="fixed inset-x-0 bottom-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">…</div>
+```
+
+### 固定する要素を増やしすぎない
+
+768px未満で、ヘッダー、タブ、下部のボタンのように、固定する要素を上下に重ねない。読める範囲が狭くなる。固定するのは、上と下で1つずつまでにする。
+
+```tsx
+// NG
+<header className="sticky top-0">…</header>
+<nav className="sticky top-14">…</nav>
+<div className="fixed bottom-16">…</div>
+<div className="fixed bottom-0">…</div>
+
+// OK
+<header className="sticky top-0">…</header>
+<div className="fixed inset-x-0 bottom-0">…</div>
+```
+
+### ダイアログの中身を画面からはみ出させない
+
+768px未満で、ダイアログの中身を画面からはみ出させない。外側の枠に余白を付け、ダイアログの高さをその中に収めて、中身だけをスクロールさせる。
+
+```tsx
+// NG
+<div className="fixed inset-0 flex items-center justify-center">
+  <div role="dialog" className="rounded-lg bg-popover p-6">…</div>
+</div>
+
+// OK
+<div className="fixed inset-0 flex items-center justify-center p-4">
+  <div role="dialog" className="max-h-full overflow-y-auto rounded-lg bg-popover p-6">…</div>
+</div>
+```
+
+### 押せる要素どうしを詰めすぎない
+
+ボタンやリンクのように押せる要素どうしを、間をあけずに並べない。押し間違える。間は `gap-2`（8px）以上にする。
+
+```tsx
+// NG
+<div className="flex">
+  <button>キャンセル</button>
+  <button>保存する</button>
+</div>
+
+// OK
+<div className="flex gap-2">
+  <button>キャンセル</button>
+  <button>保存する</button>
 </div>
 ```

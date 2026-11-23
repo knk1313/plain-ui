@@ -1,0 +1,5 @@
+/* 使う側のプロジェクトと同じ書き方で、tokens.css を読み込む */
+@import "tailwindcss";
+@import "@knk1313/plain-ui/tokens.css";
+
+@source "./index.html";

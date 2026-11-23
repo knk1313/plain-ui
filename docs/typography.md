@@ -19,7 +19,7 @@
 
 | 用途 | 大きさ | 太さ | 行間 |
 | --- | --- | --- | --- |
-| ページ見出し（h1） | `text-2xl md:text-3xl` | `font-bold` | `leading-normal md:leading-snug` |
+| ページ見出し（h1） | `text-2xl` | `font-semibold` | `leading-normal` |
 | セクション見出し（h2） | `text-xl` | `font-semibold` | `leading-normal` |
 | 小見出し（h3） | `text-lg` | `font-medium` | `leading-normal` |
 | 読ませる文章（お知らせ、記事など）、フォームの値 | `text-base` | `font-normal` | `leading-relaxed` |
@@ -42,7 +42,6 @@
 | --- | --- | --- |
 | 読ませる文章（説明文、本文、お知らせなど、複数行になるもの） | `leading-relaxed` | 1.625 |
 | 見出し（`text-lg`〜`text-2xl`） | `leading-normal` | 1.5 |
-| 大見出し（`text-3xl` 以上） | `leading-snug` | 1.375 |
 | 表のセル、ラベル、3行までの補足 | `leading-tight` | 1.25 |
 | 1行で収まるUI（ボタン、バッジ、タブ） | `leading-none`、または `text-*` の既定のまま | 1 |
 
@@ -56,12 +55,12 @@
 | --- | --- |
 | 標準 | `font-normal` |
 | 小見出し | `font-medium` |
-| セクション見出し | `font-semibold` |
-| ページ見出し、主役の数値 | `font-bold` |
+| ページ見出し、セクション見出し | `font-semibold` |
+| 主役の数値 | `font-bold` |
 
 強調は太さで表し、色では強調しない。色は、状態を示すときだけに使う（[color.md](./color.md)）。
 
-太さは `font-normal`、`font-medium`、`font-semibold` の3種類と、ページ見出しと主役の数値に使う `font-bold` までにする。
+太さは `font-normal`、`font-medium`、`font-semibold` の3種類と、主役の数値に使う `font-bold` までにする。
 
 ## 揃え
 
@@ -174,7 +173,7 @@
 <h1 className="text-6xl font-black">最近のドキュメント</h1>
 
 // OK
-<h1 className="text-2xl md:text-3xl font-bold">最近のドキュメント</h1>
+<h1 className="text-2xl font-semibold">最近のドキュメント</h1>
 ```
 
 ### 英字の大文字の小見出しを付けない

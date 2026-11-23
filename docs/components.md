@@ -1,0 +1,349 @@
+# コンポーネント
+
+このドキュメントでは、部品ごとの使い方と、通知や状態、表の見せ方を決める。
+
+同じ役割のUIには、共通のコンポーネントを使う。見た目と操作の振る舞いをそろえ、画面ごとの違いは、必要な状態や文言で表す。
+
+## 操作と入力
+
+ボタンは操作の実行に、リンクはページの移動に使う。1つの画面やダイアログで最も重要な操作を1つ決め、主要なボタン（`bg-primary`）で示す。
+
+入力欄には、関連付けたラベルを付ける。入力のエラーは、その入力欄のすぐ下に出し、どう直せばよいかを書く。
+
+必須の項目は、ラベルの後ろに「必須」と書いて示す。`*` のような記号だけで示さない。すべての項目が必須のフォームでは、「すべての項目が必須です。」とフォームの先頭に書き、項目ごとには付けない。
+
+アイコンは、文字と組み合わせる。
+
+## 通知と状態
+
+通知と状態は、次のコンポーネントで示す。入力のエラーと、対応が必要な通知は、利用者が確かめられる位置に残す。
+
+### バナー
+
+画面や区画に関わる注意、エラー、お知らせを、その文脈の中で伝える。画面の上部か、関係する区画の上に置き、状態の色の `-surface` で塗る。
+
+```tsx
+<div role="status" className="flex gap-2 rounded-md bg-warning-surface p-4 text-warning-surface-foreground">
+  <TriangleAlertIcon className="size-4 text-warning-surface-icon" />
+  <p>容量が残りわずかです。不要なファイルをゴミ箱に移動してください。</p>
+</div>
+```
+
+### バッジ
+
+「共有中」「下書き」のような、対象の状態を短く示す。対象の名前のそばに置き、状態の色の `-surface` で塗る。
+
+```tsx
+<span className="rounded-sm bg-info-surface px-2 py-1 text-xs text-info-surface-foreground">共有中</span>
+```
+
+### トースト
+
+「保存しました。」のような、操作の完了を短く知らせる。画面の右下（768px未満では下の中央）に出し、5秒で消す。「元に戻す」のような操作を含むトーストは、10秒にする。トーストにマウスを乗せているときと、フォーカスがあるときは、消えるまでの時間を止める。
+
+```tsx
+<div role="status" className="fixed bottom-4 right-4 z-60 rounded-lg bg-popover p-4 text-popover-foreground shadow-md">
+  保存しました。
+</div>
+```
+
+### スピナー
+
+ボタンや一部の領域で、処理が進行中であることを示す。処理中のボタンの中に、文言と一緒に出す。
+
+```tsx
+<Button disabled aria-busy="true">
+  <Spinner className="size-4" />
+  保存中
+</Button>
+```
+
+### スケルトン
+
+内容の読み込み中に、読み込んだ後と同じ配置を保つ。読み込んだ後の一覧と同じ並びで、`bg-muted` の面を並べる。
+
+```tsx
+<ul aria-busy="true" className="space-y-2">
+  <li className="h-4 w-48 rounded-sm bg-muted" />
+  <li className="h-4 w-64 rounded-sm bg-muted" />
+  <li className="h-4 w-40 rounded-sm bg-muted" />
+</ul>
+```
+
+### 空の状態
+
+取得は成功したが、表示する項目が0件のときに使う。状況の文と、次の操作のボタンを組で置く。
+
+```tsx
+<div className="space-y-4 text-center">
+  <p>まだドキュメントがありません。</p>
+  <Button>ドキュメントを作成する</Button>
+</div>
+```
+
+### エラーの状態
+
+取得に失敗したときに使う。状況の文と、もう一度読み込むボタンを組で置く。
+
+```tsx
+<div className="space-y-4 text-center">
+  <p>読み込めませんでした。時間をおいてもう一度読み込んでください。</p>
+  <Button>もう一度読み込む</Button>
+</div>
+```
+
+## まとめ方と切り替え
+
+カードは、関連する情報や操作を1つにまとめる面として使う。ふだんの面の境目は、枠線か余白で示す。
+
+タブは、「コメント」「履歴」のように、同じ対象の表示する内容を切り替えるときに使う。開き直したり共有したりしたときに同じ内容を開けるように、選択中のタブはURLで復元できるようにする。タブの名前とパネルの見出しが同じなら、見出しは省く。
+
+メニューは、関連する操作が2つ以上あるときに使う。操作が1つなら、直接押せるボタンを置く。削除のような破壊的な操作は、ほかの項目と区切って末尾に置く。
+
+## ダイアログ
+
+入力や編集には、フォームを持つダイアログを使う。確認のダイアログは、実行する前の確認に使う。確認のダイアログを開いた直後のフォーカスは、キャンセルのボタンに置く。
+
+## 表
+
+表の見出しの行は、`bg-muted` の面に `text-sm font-medium text-muted-foreground` で書く。行と行の間は、`border-b` の線で区切る。1行おきに色を変える縞模様は付けない。
+
+並べ替えのできる列は、見出しをボタンにし、並べ替えの向きを矢印のアイコンと `aria-sort` で示す。
+
+## 禁止事項
+
+### ボタンとリンクを取り違えない
+
+ページの移動にボタンを、操作の実行にリンクを使わない。
+
+```tsx
+// NG
+<button onClick={() => router.push("/trash")}>ゴミ箱</button>
+<a href="#" onClick={share}>ドキュメントを共有する</a>
+
+// OK
+<a href="/trash">ゴミ箱</a>
+<button onClick={share}>ドキュメントを共有する</button>
+```
+
+### `div` をボタンにしない
+
+`div` や `span` に `onClick` を付けて、ボタンの代わりにしない。キーボードで押せず、読み上げでもボタンと伝わらない。共通のボタンのコンポーネントを使う。
+
+```tsx
+// NG
+<div className="rounded-md bg-primary px-4 py-2" onClick={save}>保存する</div>
+
+// OK
+<Button onClick={save}>保存する</Button>
+```
+
+### 主要なボタンを2つ以上置かない
+
+1つの画面やダイアログに、`bg-primary` のボタンを2つ以上置かない。最も重要な操作の1つだけにする。
+
+```tsx
+// NG
+<Button variant="primary">保存する</Button>
+<Button variant="primary">ドキュメントを共有する</Button>
+
+// OK
+<Button variant="primary">保存する</Button>
+<Button variant="secondary">ドキュメントを共有する</Button>
+```
+
+### 入力欄をプレースホルダだけにしない
+
+ラベルを付けずに、プレースホルダだけで入力欄の内容を伝えない。ラベルを付けて、入力欄と関連付ける。
+
+```tsx
+// NG
+<input placeholder="タイトル" />
+
+// OK
+<label htmlFor="title">タイトル</label>
+<input id="title" placeholder="週次の定例の議事録" />
+```
+
+### 入力のエラーを入力欄から離さない
+
+入力のエラーを、画面の上やトーストだけに出さない。その入力欄のすぐ下に出し、入力欄と関連付ける。
+
+```tsx
+// NG
+<Toast>入力にエラーがあります。</Toast>
+
+// OK
+<input id="title" aria-invalid="true" aria-describedby="title-error" />
+<p id="title-error" className="text-danger-text">タイトルを入力してください。</p>
+```
+
+### すべてのボタンにアイコンを付けない
+
+飾りのために、すべてのボタンや見出しにアイコンを付けない。アイコンは、文字だけでは見つけにくい操作に付ける。
+
+```tsx
+// NG
+<Button><SparklesIcon />保存する</Button>
+<Button><RocketIcon />ドキュメントを共有する</Button>
+
+// OK
+<Button>保存する</Button>
+<Button><ShareIcon />ドキュメントを共有する</Button>
+```
+
+### 対応が必要な通知をトーストで消さない
+
+アップロードの失敗のように、利用者の対応が必要な通知を、数秒で消えるトーストにしない。バナーとして残す。
+
+```tsx
+// NG
+<Toast>アップロードできませんでした。</Toast>
+
+// OK
+<Banner tone="danger">アップロードできませんでした。時間をおいてもう一度アップロードしてください。</Banner>
+```
+
+### 何にでもトーストを出さない
+
+画面を見れば結果が分かる操作に、トーストを出さない。タブを切り替えた、フォルダを開いた、のような操作には要らない。
+
+```tsx
+// NG
+<Tabs onChange={() => toast("タブを切り替えました。")}>…</Tabs>
+
+// OK
+<Tabs>…</Tabs>
+```
+
+### 読み込み中に配置を崩さない
+
+内容の読み込み中に、画面の真ん中にスピナーだけを出さない。読み込んだ後と同じ配置のスケルトンを出す。
+
+```tsx
+// NG
+{loading ? <Spinner /> : <DocumentList />}
+
+// OK
+{loading ? <DocumentListSkeleton /> : <DocumentList />}
+```
+
+### 取得の失敗を空の状態として見せない
+
+取得に失敗したときに、「まだドキュメントがありません。」のような空の状態を見せない。エラーの状態として、もう一度読み込む手段を示す。
+
+```tsx
+// NG
+{error || documents.length === 0 ? <p>まだドキュメントがありません。</p> : <DocumentList />}
+
+// OK
+{error ? (
+  <ErrorState>
+    <p>読み込めませんでした。</p>
+    <Button onClick={retry}>もう一度読み込む</Button>
+  </ErrorState>
+) : documents.length === 0 ? (
+  <EmptyState>…</EmptyState>
+) : (
+  <DocumentList />
+)}
+```
+
+### タブの選択をURLから外さない
+
+選択中のタブを、画面の中の状態だけで持たない。URLで復元できるようにする。
+
+```tsx
+// NG
+const [tab, setTab] = useState("comments");
+
+// OK：/documents/42?tab=history のように、URLから読む
+const tab = searchParams.get("tab") ?? "comments";
+```
+
+### タブの名前を見出しで繰り返さない
+
+タブの名前と同じ見出しを、パネルの中に置かない。
+
+```tsx
+// NG
+<TabPanel value="history">
+  <h2>履歴</h2>
+  …
+</TabPanel>
+
+// OK
+<TabPanel value="history">…</TabPanel>
+```
+
+### 操作が1つだけのメニューを作らない
+
+操作が1つしかないのに、メニューの中に入れない。直接押せるボタンにする。
+
+```tsx
+// NG
+<Menu>
+  <MenuItem>ドキュメントを共有する</MenuItem>
+</Menu>
+
+// OK
+<Button>ドキュメントを共有する</Button>
+```
+
+### 破壊的な操作をメニューの途中に置かない
+
+削除のような破壊的な操作を、ほかの項目の間に置かない。区切り線のあと、末尾に置く。
+
+```tsx
+// NG
+<Menu>
+  <MenuItem>名前を変更する</MenuItem>
+  <MenuItem>削除する</MenuItem>
+  <MenuItem>複製する</MenuItem>
+</Menu>
+
+// OK
+<Menu>
+  <MenuItem>名前を変更する</MenuItem>
+  <MenuItem>複製する</MenuItem>
+  <MenuSeparator />
+  <MenuItem className="text-danger-text">削除する</MenuItem>
+</Menu>
+```
+
+### 確認のダイアログで、実行のボタンにフォーカスを置かない
+
+取り消せない操作の確認のダイアログを開いた直後に、実行のボタンにフォーカスを置かない。Enterキーを押しただけで実行されてしまう。キャンセルのボタンに置く。
+
+```tsx
+// NG
+<Button autoFocus className="bg-danger-solid text-primary-foreground">完全に削除する</Button>
+
+// OK
+<Button autoFocus variant="secondary">キャンセル</Button>
+<Button className="bg-danger-solid text-primary-foreground">完全に削除する</Button>
+```
+
+### 必須の項目を記号だけで示さない
+
+必須の項目を、`*` のような記号だけで示さない。ラベルの後ろに「必須」と書く。
+
+```tsx
+// NG
+<label htmlFor="title">タイトル*</label>
+
+// OK
+<label htmlFor="title">タイトル<span className="text-muted-foreground">（必須）</span></label>
+```
+
+### 表に縞模様を付けない
+
+表の行を、1行おきに色を変える縞模様にしない。行の区切りは `border-b` の線で示す。
+
+```tsx
+// NG
+<tr className="even:bg-muted">…</tr>
+
+// OK
+<tr className="border-b">…</tr>
+```

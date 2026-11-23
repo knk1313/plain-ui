@@ -57,6 +57,8 @@
 | `input` | フォームの入力欄の枠線 | `border-input` |
 | `ring` | フォーカスリング | `ring-ring` |
 
+`border` のクラスだけを書いた枠線も、`border` のトークンの色になる。`tokens.css` が、枠線の既定の色を `border` にしている。
+
 #### 暗幕
 
 | トークン | 用途 | Tailwindクラス |
@@ -110,7 +112,7 @@
 
 無効（`disabled`）の部品、飾りだけの文字、ロゴは、比の対象から外す。
 
-文字の色を指定するときは、その文字が置かれる面の色も必ず指定する。ブラウザの既定の背景に頼らない。
+文字の色を指定するときは、その文字が置かれる面の色も、自分か親の要素で必ず指定する。ブラウザの既定の背景に頼らない。
 
 色だけで情報を区別しない。特に赤と緑は見分けにくい人が多いため、状態には記号や文言を添える。
 
@@ -222,7 +224,10 @@ export const STATUS_COLOR = {
 
 // OK
 <button className="bg-primary text-primary-foreground">保存する</button>
-<span className="size-2 rounded-full bg-success-solid" />
+<span className="inline-flex items-center gap-2">
+  <span className="size-2 rounded-full bg-success-solid" />
+  アップロード済み
+</span>
 
 // OK：画面に置いておく削除のボタン
 <button className="bg-secondary text-danger-text">削除する</button>
@@ -266,7 +271,7 @@ export const STATUS_COLOR = {
 <p className="text-foreground/60">最終更新：2026年11月24日</p>
 
 // OK
-<p className="text-muted-foreground">最終更新：2026年11月24日</p>
+<p className="text-xs text-muted-foreground">最終更新：2026年11月24日</p>
 ```
 
 ### すりガラス風の半透明の面を使わない
@@ -291,4 +296,19 @@ export const STATUS_COLOR = {
 
 // OK：状態を示すとき
 <div className="bg-info-surface text-info-surface-foreground">…</div>
+```
+
+### 状態を色だけで示さない
+
+バッジや状態の表示を、色だけで示さない。文言か記号でも伝える。
+
+```tsx
+// NG
+<span className="size-2 rounded-full bg-success-solid" />
+
+// OK
+<span className="inline-flex items-center gap-2">
+  <span className="size-2 rounded-full bg-success-solid" />
+  アップロード済み
+</span>
 ```

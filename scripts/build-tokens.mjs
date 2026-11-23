@@ -5,6 +5,7 @@
 // meta.modes と meta.defaultMode がこの前提に合っているかは、check-tokens.mjs が確かめる。
 // - :root にライトの値、ダークの条件の下にダークの値を、トークン名そのままのCSS変数で置く
 // - @theme inline で --color-<トークン名> に結び付け、bg-card や text-danger-text などのクラスを生成させる
+// - 入力欄やスクロールバーがモードに合うように、color-scheme も出力する
 // - 書体のパッケージを読み込み、@theme の --font-sans に結び付ける
 // - 枠線の既定の色を border のトークンにする（Tailwind v4 の既定は currentColor のため）
 
@@ -36,16 +37,22 @@ const css = `/**
 @import "${tokens.font.import}";
 
 :root {
+  color-scheme: light;
+
 ${block("  ", "light")}
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
 ${block("    ", "dark")}
   }
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
+
 ${block("  ", "dark")}
 }
 

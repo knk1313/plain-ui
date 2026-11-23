@@ -1,0 +1,63 @@
+// tokens/tokens.json から tokens/tokens.css を生成する。
+// --check を付けると書き込まず、tokens.css が最新でなければ終了コード1で終わる。
+//
+// 出力の形（Tailwind CSS v4）。light と dark の2モード、light が既定の形で固定している。
+// meta.modes と meta.defaultMode がこの前提に合っているかは、check-tokens.mjs が確かめる。
+// - :root にライトの値、ダークの条件の下にダークの値を、トークン名そのままのCSS変数で置く
+// - @theme inline で --color-<トークン名> に結び付け、bg-card や text-danger-text などのクラスを生成させる
+
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const tokens = JSON.parse(readFileSync(join(root, "tokens/tokens.json"), "utf8"));
+const outPath = join(root, tokens.meta.output.css);
+const SECTIONS = ["neutral", "semantic", "external"];
+
+const entries = SECTIONS.flatMap(section =>
+  Object.entries(tokens[section] ?? {}).map(([name, t]) => ({ section, name, ...t })));
+
+const block = (indent, mode) => SECTIONS
+  .filter(section => entries.some(e => e.section === section))
+  .map(section => [
+    `${indent}/* ${section} */`,
+    ...entries.filter(e => e.section === section).map(e => `${indent}--${e.name}: ${e[mode]};`),
+  ].join("\n"))
+  .join("\n\n");
+
+const css = `/**
+ * このファイルは自動生成されたファイルです。手で編集しないこと。
+ * 値を変える際は、tokens.jsonを編集してからビルドし、checkを通すこと。
+ */
+
+:root {
+${block("  ", "light")}
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+${block("    ", "dark")}
+  }
+}
+
+:root[data-theme="dark"] {
+${block("  ", "dark")}
+}
+
+@theme inline {
+${entries.map(e => `  --color-${e.name}: var(--${e.name});`).join("\n")}
+}
+`;
+
+if (process.argv.includes("--check")) {
+  const current = existsSync(outPath) ? readFileSync(outPath, "utf8") : "";
+  if (current !== css) {
+    console.error(`${tokens.meta.output.css} が tokens.json と合っていない。pnpm build:tokens で生成し直す`);
+    process.exit(1);
+  }
+  console.log(`${tokens.meta.output.css} は最新（トークン${entries.length}個）`);
+} else {
+  writeFileSync(outPath, css);
+  console.log(`${tokens.meta.output.css} を生成した（トークン${entries.length}個）`);
+}

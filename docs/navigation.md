@@ -1,0 +1,270 @@
+# ナビゲーション
+
+このドキュメントでは、メニュー、パンくずリスト、ヘッダー、画面の移動を決める。
+
+メニューは、利用者が探す対象を軸に組む。「ドキュメント」「フォルダ」「ゴミ箱」のように、項目名は対象が分かる短い名詞句にする。
+
+## メニュー項目
+
+同じ対象への入口は、1つにまとめる。「新規作成」のような操作は、対象の画面にボタンとして置く。「一覧」「カレンダー」のような表示の形式は、画面の中で切り替える。
+
+メニューの定義は1か所に置いて共通にし、権限に応じて項目の表示を切り替える。権限のない項目は、表示しない。
+
+自分の作業と全体の管理で仕事が分かれる場合は、入口を分けてよい。「テンプレート」「テンプレートの管理」のように対象の名前をそろえ、近くに置く。
+
+## グループと並び順
+
+階層は、「グループ」と「項目」の2段までにする。さらに分けたい内容は、画面の中のタブやセクションにまとめる。
+
+子項目を持つグループは開閉だけに使い、画面へのリンクは子項目に置く。
+
+よく使う項目を上に置く。決まった作業の流れがある場合は、その順に並べる。「設定」は末尾にまとめ、その中を対象ごとに分ける。
+
+## 現在地と戻り先
+
+現在地は、ページ名とメニューの選択状態で示す。詳細の画面でも、所属するメニュー項目を選択状態にする。選択状態は、色に加えて、文字の太さかマーカーでも示す。
+
+パンくずリストは、ページの階層に沿って表示する。同じページは、どこから開いても同じ階層を示す。開閉だけに使うグループの名前は、パンくずリストに入れない。
+
+下層の画面に「戻る」を置く場合は、「ドキュメントの一覧に戻る」のように戻り先を書く。パンくずリストと同じ行き先を、本文で繰り返す必要はない。
+
+## ヘッダーと画面の移動
+
+ヘッダーには、現在地と、通知やユーザーメニューのような共通の機能を置く。新規作成や編集のような、その画面だけの操作は本文に置く。読み込み中も、ヘッダーの高さと、戻る操作の位置を変えない。
+
+共有したり、あとで開き直したりする詳細には、URLを持つページを使う。今の画面の一部を編集し、保存した後に同じ場所へ戻る操作には、ダイアログを使う。
+
+画面の幅が768px以上（`md`）では、メニューを常に表示する。768px未満では、メニューをボタンで開く形にしてよい。
+
+## 禁止事項
+
+### 同じ対象への入口を複数置かない
+
+同じ対象に、表示の形式や操作ごとのメニュー項目を作らない。入口を1つにまとめ、表示の形式は画面の中で切り替える。
+
+```tsx
+// NG
+<nav>
+  <a href="/documents">ドキュメント</a>
+  <a href="/documents/calendar">ドキュメントのカレンダー</a>
+  <a href="/documents/recent">最近のドキュメント</a>
+</nav>
+
+// OK
+<nav>
+  <a href="/documents">ドキュメント</a>
+</nav>
+```
+
+### 操作をメニュー項目にしない
+
+「新規作成」「アップロード」のような操作を、メニュー項目にしない。対象の画面に、ボタンとして置く。
+
+```tsx
+// NG
+<nav>
+  <a href="/documents">ドキュメント</a>
+  <a href="/documents/new">ドキュメントを作成</a>
+</nav>
+
+// OK：ドキュメントの画面に置く
+<button>ドキュメントを作成する</button>
+```
+
+### 項目名をあいまいな言葉にしない
+
+「ハブ」「インサイト」「スペース」のような、何があるか分からない言葉を項目名にしない。対象が分かる名詞句にする。
+
+```tsx
+// NG
+<a href="/hub">ハブ</a>
+<a href="/insights">インサイト</a>
+
+// OK
+<a href="/documents">ドキュメント</a>
+<a href="/trash">ゴミ箱</a>
+```
+
+### 項目に絵文字や色の違うアイコンを付けない
+
+メニュー項目ごとに、絵文字や色の違うアイコンを付けない。アイコンを付けるなら、すべての項目で同じ色にする。
+
+```tsx
+// NG
+<a href="/documents">📄 ドキュメント</a>
+<a href="/trash"><TrashIcon className="text-danger-icon" />ゴミ箱</a>
+
+// OK
+<a href="/documents"><FileIcon className="text-icon" />ドキュメント</a>
+<a href="/trash"><TrashIcon className="text-icon" />ゴミ箱</a>
+```
+
+### メニューを画面ごとに定義しない
+
+メニューの項目を、画面ごとに書かない。定義を1か所に置き、権限に応じて表示を切り替える。
+
+```tsx
+// NG：画面ごとに項目を並べる
+<nav>
+  <a href="/documents">ドキュメント</a>
+  <a href="/trash">ゴミ箱</a>
+</nav>
+
+// OK：constants/navigation.ts
+export const NAV_ITEMS = [
+  { href: "/documents", label: "ドキュメント" },
+  { href: "/templates", label: "テンプレート" },
+  { href: "/templates/manage", label: "テンプレートの管理", permission: "admin" },
+  { href: "/trash", label: "ゴミ箱" },
+] as const;
+
+// OK：権限のある項目だけを表示する
+NAV_ITEMS.filter(item => !item.permission || can(item.permission))
+```
+
+### 権限のない項目を表示しない
+
+権限のない項目を表示して、開いた後に「権限がありません」と伝えない。最初から表示しない。
+
+```tsx
+// NG
+<a href="/templates/manage">テンプレートの管理</a>
+// 開くと「権限がありません。」と表示される
+
+// OK
+{can("admin") && <a href="/templates/manage">テンプレートの管理</a>}
+```
+
+### 3段以上の階層にしない
+
+メニューを、グループ、項目、さらにその下の項目のように3段以上にしない。3段目にあたる内容は、画面の中のタブやセクションにする。
+
+```tsx
+// NG
+<NavGroup label="設定">
+  <NavGroup label="ワークスペース">
+    <a href="/settings/workspace/members">メンバー</a>
+  </NavGroup>
+</NavGroup>
+
+// OK：メンバーは、ワークスペースの設定の画面の中のタブにする
+<NavGroup label="設定">
+  <a href="/settings/workspace">ワークスペース</a>
+</NavGroup>
+```
+
+### グループの名前をリンクにしない
+
+子項目を持つグループの名前を、画面へのリンクにしない。グループは開閉だけに使う。
+
+```tsx
+// NG
+<NavGroup label="設定" href="/settings">…</NavGroup>
+
+// OK
+<NavGroup label="設定">
+  <a href="/settings/workspace">ワークスペース</a>
+  <a href="/settings/account">アカウント</a>
+</NavGroup>
+```
+
+### 「設定」を途中に置かない
+
+「設定」を、ほかの項目の間に置かない。末尾にまとめる。
+
+```tsx
+// NG
+<nav>
+  <a href="/documents">ドキュメント</a>
+  <NavGroup label="設定">…</NavGroup>
+  <a href="/trash">ゴミ箱</a>
+</nav>
+
+// OK
+<nav>
+  <a href="/documents">ドキュメント</a>
+  <a href="/trash">ゴミ箱</a>
+  <NavGroup label="設定">…</NavGroup>
+</nav>
+```
+
+### 選択状態を色だけで示さない
+
+メニューの選択状態を、色だけで示さない。文字の太さかマーカーも変え、`aria-current="page"` を付ける。
+
+```tsx
+// NG
+<a href="/documents" className="bg-accent">ドキュメント</a>
+
+// OK
+<a href="/documents" aria-current="page" className="bg-accent text-accent-foreground font-semibold">ドキュメント</a>
+```
+
+### パンくずリストに開閉だけのグループを入れない
+
+パンくずリストに、開閉だけに使うグループの名前を入れない。開いた先の画面のない項目は、たどれない。
+
+```tsx
+// NG
+<nav aria-label="パンくずリスト">設定 / ワークスペース / メンバーの招待</nav>
+
+// OK
+<nav aria-label="パンくずリスト">ワークスペース / メンバーの招待</nav>
+```
+
+### 行き先の分からない「戻る」を置かない
+
+「戻る」だけのボタンや、ブラウザの履歴に頼る戻る操作を置かない。戻り先を書いたリンクにする。
+
+```tsx
+// NG
+<button onClick={() => history.back()}>戻る</button>
+
+// OK
+<a href="/documents">ドキュメントの一覧に戻る</a>
+```
+
+### 画面だけの操作をヘッダーに置かない
+
+新規作成や編集のような、その画面だけの操作をヘッダーに置かない。本文に置く。
+
+```tsx
+// NG
+<header>
+  <span>ドキュメント</span>
+  <button>ドキュメントを作成する</button>
+</header>
+
+// OK
+<header>
+  <span>ドキュメント</span>
+</header>
+<main>
+  <button>ドキュメントを作成する</button>
+</main>
+```
+
+### 共有する詳細をダイアログにしない
+
+共有したり、あとで開き直したりする詳細を、URLのないダイアログで開かない。URLを持つページにする。
+
+```tsx
+// NG
+<button onClick={() => openDialog(<DocumentDetail id={id} />)}>週次の定例の議事録</button>
+
+// OK
+<a href={`/documents/${id}`}>週次の定例の議事録</a>
+```
+
+### 広い画面でメニューを隠さない
+
+画面の幅が768px以上（`md`）で、メニューをボタンの中に隠さない。常に表示する。
+
+```tsx
+// NG：どの幅でも、メニューをボタンで開く
+<button aria-label="メニューを開く"><MenuIcon /></button>
+
+// OK：768px以上では常に表示する
+<nav className="hidden md:block">…</nav>
+<button className="inline-flex size-10 items-center justify-center md:hidden" aria-label="メニューを開く"><MenuIcon className="size-4" /></button>
+```

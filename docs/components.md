@@ -44,7 +44,7 @@
 ```tsx
 <div role="status" className="fixed bottom-4 right-4 z-60 flex items-center gap-2 rounded-lg bg-popover p-4 text-popover-foreground shadow-md">
   <p>保存しました。</p>
-  <button aria-label="閉じる" className="inline-flex size-10 items-center justify-center rounded-md hover:bg-muted">
+  <button aria-label="閉じる" className="inline-flex size-11 items-center justify-center rounded-md hover:bg-muted">
     <XIcon className="size-4" />
   </button>
 </div>
@@ -349,4 +349,17 @@ const tab = searchParams.get("tab") ?? "comments";
 
 // OK
 <tr className="border-b">…</tr>
+```
+
+### 入力欄の種類を内容に合わせ忘れない
+
+メールアドレスや数値の入力欄を、`type="text"` のままにしない。スマートフォンで、入力に合ったキーボードが出ない。`type`、`inputMode`、`autoComplete` を内容に合わせる。
+
+```tsx
+// NG
+<input id="share-email" type="text" />
+
+// OK
+<input id="share-email" type="email" autoComplete="email" />
+<input id="page-count" type="text" inputMode="numeric" />
 ```

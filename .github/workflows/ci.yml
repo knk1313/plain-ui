@@ -19,9 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # pnpm の版は、package.json の packageManager に合わせる
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      # 依存パッケージがないので、インストールはしない
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       # tokens.json の検査と、tokens.css が最新かの確認
-      - run: npm run check:tokens
+      - run: pnpm check:tokens
+      # 使う側と同じ形で、アイコンと tokens.css を読み込めるかの確認
+      - run: pnpm check:package

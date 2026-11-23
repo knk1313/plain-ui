@@ -5,6 +5,7 @@
 // meta.modes と meta.defaultMode がこの前提に合っているかは、check-tokens.mjs が確かめる。
 // - :root にライトの値、ダークの条件の下にダークの値を、トークン名そのままのCSS変数で置く
 // - @theme inline で --color-<トークン名> に結び付け、bg-card や text-danger-text などのクラスを生成させる
+// - 書体のパッケージを読み込み、@theme の --font-sans に結び付ける
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -31,6 +32,8 @@ const css = `/**
  * 値を変える際は、tokens.jsonを編集してからビルドし、checkを通すこと。
  */
 
+@import "${tokens.font.import}";
+
 :root {
 ${block("  ", "light")}
 }
@@ -43,6 +46,10 @@ ${block("    ", "dark")}
 
 :root[data-theme="dark"] {
 ${block("  ", "dark")}
+}
+
+@theme {
+  --font-sans: ${tokens.font.sans};
 }
 
 @theme inline {

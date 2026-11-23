@@ -2,6 +2,7 @@
 // - 各トークンの形（kind、light、dark、on、usage）
 // - on に並べた面に対するコントラスト比（基準は meta.kinds）
 // - docs/color.md の表とのずれ（トークン名と用途）
+// - 書体（font）の形と、docs/typography.md、package.json とのずれ
 // 問題があれば一覧を出して終了コード1で終わる。
 
 import { readFileSync, existsSync } from "node:fs";
@@ -103,6 +104,28 @@ for (const section of SECTIONS) {
     if (measured && t.on === undefined) err(`${name}: kind が ${t.kind} なのに on がない`);
     else if (measured && !isNameList(t.on)) err(`${name}: on はトークン名の文字列を1つ以上並べた配列にする`);
     if (!measured && t.on !== undefined) err(`${name}: kind が ${t.kind} なので on は要らない`);
+  }
+}
+
+/* 1b. 書体 */
+const FONT_KEYS = new Set(["import", "sans"]);
+const font = tokens.font;
+if (!isObject(font)) err("font を、import と sans を持つオブジェクトにする");
+else {
+  for (const key of Object.keys(font)) if (!FONT_KEYS.has(key)) err(`font: 知らない項目 ${key}`);
+  if (!isText(font.import)) err("font.import に、読み込むフォントのnpmのパッケージ名を書く");
+  else {
+    let pkg = {};
+    try { pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")); } catch { err("package.json を読めない"); }
+    if (!pkg.dependencies?.[font.import]) err(`font.import の「${font.import}」が package.json の dependencies にない`);
+  }
+  if (!isText(font.sans)) err("font.sans に、font-sans のフォントスタックを書く");
+  const typoPath = isObject(meta.docs) ? meta.docs.typography : undefined;
+  if (!isText(typoPath) || !existsSync(join(root, typoPath))) err("meta.docs.typography に docs/typography.md の場所を書く");
+  else if (isText(font.sans)) {
+    const row = /^\| [^|]+ \| `font-sans` \| ([^|]+) \|$/m.exec(readFileSync(join(root, typoPath), "utf8"));
+    if (!row) err("typography.md の書体の表に font-sans の行がない");
+    else if (!font.sans.includes(row[1].trim())) err(`font.sans に、typography.md の書体「${row[1].trim()}」が入っていない`);
   }
 }
 

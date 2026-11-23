@@ -26,6 +26,8 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 
 押せない状態（`disabled`）は、`disabled:opacity-50 disabled:cursor-not-allowed` で示す。押せない状態にするときは、押せない理由を近くに書く。処理中は、ボタンの中の「保存中」のような文言が理由になる。理由を書けないなら、押せるままにして、押したときに足りないものを伝える。
 
+状態が変わっても、要素の幅と位置を変えない。文言が変わるボタンは、長いほうの文言の幅を保つ。横に並ぶタブのように、太さを変えると幅が変わる要素は、選択の状態を線と色で示し、文字の太さは変えない。
+
 ## 動き
 
 動きは、状態の変化を分かりやすくするときだけに使う。動きだけで状態を伝えず、文言か表示の変化でも分かるようにする。長さは150〜200ms（`duration-150`、`duration-200`）にし、動かすのは不透明度と位置（`transition-opacity`、`transition-transform`）だけにする。
@@ -199,4 +201,35 @@ OSで動きを減らす設定にしている利用者にも、同じ動きを見
 
 // OK
 <button className="outline-none focus-visible:ring-2 focus-visible:ring-ring">保存する</button>
+```
+
+### 状態で幅を変えない
+
+「保存する」から「保存中」のように文言が変わるときに、ボタンの幅を変えない。周りの要素がずれる。長いほうの文言を見えないまま重ねて、幅を保つ。
+
+```tsx
+// NG
+<Button>{saving ? "保存中" : "保存する"}</Button>
+
+// OK：長いほうの「保存する」で幅を保つ
+<Button>
+  <span className="grid">
+    <span className="invisible col-start-1 row-start-1" aria-hidden="true">保存する</span>
+    <span className="col-start-1 row-start-1">{saving ? "保存中" : "保存する"}</span>
+  </span>
+</Button>
+```
+
+### 横に並ぶ要素の太さを、選択で変えない
+
+横に並ぶタブなどで、選択した項目だけを `font-semibold` にしない。文字の幅が変わり、隣の項目がずれる。選択は線と色で示す。
+
+```tsx
+// NG
+<a role="tab" aria-selected="true" className="font-semibold">内容</a>
+<a role="tab" aria-selected="false" className="font-normal">履歴</a>
+
+// OK
+<a role="tab" aria-selected="true" className="border-b-2 border-foreground font-medium text-foreground">内容</a>
+<a role="tab" aria-selected="false" className="border-b-2 border-transparent font-medium text-muted-foreground">履歴</a>
 ```

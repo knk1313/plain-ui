@@ -5,10 +5,11 @@
 
 ## 色の組み方
 
-- 色は白黒とアクセント1色を基本とし、状態を示すときだけ状態の色を使う。
-- ライトモードとダークモードでは、同じトークン名を維持し、CSS変数の値だけを切り替える。
-- ダークモードは、OSの設定に従って切り替わる。ルート要素に `data-theme="light"` または `data-theme="dark"` を付けると、OSの設定より優先される。
-- 部品の実装では、下の表のTailwindクラスを使う。
+色は白黒とアクセント1色を基本とし、状態を示すときだけ状態の色を使う。
+
+ライトモードとダークモードでは、同じトークン名を維持し、CSS変数の値だけを切り替える。ダークモードは、OSの設定に従って切り替わる。ルート要素に `data-theme="light"` または `data-theme="dark"` を付けると、OSの設定より優先される。
+
+部品の実装では、下の表のTailwindクラスを使う。
 
 ## トークン
 
@@ -22,7 +23,7 @@
 | --- | --- | --- |
 | `background` | ページ全体の背景 | `bg-background` |
 | `card` | カード、パネルの面 | `bg-card` |
-| `popover` | ポップオーバー、ドロップダウンの面 | `bg-popover` |
+| `popover` | ポップオーバー、ドロップダウン、ダイアログの面 | `bg-popover` |
 | `muted` | 控えめな面 | `bg-muted` |
 | `primary` | 主要な操作 | `bg-primary` |
 | `secondary` | 副次的な操作、控えめな強調 | `bg-secondary` |
@@ -106,17 +107,23 @@
 | `primary-icon` と、`primary`、`*-solid` | 3:1以上 |
 | `icon`、`accent-icon`、`*-icon`、`input`、`ring` と、隣の面 | 3:1以上 |
 
-- 大きな文字（24px以上、または太字で18.67px以上）は、3:1以上でよい。
-- 無効（`disabled`）の部品、飾りだけの文字、ロゴは、比の対象から外す。
-- 文字の色を指定するときは、その文字が置かれる面の色も必ず指定する。ブラウザの既定の背景に頼らない。
-- 色だけで情報を区別しない。特に赤と緑は見分けにくい人が多いため、状態には記号や文言を添える。
+大きな文字（24px以上、または太字で18.67px以上）は、3:1以上でよい。
+
+無効（`disabled`）の部品、飾りだけの文字、ロゴは、比の対象から外す。
+
+文字の色を指定するときは、その文字が置かれる面の色も必ず指定する。ブラウザの既定の背景に頼らない。
+
+色だけで情報を区別しない。特に赤と緑は見分けにくい人が多いため、状態には記号や文言を添える。
 
 ### グラフ、チャート
 
-- 線、棒、面などのグラフの要素は、背景に対して3:1以上にする。隣り合う系列どうしは、色の差の代わりに隙間や境界の線で区切ってよい。
-- 目盛りの線が3:1に届かないときは、値を読み取れるように、4.5:1以上の文字のラベルを要素のすぐ近くに置く。
-- 系列を色だけで区別しない。直接のラベル、線の種類、マーカーの形のどれかを添える。
-- グラフが伝える要点を、短い説明の文でも示す。細かい値まで伝える必要があるときは、表を添える。
+線、棒、面などのグラフの要素は、背景に対して3:1以上にする。隣り合う系列どうしは、色の差の代わりに隙間や境界の線で区切ってよい。
+
+目盛りの線が3:1に届かないときは、値を読み取れるように、4.5:1以上の文字のラベルを要素のすぐ近くに置く。
+
+系列を色だけで区別しない。直接のラベル、線の種類、マーカーの形のどれかを添える。
+
+グラフが伝える要点を、1〜2文の説明でも示す。細かい値まで伝える必要があるときは、表を添える。
 
 ## 禁止事項
 
@@ -126,10 +133,10 @@
 
 ```tsx
 // NG
-<p className="text-gray-500">補足</p>
+<p className="text-gray-500">12件のファイル</p>
 
 // OK
-<p className="text-muted-foreground">補足</p>
+<p className="text-muted-foreground">12件のファイル</p>
 ```
 
 ### クラス名を組み立てない
@@ -151,10 +158,10 @@ const SOLID = { danger: "bg-danger-solid", success: "bg-success-solid" } as cons
 
 ```tsx
 // NG
-<a className="text-interactive-text">利用規約</a>
+<a className="text-interactive-text">共有の設定について</a>
 
 // OK：本文の中のリンクに下線を付ける
-<a className="text-interactive-text underline visited:text-interactive-visited">利用規約</a>
+<a className="text-interactive-text underline visited:text-interactive-visited">共有の設定について</a>
 
 // OK：ナビゲーションに下線、訪問済みの色を付けない
 <nav><a className="text-foreground">設定</a></nav>
@@ -166,12 +173,12 @@ const SOLID = { danger: "bg-danger-solid", success: "bg-success-solid" } as cons
 
 ```tsx
 // NG
-<Badge className={status === "error" ? "bg-danger-surface text-danger-surface-foreground" : "bg-success-surface text-success-surface-foreground"} />
+<Badge className={status === "failed" ? "bg-danger-surface text-danger-surface-foreground" : "bg-success-surface text-success-surface-foreground"} />
 
 // OK：constants/status.ts
 export const STATUS_COLOR = {
-  error: "bg-danger-surface text-danger-surface-foreground",
-  done: "bg-success-surface text-success-surface-foreground",
+  failed: "bg-danger-surface text-danger-surface-foreground",
+  uploaded: "bg-success-surface text-success-surface-foreground",
 } as const;
 
 // OK：コンポーネント
@@ -184,10 +191,10 @@ export const STATUS_COLOR = {
 
 ```tsx
 // NG
-<span className="bg-warning-surface text-primary-foreground">確認が必要</span>
+<span className="bg-warning-surface text-primary-foreground">容量が残りわずか</span>
 
 // OK
-<span className="bg-warning-surface text-warning-surface-foreground">確認が必要</span>
+<span className="bg-warning-surface text-warning-surface-foreground">容量が残りわずか</span>
 ```
 
 ### 同じ色を別の意味に流用しない
@@ -195,14 +202,14 @@ export const STATUS_COLOR = {
 リンクと情報のラベル、お気に入りとエラーのように、意味の違うものに同じくくりの色を使わない。意味に合うくくりがなければ、ニュートラルの色で描くか、くくりを足す。
 
 ```tsx
-// NG：情報のラベルにリンクの色を使う
-<span className="text-interactive-text">新着</span>
+// NG：ファイルの種類のラベルにリンクの色を使う
+<span className="text-interactive-text">PDF</span>
 // NG：お気に入りにエラーの色を使う
-<HeartIcon className="text-danger-icon" />
+<StarIcon className="text-danger-icon" />
 
 // OK
-<span className="text-info-text">新着</span>
-<HeartIcon className="text-icon" />
+<span className="text-info-text">PDF</span>
+<StarIcon className="text-icon" />
 ```
 
 ### `-solid` をボタンの背景に使わない
@@ -211,16 +218,78 @@ export const STATUS_COLOR = {
 
 ```tsx
 // NG
-<button className="bg-success-solid text-primary-foreground">保存</button>
-<button className="bg-danger-surface text-danger-surface-foreground">削除</button>
+<button className="bg-success-solid text-primary-foreground">保存する</button>
+<button className="bg-danger-surface text-danger-surface-foreground">削除する</button>
 
 // OK
-<button className="bg-primary text-primary-foreground">保存</button>
+<button className="bg-primary text-primary-foreground">保存する</button>
 <span className="size-2 rounded-full bg-success-solid" />
 
 // OK：画面に置いておく削除のボタン
-<button className="bg-secondary text-danger-text">削除</button>
+<button className="bg-secondary text-danger-text">削除する</button>
 
 // OK：確認ダイアログの中の削除のボタン
-<button className="bg-danger-solid text-primary-foreground">削除する</button>
+<button className="bg-danger-solid text-primary-foreground">完全に削除する</button>
+```
+
+### `dark:` のクラスを書かない
+
+部品に `dark:bg-gray-800` のような `dark:` のクラスを書かない。トークンは、モードに合わせて自動で切り替わる。部品にはトークンのクラスだけを書く。`dark:` を書くと、色を2か所で管理することになり、ずれる。
+
+```tsx
+// NG
+<div className="bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100">…</div>
+
+// OK
+<div className="bg-card text-card-foreground">…</div>
+```
+
+### グラデーションを使わない
+
+背景と文字のどちらにも、グラデーションを使わない。単色のトークンで塗る。
+
+```tsx
+// NG
+<section className="bg-gradient-to-r from-purple-500 to-blue-500">…</section>
+<h1 className="bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent">最近のドキュメント</h1>
+
+// OK
+<section className="bg-muted">…</section>
+<h1 className="text-foreground">最近のドキュメント</h1>
+```
+
+### 不透明度で文字を薄くしない
+
+`text-foreground/60` のように、不透明度で薄い文字を作らない。下の面によって比が変わり、コントラストを保証できない。補助的な文字には `text-muted-foreground` を使う。
+
+```tsx
+// NG
+<p className="text-foreground/60">最終更新：2026年11月24日</p>
+
+// OK
+<p className="text-muted-foreground">最終更新：2026年11月24日</p>
+```
+
+### すりガラス風の半透明の面を使わない
+
+`bg-white/10 backdrop-blur` のような、下が透けて見える面を使わない。下にあるものによって、上の文字の読みやすさが変わる。面には `bg-card` や `bg-popover` を使う。
+
+```tsx
+// NG
+<div className="bg-white/10 backdrop-blur-md">…</div>
+
+// OK
+<div className="bg-popover text-popover-foreground">…</div>
+```
+
+### カードの端に色の帯を付けない
+
+カードの左端に `border-l-4` などで色の帯を付けない。意味のない装飾になり、何の状態か分からない。状態を示すなら、`-surface` の面と、記号や文言で示す。
+
+```tsx
+// NG
+<div className="border-l-4 border-blue-500 bg-card">…</div>
+
+// OK：状態を示すとき
+<div className="bg-info-surface text-info-surface-foreground">…</div>
 ```

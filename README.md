@@ -31,11 +31,14 @@ import { FolderIcon } from "@knk1313/plain-ui/icons";
 | [docs/color.md](./docs/color.md) | カラートークン |
 | [tokens/](./tokens/) | デザイントークン |
 | [icons/](./icons/) | アイコンの読み込み口（Lucide） |
-| [scripts/](./scripts/) | トークンの検査と、`tokens.css` の生成のスクリプト |
+| [scripts/](./scripts/) | トークンとパッケージの検査、`tokens.css` の生成のスクリプト |
+| [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |
 
 ## コマンド
 
 | コマンド | 用途 |
 | --- | --- |
+| `pnpm install` | 依存パッケージを入れる |
 | `pnpm build:tokens` | `tokens/tokens.json` を検査してから、`tokens/tokens.css` を生成する |
 | `pnpm check:tokens` | `tokens/tokens.json` を検査し、`tokens/tokens.css` が最新かを確かめる |
+| `pnpm check:package` | 使う側と同じ形で、アイコンと `tokens.css` を読み込めるかを確かめる |

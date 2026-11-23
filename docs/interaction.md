@@ -1,0 +1,202 @@
+# インタラクション
+
+このドキュメントでは、操作の前、処理中、操作の後の振る舞いと、状態の見た目、動きを決める。
+
+操作の前に結果を予測でき、操作の後に何が起きたかが分かるようにする。失敗したときは、作業を続けられる手段を用意する。
+
+## 操作の前
+
+取り消せない操作は、実行する前に、対象と影響を伝える。あとから取り消せる軽い操作は、その場で実行し、必要なら「元に戻す」を用意する。
+
+## 処理中
+
+操作を受け付けたことを、押した場所の近くで示す。「保存中」のように進み具合を伝え、同じ操作をもう一度実行できないようにする。処理中も、入力した内容と、画面のスクロールの位置を保つ。
+
+## 結果と復帰
+
+結果は、操作した場所で分かるようにする。保存した後なら、編集の画面を閉じて、更新された内容を見せる。結果が画面から分かりにくい場合は、「保存しました。」のように短く補う。
+
+失敗したら、入力した内容を保ったまま、どこを直すか、もう一度試せるかを示す。
+
+## 状態の見た目
+
+フォーカスは、`focus-visible:ring-2 focus-visible:ring-ring` で示す。マウスで押したときには出さず、キーボードで移動したときに出す。
+
+hoverでは、面の色だけを変える。主要なボタンは `hover:bg-primary/90`、そのほかのボタンとメニューの項目は `hover:bg-muted` にする。hoverと押せない状態の不透明度は、状態を示すためのもので、文字を薄くしたり面を透かしたりする使い方には当たらない。hoverは押せることを補う表示なので、hoverでしか見えない情報や操作を作らない。タッチの画面にはhoverがない。
+
+押せない状態（`disabled`）は、`disabled:opacity-50 disabled:cursor-not-allowed` で示す。押せない状態にするときは、押せない理由を近くに書く。処理中は、ボタンの中の「保存中」のような文言が理由になる。理由を書けないなら、押せるままにして、押したときに足りないものを伝える。
+
+## 動き
+
+動きは、状態の変化を分かりやすくするときだけに使う。動きだけで状態を伝えず、文言か表示の変化でも分かるようにする。長さは150〜200ms（`duration-150`、`duration-200`）にし、動かすのは不透明度と位置（`transition-opacity`、`transition-transform`）だけにする。
+
+利用者がOSで動きを減らす設定にしている場合は、動きを止める（`motion-reduce:transition-none`）。
+
+## 禁止事項
+
+### 軽い操作に確認のダイアログを出さない
+
+あとから取り消せる軽い操作に、確認のダイアログを出さない。その場で実行し、「元に戻す」を用意する。
+
+```tsx
+// NG
+<Button onClick={() => confirm("ゴミ箱に移動しますか？") && moveToTrash(id)}>ゴミ箱に移動する</Button>
+
+// OK
+<Button onClick={() => { moveToTrash(id); toast("ゴミ箱に移動しました。", { action: { label: "元に戻す", onClick: () => restore(id) } }); }}>
+  ゴミ箱に移動する
+</Button>
+```
+
+### 取り消せない操作を確認なしで実行しない
+
+完全な削除のような取り消せない操作を、確認なしで実行しない。実行する前に、対象と影響を伝える。
+
+```tsx
+// NG
+<Button onClick={() => deletePermanently(id)}>完全に削除する</Button>
+
+// OK
+<Button onClick={() => setConfirmOpen(true)}>完全に削除する</Button>
+<ConfirmDialog
+  title="このドキュメントを完全に削除しますか？"
+  description="完全に削除すると元に戻せません。"
+  confirmLabel="完全に削除する"
+/>
+```
+
+### 受け付けたことを示さないままにしない
+
+押した後に、何も変わらないままにしない。押した場所の近くで、処理中であることを示す。
+
+```tsx
+// NG
+<Button onClick={save}>保存する</Button>
+
+// OK
+<Button onClick={save} disabled={saving} aria-busy={saving}>
+  {saving && <Spinner />}
+  {saving ? "保存中" : "保存する"}
+</Button>
+```
+
+### 処理中に入力内容や位置を失わない
+
+処理中や処理の後に、入力した内容を消したり、画面を先頭に戻したりしない。
+
+```tsx
+// NG：保存のたびにフォームを作り直し、先頭に戻す
+await save(values);
+form.reset();
+window.scrollTo(0, 0);
+
+// OK：入力した内容と位置を保つ
+await save(values);
+```
+
+### 結果を別の場所でだけ伝えない
+
+保存した後に、別の画面へ移って、トーストだけで結果を伝えない。操作した場所で、更新された内容を見せる。
+
+```tsx
+// NG
+await save(values);
+router.push("/documents");
+toast("保存しました。");
+
+// OK：編集を閉じて、その場で更新された内容を見せる
+await save(values);
+setEditing(false);
+```
+
+### 失敗したときに入力内容を消さない
+
+保存に失敗したときに、入力した内容を消さない。内容を保ったまま、直す場所と、もう一度試す手段を示す。
+
+```tsx
+// NG
+catch { form.reset(); toast("エラーが発生しました。"); }
+
+// OK
+catch { setError("保存できませんでした。時間をおいてもう一度保存してください。"); }
+```
+
+### hoverでしか見えない操作を作らない
+
+hoverしたときだけ現れるボタンを作らない。タッチの画面では押せず、キーボードでも見つけにくい。
+
+```tsx
+// NG
+<li className="group">
+  週次の定例の議事録
+  <button className="opacity-0 group-hover:opacity-100">削除する</button>
+</li>
+
+// OK
+<li>
+  週次の定例の議事録
+  <button aria-label="週次の定例の議事録の操作" className="inline-flex size-10 items-center justify-center"><EllipsisIcon className="size-4" /></button>
+</li>
+```
+
+### 理由を書かずに押せなくしない
+
+送信のボタンは、理由の説明なしで押せなくしない。押せるまま残し、押したら足りないものを伝える。
+
+```tsx
+// NG
+<Button disabled={!isValid}>ドキュメントを共有する</Button>
+
+// OK
+<Button onClick={submit}>ドキュメントを共有する</Button>
+// 押したときに「共有するメールアドレスを入力してください。」と入力欄の下に出す
+```
+
+### hoverで大きくしたり浮かせたりしない
+
+hoverしたときに、`hover:scale-105` や `hover:-translate-y-1` で要素を大きくしたり浮かせたりしない。周りの配置がずれて見え、押す位置も変わる。
+
+```tsx
+// NG
+<div className="rounded-lg border bg-card transition-all hover:-translate-y-1 hover:scale-105 hover:shadow-xl">…</div>
+
+// OK
+<div className="rounded-lg border bg-card">…</div>
+```
+
+### 長く派手な動きを付けない
+
+`transition-all duration-500` のような長い動きや、`animate-bounce` のような目を引く動き、ページを開いたときのフェードインを付けない。150〜200msで、不透明度か位置だけを動かす。
+
+```tsx
+// NG
+<section className="animate-in fade-in slide-in-from-bottom-8 duration-700">…</section>
+<button className="transition-all duration-500">保存する</button>
+
+// OK
+<div role="menu" className="transition-opacity duration-150 motion-reduce:transition-none">…</div>
+```
+
+### 動きを減らす設定を無視しない
+
+OSで動きを減らす設定にしている利用者にも、同じ動きを見せない。`motion-reduce:` で動きを止める。
+
+```tsx
+// NG
+<div className="transition-transform duration-200">…</div>
+
+// OK
+<div className="transition-transform duration-200 motion-reduce:transition-none">…</div>
+```
+
+### フォーカスの表示を消さない
+
+`outline-none` だけを書いて、フォーカスの表示を消さない。消すなら、`ring` で代わりの表示を付ける。
+
+```tsx
+// NG
+<button className="outline-none">保存する</button>
+
+// OK
+<button className="outline-none focus-visible:ring-2 focus-visible:ring-ring">保存する</button>
+```

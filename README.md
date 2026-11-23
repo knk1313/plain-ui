@@ -5,6 +5,23 @@
 
 Plain UIは、デザイン、デザイントークン、デザインルールと、それらを守れているかを検査するlintを配布するためのリポジトリである。
 
+## 導入
+
+```bash
+pnpm add @knk1313/plain-ui
+```
+
+```css
+@import "tailwindcss";
+@import "@knk1313/plain-ui/tokens.css";
+```
+
+```tsx
+import { FolderIcon } from "@knk1313/plain-ui/icons";
+```
+
+`tokens.css` で色と書体が、`icons` でアイコン（Lucide）が使えるようになる。アイコンにはReactが要る。詳しくは [docs/manual.md](./docs/manual.md) に書く。
+
 ## 中身
 
 | 場所 | 内容 |

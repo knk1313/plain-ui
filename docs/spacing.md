@@ -1,0 +1,279 @@
+# 余白
+
+このドキュメントでは、余白と間隔の段階と、その付け方、角の丸みを決める。
+
+## 段階
+
+余白と間隔は、次の5段階から選ぶ。
+
+| 段階 | Tailwindクラス | 値 |
+| --- | --- | --- |
+| XS | `gap-1`、`p-1`、`space-y-1` | 4px |
+| S | `gap-2`、`p-2`、`space-y-2` | 8px |
+| M | `gap-4`、`p-4`、`space-y-4` | 16px |
+| L | `gap-6`、`p-6`、`space-y-6` | 24px |
+| LL | `gap-8`、`py-8`、`space-y-8` | 32px |
+
+迷ったらMにする。本文の段落の間も、`text-base` の文字の大きさと同じMにする。
+
+`px-*`、`gap-x-*`、`space-x-*` などの向きのあるクラスも、同じ段階の数字（1、2、4、6、8）だけを使う。
+
+## 使う場所ごとの余白
+
+よく使う場所の余白は、次のように決める。ここにない場所は、近い場所の余白に合わせる。画面の幅で変えるときも、5段階の中で変える。
+
+### ページの外周
+
+ページの外周には、画面の幅が768px未満ではM（16px）、768px以上（`md`）ではL（24px）の余白を付ける。
+
+```tsx
+<main className="p-4 md:p-6">…</main>
+```
+
+### セクションどうしの間
+
+ページの中のセクションどうしは、親の `space-y-8` で離す。
+
+```tsx
+<main className="space-y-8">
+  <section>…</section>
+  <section>…</section>
+</main>
+```
+
+### カード、パネルの内側
+
+カードとパネルの内側には、Mの余白を付ける。
+
+```tsx
+<div className="rounded-lg border bg-card p-4">…</div>
+```
+
+### ダイアログの内側
+
+ダイアログは、カードより1段広いLの余白を付ける。
+
+```tsx
+<div role="dialog" className="rounded-lg bg-popover p-6">…</div>
+```
+
+### 見出しと、その下の本文の間
+
+見出しと、その見出しに続く本文は、Sで近づけて1つのまとまりに見せる。
+
+```tsx
+<section className="space-y-2">
+  <h2>ゴミ箱</h2>
+  <p>ゴミ箱のファイルは、移動してから30日後に完全に削除されます。</p>
+</section>
+```
+
+### フォームの項目、ラベルと入力欄
+
+ラベルと入力欄の間はS、フォームの項目どうしの間はMにする。ラベルと入力欄を、隣の項目より近づけることで、どのラベルがどの入力欄のものかが見て分かる。この2つを同じ値にしない。
+
+```tsx
+<form className="space-y-4">
+  <div className="space-y-2">
+    <label htmlFor="title">タイトル</label>
+    <input id="title" />
+  </div>
+  <div className="space-y-2">
+    <label htmlFor="folder">保存先のフォルダ</label>
+    <select id="folder" />
+  </div>
+</form>
+```
+
+### 並べたボタンの間
+
+並べたボタンの間は、親の `gap-2` で離す。
+
+```tsx
+<div className="flex gap-2">
+  <button>キャンセル</button>
+  <button>保存する</button>
+</div>
+```
+
+### アイコンと文字の間
+
+アイコンと文字は、親の `gap-2` で離す。
+
+```tsx
+<span className="inline-flex items-center gap-2">
+  <FolderIcon className="size-4" />
+  マイフォルダ
+</span>
+```
+
+### ボタンの内側
+
+ボタンの内側は、横にM、縦にSの余白を付ける。
+
+```tsx
+<button className="rounded-md px-4 py-2">保存する</button>
+```
+
+### 表のセルの内側
+
+表のセルの内側は、ボタンと同じく、横にM、縦にSの余白を付ける。
+
+```tsx
+<td className="px-4 py-2">2026年11月24日</td>
+```
+
+### バッジの内側
+
+バッジの内側は、横にS、縦にXSの余白を付ける。
+
+```tsx
+<span className="rounded-sm px-2 py-1">共有中</span>
+```
+
+## 角の丸み
+
+角の丸みは、基準の値 `--radius` から決めた3段階から選ぶ。`--radius` は8px（`0.5rem`）とする。
+
+| Tailwindクラス | 値 | `--radius` が8pxのとき |
+| --- | --- | --- |
+| `rounded-lg` | `var(--radius)` | 8px |
+| `rounded-md` | `calc(var(--radius) - 2px)` | 6px |
+| `rounded-sm` | `calc(var(--radius) - 4px)` | 4px |
+
+部品ごとに、使う角の丸みを次のように決める。
+
+| 部品 | Tailwindクラス |
+| --- | --- |
+| カード、パネル、ダイアログ、ポップオーバー、ドロップダウン | `rounded-lg` |
+| ボタン、入力欄、セレクト、メニューの項目、タブ | `rounded-md` |
+| バッジ、チェックボックス、ツールチップ、コード | `rounded-sm` |
+| アバター、ステータスドット、トグルのつまみ | `rounded-full` |
+
+内側に入れる部品は、外側の部品より小さい角の丸みにする。カード（`rounded-lg`）の中のボタンは `rounded-md` にする。
+
+## 禁止事項
+
+### 段階の外の値を使わない
+
+`p-[13px]`、`gap-[10px]`、`mt-[18px]` のような任意値や、`p-3`、`gap-5` のような5段階の間の値、`gap-12`、`py-16` のような32pxを超える余白を使わない。表の5段階から選ぶ。
+
+```tsx
+// NG：任意値
+<div className="p-[13px]">…</div>
+<div className="flex gap-[10px]">…</div>
+<p className="mt-[18px]">…</p>
+
+// NG：5段階の間の値
+<div className="p-3">…</div>
+<div className="flex gap-5">…</div>
+
+// NG：32pxを超える余白
+<div className="grid gap-12">…</div>
+<section className="py-16">…</section>
+
+// OK
+<div className="p-4">…</div>
+<div className="flex gap-2">…</div>
+<div className="grid gap-8">…</div>
+<section className="py-8">…</section>
+```
+
+### 子要素に余白を配って間隔を作らない
+
+子要素に `mt-*` や `mb-*` を付けて、間隔を作らない。間隔は、親要素の `space-y-*` か `gap-*` で作る。
+
+```tsx
+// NG
+<div>
+  <p className="mb-4">週次の定例の議事録</p>
+  <p className="mb-4">デザインの方針</p>
+</div>
+
+// OK
+<div className="space-y-4">
+  <p>週次の定例の議事録</p>
+  <p>デザインの方針</p>
+</div>
+```
+
+### 負の余白でずれを直さない
+
+`-mt-2` のような負の余白で、レイアウトのずれを補正しない。ずれの元になっている余白の付け方を直す。
+
+```tsx
+// NG
+<h2 className="-mt-2">最近のドキュメント</h2>
+
+// OK：ずれの元になっていた親の余白を直す
+<section className="space-y-4">
+  <h2>最近のドキュメント</h2>
+</section>
+```
+
+### 決まった段階の外の角の丸みを使わない
+
+`rounded-[10px]`、`rounded-[6px]` のような任意値や、`rounded-xl`、`rounded-2xl`、`rounded` のような3段階と `rounded-full` のほかの角の丸みを使わない。部品の表から選ぶ。
+
+```tsx
+// NG：任意値
+<div className="rounded-[10px] border bg-card">…</div>
+<button className="rounded-[6px]">保存する</button>
+
+// NG：決まった段階の外の値
+<div className="rounded-xl border bg-card">…</div>
+<span className="rounded">共有中</span>
+
+// OK
+<div className="rounded-lg border bg-card">…</div>
+<button className="rounded-md">保存する</button>
+<span className="rounded-sm">共有中</span>
+```
+
+### すべての塊をカードにしない
+
+まとまりごとに、枠、影、角の丸みを付けてカードにしない。すべてがカードだと、どれが大事か分からなくなる。区切りは余白で作り、カードは1つの対象をまとめて見せるときだけに使う。
+
+```tsx
+// NG
+<section className="space-y-4">
+  <div className="rounded-lg border bg-card p-4 shadow">最近のドキュメント</div>
+  <div className="rounded-lg border bg-card p-4 shadow">最後に開いた10件を表示します。</div>
+  <div className="rounded-lg border bg-card p-4 shadow">ドキュメントを作成する</div>
+</section>
+
+// OK
+<section className="space-y-4">
+  <h2>最近のドキュメント</h2>
+  <p>最後に開いた10件を表示します。</p>
+  <div className="flex gap-2">
+    <button>ドキュメントを作成する</button>
+  </div>
+</section>
+```
+
+### ラベルと入力欄の間を、項目どうしの間と同じにしない
+
+ラベルと入力欄の間と、フォームの項目どうしの間を、同じ値にしない。同じだと、ラベルが上の入力欄のものか、下の入力欄のものかが分からなくなる。
+
+```tsx
+// NG
+<form className="space-y-4">
+  <label htmlFor="title">タイトル</label>
+  <input id="title" />
+  <label htmlFor="folder">保存先のフォルダ</label>
+  <select id="folder" />
+</form>
+
+// OK
+<form className="space-y-4">
+  <div className="space-y-2">
+    <label htmlFor="title">タイトル</label>
+    <input id="title" />
+  </div>
+  <div className="space-y-2">
+    <label htmlFor="folder">保存先のフォルダ</label>
+    <select id="folder" />
+  </div>
+</form>
+```

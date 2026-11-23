@@ -23,8 +23,8 @@
 画面や区画に関わる注意、エラー、お知らせを、その文脈の中で伝える。画面の上部か、関係する区画の上に置き、状態の色の `-surface` で塗る。
 
 ```tsx
-<div role="status" className="flex gap-2 rounded-md bg-warning-surface p-4 text-warning-surface-foreground">
-  <TriangleAlertIcon className="size-4 text-warning-surface-icon" />
+<div role="status" className="flex items-start gap-2 rounded-md bg-warning-surface p-4 text-warning-surface-foreground">
+  <span className="flex h-5 items-center"><TriangleAlertIcon className="size-4 text-warning-surface-icon" /></span>
   <p>容量が残りわずかです。不要なファイルをゴミ箱に移動してください。</p>
 </div>
 ```
@@ -39,11 +39,14 @@
 
 ### トースト
 
-「保存しました。」のような、操作の完了を短く知らせる。画面の右下（768px未満では下の中央）に出し、5秒で消す。「元に戻す」のような操作を含むトーストは、10秒にする。トーストにマウスを乗せているときと、フォーカスがあるときは、消えるまでの時間を止める。
+「保存しました。」のような、操作の完了を短く知らせる。画面の右下（768px未満では下の中央）に出し、5秒で消す。「元に戻す」のような操作を含むトーストは、10秒にする。トーストにマウスを乗せているときと、フォーカスがあるときは、消えるまでの時間を止める。どのトーストにも、すぐに閉じられる「閉じる」ボタンを付ける。
 
 ```tsx
-<div role="status" className="fixed bottom-4 right-4 z-60 rounded-lg bg-popover p-4 text-popover-foreground shadow-md">
-  保存しました。
+<div role="status" className="fixed bottom-4 right-4 z-60 flex items-center gap-2 rounded-lg bg-popover p-4 text-popover-foreground shadow-md">
+  <p>保存しました。</p>
+  <button aria-label="閉じる" className="inline-flex size-10 items-center justify-center rounded-md hover:bg-muted">
+    <XIcon className="size-4" />
+  </button>
 </div>
 ```
 

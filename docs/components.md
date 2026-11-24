@@ -44,7 +44,7 @@
 ```tsx
 <div role="status" className="fixed bottom-4 right-4 z-60 flex items-center gap-2 rounded-lg bg-popover p-4 text-popover-foreground shadow-md">
   <p>保存しました。</p>
-  <button aria-label="閉じる" className="inline-flex size-11 items-center justify-center rounded-md hover:bg-muted">
+  <button aria-label="閉じる" className="inline-flex size-11 items-center justify-center rounded-md hover:bg-secondary">
     <XIcon className="size-4" />
   </button>
 </div>

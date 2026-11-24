@@ -15,7 +15,7 @@
   --muted: hsl(0 0% 90%);
   --primary: hsl(0 0% 10%);
   --secondary: hsl(0 0% 93%);
-  --accent: hsl(0 0% 82%);
+  --accent: hsl(0 0% 86%);
   --foreground: hsl(0 0% 10%);
   --card-foreground: hsl(0 0% 10%);
   --popover-foreground: hsl(0 0% 10%);
@@ -83,7 +83,7 @@
     --muted: hsl(0 0% 16%);
     --primary: hsl(0 0% 40%);
     --secondary: hsl(0 0% 13%);
-    --accent: hsl(0 0% 25%);
+    --accent: hsl(0 0% 20%);
     --foreground: hsl(0 0% 96%);
     --card-foreground: hsl(0 0% 96%);
     --popover-foreground: hsl(0 0% 96%);
@@ -151,7 +151,7 @@
   --muted: hsl(0 0% 16%);
   --primary: hsl(0 0% 40%);
   --secondary: hsl(0 0% 13%);
-  --accent: hsl(0 0% 25%);
+  --accent: hsl(0 0% 20%);
   --foreground: hsl(0 0% 96%);
   --card-foreground: hsl(0 0% 96%);
   --popover-foreground: hsl(0 0% 96%);

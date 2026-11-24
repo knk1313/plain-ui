@@ -12,7 +12,25 @@
 
 必須の項目は、ラベルの後ろに「必須」と書いて示す。`*` のような記号だけで示さない。すべての項目が必須のフォームでは、「すべての項目が必須です。」とフォームの先頭に書き、項目ごとには付けない。
 
-アイコンは、文字と組み合わせる。
+アイコンは、文字と組み合わせる。ただし、「閉じる」「メニューを開く」のような、アイコンだけで操作が伝わるボタンは、アイコンだけのボタン（`size="icon"`）にしてよい。アイコンだけのボタンには、`aria-label` で名前を付ける。
+
+### props
+
+見た目は、propsで選ぶ。propsは、どのコンポーネントでも同じ名前と値にし、増やしすぎない。`disabled`、`type`、`aria-*` のような標準の属性は、そのまま受け取る。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `variant`（ボタン） | `primary`、`secondary`、`ghost`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
+| `variant`（バナー、バッジ） | `interactive`、`danger`、`success`、`warning`、`info`、`inactive`、`neutral` | 状態の色のくくりに合わせる。`neutral` は状態を示さないときに使う |
+| `size`（ボタン） | `sm`、`md`、`lg`、`icon` | どの値でも、押せる範囲を44px以上にする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける |
+| `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない |
+
+```tsx
+<Button variant="primary">保存する</Button>
+<Button variant="danger">削除する</Button>
+<Button variant="ghost" size="icon" aria-label="閉じる"><XIcon className="size-4" /></Button>
+<Banner variant="warning">容量が残りわずかです。</Banner>
+```
 
 ## 通知と状態
 
@@ -44,9 +62,9 @@
 ```tsx
 <div role="status" className="fixed bottom-4 right-4 z-60 flex items-center gap-2 rounded-lg bg-popover p-4 text-popover-foreground shadow-md">
   <p>保存しました。</p>
-  <button aria-label="閉じる" className="inline-flex size-11 items-center justify-center rounded-md hover:bg-muted">
+  <Button variant="ghost" size="icon" aria-label="閉じる">
     <XIcon className="size-4" />
-  </button>
+  </Button>
 </div>
 ```
 
@@ -204,7 +222,7 @@
 <Toast>アップロードできませんでした。</Toast>
 
 // OK
-<Banner tone="danger">アップロードできませんでした。時間をおいてもう一度アップロードしてください。</Banner>
+<Banner variant="danger">アップロードできませんでした。時間をおいてもう一度アップロードしてください。</Banner>
 ```
 
 ### 何にでもトーストを出さない
@@ -320,11 +338,11 @@ const tab = searchParams.get("tab") ?? "comments";
 
 ```tsx
 // NG
-<Button autoFocus className="bg-danger-solid text-primary-foreground">完全に削除する</Button>
+<Button autoFocus variant="danger">完全に削除する</Button>
 
 // OK
 <Button autoFocus variant="secondary">キャンセル</Button>
-<Button className="bg-danger-solid text-primary-foreground">完全に削除する</Button>
+<Button variant="danger">完全に削除する</Button>
 ```
 
 ### 必須の項目を記号だけで示さない

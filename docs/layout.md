@@ -207,7 +207,7 @@
 
 ### アイコンだけのボタンを小さくしない
 
-アイコンだけのボタンの押せる範囲を、アイコンの大きさに合わせて小さくしない。押せる範囲を `size-11` にする。
+アイコンだけのボタンの押せる範囲を、アイコンの大きさに合わせて小さくしない。`size="icon"` のボタンを使い、押せる範囲を `size-11` にする。
 
 ```tsx
 // NG
@@ -216,9 +216,9 @@
 </button>
 
 // OK
-<button aria-label="ドキュメントを共有する" className="inline-flex size-11 items-center justify-center">
+<Button variant="ghost" size="icon" aria-label="ドキュメントを共有する">
   <ShareIcon className="size-4" />
-</button>
+</Button>
 ```
 
 ### 画面の高さいっぱいの見出しの領域を作らない

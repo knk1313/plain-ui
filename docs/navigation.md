@@ -231,15 +231,15 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 ```tsx
 // NG
 <header>
-  <button>ドキュメントを作成する</button>
+  <Button variant="primary">ドキュメントを作成する</Button>
 </header>
 
 // OK
 <header>
-  <button aria-label="通知"><BellIcon /></button>
+  <Button variant="ghost" size="icon" aria-label="通知"><BellIcon className="size-4" /></Button>
 </header>
 <main>
-  <button>ドキュメントを作成する</button>
+  <Button variant="primary">ドキュメントを作成する</Button>
 </main>
 ```
 
@@ -276,9 +276,11 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 
 ```tsx
 // NG：どの幅でも、メニューをボタンで開く
-<button aria-label="メニューを開く"><MenuIcon /></button>
+<Button variant="ghost" size="icon" aria-label="メニューを開く"><MenuIcon className="size-4" /></Button>
 
 // OK：768px以上では常に表示する
 <nav className="hidden md:block">…</nav>
-<button className="inline-flex size-11 items-center justify-center md:hidden" aria-label="メニューを開く"><MenuIcon className="size-4" /></button>
+<div className="md:hidden">
+  <Button variant="ghost" size="icon" aria-label="メニューを開く"><MenuIcon className="size-4" /></Button>
+</div>
 ```

@@ -36,7 +36,7 @@
 | `card-foreground` | `card` の上の文字 | `text-card-foreground` |
 | `popover-foreground` | `popover` の上の文字 | `text-popover-foreground` |
 | `muted-foreground` | `muted` の上の文字。補助的な文字、ラベル | `text-muted-foreground` |
-| `primary-foreground` | `primary` と `danger-solid` の上の文字 | `text-primary-foreground` |
+| `primary-foreground` | `primary` の上の文字 | `text-primary-foreground` |
 | `secondary-foreground` | `secondary` の上の文字 | `text-secondary-foreground` |
 | `accent-foreground` | `accent` の上の文字 | `text-accent-foreground` |
 | `icon` | `background`、`card`、`popover`、`muted` の上のアイコン | `text-icon` |
@@ -47,7 +47,7 @@
 `primary-foreground` と `primary-icon` は、ライトモードとダークモードの両方で白にする。`secondary-foreground` と `secondary-icon` は、ライトモードでは `primary` の面と同じ色、ダークモードでは `foreground` と同じ色にする。
 
 > [!IMPORTANT]
-> 背景と文字は組で使う。`bg-card` の上には `text-card-foreground`、`bg-danger-surface` の上には `text-danger-surface-foreground` のように、面と同じ名前の `-foreground` を選ぶ。`bg-*-solid` の上のアイコンには `text-primary-icon` を使う。`bg-*-solid` の上に文字を置くのは `bg-danger-solid` だけで、`text-primary-foreground` を使う。`text-white` などの生の色で済ませない。
+> 背景と文字は組で使う。`bg-card` の上には `text-card-foreground`、`bg-danger-surface` の上には `text-danger-surface-foreground` のように、面と同じ名前の `-foreground` を選ぶ。`bg-*-solid` の上のアイコンには `text-primary-icon` を使う。`bg-*-solid` の上には文字を置かない。`text-white` などの生の色で済ませない。
 
 #### 線
 
@@ -91,11 +91,10 @@
 | `-solid` | 濃く塗った面。アイコンの背景、ステータスドットに使う | `bg-danger-solid` |
 | `-icon` | `background`、`card`、`popover`、`muted`、`secondary` の上に置くアイコン | `text-danger-icon` |
 
-くくりによって用途が違うトークンと、1つのくくりだけが持つトークンは、次の表に個別に書く。この表にあるトークンは、上の表の用途の代わりに、この表の用途に従う。
+1つのくくりだけが持つトークンは、次の表に書く。
 
 | トークン | 用途 | Tailwindクラス |
 | --- | --- | --- |
-| `danger-solid` | 濃く塗った面。アイコンの背景、ステータスドット、確認ダイアログの破壊的な操作のボタンに使う | `bg-danger-solid` |
 | `interactive-visited` | 訪問済みのリンクの文字 | `visited:text-interactive-visited` |
 
 ## コントラスト
@@ -146,11 +145,11 @@
 
 ```tsx
 // NG
-<div className={`bg-${tone}-solid`} />
+<div className={`bg-${variant}-solid`} />
 
 // OK
 const SOLID = { danger: "bg-danger-solid", success: "bg-success-solid" } as const;
-<div className={SOLID[tone]} />
+<div className={SOLID[variant]} />
 ```
 
 ### 本文の中のリンクを色だけで区別しない
@@ -188,7 +187,7 @@ export const STATUS_COLOR = {
 
 ### 前景色を一律に白にしない
 
-色の付いた面の上の文字とアイコンを、まとめて白にしない。面ごとに組になる `-foreground` を選ぶ。白を使うのは、`primary` の上の文字とアイコン、`bg-*-solid` の上のアイコン、`bg-danger-solid` の上の文字だけにする。
+色の付いた面の上の文字とアイコンを、まとめて白にしない。面ごとに組になる `-foreground` を選ぶ。白を使うのは、`primary` の上の文字とアイコン、`bg-*-solid` の上のアイコンだけにする。
 
 ```tsx
 // NG
@@ -215,12 +214,13 @@ export const STATUS_COLOR = {
 
 ### `-solid` をボタンの背景に使わない
 
-`-solid` は、アイコンの背景やステータスドットに使う。主要なボタンには `primary` を使う。ボタンに `-solid` を使ってよいのは、確認ダイアログの中の、削除のような破壊的な操作のボタンだけにする。画面に置いておく削除のボタンは、`secondary` の面に `-text` の文字で描く。
+`-solid` は、アイコンの背景やステータスドットに使い、ボタンには使わない。主要なボタンには `primary` を使う。削除のような破壊的な操作のボタンは、画面に置くときも確認ダイアログの中でも、`secondary` の面に `-text` の文字で描く。
 
 ```tsx
 // NG
 <button className="bg-success-solid text-primary-foreground">保存する</button>
 <button className="bg-danger-surface text-danger-surface-foreground">削除する</button>
+<button className="bg-danger-solid text-primary-foreground">完全に削除する</button>
 
 // OK
 <button className="bg-primary text-primary-foreground">保存する</button>
@@ -229,11 +229,8 @@ export const STATUS_COLOR = {
   アップロード済み
 </span>
 
-// OK：画面に置いておく削除のボタン
+// OK：削除のボタン（画面に置くときも、確認ダイアログの中でも）
 <button className="bg-secondary text-danger-text">削除する</button>
-
-// OK：確認ダイアログの中の削除のボタン
-<button className="bg-danger-solid text-primary-foreground">完全に削除する</button>
 ```
 
 ### `dark:` のクラスを書かない

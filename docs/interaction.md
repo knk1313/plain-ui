@@ -133,13 +133,13 @@ hoverしたときだけ現れるボタンを作らない。タッチの画面で
 // NG
 <li className="group">
   週次の定例の議事録
-  <button className="opacity-0 group-hover:opacity-100">削除する</button>
+  <Button variant="danger" className="opacity-0 group-hover:opacity-100">削除する</Button>
 </li>
 
 // OK
 <li>
   週次の定例の議事録
-  <button aria-label="週次の定例の議事録の操作" className="inline-flex size-11 items-center justify-center"><EllipsisIcon className="size-4" /></button>
+  <Button variant="ghost" size="icon" aria-label="週次の定例の議事録の操作"><EllipsisIcon className="size-4" /></Button>
 </li>
 ```
 

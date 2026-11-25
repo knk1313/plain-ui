@@ -1,0 +1,45 @@
+name: トークンの検査
+
+# トークンと、トークンを照らし合わせるドキュメントが変わったときだけ動かす
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tokens/**"
+      - "scripts/check-tokens.mjs"
+      - "scripts/build-tokens.mjs"
+      - "docs/color.md"
+      - "docs/typography.md"
+      - "package.json"
+      - ".nvmrc"
+      - ".github/workflows/tokens.yml"
+  pull_request:
+    paths:
+      - "tokens/**"
+      - "scripts/check-tokens.mjs"
+      - "scripts/build-tokens.mjs"
+      - "docs/color.md"
+      - "docs/typography.md"
+      - "package.json"
+      - ".nvmrc"
+      - ".github/workflows/tokens.yml"
+
+# ワークフローの権限は、コードを読むことだけにする（リポジトリの既定が変わっても広がらないように）
+permissions:
+  contents: read
+
+# PR に続けて push したときは、前の実行を止める。main への push は止めずに最後まで確かめる
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # Node だけで動くので、依存パッケージは入れない
+      - run: node scripts/check-tokens.mjs && node scripts/build-tokens.mjs --check

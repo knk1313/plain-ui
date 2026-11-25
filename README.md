@@ -29,7 +29,7 @@ import { FolderIcon } from "@knk1313/plain-ui/icons";
 | [docs/design.md](./docs/design.md) | デザインの原則と、ドキュメントの一覧 |
 | [docs/manual.md](./docs/manual.md) | 導入と使用方法 |
 | [docs/color.md](./docs/color.md) | カラートークン |
-| [docs/log.md](./docs/log.md) | 作業の記録のしかた |
+| [docs/log.md](./docs/log.md) | Plain UIを変えたときの記録のしかた |
 | [tokens/](./tokens/) | デザイントークン |
 | [icons/](./icons/) | アイコンの読み込み口（Lucide） |
 | [scripts/](./scripts/) | トークンとパッケージの検査、`tokens.css` の生成のスクリプト |

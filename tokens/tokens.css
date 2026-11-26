@@ -218,6 +218,11 @@
   --font-sans: "Noto Sans JP Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* アイコンと並べる文字の箱を、字の高さに切り詰める。対応していないブラウザでは、何も変わらない */
+@utility text-trim {
+  text-box: trim-both cap alphabetic;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-card: var(--card);

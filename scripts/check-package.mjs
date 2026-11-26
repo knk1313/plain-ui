@@ -29,6 +29,7 @@ const expect = [
   ["--card:", "card のトークン"],
   ["Noto Sans JP Variable", "font-sans の書体"],
   ["border-color: var(--border)", "枠線の既定の色"],
+  ["text-box: trim-both cap alphabetic", "text-trim のクラス"],
 ];
 for (const [needle, label] of expect) if (!css.includes(needle)) errors.push(`生成した CSS に ${label}（${needle}）がない`);
 

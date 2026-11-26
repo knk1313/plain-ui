@@ -57,6 +57,8 @@
 
 押せる範囲が44pxの部品（チェックボックス、アイコンのボタン）を、複数行の文章の横に置くときは、文章の1行目を44pxの高さの行にし（`flex min-h-11 items-center`）、部品と1行目の中央を揃える。2行目からは、その下に続ける。
 
+アイコンと1行の文字を横に並べるときは、文字を `span` で包み、`text-trim` を付ける。Noto Sans JPは、文字の箱の中で字が上寄りに描かれるため、箱どうしを `items-center` で揃えても、アイコンが字より1px強下に見える。`text-trim` は文字の箱を字の高さに切り詰め、見た目の中央を揃える。対応していないブラウザでは、何も変わらない。
+
 揃える要素は、`flex` の子として直に置く。`span` のような要素で包まない。包んだ要素の中の `inline-flex` は、文字のベースラインに合わせて置かれ、ほかの要素の中央からずれる。
 
 ボタンの文言は折り返さない（`whitespace-nowrap`）。並べたボタンが1行に収まらないときは、ボタンごと次の行に送る（`flex-wrap`）。
@@ -89,6 +91,18 @@
     <p className="text-muted-foreground">マイフォルダ</p>
   </div>
 </li>
+```
+
+### アイコンと並べる文字の箱を、そのままにしない
+
+アイコンと1行の文字を `items-center` で並べるとき、文字の箱をそのままにしない。字が箱の中で上寄りのため、アイコンが下にずれて見える。文字を `span` で包み、`text-trim` を付ける。
+
+```tsx
+// NG
+<button className="inline-flex items-center gap-2"><PlusIcon className="size-4" />追加する</button>
+
+// OK
+<button className="inline-flex items-center gap-2"><PlusIcon className="size-4" /><span className="text-trim">追加する</span></button>
 ```
 
 ### 揃える要素を、余分な要素で包まない

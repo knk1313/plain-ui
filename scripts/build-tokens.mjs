@@ -8,6 +8,7 @@
 // - 入力欄やスクロールバーがモードに合うように、color-scheme も出力する
 // - 書体のパッケージを読み込み、@theme の --font-sans に結び付ける
 // - 枠線の既定の色を border のトークンにする（Tailwind v4 の既定は currentColor のため）
+// - アイコンと並べる文字の箱を字の高さに切り詰める text-trim のクラスを足す（Noto Sans JP は箱の中で字が上寄りのため）
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -64,6 +65,11 @@ ${block("  ", "dark")}
 
 @theme {
   --font-sans: ${tokens.font.sans};
+}
+
+/* アイコンと並べる文字の箱を、字の高さに切り詰める。対応していないブラウザでは、何も変わらない */
+@utility text-trim {
+  text-box: trim-both cap alphabetic;
 }
 
 @theme inline {

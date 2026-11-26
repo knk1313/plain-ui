@@ -55,6 +55,10 @@
 
 複数行になる文章の横に置くアイコンは、文章の1行目に揃える。並びを `items-start` にし、アイコンを1行の高さ（`text-sm` なら `h-5`）の枠に入れて、その中で中央に置く。
 
+押せる範囲が44pxの部品（チェックボックス、アイコンのボタン）を、複数行の文章の横に置くときは、文章の1行目を44pxの高さの行にし（`flex min-h-11 items-center`）、部品と1行目の中央を揃える。2行目からは、その下に続ける。
+
+揃える要素は、`flex` の子として直に置く。`span` のような要素で包まない。包んだ要素の中の `inline-flex` は、文字のベースラインに合わせて置かれ、ほかの要素の中央からずれる。
+
 ボタンの文言は折り返さない（`whitespace-nowrap`）。並べたボタンが1行に収まらないときは、ボタンごと次の行に送る（`flex-wrap`）。
 
 ## 押せる範囲
@@ -62,6 +66,48 @@
 ボタンとリンクは、見た目の大きさとは別に、押せる範囲を決める。ボタン、行の操作、アイコンだけのボタンのように単独で押す要素は、押せる範囲を44×44px（`size-11`）以上にする。アイコンの見た目は小さくても、周りの余白を含めて押せるようにする。WCAG 2.2 AAの24pxは、どうしても44pxを取れない場合の下限とする。
 
 ## 禁止事項
+
+### 押せる部品と、複数行の文章の1行目をずらさない
+
+44pxの押せる範囲を持つ部品を、複数行の文章の横に `items-start` で並べたまま、文章の1行目を部品より低い行にしない。部品の中央と1行目の中央がずれる。1行目を44pxの高さの行にする。
+
+```tsx
+// NG：チェックボックスの中央は上から22px、1行目の中央は上から18px
+<li className="flex items-start">
+  <Checkbox className="size-11" />
+  <div className="py-2">
+    <p>週次の定例の議事録</p>
+    <p className="text-muted-foreground">マイフォルダ</p>
+  </div>
+</li>
+
+// OK
+<li className="flex items-start">
+  <Checkbox className="size-11" />
+  <div className="pb-2">
+    <p className="flex min-h-11 items-center">週次の定例の議事録</p>
+    <p className="text-muted-foreground">マイフォルダ</p>
+  </div>
+</li>
+```
+
+### 揃える要素を、余分な要素で包まない
+
+`flex items-center` で並べる要素を、`span` のような要素で包まない。中の `inline-flex` が文字のベースラインに合わせて置かれ、その要素だけが上下にずれる。
+
+```tsx
+// NG
+<p className="flex items-center gap-2">
+  <Badge>未着手</Badge>
+  <span><span className="inline-flex items-center gap-1"><AlertCircleIcon className="size-4" />11月13日</span></span>
+</p>
+
+// OK
+<p className="flex items-center gap-2">
+  <Badge>未着手</Badge>
+  <span className="inline-flex items-center gap-1"><AlertCircleIcon className="size-4" />11月13日</span>
+</p>
+```
 
 ### ページごとに地色や外側の余白を指定しない
 

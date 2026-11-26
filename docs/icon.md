@@ -8,7 +8,7 @@
 
 ここに書く線と形の決まりは、Lucideの決まりと同じにしてある。描き足すアイコンも、この決まりで描く。
 
-基準は `viewBox="0 0 24 24"` にし、表示する大きさは16px、20px、24px（`size-4`、`size-5`、`size-6`）にする。`text-sm` の文字と並べるときは `size-4`、`text-base` の文字と並べるときは `size-5`、見出しのような大きな文字と並べるときは `size-6` を使う。
+基準は `viewBox="0 0 24 24"` にし、表示する大きさは16px、20px、24px（`size-4`、`size-5`、`size-6`）にする。`text-sm` の文字と並べるときは `size-4`、`text-base` の文字と並べるときは `size-5`、見出しのような大きな文字と並べるときは `size-6` を使う。`text-xs` の文字には、アイコンを並べない。アイコンが要る行は、`text-sm` にする。
 
 線画は、線の太さを2にし、線の端と角を丸くする（`strokeWidth={2}`、`strokeLinecap="round"`、`strokeLinejoin="round"`）。細部がつぶれる場合は、線の太さを変える前に、形を単純にする。
 
@@ -48,6 +48,18 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 ```
 
 ## 禁止事項
+
+### 小さな文字に、アイコンを並べない
+
+`text-xs`（12px）の文字の横に、アイコンを並べない。いちばん小さなアイコン（`size-4`、16px）でも文字の行より高くなり、並びがずれて見える。アイコンが要る行は、`text-sm` にする。
+
+```tsx
+// NG
+<p className="flex items-center gap-1 text-xs"><AlertCircleIcon className="size-4" />期限切れ</p>
+
+// OK
+<p className="flex items-center gap-1 text-sm"><AlertCircleIcon className="size-4" />期限切れ</p>
+```
 
 ### 線の太さをアイコンごとに変えない
 

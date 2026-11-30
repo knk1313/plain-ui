@@ -10,6 +10,7 @@ export * from "./skeleton/index.js";
 export * from "./label/index.js";
 export * from "./input/index.js";
 export * from "./textarea/index.js";
+export * from "./composer/index.js";
 export * from "./field-error/index.js";
 export * from "./table/index.js";
 export * from "./spinner/index.js";

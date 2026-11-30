@@ -3,7 +3,7 @@
 // - @knk1313/plain-ui/icons からアイコンを読み込める
 // - @knk1313/plain-ui/components からコンポーネントを読み込んで描ける
 // - @knk1313/plain-ui/tokens.css を Tailwind CSS v4 で読み込み、トークンのクラスと書体、コンポーネントのクラスが生成される
-// 依存パッケージを入れ、コンポーネントをビルドしてから（pnpm build:components）実行する。pnpm check:package は両方を行う。
+// 依存パッケージを入れてから実行する。コンポーネントのビルドは、pnpm pack の前に prepack が行う。
 
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from "node:fs";
@@ -44,7 +44,14 @@ if (components.Button) {
 
 /* 3. tokens.css を Tailwind CSS v4 で読み込む */
 const input = join(work, "input.css");
-writeFileSync(input, readFileSync(join(root, "test/fixture/input.css"), "utf8").replace('@source "./index.html";', '@source "../index.html";'));
+// .pack/ に置くので、見本の HTML への @source を1つ上に向け直す。向け直せなければ、原因を書いて止める
+const fixtureCss = readFileSync(join(root, "test/fixture/input.css"), "utf8");
+const sourceLine = '@source "./index.html";';
+if (!fixtureCss.includes(sourceLine)) {
+  console.error(`パッケージの検査：test/fixture/input.css に ${sourceLine} がない。検査を直すか、この行を戻す`);
+  process.exit(1);
+}
+writeFileSync(input, fixtureCss.replace(sourceLine, '@source "../index.html";'));
 const out = join(work, "out.css");
 execFileSync(join(root, "node_modules/.bin/tailwindcss"), ["-i", input, "-o", out], { cwd: work, stdio: "pipe" });
 const css = readFileSync(out, "utf8");

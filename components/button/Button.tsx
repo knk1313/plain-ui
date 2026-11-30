@@ -1,4 +1,4 @@
-import { Children, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Children, useEffect, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
@@ -37,9 +37,11 @@ function trimText(children: ReactNode): ReactNode {
 }
 
 export function Button({ variant = "secondary", size = "md", type = "button", className, children, ...props }: ButtonProps) {
-  if (size === "icon" && !props["aria-label"] && !props["aria-labelledby"]) {
-    console.warn("Button: size=\"icon\" のボタンには aria-label を付ける");
-  }
+  const unlabeledIcon = size === "icon" && !props["aria-label"] && !props["aria-labelledby"];
+  // 描くたびではなく、名前のないアイコンだけのボタンになったときに1回だけ知らせる
+  useEffect(() => {
+    if (unlabeledIcon) console.warn("Button: size=\"icon\" のボタンには aria-label を付ける");
+  }, [unlabeledIcon]);
   return (
     <button
       type={type}

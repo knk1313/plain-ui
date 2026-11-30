@@ -93,4 +93,37 @@ describe("Button", () => {
     render(<Button>保存する</Button>);
     expect(screen.getByRole("button").querySelector(".grid")).toBeNull();
   });
+
+  it("disabled は aria-disabled で描き、フォーカスは止まるが、押しても何もしない", () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        <Button disabled aria-describedby="share-help" onClick={onClick}>
+          共有する
+        </Button>
+        <p id="share-help">共有するには、編集の権限が必要です。</p>
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "共有する" });
+    expect(button.hasAttribute("disabled")).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.getAttribute("aria-describedby")).toBe("share-help");
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("disabled のときは、フォームを送信しない", () => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" disabled>
+          共有する
+        </Button>
+      </form>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "共有する" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
 });

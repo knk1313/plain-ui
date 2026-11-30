@@ -1,0 +1,100 @@
+import { useState } from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { Button } from "../button/Button.js";
+import { Drawer, type DrawerProps } from "./Drawer.js";
+import { installDialogPolyfill } from "../../test/dialog.js";
+
+beforeAll(installDialogPolyfill);
+
+function DrawerExample({ side }: { side?: DrawerProps["side"] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>メニューを開く</Button>
+      <Drawer open={open} onClose={() => setOpen(false)} title="メニュー" side={side}>
+        <a href="#documents">ドキュメント</a>
+      </Drawer>
+    </>
+  );
+}
+
+function open() {
+  const trigger = screen.getByRole("button", { name: "メニューを開く" });
+  trigger.focus();
+  fireEvent.click(trigger);
+  return trigger;
+}
+
+describe("Drawer", () => {
+  it("見出しの名前を持つ dialog の役割で開き、開いている間は後ろのスクロールを止める", () => {
+    render(<DrawerExample />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    open();
+    const dialog = screen.getByRole("dialog", { name: "メニュー" });
+    expect(dialog.tagName).toBe("DIALOG");
+    expect(screen.getByRole("heading", { level: 2, name: "メニュー" })).toBeTruthy();
+    expect(document.documentElement.style.overflow).toBe("hidden");
+  });
+
+  it("閉じるボタンで閉じ、開いた要素へフォーカスを戻し、スクロールを戻す", () => {
+    render(<DrawerExample />);
+    const trigger = open();
+    const close = screen.getByRole("button", { name: "閉じる" });
+    close.focus();
+    fireEvent.click(close);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("Escキーで閉じ、開いた要素へフォーカスを戻す", () => {
+    render(<DrawerExample />);
+    const trigger = open();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("暗幕を押すと閉じる", () => {
+    render(<DrawerExample />);
+    open();
+    const dialog = screen.getByRole("dialog");
+    fireEvent.pointerDown(dialog);
+    fireEvent.click(dialog);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("中で押し始めて暗幕の上で離しても閉じない", () => {
+    render(<DrawerExample />);
+    open();
+    const dialog = screen.getByRole("dialog");
+    fireEvent.pointerDown(screen.getByRole("link", { name: "ドキュメント" }));
+    fireEvent.click(dialog);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("省いたときは右の端に、left を渡すと左の端に寄せる。z-index は付けない", () => {
+    const { unmount } = render(<DrawerExample />);
+    open();
+    let classes = screen.getByRole("dialog").className.split(" ");
+    expect(classes).toContain("ml-auto");
+    expect(classes).toContain("starting:translate-x-full");
+    expect(classes.some(c => c.startsWith("z-"))).toBe(false);
+    unmount();
+
+    render(<DrawerExample side="left" />);
+    open();
+    classes = screen.getByRole("dialog").className.split(" ");
+    expect(classes).toContain("mr-auto");
+    expect(classes).toContain("starting:-translate-x-full");
+  });
+
+  it("動きは位置だけを動かし、動きを減らす設定では止める", () => {
+    render(<DrawerExample />);
+    open();
+    const classes = screen.getByRole("dialog").className.split(" ");
+    expect(classes).toContain("transition-transform");
+    expect(classes).toContain("duration-200");
+    expect(classes).toContain("motion-reduce:transition-none");
+  });
+});

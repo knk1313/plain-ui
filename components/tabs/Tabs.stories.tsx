@@ -36,3 +36,55 @@ export const Default: Story = {
     );
   },
 };
+
+const manyTabs = [
+  { value: "content", label: "内容" },
+  { value: "comments", label: "コメント" },
+  { value: "history", label: "履歴" },
+  { value: "members", label: "共有メンバー" },
+  { value: "links", label: "リンク" },
+  { value: "settings", label: "設定" },
+];
+
+// 置き場所が狭いとき（スマートフォンの幅やサイドバーの中）。入りきらないタブを、末尾の「その他」のメニューにまとめる
+function ManyTabs({ initial }: { initial: string }) {
+  const [tab, setTab] = useState(initial);
+  return (
+    <div className="max-w-80">
+      <Tabs value={tab} onChange={setTab}>
+        <TabList aria-label="ドキュメント">
+          {manyTabs.map(item => (
+            <Tab key={item.value} value={item.value}>
+              {item.label}
+            </Tab>
+          ))}
+        </TabList>
+        {manyTabs.map(item => (
+          <TabPanel key={item.value} value={item.value} className="mt-4">
+            <p className="text-sm">{item.label}の内容です。</p>
+          </TabPanel>
+        ))}
+      </Tabs>
+    </div>
+  );
+}
+
+export const Overflow: Story = {
+  name: "幅が狭いとき（その他にまとめる）",
+  render: () => <ManyTabs initial="content" />,
+};
+
+// 選択中のタブはメニューにまとめず、並びの末尾に出す
+export const OverflowSelected: Story = {
+  name: "幅が狭いとき（後ろのタブを選んでいる）",
+  render: () => <ManyTabs initial="settings" />,
+};
+
+// 開いた状態を見る（スクリーンショットにも使う）。「その他」のボタンを押して開く
+export const OverflowOpened: Story = {
+  name: "幅が狭いとき（その他を開いた状態）",
+  render: () => <ManyTabs initial="content" />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "その他" }));
+  },
+};

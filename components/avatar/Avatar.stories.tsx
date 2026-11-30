@@ -11,7 +11,7 @@ const photo =
 const sizes = ["sm", "md", "lg"] as const;
 
 const meta = {
-  title: "アバター/Avatar",
+  title: "表示/Avatar",
   component: Avatar,
   args: { name: "近藤 優太", size: "md" },
   argTypes: { size: { control: "select", options: sizes } },

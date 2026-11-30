@@ -74,7 +74,7 @@
 
 ラベルと入力欄の間はS、フォームの項目どうしの間はMにする。ラベルと入力欄を、隣の項目より近づけることで、どのラベルがどの入力欄のものかが見て分かる。この2つを同じ値にしない。
 
-`Field` は、ラベル、入力欄、エラーをこの形（`space-y-2`）で組む（[components.md](./components.md)）。
+`Field` は、ラベル、入力欄、エラーをこの形（`space-y-2`）で組む（[components/field.md](./components/field.md)）。
 
 ```tsx
 <form className="space-y-4">
@@ -185,7 +185,7 @@
 </div>
 ```
 
-ボタンをくっつけて並べるときは、この形を書き写さずに `ButtonGroup` を使う（[コンポーネント](./components.md)の「ボタングループ」）。
+ボタンをくっつけて並べるときは、この形を書き写さずに `ButtonGroup` を使う（[コンポーネント](./components/button-group.md)の「ボタングループ」）。
 
 ## 禁止事項
 

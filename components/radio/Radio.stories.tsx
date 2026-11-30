@@ -57,7 +57,7 @@ export const DisabledOption: Story = {
   ),
 };
 
-// 選択肢の文が折り返しても、丸は文の1行目に揃える（docs/layout.md の並びの揃え）
+// 選択肢の文が折り返しても、丸は文の1行目に揃える（docs/layout/alignment.md の並びの揃え）
 export const LongOption: Story = {
   name: "折り返す選択肢",
   render: args => (

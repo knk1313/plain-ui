@@ -64,7 +64,7 @@ export function Checkbox({ children, indeterminate = false, className, onChange,
   );
 
   if (children == null) return box;
-  // ラベルの文字は、44pxの行の中央に置く（docs/layout.md の並びの揃え）。文字を押しても切り替わり、行の高さの分だけ押せる。
+  // ラベルの文字は、44pxの行の中央に置く（docs/layout/alignment.md の並びの揃え）。文字を押しても切り替わり、行の高さの分だけ押せる。
   // 箱の左の押せる範囲は、見えない領域で label の外に12pxはみ出す
   return (
     <label className={cn("flex w-fit cursor-pointer items-start gap-2 has-disabled:cursor-not-allowed has-disabled:opacity-50", className)}>

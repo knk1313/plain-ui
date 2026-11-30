@@ -28,6 +28,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | 場所 | 内容 |
 | --- | --- |
 | [docs/design.md](./docs/design.md) | デザインの原則と、ドキュメントの一覧 |
+| [docs/components.md](./docs/components.md) | 部品の一覧（索引）。部品ごとの決まりは `docs/components/<部品>.md` に書く |
 | [docs/manual.md](./docs/manual.md) | 導入と使用方法 |
 | [docs/color.md](./docs/color.md) | カラートークン |
 | [docs/log.md](./docs/log.md) | 変更の記録のしかた |
@@ -36,9 +37,9 @@ import { Button } from "@knk1313/plain-ui/components";
 | [icons/](./icons/) | アイコンの読み込み口（Lucide） |
 | [components/](./components/) | コンポーネントの本体（1部品1ディレクトリ） |
 | [lib/](./lib/) | 部品で共通に使う小さな関数と型 |
-| [.storybook/](./.storybook/) | 部品を1つずつ確かめるStorybookの設定。ストーリーは各部品のディレクトリに置く。ストーリーの `title` の分類は、その部品の決まりを書いたドキュメントの見出しにそろえる（例：`操作と入力/Button`、`ナビゲーション/Header`） |
+| [.storybook/](./.storybook/) | 部品を1つずつ確かめるStorybookの設定。ストーリーは各部品のディレクトリに置く。ストーリーの `title` の分類は、その部品の決まりを書いたドキュメントの見出しにそろえる。`docs/components/` の部品は、索引の `docs/components.md` の分類の見出しにそろえる（例：`操作と入力/Button`、`ナビゲーション/Header`） |
 | [playground/](./playground/) | 見た目を確かめる見本のページ。見本ごとに1ディレクトリで、今は `document-manager/`（ドキュメントを管理するアプリ）がある |
-| [scripts/](./scripts/) | トークンとパッケージの検査、`tokens.css` の生成のスクリプト |
+| [scripts/](./scripts/) | トークン、ドキュメント、パッケージの検査と、`tokens.css` の生成のスクリプト |
 | [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |
 | [test/popover.ts](./test/popover.ts) | 振る舞いのテストで使う、Popover APIの最小の代わり（jsdomはPopover APIを持たないため） |
 | [test/chart.ts](./test/chart.ts) | グラフのストーリーで使う、項目の上にマウスを乗せる操作 |
@@ -59,4 +60,5 @@ import { Button } from "@knk1313/plain-ui/components";
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） |
 | `pnpm check:alignment` | Storybookをビルドし、横に並べたアイコンと文字が縦にずれていないかを測る。ポートとブラウザは `pnpm screenshot:components` と同じ環境変数で変えられる（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
 | `pnpm test` | コンポーネントの振る舞いのテストを実行する |
+| `pnpm check:docs` | `docs/` の禁止事項の名前の行、名前の重複、`docs/` のサブフォルダを含むリンク切れを調べる |
 | `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかを確かめる |

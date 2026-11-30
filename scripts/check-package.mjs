@@ -3,7 +3,7 @@
 // - @knk1313/plain-ui/icons からアイコンを読み込める
 // - @knk1313/plain-ui/components からコンポーネントを読み込んで描ける。状態を持つ部品に "use client" が付いている
 // - @knk1313/plain-ui/tokens.css を Tailwind CSS v4 で読み込み、トークンのクラスと書体、コンポーネントのクラスが生成される
-// - docs/ のドキュメントがすべて入っていて、相対リンクの先がパッケージの中にある
+// - docs/ のドキュメントが、サブフォルダの中まですべて入っていて、相対リンクの先がパッケージの中にある
 // - package.json の sideEffects が ["*.css"] である（CSS だけを副作用ありとし、使わない部品を使う側のバンドラーが取り除けるようにする）
 // 依存パッケージを入れてから実行する。コンポーネントのビルドは、pnpm pack の前に prepack が行う。
 
@@ -75,18 +75,28 @@ const expect = [
 ];
 for (const [needle, label] of expect) if (!css.includes(needle)) errors.push(`生成した CSS に ${label}（${needle}）がない`);
 
-/* 4. ドキュメント。使う側のAIのエージェントが node_modules の中から読む */
-const docs = readdirSync(join(root, "docs")).filter(f => f.endsWith(".md"));
-const packedDocs = new Set(existsSync(join(pkgDir, "docs")) ? readdirSync(join(pkgDir, "docs")) : []);
+/* 4. ドキュメント。使う側のAIのエージェントが node_modules の中から読む。サブフォルダ（docs/components/ など）の中も見る */
+const listDocs = (dir, prefix = "") =>
+  existsSync(dir)
+    ? readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+        entry.isDirectory()
+          ? listDocs(join(dir, entry.name), `${prefix}${entry.name}/`)
+          : entry.name.endsWith(".md")
+            ? [`${prefix}${entry.name}`]
+            : [],
+      )
+    : [];
+const docs = listDocs(join(root, "docs"));
+const packedDocs = new Set(listDocs(join(pkgDir, "docs")));
 for (const file of docs) {
   if (!packedDocs.has(file)) {
     errors.push(`パッケージに docs/${file} がない`);
     continue;
   }
-  // 相対リンクの先が、パッケージの中にあるか（README.md のような、files に含まれないものを指していないか）
+  // 相対リンクの先が、パッケージの中にあるか（README.md のような、files に含まれないものを指していないか）。リンクは、そのファイルのある場所から辿る
   const text = readFileSync(join(pkgDir, "docs", file), "utf8");
   for (const [, href] of text.matchAll(/\]\((?!https?:|#)([^)#\s]+)/g)) {
-    if (!existsSync(join(pkgDir, "docs", href))) errors.push(`docs/${file} のリンク ${href} の先が、パッケージの中にない`);
+    if (!existsSync(join(pkgDir, "docs", dirname(file), href))) errors.push(`docs/${file} のリンク ${href} の先が、パッケージの中にない`);
   }
 }
 

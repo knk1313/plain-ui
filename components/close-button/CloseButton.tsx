@@ -17,7 +17,7 @@ export interface CloseButtonProps extends Omit<ButtonProps, "variant" | "size" |
 
 // ダイアログ、バナー、トーストに置く「閉じる」のアイコンだけのボタン。
 // Button の ghost・icon（押せる範囲44px）に XIcon を入れ、名前を既定で「閉じる」にする
-// （docs/components.md の「閉じるボタン」）。onClick などの button の標準の属性は、そのまま Button に渡す
+// （docs/components/close-button.md の「閉じるボタン」）。onClick などの button の標準の属性は、そのまま Button に渡す
 export function CloseButton({ "aria-label": label = "閉じる", size = "md", ...props }: CloseButtonProps) {
   return (
     <Button variant="ghost" size={size === "sm" ? "icon-sm" : "icon"} aria-label={label} {...props}>

@@ -13,7 +13,7 @@ export interface UseModalDialogOptions {
 
 type DialogHandlers = Pick<DialogHTMLAttributes<HTMLDialogElement>, "onCancel" | "onClose" | "onPointerDown" | "onClick">;
 
-// ネイティブの <dialog> を showModal() で開く（docs/components.md の「ダイアログの作り方」）。
+// ネイティブの <dialog> を showModal() で開く（docs/components/dialog.md の「ダイアログの作り方」）。
 // 手前の層、暗幕、外の操作の無効化、Escキーで閉じることはブラウザに任せ、
 // open との同期、暗幕を押したときの閉じ方、後ろのスクロールの停止、閉じた後のフォーカスの戻しだけを持つ。
 // 返す ref と handlers を、<dialog> にそのまま渡す

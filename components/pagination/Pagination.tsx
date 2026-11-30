@@ -43,7 +43,7 @@ function pageItems(page: number, pageCount: number): PageItem[] {
 
 const defaultLink = (props: PaginationLinkProps) => <a {...props} />;
 
-// 押せる範囲を44×44px以上にする（docs/layout.md の押せる範囲）
+// 押せる範囲を44×44px以上にする（docs/layout/hit-area.md の押せる範囲）
 const base = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const linkClass = cn(base, "text-foreground hover:bg-secondary");
 // 今のページは、色に加えて文字の太さと aria-current="page" で示す
@@ -53,7 +53,7 @@ const disabledClass = cn(base, "text-foreground opacity-50");
 
 // 件数が多い一覧のページ送り（docs/list.md）。ページの移動はURLを変えるため、すべてリンクで描く。
 // 置き場所の幅が768px未満では、ページの番号を隠し、「前へ」「5 / 20」「次へ」だけにする。
-// 画面の幅ではなく、外側の @container（本文の領域）の幅で切り替える（docs/layout.md の「幅とレスポンシブ」）
+// 画面の幅ではなく、外側の @container（本文の領域）の幅で切り替える（docs/layout/responsive.md の「幅とレスポンシブ」）
 export function Pagination({ page, pageCount, href, renderLink = defaultLink, className }: PaginationProps) {
   if (pageCount <= 1) return null;
   const current = Math.min(Math.max(1, page), pageCount);
@@ -83,7 +83,7 @@ export function Pagination({ page, pageCount, href, renderLink = defaultLink, cl
 
   return (
     <nav aria-label="ページ送り" className={className}>
-      {/* 揃える要素は flex の子として置く。li を block のままにすると、中の inline-flex のリンクが文字のベースラインに乗り、中央からずれる（docs/layout.md の並びの揃え） */}
+      {/* 揃える要素は flex の子として置く。li を block のままにすると、中の inline-flex のリンクが文字のベースラインに乗り、中央からずれる（docs/layout/alignment.md の並びの揃え） */}
       <ul className="flex items-center justify-between gap-1 @3xl:justify-start">
         <li className="flex">{step(current - 1, "前へ", "前のページ", <ChevronLeftIcon aria-hidden="true" className="size-4 text-icon" />, true)}</li>
         {pageItems(current, pageCount).map((item, i) =>

@@ -63,7 +63,7 @@ export interface SegmentProps
   icon?: ReactNode;
 }
 
-// 選択は、面（primary）と文字の色で示す。文字の太さと余白は変えず、選んでも幅を変えない（docs/interaction.md の INTERACTION-014、INTERACTION-015）
+// 選択は、面（primary）と文字の色で示す。文字の太さと余白は変えず、選んでも幅を変えない（docs/interaction/states.md の INTERACTION-014、INTERACTION-015）
 export function Segment({ value, children, icon, disabled, ...props }: SegmentProps) {
   const group = useContext(SegmentedControlContext);
   if (!group) throw new Error("Segment: SegmentedControl の中に置く");
@@ -83,7 +83,7 @@ export function Segment({ value, children, icon, disabled, ...props }: SegmentPr
         selected ? "bg-primary text-primary-foreground" : "text-secondary-foreground has-enabled:hover:bg-muted",
       )}
     >
-      {/* 押せる範囲：透明な input を、見た目の高さ（36px）から上下に4pxずつ広げ、44pxにする（docs/layout.md の押せる範囲） */}
+      {/* 押せる範囲：透明な input を、見た目の高さ（36px）から上下に4pxずつ広げ、44pxにする（docs/layout/hit-area.md の押せる範囲） */}
       <input
         type="radio"
         name={group.name}

@@ -30,7 +30,7 @@ export interface MenuProps {
 // 項目。押せない項目（aria-disabled）にも、矢印キーで止まる。何があり、なぜ押せないかを読めるようにする（WAI-ARIA APG のメニュー）
 const ITEM_SELECTOR = '[role="menuitem"]';
 
-// Popover API（popovertarget）で開閉し、キーボードの操作とフォーカスの戻しを自作する（docs/components.md の「メニューの作り方」）
+// Popover API（popovertarget）で開閉し、キーボードの操作とフォーカスの戻しを自作する（docs/components/menu.md の「メニューの作り方」）
 export function Menu({ label, icon, children, className }: MenuProps) {
   const [open, setOpen] = useState(false);
   const buttonId = useId();
@@ -154,7 +154,7 @@ export interface MenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Extract<ButtonVariant, "ghost" | "danger">;
   /**
    * 押せなくする。矢印キーでは止まり、押しても何もしない（disabled の属性ではなく aria-disabled にする）。
-   * 権限がなくて押せないときは、description に押せない理由と権限の得方を書く（docs/interaction.md の権限）
+   * 権限がなくて押せないときは、description に押せない理由と権限の得方を書く（docs/interaction/permissions.md の権限）
    */
   disabled?: boolean;
   /** 項目の下に出す補足。押せない理由と権限の得方など。項目に aria-describedby で結ぶ */

@@ -97,7 +97,7 @@ Plain UIの決まりのドキュメントは、パッケージに入っている
 ### 画面を作る前に読む
 
 - `design.md`：原則と、ドキュメントの一覧
-- `components.md`：部品の使い方とprops
+- `components.md`：部品の一覧と使い分け、共通のprops。使う部品の決まりは `components/<部品>.md` にある
 - 作る画面に関わるドキュメント（色は `color.md`、余白は `spacing.md`、画面の骨格は `layout.md`、画面に出す日本語は `writing.md`）
 
 ### 守ること

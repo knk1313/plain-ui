@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 // 横に並べたアイコンと文字が、縦にずれていないかを、ストーリーを実際に描いて測る。pnpm check:alignment で実行する
-// アイコンの中央と、隣の文字の1行目の中央を比べる（docs/layout.md の並びの揃え）。
+// アイコンの中央と、隣の文字の1行目の中央を比べる（docs/layout/alignment.md の並びの揃え）。
 // items-center で1行の文字と揃えるときも、items-start で複数行の文字の1行目に揃えるときも、同じ比べ方で見られる
 // 書体が字を上寄りに描くずれ（text-trim で直すもの）は、要素の位置では測れないので見ない
 

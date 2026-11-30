@@ -2,7 +2,7 @@ import type { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from "react";
 import { cn } from "../../lib/cn.js";
 import { headerAlign } from "./align.js";
 
-// 表。行と行の間は border-b の線で区切り、縞模様は付けない（docs/components.md の表）
+// 表。行と行の間は border-b の線で区切り、縞模様は付けない（docs/components/table.md の表）
 
 export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
   return <table className={cn("w-full border-collapse text-sm", className)} {...props} />;

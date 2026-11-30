@@ -55,7 +55,7 @@ export const Opened: Story = {
   },
 };
 
-// 権限を得られる見込みのある項目は、隠さずに押せなくし、押せない理由と権限の得方を項目の下に書く（docs/interaction.md の権限）
+// 権限を得られる見込みのある項目は、隠さずに押せなくし、押せない理由と権限の得方を項目の下に書く（docs/interaction/permissions.md の権限）
 export const DisabledWithReason: Story = {
   name: "押せない項目と理由（開いた状態）",
   render: args => (

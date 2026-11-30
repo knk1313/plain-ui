@@ -18,7 +18,7 @@ export interface PopoverProps {
 const INPUT_SELECTOR = 'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)';
 const FOCUSABLE_SELECTOR = 'button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
 
-// Popover API（popovertarget）で開閉し、フォーカスの移し方と戻し方を自作する（docs/components.md の「ポップオーバーの作り方」）。
+// Popover API（popovertarget）で開閉し、フォーカスの移し方と戻し方を自作する（docs/components/popover.md の「ポップオーバーの作り方」）。
 // 外を押したときと Esc キーで閉じる。Tab キーで外へ出ても閉じない（入力の途中で内容を失わないため）
 export function Popover({ label, children, className }: PopoverProps) {
   const [open, setOpen] = useState(false);

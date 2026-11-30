@@ -17,7 +17,7 @@ export const Default: Story = { name: "ラベルの文字と組み合わせる" 
 export const Checked: Story = { name: "選んだ状態", args: { defaultChecked: true } };
 export const Indeterminate: Story = { name: "一部だけ選んだ状態", args: { children: "すべて選ぶ", indeterminate: true } };
 
-// エラーは、チェックボックスのすぐ下に出し、aria-describedby で結び付ける（docs/form.md）
+// エラーは、チェックボックスのすぐ下に出し、aria-describedby で結び付ける（docs/form/error-announcement.md）
 export const Invalid: Story = {
   name: "エラー",
   render: args => (
@@ -28,7 +28,7 @@ export const Invalid: Story = {
   ),
 };
 
-// 押せない理由は近くに書く（docs/interaction.md）
+// 押せない理由は近くに書く（docs/interaction/states.md）
 export const Disabled: Story = {
   name: "押せない",
   render: () => (
@@ -86,7 +86,7 @@ export const InTable: Story = {
   },
 };
 
-// 複数行の文章の横に置くときは、アイコンと同じく、1行目の高さの枠（h-lh）に入れて1行目に揃える（docs/layout.md の並びの揃え）。
+// 複数行の文章の横に置くときは、アイコンと同じく、1行目の高さの枠（h-lh）に入れて1行目に揃える（docs/layout/alignment.md の並びの揃え）。
 // 押せる範囲は見えない領域で44pxに広がるので、項目の上下に余白（py-4）を取り、隣の項目に重ねない
 export const WithMultilineText: Story = {
   name: "複数行の文章の横に置く",

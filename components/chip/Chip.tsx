@@ -22,7 +22,7 @@ export type ChipProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
 
 // 使う人が選んだ条件や、付けたタグを示す（状態を示すだけで押せないものは Badge）。
 // 高さは32px（Button の sm と同じ）、角は rounded-md。外すボタンは見た目を24px（rounded-sm）にし、
-// 押せる範囲は、見えない ::after を周りに10pxずつ広げて44×44pxにする（docs/layout.md の押せる範囲）。
+// 押せる範囲は、見えない ::after を周りに10pxずつ広げて44×44pxにする（docs/layout/hit-area.md の押せる範囲）。
 // CloseButton（44px）を入れると、チップの高さが44pxになり、並べたときに一覧の上を広く取るため、使わない
 export function Chip({ children, onRemove, removeLabel, className, ...props }: ChipProps) {
   return (

@@ -50,7 +50,7 @@ const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1}-${d
 // disabled にすると、続けて押していたボタンからフォーカスが外れ、画面の先頭に飛ぶ（Button の pending と同じ考え方）
 const stepClass = cn(buttonClassName("ghost", "icon"), "aria-disabled:cursor-not-allowed aria-disabled:opacity-50");
 
-// 日のボタン。押せる範囲を44×44pxにする（docs/layout.md の押せる範囲）
+// 日のボタン。押せる範囲を44×44pxにする（docs/layout/hit-area.md の押せる範囲）
 const dayBase =
   "inline-flex size-11 items-center justify-center rounded-md border text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 // 選択中は primary の面で示し、aria-selected でも伝える
@@ -62,7 +62,7 @@ const dayToday = "border-foreground";
 const dayNotToday = "border-transparent";
 
 // 日付カレンダー。月の日付を表（role="grid"）で並べ、矢印キーで日を移る。
-// キーボードの操作は、WAI-ARIA APG の Date Picker Dialog の中の grid に合わせる（docs/components.md の「日付カレンダーの作り方」）。
+// キーボードの操作は、WAI-ARIA APG の Date Picker Dialog の中の grid に合わせる（docs/components/calendar.md の「日付カレンダーの作り方」）。
 // 選択は使う側が value と onChange で持つ。どの日にフォーカスがあるか（表示している月）だけを部品の中に持つ
 export function Calendar({ value, onChange, min, max, weekStartsOn = 0, className, ...props }: CalendarProps) {
   const labelId = useId();
@@ -149,7 +149,7 @@ export function Calendar({ value, onChange, min, max, weekStartsOn = 0, classNam
           <ChevronRightIcon aria-hidden="true" className="size-4 text-icon" />
         </button>
       </div>
-      {/* ネイティブの表に role="grid" を付ける。日どうしは border-spacing で8px離す（docs/layout.md の LAYOUT-031）。
+      {/* ネイティブの表に role="grid" を付ける。日どうしは border-spacing で8px離す（docs/layout/hit-area.md の LAYOUT-031）。
           表の外側にも付く8pxは、上は月の行との間に使い、左右と下は負の余白で打ち消す */}
       <table ref={gridRef} role="grid" aria-labelledby={labelId} onKeyDown={onKeyDown} className="-mx-2 -mb-2 border-separate border-spacing-2">
         <thead>

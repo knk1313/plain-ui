@@ -84,7 +84,7 @@ export const Confirm: Story = {
 };
 
 // 取り消せる操作の確認。実行のボタンは primary にする。
-// 取り消せる操作に確認を出すのは、まとめて行う影響の大きい操作と、ほかの人に影響する操作だけ（docs/interaction.md）
+// 取り消せる操作に確認を出すのは、まとめて行う影響の大きい操作と、ほかの人に影響する操作だけ（docs/interaction/before.md）
 export const ConfirmReversible: Story = {
   name: "確認（取り消せる操作）",
   args: { open: false, onClose: () => {}, title: "3件のドキュメントをゴミ箱に移動しますか？", children: null },

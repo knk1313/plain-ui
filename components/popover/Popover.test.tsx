@@ -4,6 +4,7 @@ import { Button } from "../button/Button.js";
 import { Field } from "../field/Field.js";
 import { Input } from "../input/Input.js";
 import { Menu, MenuItem } from "../menu/Menu.js";
+import { Radio, RadioGroup } from "../radio/Radio.js";
 import { Popover } from "./Popover.js";
 
 installPopoverPolyfill();
@@ -56,6 +57,19 @@ describe("Popover", () => {
     expect(button.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByRole("dialog", { name: "絞り込む" })).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "作成者" }));
+  });
+
+  it("最初の入力欄がラジオボタンなら、同じグループの選んでいるものへフォーカスを移す", () => {
+    render(
+      <Popover label="モデル：標準">
+        <RadioGroup legend="モデル" name="model" defaultValue="standard">
+          <Radio value="fast">速い</Radio>
+          <Radio value="standard">標準</Radio>
+        </RadioGroup>
+      </Popover>,
+    );
+    open(screen.getByRole("button", { name: "モデル：標準" }));
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "標準" }));
   });
 
   it("入力欄がなければ最初のフォーカスできる要素へ、それもなければ開いたボタンに残す", () => {

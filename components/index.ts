@@ -33,6 +33,7 @@ export * from "./popover/index.js";
 export * from "./checkbox/index.js";
 export * from "./select/index.js";
 export * from "./combobox/index.js";
+export * from "./composer-panel/index.js";
 export * from "./tooltip/index.js";
 export * from "./search-field/index.js";
 export * from "./switch/index.js";

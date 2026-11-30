@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "./Card.js";
 
 const meta = {
-  title: "まとめ方/Card",
+  title: "まとめ方と切り替え/Card",
   component: Card,
 } satisfies Meta<typeof Card>;
 

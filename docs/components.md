@@ -171,6 +171,7 @@ const tab = searchParams.get("tab") ?? "content";
   <TabPanel value="comments" className="mt-4">…</TabPanel>
   <TabPanel value="history" className="mt-4">…</TabPanel>
 </Tabs>
+```
 
 ### メニュー
 
@@ -245,8 +246,8 @@ const tab = searchParams.get("tab") ?? "content";
 
 | 分け方 | 内容 |
 | --- | --- |
-| ネイティブに任せる | 手前の層（top layer）への表示、暗幕（`::backdrop`）、ダイアログの外を操作できなくすること、Escキーで閉じること、開いた直後のフォーカス（`autoFocus` を付けた要素） |
-| 自作する | 開閉の状態と `open` のpropsの同期（`close` イベントで閉じたことを受け取る）、閉じた後に開いたボタンへフォーカスを戻すこと。暗幕を押したときに閉じること（確認のダイアログでは閉じない）。開いている間、後ろのページのスクロールを止めること |
+| ネイティブに任せる | 手前の層（top layer）への表示、暗幕（`::backdrop`）、ダイアログの外を操作できなくすること、Escキーで閉じること、開いた直後のフォーカス（中の最初のフォーカスできる要素へ移す） |
+| 自作する | 開閉の状態と `open` のpropsの同期（`close` イベントで閉じたことを受け取る）、閉じた後に開いたボタンへフォーカスを戻すこと。暗幕を押したときに閉じること（確認のダイアログでは閉じない）。開いている間、後ろのページのスクロールを止めること。確認のダイアログで、開いた直後のフォーカスをキャンセルのボタンへ移すこと（Reactは閉じた `<dialog>` の中に `autofocus` を書き出さないため、`autoFocus` では移らない） |
 | 作らない | `div` に `role="dialog"` を付けたダイアログ、フォーカスを中に閉じ込める自作の仕組み、重なり順の `z-40` |
 
 暗幕は、`backdrop:bg-overlay/50` のように `::backdrop` に `overlay` のトークンで塗る。手前の層に出て `z-index` が効かないため、`z-` のクラスは付けない（[レイアウト](./layout.md)の「地色、重なり、影」）。
@@ -536,7 +537,7 @@ const tab = searchParams.get("tab") ?? "comments";
   <MenuItem>名前を変更する</MenuItem>
   <MenuItem>複製する</MenuItem>
   <MenuSeparator />
-  <MenuItem className="text-danger-text">削除する</MenuItem>
+  <MenuItem variant="danger">削除する</MenuItem>
 </Menu>
 ```
 
@@ -547,12 +548,19 @@ const tab = searchParams.get("tab") ?? "comments";
 取り消せない操作の確認のダイアログを開いた直後に、実行のボタンにフォーカスを置かない。Enterキーを押しただけで実行されてしまう。キャンセルのボタンに置く。
 
 ```tsx
-// NG
-<Button autoFocus variant="danger">完全に削除する</Button>
+// NG：開いた直後に、実行のボタンへフォーカスを移す
+dialogRef.current?.showModal();
+deleteButtonRef.current?.focus();
 
-// OK
-<Button autoFocus variant="secondary">キャンセル</Button>
-<Button variant="danger">完全に削除する</Button>
+// OK：ConfirmDialog は、開いた直後のフォーカスをキャンセルのボタンに置く
+<ConfirmDialog
+  open={open}
+  onClose={() => setOpen(false)}
+  title="このドキュメントを完全に削除しますか？"
+  description="完全に削除すると元に戻せません。"
+  confirmLabel="完全に削除する"
+  onConfirm={remove}
+/>
 ```
 
 ### 必須の項目を記号だけで示さない

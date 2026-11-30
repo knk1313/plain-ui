@@ -56,7 +56,7 @@
 ダイアログは、カードより1段広いLの余白を付ける。
 
 ```tsx
-<div role="dialog" className="rounded-lg bg-popover p-6">…</div>
+<dialog className="rounded-lg bg-popover p-6">…</dialog>
 ```
 
 ### 見出しと、その下の本文の間

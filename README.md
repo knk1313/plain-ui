@@ -31,6 +31,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | [docs/manual.md](./docs/manual.md) | 導入と使用方法 |
 | [docs/color.md](./docs/color.md) | カラートークン |
 | [docs/log.md](./docs/log.md) | 変更の記録のしかた |
+| [docs/rules.md](./docs/rules.md) | 禁止事項に付ける決まりの名前と、検査の種類 |
 | [tokens/](./tokens/) | デザイントークン |
 | [icons/](./icons/) | アイコンの読み込み口（Lucide） |
 | [components/](./components/) | コンポーネントの本体（1部品1ディレクトリ） |

@@ -1,7 +1,7 @@
 import { Children, useEffect, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "muted" | "danger";
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -18,6 +18,8 @@ const variants: Record<ButtonVariant, string> = {
   primary: "bg-primary text-primary-foreground hover:bg-primary/90",
   secondary: "bg-secondary text-secondary-foreground hover:bg-muted",
   ghost: "text-foreground hover:bg-secondary",
+  // 表の見出しのような補助的な操作は、ghost と同じ面に muted-foreground の文字で描く
+  muted: "text-muted-foreground hover:bg-secondary",
   // 破壊的な操作は、secondary の面に danger-text の文字で描く
   danger: "bg-secondary text-danger-text hover:bg-muted",
 };

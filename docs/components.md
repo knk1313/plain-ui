@@ -8,7 +8,7 @@
 
 ボタンは操作の実行に、リンクはページの移動に使う。1つの画面やダイアログで最も重要な操作を1つ決め、主要なボタン（`bg-primary`）で示す。
 
-入力欄には、関連付けたラベルを付ける。入力のエラーは、その入力欄のすぐ下に出し、どう直せばよいかを書く。
+入力欄には、関連付けたラベルを付ける。入力のエラーは、その入力欄のすぐ下に出し、どう直せばよいかを書く。入力を確かめる時機と、エラーを消す時機は [form.md](./form.md) に書く。
 
 必須の項目は、ラベルの後ろに「必須」と書いて示す。`*` のような記号だけで示さない。すべての項目が必須のフォームでは、「すべての項目が必須です。」とフォームの先頭に書き、項目ごとには付けない。
 
@@ -20,7 +20,7 @@
 
 | props | 値 | 決まり |
 | --- | --- | --- |
-| `variant`（ボタン） | `primary`、`secondary`、`ghost`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
+| `variant`（ボタン） | `primary`、`secondary`、`ghost`、`muted`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`muted` は、表の並べ替えの見出しのような補助的な操作に使い、`ghost` と同じ面に `muted-foreground` の文字で描く。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
 | `variant`（バナー、バッジ） | `interactive`、`danger`、`success`、`warning`、`info`、`inactive`、`neutral` | 状態の色のくくりに合わせる。`neutral` は状態を示さないときに使う |
 | `size`（ボタン） | `sm`、`md`、`lg`、`icon` | 見た目の高さは、`sm` が32px、`md` が44px、`lg` が48px。どの値でも、押せる範囲を44px以上にする。`sm` は、見た目の外に押せる範囲を広げて44pxにする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける |
 | `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない |
@@ -31,6 +31,24 @@
 <Button variant="ghost" size="icon" aria-label="閉じる"><XIcon className="size-4" /></Button>
 <Banner variant="warning">容量が残りわずかです。</Banner>
 ```
+
+### 本文へ移動のリンク
+
+共通のナビゲーションを飛ばすリンク（[a11y.md](./a11y.md) の「本文へ移動」）は、`SkipLink` で置く。ふだんは見えず、フォーカスしたときだけ画面の左上に出る。文言は「本文へ移動」に固定する。
+
+置く場所と移動先は、使う側の共通レイアウトで決める。ページの先頭（`Header` より前）に置き、`href` に本文の領域（`main`）の `id` を `#` 付きで渡す。`Header` には含めない。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `href` | `#` で始まる文字列 | 移動先の `main` の `id`。`main` に同じ `id` を付ける |
+
+```tsx
+<SkipLink href="#main" />
+<Header brand="Plain Docs" nav={<Nav />} />
+<main id="main" tabIndex={-1} className="outline-none">…</main>
+```
+
+`main` には `tabIndex={-1}` を付け、移った後にフォーカスを受けられるようにする。URLの `#` の後ろで画面を切り替えるアプリでは、`#main` に移ると画面が変わる。`onClick` で移動を止め（`preventDefault`）、`main` にフォーカスを移す。
 
 ## 通知と状態
 
@@ -128,6 +146,48 @@
 
 入力や編集には、フォームを持つダイアログを使う。確認のダイアログは、実行する前の確認に使う。確認のダイアログを開いた直後のフォーカスは、キャンセルのボタンに置く。
 
+## フォーカスを動かす部品の作り方
+
+ダイアログ、タブ、メニューは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
+
+どの部品も、RadixやBase UIのようなヘッドレスのライブラリを使わずに作る。ブラウザが持つ機能（`<dialog>`、Popover API）に任せられることは任せ、足りない分だけを自作する。原則の「Plain to build」に沿って標準のWeb技術だけで作り、配る部品の依存を増やさないためである。
+
+### ダイアログの作り方
+
+ネイティブの `<dialog>` を、`showModal()` で開く。
+
+| 分け方 | 内容 |
+| --- | --- |
+| ネイティブに任せる | 手前の層（top layer）への表示、暗幕（`::backdrop`）、ダイアログの外を操作できなくすること、Escキーで閉じること、開いた直後のフォーカス（`autoFocus` を付けた要素） |
+| 自作する | 開閉の状態と `open` のpropsの同期（`close` イベントで閉じたことを受け取る）、閉じた後に開いたボタンへフォーカスを戻すこと |
+| 作らない | `div` に `role="dialog"` を付けたダイアログ、フォーカスを中に閉じ込める自作の仕組み、重なり順の `z-40` |
+
+暗幕は、`backdrop:bg-overlay/50` のように `::backdrop` に `overlay` のトークンで塗る。手前の層に出るため、[レイアウト](./layout.md)の重なり順の表にある `z-` のクラスは付けない。
+
+### タブの作り方
+
+自作し、WAI-ARIAのTabsのパターン（`role="tablist"`、`role="tab"`、`role="tabpanel"`）に合わせる。タブに相当するネイティブの要素はない。
+
+| 分け方 | 内容 |
+| --- | --- |
+| ネイティブに任せる | なし。選択中のタブをURLで復元するのは、使う側のルーターで行う |
+| 自作する | 矢印キーでのタブの移動（左右の矢印キーで隣へ、端では反対の端へ回る。Home、Endで最初と最後へ）。roving tabindexで、Tabキーで止まるのは選択中のタブだけにし、ほかのタブは `tabIndex={-1}` にする。`aria-selected`、`aria-controls`、`aria-labelledby` の付け方 |
+| 作らない | 縦に並ぶタブ、タブの中のタブ |
+
+### メニューの作り方
+
+Popover API（`popover` 属性）で開閉し、キーボードの操作を自作する。
+
+| 分け方 | 内容 |
+| --- | --- |
+| ネイティブに任せる | 手前の層への表示、メニューの外を押したときに閉じること（light dismiss）、ほかのメニューを開いたときに前のメニューを閉じること |
+| 自作する | `role="menu"`、`role="menuitem"` と、開くボタンの `aria-haspopup="menu"`、`aria-expanded`。開いたら最初の項目にフォーカスを移すこと。上下の矢印キーで項目を移動し（端では反対の端へ回る）、Home、Endで最初と最後へ移ること。Escキーで閉じること。項目を選んだときと、Escキーで閉じたときに、開いたボタンへフォーカスを戻すこと |
+| 作らない | サブメニュー（項目の中のメニュー） |
+
+サブメニューを作らないのは、[ナビゲーション](./navigation.md)と同じく、操作を深い階層に隠さないためである。操作が多いときは、メニューを分けるか、画面に直接置く。
+
+メニューは、CSSのanchor positioningで、開いたボタンの真下に、ボタンの左端に合わせて置く（`position-area: block-end span-inline-end`）。下に入りきらないときは、ボタンの上に出す（`position-try-fallbacks: flip-block`）。anchor positioningに対応していないブラウザでは、開いたときに、ボタンの位置からメニューの位置を計算して真下に置く。どちらの場合も、重なり順の `z-50` は付けない。
+
 ## 表
 
 表の見出しの行は、`bg-muted` の面に `text-sm font-medium text-muted-foreground` で書く。行と行の間は、`border-b` の線で区切る。1行おきに色を変える縞模様は付けない。
@@ -191,7 +251,7 @@
 
 ### 入力のエラーを入力欄から離さない
 
-入力のエラーを、画面の上やトーストだけに出さない。その入力欄のすぐ下に出し、入力欄と関連付ける。
+入力のエラーを、画面の上やトーストだけに出さない。その入力欄のすぐ下に出し、入力欄と関連付ける。`aria-invalid` と `aria-describedby` を付ける時機と外す時機は、[form.md](./form.md) に書く。
 
 ```tsx
 // NG
@@ -392,4 +452,66 @@ const tab = searchParams.get("tab") ?? "comments";
 // OK
 <input id="share-email" type="email" autoComplete="email" />
 <input id="page-count" type="text" inputMode="numeric" />
+```
+
+### `div` でダイアログを作らない
+
+`div` に `role="dialog"` を付け、暗幕と重なり順を自分で組んだダイアログを作らない。ダイアログの外を操作できなくすることや、Escキーで閉じることを、すべて自作することになる。ネイティブの `<dialog>` を `showModal()` で開く。
+
+```tsx
+// NG
+<div className="fixed inset-0 z-40 bg-overlay/50">
+  <div role="dialog" aria-modal="true" className="rounded-lg bg-popover shadow-lg">…</div>
+</div>
+
+// OK
+<dialog ref={dialogRef} className="rounded-lg bg-popover shadow-lg backdrop:bg-overlay/50">…</dialog>
+// 開くときは dialogRef.current?.showModal()
+```
+
+### フォーカスの管理のためにヘッドレスのライブラリを入れない
+
+ダイアログ、タブ、メニューのフォーカスの管理とキーボードの操作のために、RadixやBase UIのようなヘッドレスのライブラリを入れない。配る部品の依存が増える。ネイティブの機能に、足りない分の自作を足す。
+
+```tsx
+// NG
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+
+// OK
+<button type="button" popoverTarget="document-menu" aria-haspopup="menu">…</button>
+<div id="document-menu" popover="auto" role="menu">…</div>
+```
+
+### タブのすべてをTabキーの止まる位置にしない
+
+タブを並べるときに、すべてのタブをTabキーで1つずつ止まる位置にしない。タブの数だけTabキーを押さないと、パネルに進めない。Tabキーで止まるのは選択中のタブだけにし、ほかのタブへは矢印キーで移る。
+
+```tsx
+// NG
+<button role="tab" aria-selected="true">内容</button>
+<button role="tab" aria-selected="false">履歴</button>
+
+// OK
+<button role="tab" aria-selected="true" tabIndex={0}>内容</button>
+<button role="tab" aria-selected="false" tabIndex={-1}>履歴</button>
+```
+
+### メニューにサブメニューを作らない
+
+メニューの項目の中に、さらにメニューを作らない。操作が深い階層に隠れ、キーボードでもたどりにくい。メニューを分けるか、画面に直接置く。
+
+```tsx
+// NG
+<Menu>
+  <MenuItem>名前を変更する</MenuItem>
+  <SubMenu label="移動する">
+    <MenuItem>フォルダに移動する</MenuItem>
+  </SubMenu>
+</Menu>
+
+// OK
+<Menu>
+  <MenuItem>名前を変更する</MenuItem>
+  <MenuItem>フォルダに移動する</MenuItem>
+</Menu>
 ```

@@ -1,7 +1,8 @@
 // tokens/tokens.json を検査する。
 // - 各トークンの形（kind、light、dark、on、usage）
-// - on に並べた面に対するコントラスト比（基準は meta.kinds）
-// - docs/color.md の表とのずれ（トークン名と用途）
+// - アクセントの段（palette）と、段を参照する切り替え（accent）の形
+// - on に並べた面に対するコントラスト比（基準は meta.kinds）。白黒（mono）とすべてのアクセントの色で測る
+// - docs/color.md の表とのずれ（トークン名と用途、アクセントの切り替えと段の値）
 // - 書体（font）の形と、docs/typography.md、package.json とのずれ
 // 問題があれば一覧を出して終了コード1で終わる。
 
@@ -129,7 +130,66 @@ else {
   }
 }
 
+/* 1c. アクセントの段と切り替え */
+// 生成側（build-tokens.mjs）は、既定を mono（neutral の値のまま）にし、
+// 段の参照を「{色.段}」の形で読む前提で固定している。
+const STEPS = isObject(meta.palette) && isNameList(meta.palette.steps) ? meta.palette.steps : null;
+if (!STEPS) err("meta.palette.steps に、段の名前（\"50\" など）を明るい順に並べる");
+const ACCENT = isObject(meta.accent) ? meta.accent : null;
+const ACCENT_TOKENS = ACCENT && isNameList(ACCENT.tokens) ? ACCENT.tokens : [];
+if (!ACCENT) err("meta.accent に、attribute、default、tokens を書く");
+else {
+  if (ACCENT.attribute !== "data-accent") err(`meta.accent.attribute は "data-accent" に固定している（今は ${show(ACCENT.attribute)}）。変えるなら build-tokens.mjs も直す`);
+  if (ACCENT.default !== "mono") err(`meta.accent.default は "mono" に固定している（今は ${show(ACCENT.default)}）。既定を変えるなら build-tokens.mjs も直す`);
+  if (!isNameList(ACCENT.tokens)) err("meta.accent.tokens に、アクセントで切り替えるトークン名を並べる");
+  for (const name of ACCENT_TOKENS) {
+    if (!isObject(tokens.neutral) || !(name in tokens.neutral)) err(`meta.accent.tokens の「${name}」が neutral にない`);
+  }
+}
+const COLOR_NAME = /^[a-z][a-z0-9-]*$/; // data-accent の値と、CSSのセレクターにそのまま使う
+const palette = isObject(tokens.palette) ? tokens.palette : (err("palette を、色の名前をキーにしたオブジェクトにする"), {});
+for (const [color, ramp] of Object.entries(palette)) {
+  if (!COLOR_NAME.test(color)) err(`palette.${color}: 色の名前は英小文字、数字、- だけにする`);
+  if (!isObject(ramp)) { err(`palette.${color}: 段の名前をキーにしたオブジェクトにする`); continue; }
+  if (!STEPS) continue;
+  if (show(Object.keys(ramp)) !== show(STEPS)) err(`palette.${color}: 段を meta.palette.steps と同じ並び ${show(STEPS)} にする（今は ${show(Object.keys(ramp))}）`);
+  let prev = null;
+  for (const step of STEPS) {
+    const c = parseHSL(ramp[step]);
+    if (!c) { if (step in ramp) err(`palette.${color}.${step}: 値「${ramp[step]}」が hsl(H S% L%) の形でない`); prev = null; continue; }
+    if (prev && luminance(c) >= luminance(prev.c)) err(`palette.${color}.${step}: ${prev.step} より暗くない。段は数が大きいほど暗くする`);
+    prev = { step, c };
+  }
+}
+// 「{色.段}」を、palette の値に読み替える。読めなければ null
+const REF = /^\{([a-z][a-z0-9-]*)\.([0-9]+)\}$/;
+const resolveRef = ref => {
+  const m = REF.exec(ref ?? "");
+  return m && isObject(palette[m[1]]) && parseHSL(palette[m[1]][m[2]]) ? palette[m[1]][m[2]] : null;
+};
+const accents = isObject(tokens.accent) ? tokens.accent : (err("accent を、色の名前をキーにしたオブジェクトにする"), {});
+for (const [color, set] of Object.entries(accents)) {
+  if (color === "mono") { err("accent.mono: mono は neutral の値をそのまま使うので、accent には書かない"); continue; }
+  if (!COLOR_NAME.test(color)) err(`accent.${color}: 色の名前は英小文字、数字、- だけにする`);
+  if (!isObject(set)) { err(`accent.${color}: トークン名をキーにしたオブジェクトにする`); continue; }
+  if (show(Object.keys(set)) !== show(ACCENT_TOKENS)) err(`accent.${color}: 切り替えるトークンを meta.accent.tokens と同じ並び ${show(ACCENT_TOKENS)} にする（今は ${show(Object.keys(set))}）`);
+  for (const [name, v] of Object.entries(set)) {
+    if (!isObject(v)) { err(`accent.${color}.${name}: light と dark を持つオブジェクトにする`); continue; }
+    for (const key of Object.keys(v)) if (!MODES.includes(key)) err(`accent.${color}.${name}: 知らない項目 ${key}`);
+    for (const mode of MODES) {
+      if (!REF.test(v[mode] ?? "")) err(`accent.${color}.${name}: ${mode} の値「${v[mode]}」が「{色.段}」の形でない`);
+      else if (!resolveRef(v[mode])) err(`accent.${color}.${name}: ${mode} の「${v[mode]}」が palette にない`);
+    }
+  }
+}
+
 /* 2. コントラスト比 */
+// 白黒（mono）と、accent のすべての色で測る。アクセントの色では、切り替えるトークンだけを段の値に置き換える
+const ACCENT_NAMES = ["mono", ...Object.keys(accents).filter(c => c !== "mono")];
+const valueOf = (name, mode, accent) => {
+  const ref = accent === "mono" ? undefined : accents[accent]?.[name]?.[mode];
+  return ref === undefined ? all[name][mode] : resolveRef(ref);
+};
 let checked = 0;
 for (const [name, t] of Object.entries(all)) {
   const min = KINDS[t.kind]?.minContrast;
@@ -138,12 +198,16 @@ for (const [name, t] of Object.entries(all)) {
     if (broken.has(surface)) continue; // 壊れていることは上で報告済み
     if (!all[surface]) { err(`${name}: on の「${surface}」というトークンがない`); continue; }
     if (all[surface].kind !== "surface") { err(`${name}: on の「${surface}」は kind が ${all[surface].kind} で、面（surface）ではない`); continue; }
-    for (const mode of MODES) {
-      const fg = parseHSL(t[mode]), bg = parseHSL(all[surface][mode]);
-      if (!fg || !bg) continue;
-      checked++;
-      const r = contrast(fg, bg);
-      if (r < min) err(`${name} / ${surface}（${mode}）: ${r.toFixed(2)}:1 で、基準の ${min}:1 に届かない`);
+    for (const accent of ACCENT_NAMES) {
+      // どちらのトークンも切り替えない色では、mono と同じ値になるので測り直さない
+      if (accent !== "mono" && !ACCENT_TOKENS.includes(name) && !ACCENT_TOKENS.includes(surface)) continue;
+      for (const mode of MODES) {
+        const fg = parseHSL(valueOf(name, mode, accent)), bg = parseHSL(valueOf(surface, mode, accent));
+        if (!fg || !bg) continue;
+        checked++;
+        const r = contrast(fg, bg);
+        if (r < min) err(`${name} / ${surface}（${mode}、${accent}）: ${r.toFixed(2)}:1 で、基準の ${min}:1 に届かない`);
+      }
     }
   }
 }
@@ -181,6 +245,36 @@ for (const [section, doc] of [["neutral", docNeutral], ["semantic", docSemantic]
     if (!isText(usage)) continue; // 壊れたトークンや usage の誤りは上で報告済み
     if (usage !== doc.get(name)) err(`${name}: usage が color.md の用途と違う（json「${usage}」、md「${doc.get(name)}」）`);
   }
+}
+
+// アクセント：切り替えの表（data-accent | 色 | トークンとモードごとの段）と、段の表（段 | 色ごとの値）
+// 行の先頭が数なら段の表、そうでなければ切り替えの表として読む。段の参照は、表では「blue-600」の形で書く
+const accentText = section("アクセント");
+const accentRows = rowsOf(accentText);
+const docSwitch = new Map(accentRows.filter(r => !/^\d+$/.test(r.key)).map(r => [r.key, r.cells.slice(1)]));
+const docSteps = new Map(accentRows.filter(r => /^\d+$/.test(r.key)).map(r => [r.key, r.cells]));
+for (const color of ACCENT_NAMES) if (!docSwitch.has(color)) err(`accent の ${color}: color.md の「### アクセント」の切り替えの表にない`);
+for (const color of docSwitch.keys()) if (!ACCENT_NAMES.includes(color)) err(`${color}: color.md のアクセントの切り替えの表にあるが tokens.json の accent にない`);
+for (const color of ACCENT_NAMES) {
+  if (color === "mono" || !docSwitch.has(color) || !isObject(accents[color])) continue;
+  const cells = docSwitch.get(color);
+  ACCENT_TOKENS.forEach((name, i) => MODES.forEach((mode, j) => {
+    const ref = REF.exec(accents[color][name]?.[mode] ?? "");
+    if (!ref) return; // 形の誤りは上で報告済み
+    const want = `${ref[1]}-${ref[2]}`, got = cells[i * MODES.length + j];
+    if (got !== want) err(`accent.${color}.${name}（${mode}）: color.md の表は「${got}」、tokens.json は「${want}」`);
+  }));
+}
+if (STEPS) {
+  for (const step of STEPS) if (!docSteps.has(step)) err(`段 ${step}: color.md の段の表にない`);
+  for (const step of docSteps.keys()) if (!STEPS.includes(step)) err(`段 ${step}: color.md の段の表にあるが meta.palette.steps にない`);
+  const head = /^\| 段 \|(.*)\|$/m.exec(accentText);
+  const docColors = head ? head[1].split("|").map(plain) : [];
+  if (show(docColors) !== show(Object.keys(palette))) err(`color.md の段の表の列 ${show(docColors)} を、palette の色 ${show(Object.keys(palette))} と同じ並びにする`);
+  else for (const [step, cells] of docSteps) docColors.forEach((color, i) => {
+    const v = palette[color]?.[step];
+    if (isText(v) && cells[i] !== v) err(`palette.${color}.${step}: color.md の段の表は「${cells[i]}」、tokens.json は「${v}」`);
+  });
 }
 
 /* 結果 */

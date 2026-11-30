@@ -3,7 +3,8 @@ import { useEffect } from "react";
 import "./preview.css";
 
 const preview: Preview = {
-  // ツールバーで、ライトとダークを切り替える。OS を選ぶと data-theme を外し、OS の設定に従う
+  // ツールバーで、ライトとダークを切り替える。OS を選ぶと data-theme を外し、OS の設定に従う。
+  // アクセントの色も切り替える。白黒を選ぶと data-accent を外す
   globalTypes: {
     theme: {
       description: "モード",
@@ -18,16 +19,38 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    accent: {
+      description: "アクセントの色",
+      toolbar: {
+        title: "アクセント",
+        icon: "paintbrush",
+        items: [
+          { value: "mono", title: "白黒" },
+          { value: "blue", title: "ブルー" },
+          { value: "purple", title: "パープル" },
+          { value: "green", title: "グリーン" },
+          { value: "red", title: "レッド" },
+          { value: "orange", title: "オレンジ" },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
-  initialGlobals: { theme: "os" },
+  initialGlobals: { theme: "os", accent: "mono" },
   decorators: [
     (Story, context) => {
       const theme = context.globals.theme as string;
+      const accent = context.globals.accent as string;
       useEffect(() => {
         const root = document.documentElement;
         if (theme === "light" || theme === "dark") root.dataset.theme = theme;
         else delete root.dataset.theme;
       }, [theme]);
+      useEffect(() => {
+        const root = document.documentElement;
+        if (accent && accent !== "mono") root.dataset.accent = accent;
+        else delete root.dataset.accent;
+      }, [accent]);
       return (
         <div className="p-4 font-sans">
           <Story />

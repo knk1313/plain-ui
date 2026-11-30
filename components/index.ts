@@ -26,4 +26,5 @@ export * from "./separator/index.js";
 export * from "./popover/index.js";
 export * from "./checkbox/index.js";
 export * from "./select/index.js";
+export * from "./tooltip/index.js";
 export type { StatusVariant } from "../lib/variant.js";

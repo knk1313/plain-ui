@@ -14,6 +14,7 @@
 
 | ドキュメント | 決めること |
 | --- | --- |
+| [scenario.md](./scenario.md) | 使う人と目的、ユーザーシナリオ、動線、画面に出す情報 |
 | [color.md](./color.md) | 色のトークン、コントラスト、色の使い方 |
 | [typography.md](./typography.md) | 書体、文字の大きさ、行間、太さ、揃え |
 | [spacing.md](./spacing.md) | 余白と間隔の段階、使う場所ごとの余白、角の丸み |

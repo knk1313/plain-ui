@@ -35,4 +35,7 @@ export * from "./radio/index.js";
 export * from "./toast/index.js";
 export * from "./pagination/index.js";
 export * from "./item-range/index.js";
+export * from "./bar-chart/index.js";
+export * from "./line-chart/index.js";
+export type { ChartSeries } from "./chart/index.js";
 export type { StatusVariant } from "../lib/variant.js";

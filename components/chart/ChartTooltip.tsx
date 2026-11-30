@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+
+// ツールチップと、マウスの位置の間の隙間と、画面の端から離す幅
+const OFFSET = 12;
+const EDGE = 8;
+
+export interface ChartTooltipProps {
+  /** 出す位置（画面の座標。マウスの位置）。null のときは消す */
+  position: { x: number; y: number } | null;
+  /** Esc キーで消したときに呼ぶ */
+  onDismiss: () => void;
+  children: ReactNode;
+}
+
+// グラフの値を出すツールチップ。見た目は Tooltip（#59）とそろえ、popover="manual" で最前面の層に出す（z- は付けない）。
+// マウスで項目の上に乗せている間だけ、待たずに出す。値を目で追いながら見比べるためである。
+// キーボードと読み上げでは、値の表で同じ値を読めるので、ツールチップは出さない（docs/chart.md の「ツールチップ」）
+export function ChartTooltip({ position, onDismiss, children }: ChartTooltipProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shown = useRef(false);
+  const open = position !== null;
+
+  // 出し入れと、マウスの位置に合わせた置き場所。右下に出し、画面に入らなければ左や上に出す
+  useLayoutEffect(() => {
+    const tip = ref.current;
+    if (!tip) return;
+    if (!position) {
+      if (shown.current) tip.hidePopover();
+      shown.current = false;
+      return;
+    }
+    if (!shown.current) tip.showPopover();
+    shown.current = true;
+    const size = tip.getBoundingClientRect();
+    const view = tip.ownerDocument.defaultView;
+    const width = view?.innerWidth ?? Infinity;
+    const height = view?.innerHeight ?? Infinity;
+    const left = position.x + OFFSET + size.width + EDGE > width ? position.x - OFFSET - size.width : position.x + OFFSET;
+    const top = position.y + OFFSET + size.height + EDGE > height ? position.y - OFFSET - size.height : position.y + OFFSET;
+    tip.style.left = `${Math.max(left, EDGE)}px`;
+    tip.style.top = `${Math.max(top, EDGE)}px`;
+  }, [position]);
+
+  // 出ている間は、Esc キーで消せるようにする（WCAG 1.4.13）
+  useEffect(() => {
+    if (!open) return;
+    const doc = ref.current?.ownerDocument;
+    if (!doc) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      onDismiss();
+    }
+    doc.addEventListener("keydown", handleKeyDown, true);
+    return () => doc.removeEventListener("keydown", handleKeyDown, true);
+  }, [open, onDismiss]);
+
+  return (
+    <div
+      ref={ref}
+      popover="manual"
+      // 値の表と同じ値なので、読み上げには出さない
+      aria-hidden="true"
+      // Tooltip と同じ面、枠、角の丸み、影。マウスの下に重なっても項目の上の判定を妨げないように、マウスの操作を通す
+      className="pointer-events-none fixed inset-auto m-0 max-w-xs rounded-sm border bg-popover px-2 py-1 text-sm text-popover-foreground shadow-md"
+    >
+      {children}
+    </div>
+  );
+}

@@ -1,0 +1,63 @@
+import { formatValue, axisTitle } from "./format.js";
+import { hasValues, labelLayout, niceTicks, textWidth, truncate, valueRange } from "./scale.js";
+
+describe("niceTicks", () => {
+  it("0 を含め、区切りのよい間隔で分ける", () => {
+    expect(niceTicks(120, 243, 5)).toEqual([0, 50, 100, 150, 200, 250]);
+  });
+
+  it("負の値があれば、0 をまたいで分ける", () => {
+    expect(niceTicks(-30, 70, 4)).toEqual([-50, -25, 0, 25, 50, 75]);
+  });
+
+  it("値がすべて0のときも、2つ以上の目盛りを返す", () => {
+    expect(niceTicks(0, 0, 4).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("小数の誤差を目盛りに残さない", () => {
+    expect(niceTicks(0, 0.3, 3)).toEqual([0, 0.1, 0.2, 0.3]);
+  });
+});
+
+describe("valueRange と hasValues", () => {
+  it("null を除いて、最小と最大を返す", () => {
+    expect(valueRange([{ name: "a", values: [3, null, -2] }, { name: "b", values: [10] }])).toEqual([-2, 10]);
+  });
+
+  it("項目がないときと、値がすべて null のときは、値がないとする", () => {
+    expect(hasValues([], [{ name: "a", values: [] }])).toBe(false);
+    expect(hasValues(["4月"], [{ name: "a", values: [null] }])).toBe(false);
+    expect(hasValues(["4月"], [{ name: "a", values: [0] }])).toBe(true);
+  });
+});
+
+describe("文字の幅", () => {
+  it("漢字とかなは1文字を字の大きさ、英数字は0.6倍で見積もる", () => {
+    expect(textWidth("4月", 10)).toBe(16);
+  });
+
+  it("幅に収まらない文字を「…」で切り詰める", () => {
+    expect(truncate("社内規程と運用マニュアル", 60)).toBe("社内規程…");
+    expect(truncate("4月", 60)).toBe("4月");
+  });
+
+  it("名前が帯に収まらないときは、間引いて出す", () => {
+    expect(labelLayout(["4月", "5月"], 100)).toEqual({ step: 1, maxWidth: 92 });
+    expect(labelLayout(["11/16", "11/17", "11/18"], 20).step).toBeGreaterThan(1);
+  });
+});
+
+describe("値の書き方", () => {
+  it("3桁ごとに区切り、助数詞と%は続け、単位の記号は半角スペースを入れる", () => {
+    expect(formatValue(1204, "件")).toBe("1,204件");
+    expect(formatValue(75, "%")).toBe("75%");
+    expect(formatValue(12.8, "MB")).toBe("12.8 MB");
+    expect(formatValue(null, "件")).toBe("値なし");
+  });
+
+  it("値の軸の名前に、単位を括弧で付ける", () => {
+    expect(axisTitle("問い合わせの数", "件")).toBe("問い合わせの数（件）");
+    expect(axisTitle(undefined, "件")).toBe("単位：件");
+    expect(axisTitle()).toBeUndefined();
+  });
+});

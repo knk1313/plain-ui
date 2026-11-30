@@ -2,7 +2,7 @@
 // - 各トークンの形（kind、light、dark、on、usage）
 // - アクセントの段（palette）と、段を参照する切り替え（accent）の形
 // - on に並べた面に対するコントラスト比（基準は meta.kinds）。白黒（mono）とすべてのアクセントの色で測る
-// - docs/color.md の表とのずれ（トークン名と用途、アクセントの切り替えと段の値）
+// - docs/color.md の表とのずれ（トークン名と用途、グラフの系列の色、アクセントの切り替えと段の値）
 // - 書体（font）の形と、docs/typography.md、package.json とのずれ
 // 問題があれば一覧を出して終了コード1で終わる。
 
@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SECTIONS = ["neutral", "semantic", "external"];
+const SECTIONS = ["neutral", "semantic", "chart", "external"];
 const FIELDS = new Set(["kind", "on", "usage"]); // これに MODES（light、dark）を足す
 const errors = [];
 const err = msg => errors.push(msg);
@@ -236,7 +236,9 @@ const individual = stateRows.filter(r => r.cells.length === 2 && !r.key.startsWi
 const docSemantic = new Map();
 for (const g of groups) for (const s of suffixes) docSemantic.set(`${g}${s.key}`, s.cells[0]);
 for (const r of individual) docSemantic.set(r.key, r.cells[0]);
-for (const [section, doc] of [["neutral", docNeutral], ["semantic", docSemantic]]) {
+// グラフの系列：トークン | 用途 | Tailwindクラス
+const docChart = new Map(rowsOf(section("グラフの系列")).map(r => [r.key, r.cells[0]]));
+for (const [section, doc] of [["neutral", docNeutral], ["semantic", docSemantic], ["chart", docChart]]) {
   const json = isObject(tokens[section]) ? tokens[section] : {};
   for (const name of doc.keys()) if (!(name in json)) err(`${name}: color.md にあるが tokens.json の ${section} にない`);
   for (const name of Object.keys(json)) {

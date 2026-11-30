@@ -56,7 +56,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={cn(buttonClassName(variant, size, className), "aria-disabled:cursor-not-allowed aria-disabled:opacity-50")}
+      className={buttonClassName(variant, size, className)}
       {...props}
       // 処理中の状態は pending だけで決める。後ろに書き、渡された属性で上書きされないようにする
       aria-disabled={pending || props["aria-disabled"] || undefined}

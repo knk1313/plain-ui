@@ -12,7 +12,10 @@ export interface DialogFrameProps {
   closeOnBackdrop: boolean;
   /** 役割。確認のダイアログは alertdialog にする。省いたときは <dialog> の既定の dialog */
   role?: "alertdialog";
-  /** false の間は、Escキーでも閉じない。閉じるボタン（×）も押せなくする。確認のダイアログの処理中に使う */
+  /**
+   * false の間は、Escキー、暗幕、閉じるボタン（×）のどれでも閉じない。× は押せなくするが、フォーカスは外さない。
+   * 確認のダイアログの処理中と、フォームのダイアログの送信中に使う
+   */
   dismissible?: boolean;
   /** 右上に閉じるボタン（×）を置くか。フォームのダイアログには置き、確認のダイアログには置かない */
   closeButton?: boolean;
@@ -86,7 +89,7 @@ export function DialogFrame({
         // 中身は内側の div が覆うので、<dialog> そのものに当たったクリックは暗幕を押したものになる
         const onBackdrop = pressedBackdrop.current && event.target === event.currentTarget;
         pressedBackdrop.current = false;
-        if (closeOnBackdrop && onBackdrop) event.currentTarget.close();
+        if (closeOnBackdrop && dismissible && onBackdrop) event.currentTarget.close();
       }}
       // 幅の上限と高さの上限はブラウザの既定（画面の幅と高さから余白を引いた値）に任せ、はみ出す分は中でスクロールする
       className="m-auto w-lg rounded-lg bg-popover p-0 text-popover-foreground shadow-lg backdrop:bg-overlay/50"
@@ -104,7 +107,14 @@ export function DialogFrame({
           // 見出しの1行の高さ（h-lh）の中で中央に揃え、44pxの押せる範囲は上下にはみ出させる。
           // 右は、アイコンを見出しの左の余白と近い位置に寄せる
           <div className="col-start-2 row-start-1 -mr-2 flex h-lh items-center text-xl leading-normal">
-            <CloseButton onClick={onClose} disabled={!dismissible} />
+            {/* 閉じられない間は、disabled ではなく aria-disabled にし、押しても何もしない。
+                disabled にすると、× にあったフォーカスが外れ、画面の先頭に飛ぶ（Button の pending と同じ作り） */}
+            <CloseButton
+              aria-disabled={!dismissible || undefined}
+              onClick={() => {
+                if (dismissible) onClose();
+              }}
+            />
           </div>
         )}
       </div>

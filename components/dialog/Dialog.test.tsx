@@ -37,6 +37,36 @@ function DialogExample() {
   );
 }
 
+// 送信すると、save が終わるまで pending にし、終わったら閉じるフォームのダイアログ。失敗したら開いたまま
+function SubmitExample({ save }: { save: () => Promise<unknown> }) {
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>名前を変更する</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する" pending={pending}>
+        <form
+          onSubmit={async event => {
+            event.preventDefault();
+            setPending(true);
+            try {
+              await save();
+              setOpen(false);
+            } catch {
+              // 失敗したら閉じずに、もう一度送信できるようにする
+            } finally {
+              setPending(false);
+            }
+          }}
+        >
+          <input aria-label="タイトル" />
+          <Button type="submit" pending={pending} pendingLabel="保存中">保存する</Button>
+        </form>
+      </Dialog>
+    </>
+  );
+}
+
 function ConfirmExample({
   onConfirm = () => {},
   confirmVariant = "danger",
@@ -120,6 +150,50 @@ describe("Dialog", () => {
     const dialog = screen.getByRole("dialog");
     fireEvent.pointerDown(dialog);
     fireEvent.click(dialog);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("送信中（pending）は、Escキー、暗幕、閉じるボタン（×）のどれでも閉じない。× は押せなくするがフォーカスを保つ", async () => {
+    let finish = () => {};
+    const save = () => new Promise<void>(resolve => (finish = resolve));
+    render(<SubmitExample save={save} />);
+    const trigger = open("名前を変更する");
+    fireEvent.submit(screen.getByRole("textbox", { name: "タイトル" }).closest("form")!);
+    const dialog = screen.getByRole("dialog");
+    const close = screen.getByRole("button", { name: "閉じる" });
+    expect(close.getAttribute("aria-disabled")).toBe("true");
+    expect(close.hasAttribute("disabled")).toBe(false);
+    // 閉じてから開き直すのではなく、閉じること自体が起きないのを確かめる
+    const closed = vi.fn();
+    dialog.addEventListener("close", closed);
+
+    close.focus();
+    fireEvent.click(close);
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    fireEvent.pointerDown(dialog);
+    fireEvent.click(dialog);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect((dialog as HTMLDialogElement).open).toBe(true);
+    expect(closed).not.toHaveBeenCalled();
+
+    // 送信が終わったら閉じ、開いた要素へフォーカスを戻す
+    await act(async () => finish());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("送信が失敗して pending が false に戻ったら、× で閉じられる", async () => {
+    let fail = () => {};
+    const save = () => new Promise<void>((_, reject) => (fail = () => reject(new Error("保存できませんでした"))));
+    render(<SubmitExample save={save} />);
+    open("名前を変更する");
+    fireEvent.submit(screen.getByRole("textbox", { name: "タイトル" }).closest("form")!);
+    expect(screen.getByRole("button", { name: "閉じる" }).getAttribute("aria-disabled")).toBe("true");
+    await act(async () => fail());
+    const close = screen.getByRole("button", { name: "閉じる" });
+    expect(close.hasAttribute("aria-disabled")).toBe(false);
+    fireEvent.click(close);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

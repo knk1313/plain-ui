@@ -14,34 +14,46 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// フォームのダイアログの見本。save を差し替えて、送信中の見た目を作る。
+// 送信している間は Dialog の pending で閉じなくし、送信のボタンを Button の pending で処理中にする
+function FormExample({ save }: { save: () => Promise<unknown> }) {
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>名前を変更する</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する" pending={pending}>
+        <form
+          className="space-y-6"
+          onSubmit={async event => {
+            event.preventDefault();
+            setPending(true);
+            try {
+              await save();
+              setOpen(false);
+            } finally {
+              setPending(false);
+            }
+          }}
+        >
+          <Field id="dialog-title" label="タイトル" required>
+            <Input defaultValue="週次の定例の議事録" />
+          </Field>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button onClick={() => setOpen(false)} disabled={pending}>キャンセル</Button>
+            <Button type="submit" variant="primary" pending={pending} pendingLabel="保存中">保存する</Button>
+          </div>
+        </form>
+      </Dialog>
+    </>
+  );
+}
+
 export const Form: Story = {
   name: "フォーム",
   args: { open: false, onClose: () => {}, title: "名前を変更する", children: null },
-  render: function Render() {
-    const [open, setOpen] = useState(false);
-    return (
-      <>
-        <Button onClick={() => setOpen(true)}>名前を変更する</Button>
-        <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する">
-          <form
-            className="space-y-6"
-            onSubmit={event => {
-              event.preventDefault();
-              setOpen(false);
-            }}
-          >
-            <Field id="dialog-title" label="タイトル" required>
-              <Input defaultValue="週次の定例の議事録" />
-            </Field>
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button onClick={() => setOpen(false)}>キャンセル</Button>
-              <Button type="submit" variant="primary">保存する</Button>
-            </div>
-          </form>
-        </Dialog>
-      </>
-    );
-  },
+  // 保存すると1秒の送信中を経て閉じる
+  render: () => <FormExample save={() => new Promise(resolve => setTimeout(resolve, 1000))} />,
 };
 
 // 確認のダイアログの見本。onConfirm を差し替えて、処理中と失敗の見た目を作る
@@ -122,6 +134,19 @@ export const FormOpened: Story = {
   name: "フォーム（開いた状態）",
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "名前を変更する" }));
+  },
+};
+
+// 送信が終わらないまま止めて、送信中の見た目を見る。Escキー、暗幕、× では閉じない
+export const FormPending: Story = {
+  ...Form,
+  name: "フォーム（送信中）",
+  render: () => <FormExample save={() => new Promise(() => {})} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "名前を変更する" }));
+    const dialog = await canvas.findByRole("dialog");
+    const submit = [...dialog.querySelectorAll("button")].find(button => button.textContent?.includes("保存する"))!;
+    await userEvent.click(submit);
   },
 };
 

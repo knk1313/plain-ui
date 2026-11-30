@@ -28,4 +28,5 @@ export * from "./checkbox/index.js";
 export * from "./select/index.js";
 export * from "./tooltip/index.js";
 export * from "./search-field/index.js";
+export * from "./switch/index.js";
 export type { StatusVariant } from "../lib/variant.js";

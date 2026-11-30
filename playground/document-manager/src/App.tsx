@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { BellIcon, MoonIcon, SunIcon } from "lucide-react";
 import { Button, Header, NavGroup, NavLink, SkipLink } from "../../../components/index.js";
 import { DocumentList } from "./DocumentList.js";
@@ -6,6 +6,7 @@ import { DocumentDetail } from "./DocumentDetail.js";
 import { DocumentForm } from "./DocumentForm.js";
 import { Trash } from "./Trash.js";
 import { useRoute, type Route } from "./router.js";
+import { useTheme } from "./theme.js";
 
 function Nav({ route }: { route: string }) {
   return (
@@ -23,15 +24,7 @@ function Nav({ route }: { route: string }) {
 
 export function App() {
   const { path, params } = useRoute();
-  // 最初はOSの設定に従う（data-theme を付けない）。?theme=dark か ?theme=light で、モードを決めて開ける
-  const [theme, setTheme] = useState<"light" | "dark" | null>(() => {
-    const t = new URLSearchParams(location.search).get("theme");
-    return t === "dark" || t === "light" ? t : null;
-  });
-  useEffect(() => {
-    if (theme) document.documentElement.dataset.theme = theme;
-  }, [theme]);
-  const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const { dark, toggle: toggleTheme } = useTheme();
 
   return (
     <>
@@ -44,7 +37,7 @@ export function App() {
         }}
       />
       <Header brand="Plain Docs" nav={<Nav route={path} />}>
-        <Button variant="ghost" size="icon" aria-label={dark ? "ライトモードにする" : "ダークモードにする"} onClick={() => setTheme(dark ? "light" : "dark")}>
+        <Button variant="ghost" size="icon" aria-label={dark ? "ライトモードにする" : "ダークモードにする"} onClick={toggleTheme}>
           {dark ? <SunIcon aria-hidden="true" className="size-4" /> : <MoonIcon aria-hidden="true" className="size-4" />}
         </Button>
         <Button variant="ghost" size="icon" aria-label="通知"><BellIcon aria-hidden="true" className="size-4" /></Button>

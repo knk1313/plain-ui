@@ -71,12 +71,18 @@ interface State {
   trash: TrashItem[];
 }
 
-let state: State = { documents: [...pinned, ...generated], trash: initialTrash };
+const initialState: State = { documents: [...pinned, ...generated], trash: initialTrash };
+let state: State = initialState;
 const listeners = new Set<() => void>();
 
 function update(next: State) {
   state = next;
   listeners.forEach(listener => listener());
+}
+
+/** 見本のデータを最初の状態に戻す。Storybook で、前のストーリーで消したり作ったりしたものを、次のストーリーに持ち越さない */
+export function resetData() {
+  if (state !== initialState) update(initialState);
 }
 
 function subscribe(listener: () => void) {

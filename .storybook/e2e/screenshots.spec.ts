@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 // Storybook のストーリーを1つずつ、ライトとダークで撮る。撮った画像は screenshots/components/<ストーリーのid>-<モード>.png に置く
-// 一部だけ撮るときは、pnpm screenshot:components --grep "Tabs" のように、ストーリーの title で絞る
+// 一部だけ撮るときは、pnpm screenshot:components --grep "Tabs" のように、ストーリーの title で絞る。
+// 見本のページのストーリー（title が「見本のページ/」で始まるもの）は、1280px と 390px の幅で、ページ全体を撮る
 
 interface StoryEntry {
   id: string;
@@ -33,6 +34,18 @@ for (const story of stories) {
       });
       // 出るときの動き（不透明度の変化など）が終わるのを待つ
       await page.waitForTimeout(300);
+      // 見本のページは画面全体なので、切り出さずにページ全体を撮る。見本のページの決まりと同じく、1280px と 390px の幅で撮る。
+      // 390px の画像は screenshots/components/<ストーリーのid>-390-<モード>.png に置く
+      if (story.title.startsWith("見本のページ/")) {
+        for (const width of [1280, 390]) {
+          await page.setViewportSize({ width, height: 800 });
+          // 幅を変えた後の配置が決まるのを、2フレーム待つ
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          const suffix = width === 1280 ? mode : `390-${mode}`;
+          await page.screenshot({ path: `screenshots/components/${story.id}-${suffix}.png`, fullPage: true, animations: "disabled" });
+        }
+        return;
+      }
       // ダイアログやメニューが開いているときは、最前面の層に出て部品の範囲の外に描かれるので、画面全体を撮る
       const topLayerOpen = await page.evaluate(() => Boolean(document.querySelector("dialog[open], :popover-open")));
       if (topLayerOpen) {

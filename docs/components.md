@@ -67,6 +67,45 @@
 <CloseButton aria-label="通知を閉じる" onClick={dismiss} />
 ```
 
+### ラベル、エラー、補足の説明
+
+入力欄のラベル、エラー、補足の説明は、`Field` で入力欄と組にする。`Field` は、ラベル、入力欄、エラー、補足の説明の順に縦に並べ、ラベルを `htmlFor` で、エラーと補足の説明を `aria-describedby` で入力欄に結び付ける。入力欄は `children` に1つ渡し、`id`、`required`、`aria-invalid`、`aria-describedby` は `Field` が付ける。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `id` | 文字列 | 入力欄の `id`。エラーの `id` は `<id>-error`、補足の説明の `id` は `<id>-description` になる |
+| `label` | 文字列 | ラベルの文字 |
+| `required` | `true`、`false` | ラベルの後ろに「（必須）」と書き、入力欄にも `required` を付ける。省いたときは、入力欄に直に付けた値を使う |
+| `error` | 文字列 | どう直せばよいかを書いたエラー。渡している間、入力欄の下に出し、入力欄に `aria-invalid` を付けて `aria-describedby` から指す。省くと、どちらも外す。出す時機と消す時機は [form.md](./form.md) に書く |
+| `description` | 文字列 | 入力の形式や、入れなかったときの挙動のような、ラベルから分からないことを書いた補足の説明。エラーの下に出し、`aria-describedby` から指す。エラーを消しても残す |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う |
+
+入力欄に直に付けた `aria-describedby` は残し、その後ろにエラーと補足の説明の `id` を足す。
+
+エラーの文言は、`FieldError` が描く。色だけでなくアイコンでも示す。`FieldError` の外側は `aria-live="polite"` の領域で、エラーがないときも空のまま置いておく。入力欄から離れたときや入力中に出た・変わった・消えたエラーを、控えめに読み上げる。囲んでいる `form` を送信したときは、次に入力するまで読み上げを止め、エラーのまとめ（`role="alert"`）と二重にしない（[form.md](./form.md) の「エラーと読み上げ」）。
+
+| props（`FieldError`） | 値 | 決まり |
+| --- | --- | --- |
+| `id` | 文字列 | エラーの文言に付く `id`。入力欄の `aria-describedby` から指す |
+| `children` | 文字列 | エラーの文言。ないときは省き、空の読み上げの領域だけを出す |
+| `className` | 余白と幅のクラス | 外側の読み上げの領域に付く。空の領域に高さを出さないよう、余白を付けるときは、中の文言に付く `*:mt-2` のように渡す |
+
+`Field` を使えない入力欄（`Checkbox` など）では、`FieldError` を直に置く。`error &&` で出し分けず、いつも置いて `children` だけを替える。出し分けると、読み上げの領域が文言と一緒に後から入り、読み上げられないことがある。
+
+```tsx
+<Field id="folder-name" label="フォルダ名" required error={error} description="255文字以内で入力してください。">
+  <Input
+    value={name}
+    onChange={e => {
+      setName(e.target.value);
+      // エラーが出ている間だけ、入力中にも確かめ直す（form.md）
+      if (error) setError(validateName(e.target.value));
+    }}
+    onBlur={() => setError(validateName(name))}
+  />
+</Field>
+```
+
 ### 複数行の入力欄
 
 コメントや説明のような、複数行の文章の入力には `Textarea` を使う。枠線、フォーカス、無効、エラーの見た目は `Input` と同じにする。ラベルとエラーは、`Input` と同じく `Field` で結び付ける。
@@ -287,14 +326,14 @@ const [notifyEmail, setNotifyEmail] = useState(settings.notifyEmail);
 | --- | --- | --- |
 | `children` | ラベルの文字 | 1行に収まる短い文言にする。省くときは、`aria-label` か `aria-labelledby` を必ず付ける |
 | `indeterminate` | `true`、`false` | 一部だけ選んだ状態にし、チェックの代わりに横線を出す。一覧の「すべて選ぶ」で、選んだ行が一部だけのときに使う。押しても渡した値のままなので、`onChange` で選んだ行と一緒に変える。省いたときは `false` |
-| `checked`、`defaultChecked`、`onChange`、`disabled`、`aria-invalid`、`aria-describedby` | 標準の属性 | `input` にそのまま渡す。エラーは、チェックボックスのすぐ下に `FieldError` で出し、`aria-describedby` で結び付ける（[form.md](./form.md)）。押せない状態は全体を薄くし、押せない理由を近くに書く（[interaction.md](./interaction.md)） |
+| `checked`、`defaultChecked`、`onChange`、`disabled`、`aria-invalid`、`aria-describedby` | 標準の属性 | `input` にそのまま渡す。エラーは、チェックボックスのすぐ下に `FieldError` をいつも置いて出し、`aria-describedby` で結び付ける（[form.md](./form.md)）。押せない状態は全体を薄くし、押せない理由を近くに書く（[interaction.md](./interaction.md)） |
 | `className` | 余白と幅のクラス | ラベルの文字を渡したときは `label` に、省いたときは20pxの箱の枠に付ける |
 
 ```tsx
 <Checkbox checked={agreed} onChange={e => setAgreed(e.target.checked)} aria-invalid={!!error || undefined} aria-describedby={error ? "terms-error" : undefined}>
   利用規約に同意する
 </Checkbox>
-{error && <FieldError id="terms-error">{error}</FieldError>}
+<FieldError id="terms-error">{error}</FieldError>
 
 // 表の「すべて選ぶ」と、行の選択
 <Checkbox aria-label="すべて選ぶ" checked={all} indeterminate={some} onChange={toggleAll} />

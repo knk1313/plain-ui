@@ -39,6 +39,7 @@
 - [チップ](./components/chip.md)（`Chip`）
 - [閉じるボタン](./components/close-button.md)（`CloseButton`）
 - [コンボボックス](./components/combobox.md)（`Combobox`）
+- [日付ピッカー](./components/date-picker.md)（`DatePicker`）
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
 - [入力欄](./components/input.md)（`Input`）
 - [ボタンの見た目のリンク](./components/link-button.md)（`LinkButton`）
@@ -166,7 +167,7 @@
 
 ## フォーカスを動かす部品の作り方
 
-ダイアログ、タブ、メニュー、ポップオーバー、日付カレンダーは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
+ダイアログ、タブ、メニュー、ポップオーバー、日付カレンダー、日付ピッカーは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
 
 どの部品も、RadixやBase UIのようなヘッドレスのライブラリを使わずに作る。ブラウザが持つ機能（`<dialog>`、Popover API）に任せられることは任せ、足りない分だけを自作する。原則の「Plain to build」に沿って標準のWeb技術だけで作り、配る部品の依存を増やさないためである。
 
@@ -177,6 +178,7 @@
 - [メニューの作り方](./components/menu.md#メニューの作り方)
 - [ポップオーバーの作り方](./components/popover.md#ポップオーバーの作り方)
 - [日付カレンダーの作り方](./components/calendar.md#日付カレンダーの作り方)
+- [日付ピッカーの作り方](./components/date-picker.md#日付ピッカーの作り方)
 
 ## 一覧の操作
 

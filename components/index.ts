@@ -30,4 +30,5 @@ export * from "./tooltip/index.js";
 export * from "./search-field/index.js";
 export * from "./switch/index.js";
 export * from "./radio/index.js";
+export * from "./toast/index.js";
 export type { StatusVariant } from "../lib/variant.js";

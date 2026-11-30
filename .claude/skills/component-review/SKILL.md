@@ -130,7 +130,7 @@ pnpm test
 pnpm check:package
 ```
 
-`pnpm storybook`、`pnpm dev`、`pnpm screenshot` は、見た目を確かめる必要があるときだけ使う。
+`pnpm storybook`、`pnpm dev:document-manager`、`pnpm screenshot` は、見た目を確かめる必要があるときだけ使う。
 
 ## 5. 指摘を確かめる
 

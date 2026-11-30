@@ -1,6 +1,6 @@
 /* 使う側と同じ書き方で読み込む。見本ではビルド前のコンポーネントを直に読むので、その場所も @source に足す */
 @import "tailwindcss";
-@import "../../tokens/tokens.css";
+@import "../../../tokens/tokens.css";
 
-@source "../../components";
+@source "../../../components";
 @source "./";

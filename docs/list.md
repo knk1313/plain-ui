@@ -93,17 +93,23 @@
 
 1ページの件数は、25件、50件、100件から利用者が選べるようにする。既定は50件にする。選んだ件数は、ほかの状態と同じくURLのクエリに持つ（[一覧の状態とURL](#一覧の状態とurl)）。画面ごとに別の件数や選択肢にしない。
 
-ページ送りは、一覧の下に置く。前のページと次のページへの移動と、ページの番号を並べ、今のページを示す。今のページは、色に加えて `aria-current="page"` でも示す。ページの移動はURLを変えるため、ボタンではなくリンクにする。全体が1ページに収まるときは、ページ送りを置かない。
+ページ送りは、一覧の下に置く。前のページと次のページへの移動と、ページの番号を並べ、今のページを示す。前後への移動は、見せる文字を「前へ」「次へ」にし、読み上げでは「前のページ」「次のページ」と補う（[components.md](./components.md) の「ページ送り」）。今のページは、色に加えて `aria-current="page"` でも示す。ページの移動はURLを変えるため、ボタンではなくリンクにする。全体が1ページに収まるときは、ページ送りを置かない。
 
 ```tsx
 <p className="text-sm text-muted-foreground">1,234件中 51〜100件</p>
 <ul>…</ul>
 <nav aria-label="ページ送り">
-  <a href="/documents?page=1">前のページ</a>
-  <a href="/documents?page=1">1</a>
+  <a href="/documents">
+    <span aria-hidden="true">前へ</span>
+    <span className="sr-only">前のページ</span>
+  </a>
+  <a href="/documents">1</a>
   <a href="/documents?page=2" aria-current="page">2</a>
   <a href="/documents?page=3">3</a>
-  <a href="/documents?page=3">次のページ</a>
+  <a href="/documents?page=3">
+    <span aria-hidden="true">次へ</span>
+    <span className="sr-only">次のページ</span>
+  </a>
 </nav>
 ```
 
@@ -206,10 +212,10 @@
 
 ```tsx
 // NG
-<button onClick={() => setPage(page + 1)}>次のページ</button>
+<button onClick={() => setPage(page + 1)}>次へ</button>
 
 // OK
-<a href="/documents?page=3">次のページ</a>
+<a href="/documents?page=3">次へ</a>
 ```
 
 ### 一覧の状態を、画面の中の状態だけで持たない

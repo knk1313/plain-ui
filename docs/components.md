@@ -171,6 +171,27 @@ const tab = searchParams.get("tab") ?? "content";
   <TabPanel value="comments" className="mt-4">…</TabPanel>
   <TabPanel value="history" className="mt-4">…</TabPanel>
 </Tabs>
+
+### メニュー
+
+メニューは `Menu` で置き、項目を `MenuItem` で2つ以上並べる。開くボタンは `Menu` が `Button` で作る。破壊的な項目は、`MenuSeparator` の後ろの末尾に、`variant="danger"` で置く。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `label`（`Menu`） | 文字列 | 開くボタンの名前。`icon` を渡したときは、ボタンの `aria-label` になる |
+| `icon`（`Menu`） | アイコン | 渡すと、アイコンだけのボタン（`ghost`、`size="icon"`）で開く。行の操作のメニューに使う。省いたときは、`label` の文字の `secondary` のボタンで開く |
+| `variant`（`MenuItem`） | `ghost`、`danger` | 省いたときは `ghost`。`danger` は `danger-text` の文字で描き、末尾に置く |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う。`Menu` では開くボタンに付く |
+
+`MenuItem` は `button` の標準の属性（`onClick` など）を、そのまま受け取る。項目を選ぶと、メニューを閉じて開いたボタンへフォーカスを戻してから、`onClick` を実行する。項目が1つ以下のメニューを開くと、開発時に `console.warn` で1回だけ知らせる。
+
+```tsx
+<Menu label="その他の操作" icon={<EllipsisIcon aria-hidden="true" className="size-4" />}>
+  <MenuItem onClick={rename}>名前を変更する</MenuItem>
+  <MenuItem onClick={duplicate}>複製する</MenuItem>
+  <MenuSeparator />
+  <MenuItem variant="danger" onClick={confirmDelete}>ゴミ箱に移動する</MenuItem>
+</Menu>
 ```
 
 ## ダイアログ

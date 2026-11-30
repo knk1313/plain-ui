@@ -56,3 +56,17 @@ test("メニューを開いた状態（768px未満）", async ({ page }, info) =
   await page.getByRole("banner").getByRole("link", { name: "ゴミ箱" }).click();
   await expect(page.getByRole("button", { name: "メニューを開く" })).toHaveAttribute("aria-expanded", "false");
 });
+
+test("本文へ移動のリンク", async ({ page }, info) => {
+  await open(page, "/documents", "light");
+  // ふだんは見えず、Tabキーを1回押すとフォーカスが移って見える
+  const link = page.getByRole("link", { name: "本文へ移動" });
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport();
+  await shot(page, "skip-link-light", info.project.name);
+  // 押すと、画面を変えずに本文へフォーカスが移る
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await expect(page).toHaveURL(/#\/documents$/);
+});

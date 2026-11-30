@@ -25,11 +25,12 @@
     "build:tokens": "node scripts/check-tokens.mjs && node scripts/build-tokens.mjs",
     "build:components": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "prepack": "pnpm build:components",
-    "check:types": "tsc -p tsconfig.json",
+    "check:types": "tsc -p tsconfig.json && tsc -p playground/tsconfig.json",
     "test": "vitest run",
     "check:package": "node scripts/check-package.mjs",
     "storybook": "storybook dev -p 6006",
-    "build:storybook": "storybook build -o storybook-static"
+    "build:storybook": "storybook build -o storybook-static",
+    "dev": "vite --config playground/vite.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "^5.3.1",
@@ -43,6 +44,7 @@
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^31.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

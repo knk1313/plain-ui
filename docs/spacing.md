@@ -98,6 +98,8 @@
 </div>
 ```
 
+ボタングループ（`ButtonGroup`）の中のボタンは、離さずにくっつけて並べる。角の丸みと境目の線は、[くっつけて並べる部品](#くっつけて並べる部品)に従う。
+
 ### アイコンと文字の間
 
 アイコンと文字は、親の `gap-2` で離す。
@@ -153,6 +155,22 @@
 | アバター、ステータスドット、トグルのつまみ | `rounded-full` |
 
 内側に入れる部品は、外側の部品より小さい角の丸みにする。カード（`rounded-lg`）の中のボタンは `rounded-md` にする。
+
+### くっつけて並べる部品
+
+ボタングループのように、部品をすき間なくくっつけて1つのまとまりに見せるときは、まとまりの外側の角だけを、中の部品の角の丸み（ボタンなら `rounded-md`）で丸める。部品どうしが接する内側の角は丸めない。
+
+部品の境目には、`border` の色の1pxの線を1本だけ引く。横に並べるときは2つ目からの部品の左の辺（`border-s`）に、縦に並べるときは2つ目からの部品の上の辺（`border-t`）にだけ付ける。隣り合う2つの部品の両方に線を付けて、2pxの線にしない。
+
+```tsx
+// 横に並べる。外側の角だけを丸め、2つ目からの左の辺にだけ線を引く
+<div role="group" aria-label="表示の倍率" className="inline-flex [&>button:not(:first-of-type)]:rounded-s-none [&>button:not(:last-of-type)]:rounded-e-none [&>button:not(:first-of-type)]:border-s">
+  <button className="rounded-md">縮小する</button>
+  <button className="rounded-md">拡大する</button>
+</div>
+```
+
+ボタンをくっつけて並べるときは、この形を書き写さずに `ButtonGroup` を使う（[コンポーネント](./components.md)の「ボタングループ」）。
 
 ## 禁止事項
 
@@ -292,4 +310,24 @@
     <select id="folder" />
   </div>
 </form>
+```
+
+### くっつけた部品の内側の角を丸めず、境目の線を二重にしない
+
+決まり：`SPACING-007`、検査：`review`
+
+くっつけて並べた部品の、接する内側の角を丸めない。また、境目の線を隣り合う2つの部品の両方に付けない。内側の角が丸いと、すき間が空いて1つのまとまりに見えない。両方に線を付けると、境目だけが2pxになり、外側の枠より太く見える。
+
+```tsx
+// NG：内側の角も丸め、どのボタンにも左右の線を付ける
+<div role="group" aria-label="表示の倍率" className="inline-flex">
+  <button className="rounded-md border-x">縮小する</button>
+  <button className="rounded-md border-x">拡大する</button>
+</div>
+
+// OK：外側の角だけを丸め、境目の線は後ろの部品の前の辺にだけ付ける
+<ButtonGroup aria-label="表示の倍率">
+  <Button>縮小する</Button>
+  <Button>拡大する</Button>
+</ButtonGroup>
 ```

@@ -23,6 +23,7 @@ export * from "./skip-link/index.js";
 export * from "./dialog/index.js";
 export * from "./tabs/index.js";
 export * from "./menu/index.js";
+export * from "./button-group/index.js";
 export * from "./avatar/index.js";
 export * from "./separator/index.js";
 export * from "./popover/index.js";

@@ -55,7 +55,7 @@
 
 横に並べる要素は、縦の中央で揃える（`items-center`）。アイコンと文字、並べたボタン、見出しの横のバッジが当てはまる。
 
-複数行になる文章の横に置くアイコンは、文章の1行目に揃える。並びを `items-start` にし、アイコンを1行の高さ（`text-sm` なら `h-5`）の枠に入れて、その中で中央に置く。
+複数行になる文章の横に置くアイコンは、文章の1行目に揃える。並びを `items-start` にし、アイコンを1行の高さ（`h-lh`）の枠に入れて、その中で中央に置く。1行の高さを `h-5` のような数字で書き写さない。1行の高さは文字の大きさと行間で決まり（`text-sm` と `leading-relaxed` なら22.75px）、数字で書くと、行間を変えたときにアイコンだけが取り残されてずれる。ずれは `pnpm check:alignment` で測れる。
 
 押せる範囲が44pxの部品（チェックボックス、アイコンのボタン）を、複数行の文章の横に置くときは、文章の1行目を44pxの高さの行にし（`flex min-h-11 items-center`）、部品と1行目の中央を揃える。2行目からは、その下に続ける。
 
@@ -462,7 +462,7 @@
 
 // OK
 <div className="flex items-start gap-2">
-  <span className="flex h-5 items-center"><TriangleAlertIcon className="size-4" /></span>
+  <span className="flex h-lh items-center"><TriangleAlertIcon className="size-4" /></span>
   <p>容量が残りわずかです。不要なファイルをゴミ箱に移動してください。</p>
 </div>
 ```

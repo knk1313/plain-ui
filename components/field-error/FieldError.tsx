@@ -13,7 +13,7 @@ export interface FieldErrorProps extends HTMLAttributes<HTMLParagraphElement> {
 export function FieldError({ className, children, ...props }: FieldErrorProps) {
   return (
     <p className={cn("flex items-start gap-2 text-sm leading-relaxed text-danger-text", className)} {...props}>
-      <span className="flex h-5 items-center">
+      <span className="flex h-lh items-center">
         <CircleAlertIcon aria-hidden="true" className="size-4 text-danger-icon" />
       </span>
       <span>{children}</span>

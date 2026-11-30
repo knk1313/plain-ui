@@ -37,4 +37,5 @@ export * from "./toast/index.js";
 export * from "./pagination/index.js";
 export * from "./item-range/index.js";
 export * from "./progress/index.js";
+export * from "./calendar/index.js";
 export type { StatusVariant } from "../lib/variant.js";

@@ -40,6 +40,8 @@
 - [閉じるボタン](./components/close-button.md)（`CloseButton`）
 - [コンボボックス](./components/combobox.md)（`Combobox`）
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
+- [フォームのまとまり](./components/form-section.md)（`FormSection`）
+- [手順の表示](./components/form-steps.md)（`FormSteps`）
 - [入力欄](./components/input.md)（`Input`）
 - [ボタンの見た目のリンク](./components/link-button.md)（`LinkButton`）
 - [ラジオボタン](./components/radio.md)（`RadioGroup`、`Radio`）

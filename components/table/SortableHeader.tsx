@@ -1,6 +1,7 @@
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
 import { Button } from "../button/Button.js";
 import { cn } from "../../lib/cn.js";
+import { headerAlign } from "./align.js";
 
 export type SortDirection = "ascending" | "descending" | "none";
 
@@ -24,7 +25,7 @@ export function SortableHeader({ children, direction, onSort, className }: Sorta
     <th
       scope="col"
       aria-sort={direction}
-      className={cn("whitespace-nowrap px-2 py-0 text-left text-sm font-medium leading-tight text-muted-foreground", className)}
+      className={cn("whitespace-nowrap px-2 py-0 text-sm font-medium leading-tight text-muted-foreground", headerAlign(className), className)}
     >
       <Button variant="muted" size="sm" onClick={onSort}>
         {children}

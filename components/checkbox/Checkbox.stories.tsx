@@ -86,17 +86,20 @@ export const InTable: Story = {
   },
 };
 
-// 複数行の文章の横に置くときは、1行目を44pxの行にし、チェックボックスの中央と揃える（docs/layout.md の LAYOUT-001）
+// 複数行の文章の横に置くときは、アイコンと同じく、1行目の高さの枠（h-lh）に入れて1行目に揃える（docs/layout.md の並びの揃え）。
+// 押せる範囲は見えない領域で44pxに広がるので、項目の上下に余白（py-4）を取り、隣の項目に重ねない
 export const WithMultilineText: Story = {
   name: "複数行の文章の横に置く",
   render: () => (
     <ul className="divide-y">
       {rows.map(r => (
-        <li key={r.id} className="flex items-start">
-          <Checkbox aria-labelledby={`row-${r.id}-title`} />
-          <div className="pb-2 text-sm">
-            <p id={`row-${r.id}-title`} className="flex min-h-11 items-center leading-tight">{r.title}</p>
-            <p className="leading-tight text-muted-foreground">{r.folder}</p>
+        <li key={r.id} className="flex items-start gap-4 py-4 pl-4 text-sm leading-tight">
+          <span className="flex h-lh items-center">
+            <Checkbox aria-labelledby={`row-${r.id}-title`} />
+          </span>
+          <div>
+            <p id={`row-${r.id}-title`}>{r.title}</p>
+            <p className="text-muted-foreground">{r.folder}</p>
           </div>
         </li>
       ))}

@@ -26,6 +26,7 @@
 | [typography.md](./typography.md) | `TYPOGRAPHY` |
 | [spacing.md](./spacing.md) | `SPACING` |
 | [writing.md](./writing.md) | `WRITING` |
+| [glossary.md](./glossary.md) | `GLOSSARY` |
 | [navigation.md](./navigation.md) | `NAVIGATION` |
 | [layout.md](./layout.md) | `LAYOUT` |
 | [components.md](./components.md) | `COMPONENTS` |
@@ -34,6 +35,7 @@
 | [interaction.md](./interaction.md) | `INTERACTION` |
 | [a11y.md](./a11y.md) | `A11Y` |
 | [icon.md](./icon.md) | `ICON` |
+| [chart.md](./chart.md) | `CHART` |
 | [log.md](./log.md) | `LOG` |
 | [rules.md](./rules.md) | `RULES` |
 

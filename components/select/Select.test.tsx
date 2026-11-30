@@ -42,13 +42,59 @@ describe("Select", () => {
     expect(screen.getByRole("combobox").className).not.toContain("mt-4");
   });
 
+  it("placeholder を渡すと、先頭に選べない空の選択肢を置き、値の指定がなければそれを選んだ状態で始める", () => {
+    render(<Select aria-label="保存先のフォルダ" placeholder="選択してください">{options()}</Select>);
+    const select = screen.getByRole("combobox") as HTMLSelectElement;
+    const first = select.options[0]!;
+    expect(first.value).toBe("");
+    expect(first.disabled).toBe(true);
+    expect(first.textContent).toBe("選択してください");
+    expect(select.value).toBe("");
+    expect(first.selected).toBe(true);
+  });
+
+  it("placeholder を渡しても、defaultValue や value の指定を優先する", () => {
+    const { rerender } = render(
+      <Select aria-label="保存先のフォルダ" placeholder="選択してください" defaultValue="specs">{options()}</Select>,
+    );
+    expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe("specs");
+    rerender(<Select aria-label="保存先のフォルダ" placeholder="選択してください" value="minutes" onChange={() => {}}>{options()}</Select>);
+    expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe("minutes");
+  });
+
+  it("制御する value が空のときは、空の選択肢を出す", () => {
+    render(<Select aria-label="保存先のフォルダ" placeholder="選択してください" value="" onChange={() => {}}>{options()}</Select>);
+    const select = screen.getByRole("combobox") as HTMLSelectElement;
+    expect(select.value).toBe("");
+    expect(select.selectedOptions[0]!.textContent).toBe("選択してください");
+  });
+
+  it("required で空の選択肢のままだと、未入力として検査に落ち、選ぶと通る", () => {
+    render(<Select aria-label="保存先のフォルダ" placeholder="選択してください" required>{options()}</Select>);
+    const select = screen.getByRole("combobox") as HTMLSelectElement;
+    expect(select.validity.valueMissing).toBe(true);
+    fireEvent.change(select, { target: { value: "specs" } });
+    expect(select.validity.valueMissing).toBe(false);
+  });
+
+  it("空の選択肢を選んでいる間だけ、文字を muted-foreground にするクラスを持つ", () => {
+    render(<Select aria-label="保存先のフォルダ" placeholder="選択してください">{options()}</Select>);
+    const select = screen.getByRole("combobox");
+    expect(select.className).toContain("[&:has(option[data-placeholder]:checked)]:text-muted-foreground");
+    expect(select.matches(":has(option[data-placeholder]:checked)")).toBe(true);
+    fireEvent.change(select, { target: { value: "specs" } });
+    expect(select.matches(":has(option[data-placeholder]:checked)")).toBe(false);
+  });
+
+  it("placeholder を渡さないときは、空の選択肢を足さない", () => {
+    render(<Select aria-label="保存先のフォルダ">{options()}</Select>);
+    expect((screen.getByRole("combobox") as HTMLSelectElement).options).toHaveLength(2);
+  });
+
   it("Field と組み合わせると、ラベル、required、エラーを select に結び付ける", () => {
     render(
-      <Field id="folder" label="保存先のフォルダ" required error="フォルダを選んでください。">
-        <Select defaultValue="">
-          <option value="">選んでください</option>
-          {options()}
-        </Select>
+      <Field id="folder" label="保存先のフォルダ" required error="保存先のフォルダを選択してください。">
+        <Select placeholder="選択してください">{options()}</Select>
       </Field>,
     );
     const select = screen.getByLabelText(/保存先のフォルダ/);

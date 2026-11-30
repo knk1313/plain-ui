@@ -12,12 +12,24 @@ describe("Checkbox", () => {
     expect(checkbox).toHaveProperty("checked", true);
   });
 
-  it("押せる範囲を44px（size-11）にし、見た目の箱を rounded-sm にする", () => {
+  it("並びの大きさは見た目の箱（20px）のままにし、押せる範囲だけを見えない領域で44pxに広げる", () => {
     const { container } = render(<Checkbox aria-label="週次の定例の議事録を選ぶ" />);
     const checkbox = screen.getByRole("checkbox", { name: "週次の定例の議事録を選ぶ" });
-    expect(checkbox.parentElement?.className).toContain("size-11");
-    expect(checkbox.className).toContain("inset-0");
+    // 表の行に置いても、行を44pxに広げない
+    expect(checkbox.parentElement?.className).toContain("h-5");
+    expect(checkbox.parentElement?.className).not.toContain("size-11");
+    // 20pxの箱の外へ12pxずつ広げて、44pxにする
+    expect(checkbox.className).toContain("-inset-3");
     expect(container.querySelector(".rounded-sm")).not.toBeNull();
+  });
+
+  it("ラベルの文字と組み合わせるときは、44pxの行に箱を置き、押せる範囲を保つ", () => {
+    render(<Checkbox>利用規約に同意する</Checkbox>);
+    const checkbox = screen.getByRole("checkbox");
+    expect(checkbox.parentElement?.className).toContain("h-11");
+    expect(checkbox.className).toContain("-inset-x-3");
+    expect(checkbox.className).toContain("inset-y-0");
+    expect(screen.getByText("利用規約に同意する").closest("span.min-h-11")).not.toBeNull();
   });
 
   it("indeterminate を props に合わせ、押して外れても描き直すと戻す", () => {

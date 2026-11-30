@@ -19,6 +19,7 @@
 | [typography.md](./typography.md) | 書体、文字の大きさ、行間、太さ、揃え |
 | [spacing.md](./spacing.md) | 余白と間隔の段階、使う場所ごとの余白、角の丸み |
 | [writing.md](./writing.md) | 画面に出る日本語の書き方 |
+| [glossary.md](./glossary.md) | 用語集の形（列、載せる用語、足し方）と、見本で使う用語 |
 | [navigation.md](./navigation.md) | メニュー、パンくずリスト、ヘッダー、画面の移動 |
 | [layout.md](./layout.md) | 画面の骨格、幅、重なりと影、スクロール、押せる範囲 |
 | [components.md](./components.md) | 部品ごとの使い方、通知と状態、表の見せ方 |
@@ -27,3 +28,4 @@
 | [interaction.md](./interaction.md) | 操作の前後の振る舞い、状態の見た目、権限と状態による操作の出し分け、動き |
 | [a11y.md](./a11y.md) | ページの構造、キーボードとフォーカス、読み上げ、利用環境、確かめ方 |
 | [icon.md](./icon.md) | アイコンの描き方、大きさ、SVGでの実装 |
+| [chart.md](./chart.md) | グラフの描き方、系列の色と描き分け、軸と目盛り、凡例、値の書き方、読み上げ、ツールチップ、動き、枠と大きさ |

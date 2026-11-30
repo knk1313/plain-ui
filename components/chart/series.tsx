@@ -1,0 +1,119 @@
+// 系列の描き分け。色（chart-1〜chart-5）に加えて、線の種類、印の形、棒の模様でも描き分ける（docs/chart.md の CHART-002）。
+// クラス名は組み立てず、系列の順にそのまま書く（docs/color.md の COLOR-002）
+
+export const MAX_SERIES = 5;
+
+export const SERIES_STROKE = ["stroke-chart-1", "stroke-chart-2", "stroke-chart-3", "stroke-chart-4", "stroke-chart-5"] as const;
+export const SERIES_FILL = ["fill-chart-1", "fill-chart-2", "fill-chart-3", "fill-chart-4", "fill-chart-5"] as const;
+
+// 線の種類。1つ目は実線、2つ目から破線、点線、一点鎖線、長い破線
+export const SERIES_DASH = [undefined, "6 4", "2 3", "10 3 2 3", "14 4"] as const;
+
+// 印の形。丸、四角、三角、ひし形、逆三角
+type MarkerShape = "circle" | "square" | "triangle" | "diamond" | "triangle-down";
+const SERIES_MARKER: readonly MarkerShape[] = ["circle", "square", "triangle", "diamond", "triangle-down"];
+
+// 棒の模様。1つ目は塗りつぶし、2つ目から斜線、点、横線、格子
+type BarPattern = "solid" | "diagonal" | "dots" | "horizontal" | "crosshatch";
+const SERIES_PATTERN: readonly BarPattern[] = ["solid", "diagonal", "dots", "horizontal", "crosshatch"];
+
+// 6つ目からは、同じ描き分けに戻る（6つ以上の系列は CHART-008 で禁止している。開発時に Chart が知らせる）
+export const seriesIndex = (i: number) => i % MAX_SERIES;
+
+// useId の値を、id と url(#…) に使える形にする
+export const safeId = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, "");
+
+interface MarkerProps {
+  index: number;
+  x: number;
+  y: number;
+  /** 印の幅と高さ（px） */
+  size?: number;
+}
+
+// 折れ線の点の印
+export function SeriesMarker({ index, x, y, size = 8 }: MarkerProps) {
+  const i = seriesIndex(index);
+  const r = size / 2;
+  const className = SERIES_FILL[i];
+  switch (SERIES_MARKER[i]) {
+    case "circle":
+      return <circle cx={x} cy={y} r={r} className={className} />;
+    case "square":
+      return <rect x={x - r * 0.9} y={y - r * 0.9} width={r * 1.8} height={r * 1.8} className={className} />;
+    case "triangle":
+      return <path d={`M${x} ${y - r * 1.1}L${x + r * 1.1} ${y + r * 0.8}L${x - r * 1.1} ${y + r * 0.8}Z`} className={className} />;
+    case "diamond":
+      return <path d={`M${x} ${y - r * 1.2}L${x + r * 1.2} ${y}L${x} ${y + r * 1.2}L${x - r * 1.2} ${y}Z`} className={className} />;
+    case "triangle-down":
+      return <path d={`M${x} ${y + r * 1.1}L${x + r * 1.1} ${y - r * 0.8}L${x - r * 1.1} ${y - r * 0.8}Z`} className={className} />;
+  }
+}
+
+// 棒の模様。<defs> の中に置き、棒の fill に patternFill(id) を渡す
+export function SeriesPattern({ id, index }: { id: string; index: number }) {
+  const i = seriesIndex(index);
+  const stroke = SERIES_STROKE[i];
+  const fill = SERIES_FILL[i];
+  switch (SERIES_PATTERN[i]) {
+    case "solid":
+      return null;
+    case "diagonal":
+      return (
+        <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" strokeWidth="3" className={stroke} />
+        </pattern>
+      );
+    case "dots":
+      return (
+        <pattern id={id} width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="2.5" cy="2.5" r="1.5" className={fill} />
+        </pattern>
+      );
+    case "horizontal":
+      return (
+        <pattern id={id} width="6" height="5" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="1.5" x2="6" y2="1.5" strokeWidth="2" className={stroke} />
+        </pattern>
+      );
+    case "crosshatch":
+      return (
+        <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" strokeWidth="1.5" className={stroke} />
+          <line x1="0" y1="3" x2="6" y2="3" strokeWidth="1.5" className={stroke} />
+        </pattern>
+      );
+  }
+}
+
+// 棒の塗り。塗りつぶしの系列はクラスで、模様の系列は url(#id) で塗り、模様の周りを系列の色の線で囲む
+export function barPaint(patternId: string, index: number): { fill?: string; className: string } {
+  const i = seriesIndex(index);
+  if (SERIES_PATTERN[i] === "solid") return { className: SERIES_FILL[i] };
+  return { fill: `url(#${patternId})`, className: SERIES_STROKE[i] };
+}
+
+// 凡例とツールチップに出す、棒の見本。模様は見本の中に持つ（グラフの svg を表に切り替えても使えるように）
+export function BarSwatch({ id, index }: { id: string; index: number }) {
+  const patternId = `${safeId(id)}-swatch`;
+  const paint = barPaint(patternId, index);
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
+      <defs>
+        <SeriesPattern id={patternId} index={index} />
+      </defs>
+      <rect x="1.5" y="1.5" width="13" height="13" strokeWidth="1.5" fill={paint.fill} className={paint.className} />
+    </svg>
+  );
+}
+
+// 凡例とツールチップに出す、折れ線の見本。線の種類と印の形を見せる
+export function LineSwatch({ index }: { index: number }) {
+  const i = seriesIndex(index);
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 16" className="h-4 w-6 shrink-0">
+      <line x1="0" y1="8" x2="24" y2="8" strokeWidth="2" strokeDasharray={SERIES_DASH[i]} className={SERIES_STROKE[i]} />
+      <SeriesMarker index={index} x={12} y={8} size={7} />
+    </svg>
+  );
+}

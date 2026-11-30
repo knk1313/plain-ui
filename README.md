@@ -36,6 +36,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | [components/](./components/) | コンポーネントの本体（1部品1ディレクトリ） |
 | [lib/](./lib/) | 部品で共通に使う小さな関数と型 |
 | [.storybook/](./.storybook/) | 部品を1つずつ確かめるStorybookの設定。ストーリーは各部品のディレクトリに置く |
+| [playground/](./playground/) | 見た目を確かめる見本のページ（ドキュメントを管理するアプリ） |
 | [scripts/](./scripts/) | トークンとパッケージの検査、`tokens.css` の生成のスクリプト |
 | [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |
 
@@ -48,6 +49,8 @@ import { Button } from "@knk1313/plain-ui/components";
 | `pnpm check:tokens` | `tokens/tokens.json` を検査し、`tokens/tokens.css` が最新かを確かめる |
 | `pnpm build:components` | コンポーネントを `dist/` にビルドする |
 | `pnpm storybook` | Storybookを開き、部品を1つずつ確かめる |
-| `pnpm check:types` | 型を検査する（ストーリーを含む） |
+| `pnpm dev` | 見本のページを開く |
+| `pnpm screenshot` | 見本のページの画面を、Playwrightで `screenshots/` に撮る（初めては `pnpm exec playwright install chromium` が要る） |
+| `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） |
 | `pnpm test` | コンポーネントの振る舞いのテストを実行する |
 | `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかを確かめる |

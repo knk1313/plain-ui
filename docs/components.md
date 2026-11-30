@@ -162,6 +162,7 @@
 
 部品の決まりは、次のファイルに書く。
 
+- [棒リスト](./components/bar-list.md)（`BarList`）
 - [グラフの部品](./components/chart.md)（`BarChart`、`LineChart`）
 
 ## フォーカスを動かす部品の作り方

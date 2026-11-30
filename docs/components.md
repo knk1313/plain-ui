@@ -36,7 +36,7 @@
 | --- | --- | --- |
 | `variant`（ボタン） | `primary`、`secondary`、`ghost`、`muted`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`muted` は、表の並べ替えの見出しのような補助的な操作に使い、`ghost` と同じ面に `muted-foreground` の文字で描く。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
 | `variant`（バナー、バッジ） | `interactive`、`danger`、`success`、`warning`、`info`、`inactive`、`neutral` | 状態の色のくくりに合わせる。`neutral` は状態を示さないときに使う |
-| `size`（ボタン） | `sm`、`md`、`lg`、`icon` | 見た目の高さは、`sm` が32px、`md` が44px、`lg` が48px。どの値でも、押せる範囲を44px以上にする。`sm` は、見た目の外に押せる範囲を広げて44pxにする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける |
+| `size`（ボタン） | `sm`、`md`、`lg`、`icon`、`icon-sm` | 見た目の高さは、`sm` が32px、`md` が44px、`lg` が48px。どの値でも、押せる範囲を44px以上にする。`sm` は、見た目の外に押せる範囲を広げて44pxにする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける。`icon-sm` は、入力欄の中のように44pxの見た目が収まらない場所に置くアイコンだけのボタンに使う。見た目は32px四方にし、押せる範囲は見えない領域で44×44pxに広げる |
 | `disabled`（ボタン） | `true`、`false` | 押せなくする。`disabled` の属性ではなく `aria-disabled` で描き、フォーカスは止めたまま、押しても送信しても何もしない。押せない理由を近くに書き、`aria-describedby` で結ぶ（[interaction.md](./interaction.md) の押せない状態） |
 | `pending`（ボタン） | `true`、`false` | 押した後の処理中を示す。`true` の間は、スピナーと `pendingLabel` を出し、`aria-busy` を付け、押しても送信しても何もしない。`disabled` にはせず `aria-disabled` にし、押したボタンからフォーカスを外さない。処理を持つボタンには、処理していない間も `false` を渡す。渡すと、2つの文言の長いほうで幅を保つ（[interaction.md](./interaction.md) の INTERACTION-014） |
 | `pendingLabel`（ボタン） | 文字列 | 処理中の文言。「保存中」のように、何をしているかを書く。省いたときは「処理中」 |
@@ -51,15 +51,16 @@
 
 ### 閉じるボタン
 
-ダイアログ、バナー、トーストを閉じる「閉じる」のボタンは、`CloseButton` で置く。`Button` の `ghost`・`icon` に、`×` のアイコン（`XIcon`）を入れた部品である。押せる範囲は44pxで、名前（`aria-label`）は既定で「閉じる」になる。名前の付け忘れや、アイコンの大きさの違いが起きないように、`Button` で組み立てずにこの部品を使う。
+ダイアログ、ドロワー、バナー、トーストを閉じる「閉じる」のボタンは、`CloseButton` で置く。`Button` の `ghost`・`icon` に、`×` のアイコン（`XIcon`）を入れた部品である。押せる範囲は44pxで、名前（`aria-label`）は既定で「閉じる」になる。名前の付け忘れや、アイコンの大きさの違いが起きないように、`Button` で組み立てずにこの部品を使う。
 
 | props | 値 | 決まり |
 | --- | --- | --- |
 | `aria-label` | 文字列 | 読み上げの名前。省いたときは「閉じる」。1つの画面に閉じるボタンが2つ以上あり、何を閉じるかを言い分けたいときだけ、「通知を閉じる」のように渡す |
+| `size` | `md`、`sm` | 省いたときは `md`（見た目も押せる範囲も44px）。`sm` は見た目を32pxにし、押せる範囲は見えない領域で44pxに広げる。検索欄の消すボタンのように、入力欄の中に置くときだけ使う |
 | `onClick` など | `button` の標準の属性 | そのまま受け取る。`type` は省くと `button` になる |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
 
-`variant`、`size`、`children` は受け取らない。見た目とアイコンは、どこに置いても同じにする。
+`variant`、`children` は受け取らない。色とアイコンは、どこに置いても同じにする。
 
 ```tsx
 <CloseButton onClick={() => setOpen(false)} />
@@ -275,11 +276,11 @@ const [notifyEmail, setNotifyEmail] = useState(settings.notifyEmail);
 
 ツールチップは `popover="manual"` で最前面の層に出し、`z-index` は付けない。`popover="auto"` で出すと、開いているメニューがツールチップを出すたびに閉じてしまうためである。`popover="hint"` は、対応していないブラウザがあるため使わない。Escキーは、ツールチップが出ている間はツールチップだけを消し、ダイアログには伝えない。もう一度押すと、ダイアログが閉じる。
 
-置き方は[メニューの作り方](#メニューの作り方)と同じく、CSSのanchor positioningで対象の真下の中央に置き（`position-area: block-end`）、下に入りきらないときは上に出す（`position-try-fallbacks: flip-block`）。anchor positioningに対応していないブラウザでは、出したときに、対象の位置から計算して置く。
+置き方は[メニューの作り方](#メニューの作り方)と同じく、CSSのanchor positioningで対象の真下の中央に置き（`position-area: block-end`）、下に入りきらないときは上に出す（`position-try-fallbacks: flip-block`）。anchor positioningに対応していないブラウザでは、出したときに、対象の位置から計算して置く。計算の処理（`lib/anchor.ts`）は、メニュー、ポップオーバーと共有する。
 
 ### 検索欄
 
-一覧の検索の語は、`SearchField` で入力する。左に虫眼鏡のアイコンを、入力があるときだけ右に消すボタンを出す。ブラウザーの既定の消すボタンは隠す。見た目は `Input` とそろえる。
+一覧の検索の語は、`SearchField` で入力する。左に虫眼鏡のアイコンを、入力があるときだけ右に消すボタン（`CloseButton` の `sm`、名前は「検索語を消す」）を出す。消すボタンの見た目は入力欄の枠の内側に収め、押せる範囲だけを見えない領域で44pxに広げる。ブラウザーの既定の消すボタンは隠す。見た目は `Input` とそろえる。
 
 `SearchField` は `<form role="search">` で囲み、ページの中で検索の場所として見つけられるようにする。Enter キーでのフォームの送信は部品が止めるので、`onSubmit` は書かなくてよい。
 
@@ -431,6 +432,45 @@ toast("下書きを保存しました。");
 // 処理中のボタンは、Button の pending で出す。スピナーを手で入れない
 <Button pending pendingLabel="保存中">保存する</Button>
 ```
+
+### プログレス
+
+ファイルのアップロードや書き出しのような、時間のかかる処理の進み具合を、棒で示す。`Progress` で置く。ネイティブの `<progress>` で作り、済んだ量と全体の量は、読み上げにもそのまま伝わる（`role="progressbar"`）。棒の溝は `bg-muted`、済んだ量は `bg-primary` で描き、角は `rounded-full` にする。
+
+棒には、何の進み具合かを示す名前を付ける。棒の上に `<Label htmlFor>` を置くか、ラベルを置けない場所では `aria-label` を付ける。名前のない棒を描くと、開発時に `console.warn` で1回だけ知らせる。
+
+`value` を省くと、値なしの見た目になる。値なしは、全体の量がまだ分からない間（アップロードの準備中など）だけに使い、量が分かったら同じ棒に値を渡す。値なしの棒は、済んだ量の色を端の消えたぼかしで描き、明滅させる。動きを減らす設定にしている利用者には、明滅させず、ぼかしだけを見せる（[インタラクション](./interaction.md)の動き）。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `value` | 数値 | 済んだ量。省くと値なしになる。0より小さい値と `max` より大きい値は、端に寄せて描く |
+| `max` | 数値 | 全体の量。省いたときは100。件数で進む処理では、件数をそのまま渡す（`value={3} max={12}`） |
+| `showValue` | `true`、`false` | 棒の右に、済んだ割合を「40%」のように出す。値なしのときは出さない。棒と同じことを言うので、読み上げからは外す。件数のような別の言い方で示すときは、`showValue` を使わず、ラベルの行に書く |
+| `id`、`aria-label`、`aria-labelledby` | `progress` の標準の属性 | 名前を付ける。`<Label htmlFor>` には `id` を渡す |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う。棒は、外側の幅いっぱいに伸びる |
+
+```tsx
+<div className="space-y-2">
+  <Label htmlFor="upload-progress">報告書.pdf をアップロード中</Label>
+  <Progress id="upload-progress" value={64} showValue />
+</div>
+
+// 全体の量が分かるまでは、値なしで出す
+<Progress aria-label="書き出しを準備中" />
+```
+
+### 処理中の示し方の使い分け
+
+処理中の示し方は、処理の長さが分かるかと、何を待っているかで決める。
+
+| 処理 | 示し方 |
+| --- | --- |
+| 全体の量と済んだ量が分かり、数秒より長くかかる（アップロード、書き出し、まとめての取り込み） | `Progress` に値を渡す |
+| 上の処理で、全体の量がまだ分からない間（準備中） | `Progress` の値なし。量が分かったら、同じ棒に値を渡す |
+| 長さが分からない短い処理（保存、送信、1件の削除） | `Spinner`。ボタンを押した後の処理中なら、`Button` の `pending` |
+| 内容の読み込み | `Skeleton`（COMPONENTS-010） |
+
+長さが分からない処理に、値なしの `Progress` を使い続けない。いつ終わるかの手がかりがないまま棒を見せると、止まっているのか進んでいるのかが分からない。終わるまで量の分からない処理は、`Spinner` と、「書き出し中」のような何をしているかの文言で示す。
 
 ### スケルトン
 
@@ -643,13 +683,54 @@ const tab = searchParams.get("tab") ?? "content";
 />
 ```
 
-## アバター
+### ドロワー
+
+ドロワーは、画面の端から出すパネルである。今の画面を見せたまま、768px未満のナビゲーションや、一覧の項目の詳細のような補助の中身を出すときに使う。入力や編集のフォームと、実行する前の確認には、ドロワーではなくダイアログを使う。
+
+ドロワーは `Drawer` で置く。ダイアログと同じく、ネイティブの `<dialog>` を `showModal()` で最前面の層に出し、開閉とフォーカスの管理を `Dialog` と共有する（[ダイアログの作り方](#ダイアログの作り方)）。暗幕を押すと閉じ、Escキーでも閉じる。閉じた後は、開いた要素へフォーカスを戻す。開いている間は、後ろのページのスクロールを止める。見出しの横に、閉じるボタン（`CloseButton`）を置く。
+
+高さは画面いっぱい（`h-dvh`）にし、幅は320px（`w-80`）にする。幅の上限はブラウザの既定（画面の幅から余白を引いた値）に任せ、狭い画面でも暗幕を押せる所を残す。中身が多いときは、見出しと閉じるボタンを残して、中身だけをスクロールする。
+
+出るときは、外から端へ200msで位置だけを動かす。動きを減らす設定にしている利用者には、動かさずに出す（[インタラクション](./interaction.md)の動き）。閉じるときは動かさない。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `open` | `true`、`false` | 開いているか |
+| `onClose` | 関数 | Escキー、暗幕、閉じるボタン、中のボタンで閉じたときに呼ばれる。`open` を `false` にする |
+| `title` | 文字列 | 見出し。ドロワーの名前（`aria-labelledby`）になる |
+| `side` | `right`、`left` | 出す端。省いたときは `right`。768px未満のナビゲーションは `left` にする |
+| `children` | ナビゲーションや詳細など | 中身 |
+
+768px未満では、メニューをボタンで開く形にしてよい（[ナビゲーション](./navigation.md)の「ヘッダーと画面の移動」）。その形をドロワーで作るときは、左から出す。開くボタンは768px未満だけに出し、768px以上ではメニューを常に表示する。項目を選んだら、ドロワーを閉じる。
+
+```tsx
+<nav aria-label="メニュー" className="hidden md:block">{items}</nav>
+<div className="md:hidden">
+  <Button variant="ghost" size="icon" aria-label="メニューを開く" onClick={() => setMenuOpen(true)}>
+    <MenuIcon aria-hidden="true" className="size-4" />
+  </Button>
+</div>
+<Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="メニュー" side="left">
+  {/* 項目を選んだら閉じる。画面を移っても開いたままにしない */}
+  <nav aria-label="メニュー" onClick={event => (event.target as Element).closest("a") && setMenuOpen(false)}>
+    {items}
+  </nav>
+</Drawer>
+
+<Drawer open={detailsOpen} onClose={() => setDetailsOpen(false)} title="ドキュメントの詳細">
+  <dl>…</dl>
+</Drawer>
+```
+
+## 表示
+
+この見出しには、アバターのように、操作を持たず、人やものを示すだけの部品をまとめる。
+
+### アバター
 
 アバターは、ヘッダーのユーザーメニューやコメントの投稿者のように、人を小さな丸い画像で示すときに使う。角の丸みは `rounded-full`（[spacing.md](./spacing.md) の「角の丸み」）にする。
 
 画像がないときと、画像を読み込めないときは、`muted` の面に名前の頭文字を出す。頭文字の面を、状態の色や人ごとの色で塗り分けない。色で人を区別すると、色の見分けにくい人に伝わらず、状態の色の意味とも混ざる。
-
-### アバターの部品
 
 アバターは `Avatar` で置く。名前を必ず渡し、画像があれば `src` に渡す。
 
@@ -671,6 +752,8 @@ const tab = searchParams.get("tab") ?? "content";
 
 日本語の名前を1文字にするのは、漢字を2文字並べると、24pxの丸に収まらないためである。
 
+頭文字の文字の大きさは、`sm` が `text-xs`（12px）、`md` が `text-sm`、`lg` が `text-base` にする。`sm` の12pxは、[typography.md](./typography.md) の「本文と操作要素に `text-xs` を使わない」の例外である。
+
 ```tsx
 // アバターだけで人を示す。名前で読み上げる
 <Avatar name="近藤 優太" src={user.avatarUrl} />
@@ -690,7 +773,7 @@ const tab = searchParams.get("tab") ?? "content";
 
 ### ダイアログの作り方
 
-ネイティブの `<dialog>` を、`showModal()` で開く。
+ネイティブの `<dialog>` を、`showModal()` で開く。ドロワー（`Drawer`）も同じ作り方にし、下の「自作する」の仕組み（確認のダイアログだけのものを除く）を、ダイアログと共有する。
 
 | 分け方 | 内容 |
 | --- | --- |
@@ -707,6 +790,7 @@ const tab = searchParams.get("tab") ?? "content";
 | 確認のダイアログ | 閉じる | 閉じる | 閉じない |
 | 確認のダイアログ（実行の処理中） | 閉じない | 閉じない（押せない） | 閉じない |
 | それ以外のダイアログ（入力や編集のフォームなど） | 閉じる | 閉じる | 閉じる |
+| ドロワー | 閉じる | 閉じる（閉じるボタン） | 閉じる |
 
 Escキーで閉じるのは、WAI-ARIA Authoring Practices（APG）のDialog (Modal) Patternのキーボード操作に沿う。確認のダイアログで暗幕を押しても閉じないのは、APGのAlert Dialog Patternが、確認のダイアログを、作業を止めて応答を求めるものとしているためである。暗幕を押しただけで閉じると、実行するのかしないのかを選ばないまま、確認が消える。それ以外のダイアログは、APGが、ダイアログの外を操作しようとしたときに閉じる作り方も挙げているため、暗幕を押すと閉じる。
 
@@ -784,7 +868,9 @@ Tabキーで外へ出ても閉じない。メニューと違い、中で入力�
 
 `Pagination` は、`<nav aria-label="ページ送り">` の中に、「前へ」、ページの番号、「次へ」をリンクで並べる。今のページは、`accent` の面と文字の太さに加えて、`aria-current="page"` で示す。全体が1ページのときは、何も描かない。
 
-ページが多いときは、最初、最後、今の前後1ページを出し、間を「…」にする（1 … 4 5 6 … 20）。間が1ページだけのときは、「…」にせずそのページを出す。768px未満では、ページの番号を隠し、「前へ」「5 / 20」「次へ」だけにする。「5 / 20」は、読み上げでは「20ページ中 5ページ目」と伝える。最初のページの「前へ」と、最後のページの「次へ」は、位置を変えずに押せない見た目（`aria-disabled`）で残す。
+ページが多いときは、最初、最後、今の前後1ページを出し、間を「…」にする（1 … 4 5 6 … 20）。間が1ページだけのときは、「…」にせずそのページを出す。置き場所の幅が768px未満では、ページの番号を隠し、「前へ」「5 / 20」「次へ」だけにする。「5 / 20」は、読み上げでは「20ページ中 5ページ目」と伝える。「前へ」「次へ」は、読み上げでは「前のページ」「次のページ」と伝える。最初のページの「前へ」と、最後のページの「次へ」は、位置を変えずに押せない見た目（`aria-disabled`）で残す。
+
+狭い形への切り替えは、画面の幅ではなく、置き場所の幅で決める（[layout.md](./layout.md) の「幅とレスポンシブ」）。表と一覧の切り替えと同じく、本文の領域に `@container` を付け、部品の側は `@3xl:`（768px）の条件で番号を出す。`@container` の付いた入れ物の中に置かないと、画面が広くても狭い形のままになる。
 
 | props | 値 | 決まり |
 | --- | --- | --- |
@@ -798,9 +884,11 @@ Tabキーで外へ出ても閉じない。メニューと違い、中で入力�
 const page = Number(searchParams.get("page") ?? "1");
 const href = (p: number) => (p === 1 ? "/documents" : `/documents?page=${p}`);
 
-<ItemRange total={1234} page={page} pageSize={50} />
-<ul>…</ul>
-<Pagination page={page} pageCount={25} href={href} className="mt-6" />
+<main className="@container">
+  <ItemRange total={1234} page={page} pageSize={50} />
+  <ul>…</ul>
+  <Pagination page={page} pageCount={25} href={href} className="mt-6" />
+</main>
 
 // ルーターのリンクで描く
 <Pagination page={page} pageCount={25} href={href} renderLink={props => <Link {...props} />} />

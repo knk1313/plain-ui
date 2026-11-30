@@ -27,25 +27,41 @@ describe("Pagination", () => {
     render(<Pagination page={5} pageCount={20} href={href} />);
     expect(screen.getByRole("link", { name: "5" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "4" }).getAttribute("aria-current")).toBeNull();
-    expect(screen.getByRole("link", { name: "前へ" }).getAttribute("href")).toBe("/documents?page=4");
-    expect(screen.getByRole("link", { name: "次へ" }).getAttribute("href")).toBe("/documents?page=6");
+    expect(screen.getByRole("link", { name: "前のページ" }).getAttribute("href")).toBe("/documents?page=4");
+    expect(screen.getByRole("link", { name: "次のページ" }).getAttribute("href")).toBe("/documents?page=6");
     expect(screen.getByRole("link", { name: "1" }).getAttribute("href")).toBe("/documents");
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("768px未満で見せる「5 / 20」を、読み上げでは文で伝える", () => {
+  it("狭い入れ物で見せる「5 / 20」を、読み上げでは文で伝える", () => {
     render(<Pagination page={5} pageCount={20} href={href} />);
     expect(screen.getByText("5 / 20").getAttribute("aria-hidden")).toBe("true");
     expect(screen.getByText("20ページ中 5ページ目")).toBeTruthy();
   });
 
+  it("見せる文字は「前へ」「次へ」にし、読み上げでは「前のページ」「次のページ」と伝える", () => {
+    render(<Pagination page={5} pageCount={20} href={href} />);
+    const prev = screen.getByRole("link", { name: "前のページ" });
+    expect(prev.textContent).toContain("前へ");
+    expect(screen.getByText("前へ").getAttribute("aria-hidden")).toBe("true");
+    expect(screen.getByText("次へ").getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("番号は画面の幅ではなく、入れ物の幅で出し分ける", () => {
+    render(<Pagination page={5} pageCount={20} href={href} />);
+    const nav = screen.getByRole("navigation", { name: "ページ送り" });
+    const classes = [...nav.querySelectorAll("ul, li")].map(el => el.className).join(" ");
+    expect(classes).toContain("@3xl:");
+    expect(classes).not.toMatch(/(^|\s)md:/);
+  });
+
   it("最初のページでは「前へ」を、最後のページでは「次へ」を押せなくする", () => {
     const { rerender } = render(<Pagination page={1} pageCount={20} href={href} />);
-    const prev = screen.getByRole("link", { name: "前へ" });
+    const prev = screen.getByRole("link", { name: "前のページ" });
     expect(prev.getAttribute("aria-disabled")).toBe("true");
     expect(prev.hasAttribute("href")).toBe(false);
     rerender(<Pagination page={20} pageCount={20} href={href} />);
-    expect(screen.getByRole("link", { name: "次へ" }).getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByRole("link", { name: "次のページ" }).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("全体が1ページなら何も描かない", () => {

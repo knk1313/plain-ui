@@ -35,7 +35,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | [icons/](./icons/) | アイコンの読み込み口（Lucide） |
 | [components/](./components/) | コンポーネントの本体（1部品1ディレクトリ） |
 | [lib/](./lib/) | 部品で共通に使う小さな関数と型 |
-| [.storybook/](./.storybook/) | 部品を1つずつ確かめるStorybookの設定。ストーリーは各部品のディレクトリに置く |
+| [.storybook/](./.storybook/) | 部品を1つずつ確かめるStorybookの設定。ストーリーは各部品のディレクトリに置く。ストーリーの `title` の分類は、その部品の決まりを書いたドキュメントの見出しにそろえる（例：`操作と入力/Button`、`ナビゲーション/Header`） |
 | [playground/](./playground/) | 見た目を確かめる見本のページ（ドキュメントを管理するアプリ） |
 | [scripts/](./scripts/) | トークンとパッケージの検査、`tokens.css` の生成のスクリプト |
 | [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |

@@ -74,15 +74,17 @@
 
 ラベルと入力欄の間はS、フォームの項目どうしの間はMにする。ラベルと入力欄を、隣の項目より近づけることで、どのラベルがどの入力欄のものかが見て分かる。この2つを同じ値にしない。
 
+`Field` は、ラベル、入力欄、エラーをこの形（`space-y-2`）で組む（[components.md](./components.md)）。
+
 ```tsx
 <form className="space-y-4">
   <div className="space-y-2">
-    <label htmlFor="title">タイトル</label>
-    <input id="title" />
+    <Label htmlFor="title">タイトル</Label>
+    <Input id="title" />
   </div>
   <div className="space-y-2">
-    <label htmlFor="folder">保存先のフォルダ</label>
-    <select id="folder" />
+    <Label htmlFor="folder">保存先のフォルダ</Label>
+    <Select id="folder" placeholder="選択してください">{folderOptions}</Select>
   </div>
 </form>
 ```
@@ -275,21 +277,21 @@
 ```tsx
 // NG
 <form className="space-y-4">
-  <label htmlFor="title">タイトル</label>
-  <input id="title" />
-  <label htmlFor="folder">保存先のフォルダ</label>
-  <select id="folder" />
+  <Label htmlFor="title">タイトル</Label>
+  <Input id="title" />
+  <Label htmlFor="folder">保存先のフォルダ</Label>
+  <Select id="folder" placeholder="選択してください">{folderOptions}</Select>
 </form>
 
 // OK
 <form className="space-y-4">
   <div className="space-y-2">
-    <label htmlFor="title">タイトル</label>
-    <input id="title" />
+    <Label htmlFor="title">タイトル</Label>
+    <Input id="title" />
   </div>
   <div className="space-y-2">
-    <label htmlFor="folder">保存先のフォルダ</label>
-    <select id="folder" />
+    <Label htmlFor="folder">保存先のフォルダ</Label>
+    <Select id="folder" placeholder="選択してください">{folderOptions}</Select>
   </div>
 </form>
 ```

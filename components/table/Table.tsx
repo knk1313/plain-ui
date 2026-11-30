@@ -1,5 +1,6 @@
 import type { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from "react";
 import { cn } from "../../lib/cn.js";
+import { headerAlign } from "./align.js";
 
 // 表。行と行の間は border-b の線で区切り、縞模様は付けない（docs/components.md の表）
 
@@ -29,7 +30,7 @@ export function TableHeaderCell({ className, scope = "col", ...props }: TableHea
   return (
     <th
       scope={scope}
-      className={cn("whitespace-nowrap px-4 py-2 text-left text-sm font-medium leading-tight text-muted-foreground", className)}
+      className={cn("whitespace-nowrap px-4 py-2 text-sm font-medium leading-tight text-muted-foreground", headerAlign(className), className)}
       {...props}
     />
   );

@@ -18,14 +18,16 @@
 
 ページの地色は、共通レイアウトで `bg-background` を指定する。カードを使う画面では、地色の `bg-background` とカードの `bg-card` で区別する。
 
-固定のナビゲーション、モーダル、メニュー、通知の重なり順は、次のように共通で決める。モーダルの中で開くメニューも、モーダルが表示されている間の通知も、手前に見える。
+ダイアログ、メニュー、トーストは、ブラウザの最前面の層（top layer）に出す。ダイアログはネイティブの `<dialog>` を `showModal()` で開き、メニューとトーストは `popover` 属性で出す（[コンポーネント](./components.md)の「フォーカスを動かす部品の作り方」と「トースト」）。最前面の層に出たものは、ページのどの要素よりも手前に出て、`z-index` が効かない。そのため、ダイアログ、メニュー、トーストと、ダイアログの暗幕（`::backdrop`）には、`z-` のクラスを付けない。
+
+最前面の層の中では、後から出したものが手前に重なる。ダイアログの中で開くメニューは、ダイアログより後に開くため、手前に見える。トーストは、ダイアログを開いている間に出しても、手前に見える。
+
+最前面の層に出ないものの重なり順だけを、次のように共通で決める。
 
 | 重なるもの | Tailwindクラス |
 | --- | --- |
 | 固定のヘッダー、固定のナビゲーション | `z-10` |
-| ドロワー、モーダルと、その暗幕 | `z-40` |
-| メニュー、ポップオーバー、ツールチップ | `z-50` |
-| 通知 | `z-60` |
+| 本文へ移動のリンク（フォーカスしたとき） | `z-50` |
 
 モーダルとドロワーの暗幕には、`overlay` のトークンを使う。
 
@@ -71,6 +73,8 @@
 
 ### 押せる部品と、複数行の文章の1行目をずらさない
 
+決まり：`LAYOUT-001`、検査：`review`
+
 44pxの押せる範囲を持つ部品を、複数行の文章の横に `items-start` で並べたまま、文章の1行目を部品より低い行にしない。部品の中央と1行目の中央がずれる。1行目を44pxの高さの行にする。
 
 ```tsx
@@ -95,6 +99,8 @@
 
 ### アイコンと並べる文字の箱を、そのままにしない
 
+決まり：`LAYOUT-002`、検査：`review`
+
 アイコンと1行の文字を `items-center` で並べるとき、文字の箱をそのままにしない。字が箱の中で上寄りのため、アイコンが下にずれて見える。文字を `span` で包み、`text-trim` を付ける。
 
 ```tsx
@@ -106,6 +112,8 @@
 ```
 
 ### 揃える要素を、余分な要素で包まない
+
+決まり：`LAYOUT-003`、検査：`review`
 
 `flex items-center` で並べる要素を、`span` のような要素で包まない。中の `inline-flex` が文字のベースラインに合わせて置かれ、その要素だけが上下にずれる。
 
@@ -125,6 +133,8 @@
 
 ### ページごとに地色や外側の余白を指定しない
 
+決まり：`LAYOUT-004`、検査：`review`
+
 ページごとに、地色、外側の余白、最大幅を書かない。共通レイアウトで1回だけ指定する。
 
 ```tsx
@@ -140,6 +150,8 @@
 
 ### 小さな違いのためにブレークポイントを使わない
 
+決まり：`LAYOUT-005`、検査：`review`
+
 文字の大きさや余白の小さな調整のために、`sm:` などのブレークポイントを使わない。ブレークポイントは、構成を切り替えるときだけに使う。
 
 ```tsx
@@ -152,6 +164,8 @@
 
 ### 読み物を画面いっぱいに広げない
 
+決まり：`LAYOUT-006`、検査：`review`
+
 読み物や案内のページを、画面の幅いっぱいに広げない。最大幅を決めて、中央に寄せる。
 
 ```tsx
@@ -163,6 +177,8 @@
 ```
 
 ### 一覧や表を狭い最大幅に閉じ込めない
+
+決まり：`LAYOUT-007`、検査：`review`
 
 一覧や表を、読み物と同じ最大幅に閉じ込めない。使える幅をすべて使う。
 
@@ -180,29 +196,51 @@
 
 ### 重なり順を個別の数値で決めない
 
+決まり：`LAYOUT-008`、検査：なし（lint の予定）
+
 `z-[9999]` のような任意値や、表にない数値で重なり順を決めない。重なり順の表から選ぶ。
 
 ```tsx
 // NG
 <div className="fixed z-[9999]">…</div>
 
-// OK：通知
-<div className="fixed z-60">…</div>
+// OK：固定のヘッダー
+<header className="sticky top-0 z-10">…</header>
+```
+
+### 最前面の層に出るものに重なり順を付けない
+
+決まり：`LAYOUT-032`、検査：なし（lint の予定）
+
+ダイアログ、メニュー、トーストに、`z-50` のような重なり順のクラスを付けない。最前面の層（top layer）に出るため `z-index` は効かず、効くように見えるクラスが残ると、読む人が重なり順を取り違える。ダイアログは `<dialog>` を `showModal()` で開き、メニューとトーストは `popover` 属性で出す。
+
+```tsx
+// NG
+<div id="document-menu" popover="auto" role="menu" className="z-50 rounded-lg bg-popover shadow-md">…</div>
+<div popover="manual" role="status" className="m-0 inset-auto bottom-4 right-4 z-60">…</div>
+
+// OK
+<div id="document-menu" popover="auto" role="menu" className="rounded-lg bg-popover shadow-md">…</div>
+<div popover="manual" role="status" className="m-0 inset-auto bottom-4 right-4">…</div>
 ```
 
 ### 暗幕に個別の色を使わない
+
+決まり：`LAYOUT-009`、検査：なし（lint の予定）
 
 モーダルとドロワーの暗幕に、`bg-black/50` のような生の色を使わない。`overlay` を使う。
 
 ```tsx
 // NG
-<div className="fixed inset-0 bg-black/50" />
+<dialog className="backdrop:bg-black/50">…</dialog>
 
 // OK
-<div className="fixed inset-0 z-40 bg-overlay/50" />
+<dialog className="backdrop:bg-overlay/50">…</dialog>
 ```
 
 ### 固定の幅で横にはみ出させない
+
+決まり：`LAYOUT-010`、検査：`review`
 
 `w-[1200px]` のような固定の幅を付けて、狭い画面で横にはみ出させない。伸縮する幅にする。
 
@@ -216,6 +254,8 @@
 
 ### はみ出しを隠して済ませない
 
+決まり：`LAYOUT-011`、検査：なし（lint の予定）
+
 横にはみ出した要素を、`overflow-x-hidden` で隠して済ませない。はみ出しの原因を直す。
 
 ```tsx
@@ -227,6 +267,8 @@
 ```
 
 ### 幅が足りないときに、表を横にスクロールさせない
+
+決まり：`LAYOUT-012`、検査：`review`
 
 表を置く場所の幅が足りないときに、表をそのまま出して、横にスクロールさせない。縦並びの一覧にし、比べるための並べ替えと絞り込みを用意する。列を縦に追って見比べないと用が足りない表だけは、見出しを固定して、表のまま保つ。
 
@@ -245,6 +287,8 @@
 
 ### 表と一覧を、画面の幅で切り替えない
 
+決まり：`LAYOUT-013`、検査：`review`
+
 表と一覧を、`md:` のような画面の幅の条件で切り替えない。サイドバーがあると、画面の幅が768px以上でも表を置く場所は狭く、表がはみ出す。置き場所の幅（コンテナクエリ）で切り替える。
 
 ```tsx
@@ -258,6 +302,8 @@
 ```
 
 ### 表の見出しやバッジを折り返さない
+
+決まり：`LAYOUT-014`、検査：`review`
 
 幅が足りない表で、列の見出し、バッジ、ボタン、日付のような短い値を、1文字ずつの縦長に折り返さない。`whitespace-nowrap` を付けて1行に保ち、折り返すのはタイトルのような長い文字の列だけにする。
 
@@ -273,6 +319,8 @@
 
 ### 折り返す列を細くしすぎない
 
+決まり：`LAYOUT-015`、検査：`review`
+
 短い値を1行に保ったまま、タイトルのような長い文字の列を、1文字ずつ折り返すほど細くしない。最小の幅（`min-w-48`）を付ける。それでも収まらない幅では、判断にあまり使わない列から隠す。
 
 ```tsx
@@ -287,6 +335,8 @@
 
 ### 表の中に縦のスクロールを作らない
 
+決まり：`LAYOUT-016`、検査：`review`
+
 表に高さを決めて、表の中だけを縦にスクロールさせない。縦のスクロールは、ページに任せる。
 
 ```tsx
@@ -300,6 +350,8 @@
 ```
 
 ### 横にスクロールする表を、キーボードで操作できなくしない
+
+決まり：`LAYOUT-017`、検査：`review`
 
 横にスクロールする表の枠を、キーボードで操作できないままにしない。`tabIndex={0}` を付けてフォーカスできるようにし、何の表かを伝える。
 
@@ -317,6 +369,8 @@
 
 ### アイコンだけのボタンを小さくしない
 
+決まり：`LAYOUT-018`、検査：`review`
+
 アイコンだけのボタンの押せる範囲を、アイコンの大きさに合わせて小さくしない。`size="icon"` のボタンを使い、押せる範囲を `size-11` にする。
 
 ```tsx
@@ -332,6 +386,8 @@
 ```
 
 ### 画面の高さいっぱいの見出しの領域を作らない
+
+決まり：`LAYOUT-019`、検査：`review`
 
 `h-screen` や `min-h-screen` で、画面の高さいっぱいの見出しの領域を作らない。最初の画面に、利用者が使う内容を出す。
 
@@ -350,6 +406,8 @@
 
 ### ふだんの面に影を付けない
 
+決まり：`LAYOUT-020`、検査：`review`
+
 カードのような、手前に重ならない面に影を付けない。境目は枠線か余白で示す。影は、メニューやダイアログだけに使う。
 
 ```tsx
@@ -358,22 +416,26 @@
 
 // OK
 <div className="rounded-lg border bg-card p-4">…</div>
-<div role="menu" className="rounded-lg bg-popover shadow-md">…</div>
+<div id="document-menu" popover="auto" role="menu" className="rounded-lg bg-popover shadow-md">…</div>
 ```
 
 ### 強い影を付けない
+
+決まり：`LAYOUT-021`、検査：なし（lint の予定）
 
 `shadow-2xl` のような強い影を付けない。メニューとポップオーバーは `shadow-md`、ダイアログは `shadow-lg` にする。
 
 ```tsx
 // NG
-<div role="dialog" className="rounded-lg bg-popover shadow-2xl">…</div>
+<dialog className="rounded-lg bg-popover shadow-2xl">…</dialog>
 
 // OK
-<div role="dialog" className="rounded-lg bg-popover shadow-lg">…</div>
+<dialog className="rounded-lg bg-popover shadow-lg">…</dialog>
 ```
 
 ### 横に並べた要素の縦の位置をずらさない
+
+決まり：`LAYOUT-022`、検査：`review`
 
 アイコンと文字のように横に並べる要素を、`items-center` なしで並べない。上に寄って、縦の位置がずれる。
 
@@ -386,6 +448,8 @@
 ```
 
 ### 複数行の文章の横のアイコンを、中央に置かない
+
+決まり：`LAYOUT-023`、検査：`review`
 
 複数行になる文章の横のアイコンを、`items-center` で文章全体の中央に置かない。1行目に揃える。
 
@@ -405,6 +469,8 @@
 
 ### ボタンの文言を折り返さない
 
+決まり：`LAYOUT-024`、検査：`review`
+
 狭い幅で、ボタンの中の文言を2行に折り返さない。文言は1行のまま、ボタンの並びごと折り返す。
 
 ```tsx
@@ -422,6 +488,8 @@
 ```
 
 ### 1件ずつ読む一覧に、表の列をすべて詰め込まない
+
+決まり：`LAYOUT-025`、検査：`review`
 
 縦並びの一覧に、表のすべての列を並べない。タイトル、状態、判断に必要な情報だけにし、ほかは詳細の画面で見せる。
 
@@ -441,6 +509,8 @@
 
 ### 画面の幅で並び順や絞り込みを失わない
 
+決まり：`LAYOUT-026`、検査：`review`
+
 表と縦並びの一覧を、別々のデータや状態から表示しない。幅が変わったときに、並び順や絞り込みが元に戻ってしまう。
 
 ```tsx
@@ -456,6 +526,8 @@ const rows = sortAndFilter(documents, sort, filter);
 
 ### 画面の高さに `h-screen` を使わない
 
+決まり：`LAYOUT-027`、検査：なし（lint の予定）
+
 画面の高さいっぱいの要素に、`h-screen`（`100vh`）を使わない。スマートフォンでは、アドレスバーの分だけはみ出す。`h-dvh` か `min-h-dvh` を使う。
 
 ```tsx
@@ -468,6 +540,8 @@ const rows = sortAndFilter(documents, sort, filter);
 
 ### 固定した要素をセーフエリアに重ねない
 
+決まり：`LAYOUT-028`、検査：`review`
+
 画面の下に固定するボタンやトーストを、ホームバーや画面の角の下に重ねない。セーフエリアの分の余白を足す。
 
 ```tsx
@@ -479,6 +553,8 @@ const rows = sortAndFilter(documents, sort, filter);
 ```
 
 ### 固定する要素を増やしすぎない
+
+決まり：`LAYOUT-029`、検査：`review`
 
 768px未満で、ヘッダー、タブ、下部のボタンのように、固定する要素を上下に重ねない。読める範囲が狭くなる。固定するのは、上と下で1つずつまでにする。
 
@@ -496,21 +572,21 @@ const rows = sortAndFilter(documents, sort, filter);
 
 ### ダイアログの中身を画面からはみ出させない
 
-768px未満で、ダイアログの中身を画面からはみ出させない。外側の枠に余白を付け、ダイアログの高さをその中に収めて、中身だけをスクロールさせる。
+決まり：`LAYOUT-030`、検査：`review`
+
+768px未満で、ダイアログの中身を画面からはみ出させない。画面の端に余白を残し、ダイアログの高さと幅をその中に収めて、中身だけをスクロールさせる。`max-h-none` で `<dialog>` の高さの上限を外すと、中身の多いダイアログが画面の下にはみ出し、閉じるボタンや実行のボタンに届かなくなる。
 
 ```tsx
 // NG
-<div className="fixed inset-0 flex items-center justify-center">
-  <div role="dialog" className="rounded-lg bg-popover p-6">…</div>
-</div>
+<dialog className="max-h-none rounded-lg bg-popover p-6">…</dialog>
 
-// OK
-<div className="fixed inset-0 flex items-center justify-center p-4">
-  <div role="dialog" className="max-h-full overflow-y-auto rounded-lg bg-popover p-6">…</div>
-</div>
+// OK：上下左右に16pxずつ余白を残す
+<dialog className="max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg bg-popover p-6">…</dialog>
 ```
 
 ### 押せる要素どうしを詰めすぎない
+
+決まり：`LAYOUT-031`、検査：`review`
 
 ボタンやリンクのように押せる要素どうしを、間をあけずに並べない。押し間違える。間は `gap-2`（8px）以上にする。
 

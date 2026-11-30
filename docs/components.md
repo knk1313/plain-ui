@@ -49,6 +49,7 @@
 - [スイッチ](./components/switch.md)（`Switch`）
 - [本文の中のリンク](./components/text-link.md)（`TextLink`）
 - [複数行の入力欄](./components/textarea.md)（`Textarea`）
+- [時刻フィールド](./components/time-field.md)（`TimeField`）
 - [ツールチップ](./components/tooltip.md)（`Tooltip`）
 
 ### 選ぶ部品の使い分け

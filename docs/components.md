@@ -295,6 +295,47 @@ Tabキーでメニューの外へ出たときは、メニューを閉じ、フ�
 
 メニューは、CSSのanchor positioningで、開いたボタンの真下に、ボタンの左端に合わせて置く（`position-area: block-end span-inline-end`）。下に入りきらないときは、ボタンの上に出す（`position-try-fallbacks: flip-block`）。anchor positioningに対応していないブラウザでは、開いたときに、ボタンの位置からメニューの位置を計算して真下に置く。どちらの場合も、重なり順の `z-50` は付けない。
 
+## 一覧の操作
+
+件数が多い一覧には、一覧の上に `ItemRange` で件数と範囲を、一覧の下に `Pagination` でページ送りを置く。決まりは [list.md](./list.md) の「件数が多い一覧」に書く。今のページは、どちらもURLのクエリから読んだ値を渡す。
+
+### ページ送り
+
+`Pagination` は、`<nav aria-label="ページ送り">` の中に、「前へ」、ページの番号、「次へ」をリンクで並べる。今のページは、`accent` の面と文字の太さに加えて、`aria-current="page"` で示す。全体が1ページのときは、何も描かない。
+
+ページが多いときは、最初、最後、今の前後1ページを出し、間を「…」にする（1 … 4 5 6 … 20）。間が1ページだけのときは、「…」にせずそのページを出す。768px未満では、ページの番号を隠し、「前へ」「5 / 20」「次へ」だけにする。「5 / 20」は、読み上げでは「20ページ中 5ページ目」と伝える。最初のページの「前へ」と、最後のページの「次へ」は、位置を変えずに押せない見た目（`aria-disabled`）で残す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `page` | 数値 | 今のページ。1から数える |
+| `pageCount` | 数値 | 全体のページ数。1以下なら何も描かない |
+| `href` | `(page: number) => string` | ページの番号から、そのページのURLを作る。クエリの名前や、1ページ目で `page` を外すこと（[list.md](./list.md) の「一覧の状態とURL」）は、使う側で決める |
+| `renderLink` | `(props) => ReactNode` | ルーターのリンクで描くときに渡す。受け取った `href`、`className`、`aria-current`、`children` を、そのままリンクに渡す。省いたときは `a` で描く |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う |
+
+```tsx
+const page = Number(searchParams.get("page") ?? "1");
+const href = (p: number) => (p === 1 ? "/documents" : `/documents?page=${p}`);
+
+<ItemRange total={1234} page={page} pageSize={50} />
+<ul>…</ul>
+<Pagination page={page} pageCount={25} href={href} className="mt-6" />
+
+// ルーターのリンクで描く
+<Pagination page={page} pageCount={25} href={href} renderLink={props => <Link {...props} />} />
+```
+
+### 件数と範囲
+
+`ItemRange` は、全体の件数と、今のページで見せている範囲を「1,234件中 51〜100件」と書く。数値は3桁ごとに「,」で区切る（[writing.md](./writing.md) の「日付、数値、単位」）。全体が1ページに収まるときと、今のページに見せる項目がないときは、範囲を書かず「12件」のように件数だけにする。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `total` | 数値 | 全体の件数 |
+| `page` | 数値 | 今のページ。1から数える |
+| `pageSize` | 数値 | 1ページに見せる件数 |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う |
+
 ## 表
 
 表の見出しの行は、`bg-muted` の面に `text-sm font-medium text-muted-foreground` で書く。行と行の間は、`border-b` の線で区切る。1行おきに色を変える縞模様は付けない。

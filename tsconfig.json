@@ -10,5 +10,5 @@
     "noEmit": true,
     "types": ["vitest/globals"]
   },
-  "include": ["components", "lib", "vitest.config.ts", ".storybook"]
+  "include": ["components", "lib", "test", "vitest.config.ts", ".storybook"]
 }

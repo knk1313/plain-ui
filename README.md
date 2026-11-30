@@ -40,6 +40,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | [playground/](./playground/) | 見た目を確かめる見本のページ。見本ごとに1ディレクトリで、今は `document-manager/`（ドキュメントを管理するアプリ）がある |
 | [scripts/](./scripts/) | トークンとパッケージの検査、`tokens.css` の生成のスクリプト |
 | [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |
+| [test/popover.ts](./test/popover.ts) | 振る舞いのテストで使う、Popover APIの最小の代わり（jsdomはPopover APIを持たないため） |
 
 ## コマンド
 

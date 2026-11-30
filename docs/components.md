@@ -39,6 +39,7 @@
 - [チップ](./components/chip.md)（`Chip`）
 - [閉じるボタン](./components/close-button.md)（`CloseButton`）
 - [コンボボックス](./components/combobox.md)（`Combobox`）
+- [コンポーザーの添付ファイル](./components/composer-attachments.md)（`ComposerAttachments`）
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
 - [入力欄](./components/input.md)（`Input`）
 - [ボタンの見た目のリンク](./components/link-button.md)（`LinkButton`）

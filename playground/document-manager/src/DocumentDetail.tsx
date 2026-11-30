@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Badge, Breadcrumb, Button, Card, Field, Input, Spinner } from "../../components/index.js";
+import { Badge, Breadcrumb, Button, Card, Field, Input, Spinner } from "../../../components/index.js";
 import { documents, formatDate, statusLabel, statusVariant } from "./data.js";
 
 export function DocumentDetail({ id }: { id: number }) {

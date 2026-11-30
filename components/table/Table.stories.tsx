@@ -3,11 +3,18 @@ import { useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "./Table.js";
 import { SortableHeader, type SortDirection } from "./SortableHeader.js";
 import { Badge } from "../badge/Badge.js";
+import type { StatusVariant } from "../../lib/variant.js";
 
-const rows = [
-  { id: 42, title: "週次の定例の議事録", draft: true, updatedAt: "2026-11-24" },
-  { id: 41, title: "週次の定例の議事録（11月17日）", draft: false, updatedAt: "2026-11-17" },
-  { id: 40, title: "デザインの決まりの見直し", draft: false, updatedAt: "2026-11-12" },
+type Status = "draft" | "shared";
+
+// 状態の文言とバッジの色の唯一の参照元（docs/color.md）。下書きは目的にまだ届いていないので inactive にする
+const statusLabel = { draft: "下書き", shared: "共有中" } as const satisfies Record<Status, string>;
+const statusVariant = { draft: "inactive", shared: "info" } as const satisfies Record<Status, StatusVariant>;
+
+const rows: { id: number; title: string; status: Status; updatedAt: string }[] = [
+  { id: 42, title: "週次の定例の議事録", status: "draft", updatedAt: "2026-11-24" },
+  { id: 41, title: "週次の定例の議事録（11月17日）", status: "shared", updatedAt: "2026-11-17" },
+  { id: 40, title: "デザインの決まりの見直し", status: "shared", updatedAt: "2026-11-12" },
 ];
 
 const meta = {
@@ -37,7 +44,7 @@ export const Sortable: Story = {
             <TableRow key={r.id}>
               <TableCell className="min-w-48">{r.title}</TableCell>
               <TableCell className="whitespace-nowrap text-center">
-                <Badge variant={r.draft ? "inactive" : "info"}>{r.draft ? "下書き" : "共有中"}</Badge>
+                <Badge variant={statusVariant[r.status]}>{statusLabel[r.status]}</Badge>
               </TableCell>
               <TableCell className="whitespace-nowrap">{r.updatedAt.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日")}</TableCell>
             </TableRow>

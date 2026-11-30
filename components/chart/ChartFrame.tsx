@@ -17,6 +17,13 @@ export interface ChartFrameProps extends ChartProps {
   swatch: (index: number) => ReactNode;
   /** 図の中身。置いた場所の幅と、図の高さを受け取って svg を描く */
   children: (size: { width: number; height: number }) => ReactNode;
+  /** 系列ごとの単位（値の表で使う）。系列で単位が違うグラフ（ComboChart）だけが渡す。省いたときは、どの系列も unit */
+  seriesUnit?: (index: number) => string | undefined;
+  /**
+   * 左右の値の軸の名前。左右に軸を置くグラフ（ComboChart）だけが渡す。
+   * 渡したときは valueLabel と unit から名前を作らず、左の名前を図の左上に、右の名前を図の右上に出す
+   */
+  axisTitles?: { left: string; right: string };
 }
 
 // 置いた場所の幅を測る。幅が変わったら測り直す。描く前（サーバーでの描画）は0を返し、図を描かない
@@ -61,6 +68,8 @@ export function ChartFrame({
   className,
   swatch,
   children,
+  seriesUnit = () => unit,
+  axisTitles,
 }: ChartFrameProps) {
   const id = useId();
   const labelId = `${id}-label`;
@@ -107,7 +116,7 @@ export function ChartFrame({
                 <TableRow key={row}>
                   <TableHeaderCell scope="row">{name}</TableHeaderCell>
                   {series.map((s, i) => (
-                    <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, unit)}</TableCell>
+                    <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, seriesUnit(i))}</TableCell>
                   ))}
                 </TableRow>
               ))}
@@ -119,7 +128,15 @@ export function ChartFrame({
           {series.length > 1 && <Legend items={series.map((s, i) => ({ name: s.name, swatch: swatch(i) }))} />}
           {/* 値の軸の名前は、描く領域の一部として S で近づける。凡例は M で離す（docs/chart.md の「間隔」） */}
           <div className="space-y-2">
-            {title && <p className="text-xs text-muted-foreground">{title}</p>}
+            {axisTitles ? (
+              // 左右の軸の名前は、それぞれの軸の上に置く。並ばない幅では折り返し、右の名前は右端にそろえる
+              <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                <p>{axisTitles.left}</p>
+                <p className="ml-auto text-right">{axisTitles.right}</p>
+              </div>
+            ) : (
+              title && <p className="text-xs text-muted-foreground">{title}</p>
+            )}
             <div ref={setNode} style={{ height }} className="w-full">
               {width > 0 && children({ width, height })}
             </div>

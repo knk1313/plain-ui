@@ -1,5 +1,5 @@
 import { formatValue, axisTitle } from "./format.js";
-import { hasValues, labelLayout, niceTicks, textWidth, truncate, valueRange } from "./scale.js";
+import { alignedTicks, hasValues, labelLayout, niceTicks, textWidth, truncate, valueRange } from "./scale.js";
 import { BAR_GAP, groupGap } from "./spacing.js";
 
 describe("niceTicks", () => {
@@ -17,6 +17,27 @@ describe("niceTicks", () => {
 
   it("小数の誤差を目盛りに残さない", () => {
     expect(niceTicks(0, 0.3, 3)).toEqual([0, 0.1, 0.2, 0.3]);
+  });
+});
+
+describe("alignedTicks", () => {
+  it("左右の軸の目盛りの数をそろえ、どちらも 0 から始める", () => {
+    const [left, right] = alignedTicks([0, 243], [0, 93], 5);
+    expect(left).toEqual([0, 50, 100, 150, 200, 250]);
+    expect(right).toEqual([0, 20, 40, 60, 80, 100]);
+  });
+
+  it("0 より下の目盛りの数もそろえ、0 の線を同じ高さにする", () => {
+    const [left, right] = alignedTicks([0, 200], [-10, 30], 4);
+    expect(left.length).toBe(right.length);
+    expect(left.indexOf(0)).toBe(right.indexOf(0));
+    expect(right[0]).toBeLessThanOrEqual(-10);
+    expect(right[right.length - 1]).toBeGreaterThanOrEqual(30);
+  });
+
+  it("値がすべて0の軸も、ほかの軸と同じ数の目盛りにする", () => {
+    const [left, right] = alignedTicks([0, 120], [0, 0], 4);
+    expect(right.length).toBe(left.length);
   });
 });
 

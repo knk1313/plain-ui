@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BellIcon, MoonIcon, SunIcon } from "lucide-react";
-import { Button, Header, NavGroup, NavLink, SkipLink } from "../../components/index.js";
+import { Button, Header, NavGroup, NavLink, SkipLink } from "../../../components/index.js";
 import { DocumentList } from "./DocumentList.js";
 import { DocumentDetail } from "./DocumentDetail.js";
 

@@ -3,7 +3,7 @@ import { CheckIcon, PlusIcon } from "lucide-react";
 import {
   Badge, Banner, Button, EmptyState, ErrorState, Skeleton, SortableHeader,
   Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, type SortDirection,
-} from "../../components/index.js";
+} from "../../../components/index.js";
 import { documents, formatDate, statusLabel, statusVariant, type DocumentItem } from "./data.js";
 
 type View = "loaded" | "loading" | "empty" | "error";

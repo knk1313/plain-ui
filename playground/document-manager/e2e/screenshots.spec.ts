@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// 見本のページの画面を、ライトとダークで撮る。撮った画像は screenshots/<幅>/<画面>-<モード>.png に置く
+// 見本のページの画面を、ライトとダークで撮る。撮った画像は screenshots/document-manager/<幅>/<画面>-<モード>.png に置く
 
 const themes = ["light", "dark"] as const;
 
@@ -12,7 +12,7 @@ async function open(page: Page, hash: string, theme: (typeof themes)[number]) {
 }
 
 async function shot(page: Page, name: string, project: string) {
-  await page.screenshot({ path: `screenshots/${project}/${name}.png`, fullPage: true });
+  await page.screenshot({ path: `screenshots/document-manager/${project}/${name}.png`, fullPage: true });
 }
 
 for (const theme of themes) {

@@ -1,4 +1,4 @@
-import type { StatusVariant } from "../../components/index.js";
+import type { StatusVariant } from "../../../components/index.js";
 
 // 見本のデータ。docs/scenario.md のシナリオ（前回の議事録を確かめる、下書きを共有する）から、
 // 一覧と詳細に出す情報だけを持たせる

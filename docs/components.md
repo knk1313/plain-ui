@@ -93,6 +93,7 @@
 
 - [バッジ](./components/badge.md)（`Badge`）
 - [バナー](./components/banner.md)（`Banner`）
+- [コンポーザーローダー](./components/composer-loader.md)（`ComposerLoader`）
 - [空の状態](./components/empty-state.md)（`EmptyState`）
 - [エラーの状態](./components/error-state.md)（`ErrorState`）
 - [プログレス](./components/progress.md)（`Progress`）

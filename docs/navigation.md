@@ -14,7 +14,7 @@
 - **見込みがない**：項目を表示しない
 
 ```tsx
-<span aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
+<span role="link" aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
   テンプレートの管理
 </span>
 <p id="templates-manage-help" className="px-4 text-xs text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>
@@ -155,7 +155,7 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission) || item.howToG
 // 開くと「権限がありません。」と表示される
 
 // OK：見込みがあるなら、押せなくして、理由と権限の得方を書く
-<span aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
+<span role="link" aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
   テンプレートの管理
 </span>
 <p id="templates-manage-help" className="px-4 text-xs text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>
@@ -178,7 +178,7 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission) || item.howToG
 <span aria-disabled="true" className="opacity-50">テンプレートの管理</span>
 
 // OK
-<span aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
+<span role="link" aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
   テンプレートの管理
 </span>
 <p id="templates-manage-help" className="px-4 text-xs text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>

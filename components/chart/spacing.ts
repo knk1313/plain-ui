@@ -1,0 +1,32 @@
+// グラフの間隔（px）。SVG の中と、位置を計算で決めるところ（ツールチップ）で使う値を、ここだけに置く。
+// 値は docs/spacing.md の5段階（XS 4px、S 8px、M 16px）から選ぶ。どこにどの段を使うかは docs/chart.md の「間隔」に書く。
+// HTML の部分（枠、凡例、ツールチップの内側）は、同じ段の Tailwind のクラス（gap-1、gap-2、gap-4 など）で書く
+
+/** docs/spacing.md の XS */
+export const SPACE_XS = 4;
+/** docs/spacing.md の S */
+export const SPACE_S = 8;
+/** docs/spacing.md の M */
+export const SPACE_M = 16;
+/** docs/spacing.md の L */
+export const SPACE_L = 24;
+
+/** 目盛りの値・項目の名前と、描く領域の間。隣り合う項目の名前どうしの最小の間も同じにする（S） */
+export const LABEL_GAP = SPACE_S;
+
+/** 同じ項目の中で並べた棒どうしの間（XS） */
+export const BAR_GAP = SPACE_XS;
+
+/**
+ * 隣り合う項目の棒の群どうしの間。L、M、S のうち、項目の帯の幅の1/3以下で最も大きい段にする（帯がとても狭いときも S）。
+ * 群どうしの間は、いつも群の中の棒どうしの間（XS）より広くなる
+ */
+export function groupGap(band: number): number {
+  return [SPACE_L, SPACE_M].find(gap => gap * 3 <= band) ?? SPACE_S;
+}
+
+/** ツールチップと、マウスの位置の間（M）。マウスの矢印にツールチップが重ならない幅にする */
+export const TOOLTIP_OFFSET = SPACE_M;
+
+/** ツールチップを、画面の端から離す幅（S） */
+export const TOOLTIP_EDGE = SPACE_S;

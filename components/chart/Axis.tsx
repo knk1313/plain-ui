@@ -89,3 +89,72 @@ export function CategoryAxis({ plot, labels }: { plot: PlotArea; labels: readonl
     </g>
   );
 }
+
+/** 横の値の軸。目盛りの値と、値から横の位置への変換。横の軸も値の軸のグラフ（散布図）で使う */
+export interface HorizontalValueScale {
+  ticks: number[];
+  x: (value: number) => number;
+}
+
+// 横の値の軸の目盛りを決める。目盛りの数は幅48pxに1つ、2〜6つを目安にし、隣り合う目盛りの値の間が LABEL_GAP（S）より狭くなるなら減らす
+function horizontalTicks(range: [number, number], plotWidth: number): number[] {
+  for (let count = tickCount(plotWidth); count >= 1; count--) {
+    const ticks = niceTicks(range[0], range[1], count);
+    const widest = Math.max(...ticks.map(t => textWidth(formatNumber(t))));
+    if (count === 1 || plotWidth / (ticks.length - 1) >= widest + LABEL_GAP) return ticks;
+  }
+  return niceTicks(range[0], range[1], 1);
+}
+
+// 横と縦の両方が値の軸のグラフ（散布図）の、描く範囲と2つの値の軸を決める。
+// 縦の値の軸は layoutPlot と同じに決める。横の値の軸の目盛りの値は、目盛りの線の真下の中央に書くので、
+// 両端の値が svg の外へはみ出さない分だけ、描く領域の左右を狭める（右は、いちばん右の目盛りの値の半分）
+export function layoutScatterPlot(
+  xRange: [number, number],
+  yRange: [number, number],
+  width: number,
+  height: number,
+): { plot: PlotArea; xScale: HorizontalValueScale; yScale: ValueScale } {
+  const { plot: base, scale: yScale } = layoutPlot(yRange, width, height);
+  // 先に、右端の余白を見込まずに目盛りを決め、両端の値の幅から左右の余白を決める
+  let ticks = horizontalTicks(xRange, base.width);
+  const half = (t: number) => textWidth(formatNumber(t)) / 2;
+  const left = Math.max(base.left, Math.ceil(half(ticks[0])));
+  const right = Math.ceil(half(ticks[ticks.length - 1]));
+  const plotWidth = Math.max(width - left - right, 1);
+  ticks = horizontalTicks(xRange, plotWidth);
+  const plot = { ...base, left, width: plotWidth };
+  const lo = ticks[0];
+  const hi = ticks[ticks.length - 1];
+  const x = (value: number) => plot.left + ((value - lo) / (hi - lo)) * plot.width;
+  // 縦の値の軸は、描く範囲の高さが変わらないので、そのまま使う
+  return { plot, xScale: { ticks, x }, yScale };
+}
+
+// 横の値の軸：目盛りの縦線と、描く領域の下の値。0 の線は、ほかの目盛りの線より濃くする
+export function HorizontalValueAxis({ plot, scale }: { plot: PlotArea; scale: HorizontalValueScale }) {
+  const y = plot.top + plot.height + LABEL_GAP;
+  return (
+    <g>
+      {scale.ticks.map(tick => {
+        const x = scale.x(tick);
+        return (
+          <g key={tick}>
+            <line
+              x1={x}
+              x2={x}
+              y1={plot.top}
+              y2={plot.top + plot.height}
+              strokeWidth="1"
+              className={tick === 0 ? "stroke-muted-foreground" : "stroke-border"}
+              shapeRendering="crispEdges"
+            />
+            <text x={x} y={y} textAnchor="middle" dominantBaseline="hanging" className="fill-muted-foreground text-xs">
+              {formatNumber(tick)}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}

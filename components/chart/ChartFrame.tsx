@@ -33,45 +33,107 @@ function useWidth(node: HTMLElement | null): number {
   return width;
 }
 
-// 系列が多すぎるときと、値の数が項目の数と合わないときに、開発時に1回だけ知らせる
-function useDataWarning(component: string, labels: readonly string[], series: ChartProps["series"]) {
-  const tooMany = series.length > MAX_SERIES;
-  const mismatch = series.find(s => s.values.length !== labels.length)?.name;
+// 系列が多すぎるときに、開発時に1回だけ知らせる
+function useSeriesWarning(component: string, count: number) {
+  const tooMany = count > MAX_SERIES;
   useEffect(() => {
     if (tooMany) console.warn(`${component}: 系列は${MAX_SERIES}つまでにする。6つ以上は系列を分けるか、表で示す（docs/chart.md の CHART-008）`);
   }, [component, tooMany]);
+}
+
+// 値の数が項目の数と合わないときに、開発時に1回だけ知らせる
+function useValuesWarning(component: string, labels: readonly string[], series: ChartProps["series"]) {
+  const mismatch = series.find(s => s.values.length !== labels.length)?.name;
   useEffect(() => {
     if (mismatch !== undefined) console.warn(`${component}: 系列「${mismatch}」の values の数を、labels の数と同じにする`);
   }, [component, mismatch]);
 }
 
+// 項目の軸を持つグラフ（棒、折れ線）の枠。値の表と、値があるかどうかを、項目（labels）と系列（series）から作る
+export function ChartFrame({ labels, series, unit, valueLabel, categoryLabel = "項目", ...rest }: ChartFrameProps) {
+  useValuesWarning(rest.component, labels, series);
+  return (
+    <ChartLayout
+      {...rest}
+      seriesNames={series.map(s => s.name)}
+      empty={!hasValues(labels, series)}
+      valueTitle={axisTitle(valueLabel, unit)}
+      table={
+        <Table>
+          <caption className="sr-only">{rest.label}</caption>
+          <TableHead>
+            <TableRow>
+              <TableHeaderCell>{categoryLabel}</TableHeaderCell>
+              {series.map((s, i) => (
+                <TableHeaderCell key={i} className="text-right">{s.name}</TableHeaderCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {labels.map((name, row) => (
+              <TableRow key={row}>
+                <TableHeaderCell scope="row">{name}</TableHeaderCell>
+                {series.map((s, i) => (
+                  <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, unit)}</TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      }
+    />
+  );
+}
+
+export interface ChartLayoutProps {
+  /** 部品の名前。開発時の知らせに使う */
+  component: string;
+  label: string;
+  description: string;
+  /** 系列の名前（凡例に出す） */
+  seriesNames: readonly string[];
+  /** 値が1つもないか。true なら、図の代わりに emptyMessage を出す */
+  empty: boolean;
+  /** 「表で見る」で切り替える値の表。caption に名前（label）を入れる */
+  table: ReactNode;
+  /** 縦の値の軸の名前（図の左上に出す） */
+  valueTitle?: string;
+  /** 横の値の軸の名前（図の右下に出す）。横の軸も値の軸のグラフ（散布図）だけで使う */
+  horizontalValueTitle?: string;
+  emptyMessage?: string;
+  height?: number;
+  className?: string;
+  /** 系列の見本（凡例に出す） */
+  swatch: (index: number) => ReactNode;
+  /** 図の中身。置いた場所の幅と、図の高さを受け取って svg を描く */
+  children: (size: { width: number; height: number }) => ReactNode;
+}
+
 // グラフの枠。名前、要点の説明、表への切り替え、凡例、値の軸の名前、図、値の表、値がないときの文を受け持つ。
+// 値の表の中身は、グラフの種類ごとに作って渡す。
 // 幅は置いた場所に合わせ、高さは height で決める（docs/chart.md の「枠と大きさ」）。間隔は docs/chart.md の「間隔」の表に従う
-export function ChartFrame({
+export function ChartLayout({
   component,
   label,
   description,
-  labels,
-  series,
-  unit,
-  valueLabel,
-  categoryLabel = "項目",
+  seriesNames,
+  empty,
+  table,
+  valueTitle,
+  horizontalValueTitle,
   emptyMessage = "まだデータがありません。",
   height = 240,
   className,
   swatch,
   children,
-}: ChartFrameProps) {
+}: ChartLayoutProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;
   const [showTable, setShowTable] = useState(false);
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   const width = useWidth(node);
-  useDataWarning(component, labels, series);
-
-  const empty = !hasValues(labels, series);
-  const title = axisTitle(valueLabel, unit);
+  useSeriesWarning(component, seriesNames.length);
 
   return (
     <figure aria-labelledby={labelId} aria-describedby={descriptionId} className={cn("min-w-0 space-y-4", className)}>
@@ -91,38 +153,17 @@ export function ChartFrame({
           <p>{emptyMessage}</p>
         </div>
       ) : showTable ? (
-        <div className="overflow-x-auto">
-          <Table>
-            <caption className="sr-only">{label}</caption>
-            <TableHead>
-              <TableRow>
-                <TableHeaderCell>{categoryLabel}</TableHeaderCell>
-                {series.map((s, i) => (
-                  <TableHeaderCell key={i} className="text-right">{s.name}</TableHeaderCell>
-                ))}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {labels.map((name, row) => (
-                <TableRow key={row}>
-                  <TableHeaderCell scope="row">{name}</TableHeaderCell>
-                  {series.map((s, i) => (
-                    <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, unit)}</TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <div className="overflow-x-auto">{table}</div>
       ) : (
         <div className="space-y-4">
-          {series.length > 1 && <Legend items={series.map((s, i) => ({ name: s.name, swatch: swatch(i) }))} />}
+          {seriesNames.length > 1 && <Legend items={seriesNames.map((name, i) => ({ name, swatch: swatch(i) }))} />}
           {/* 値の軸の名前は、描く領域の一部として S で近づける。凡例は M で離す（docs/chart.md の「間隔」） */}
           <div className="space-y-2">
-            {title && <p className="text-xs text-muted-foreground">{title}</p>}
+            {valueTitle && <p className="text-xs text-muted-foreground">{valueTitle}</p>}
             <div ref={setNode} style={{ height }} className="w-full">
               {width > 0 && children({ width, height })}
             </div>
+            {horizontalValueTitle && <p className="text-right text-xs text-muted-foreground">{horizontalValueTitle}</p>}
           </div>
         </div>
       )}

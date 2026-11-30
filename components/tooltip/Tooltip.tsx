@@ -91,6 +91,8 @@ export function Tooltip({ content, children }: TooltipProps) {
   function place(tip: HTMLElement) {
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
+    // my-1 の余白は anchor positioning のためのもの。ここで足すと GAP と二重になる（上に出すときは対象に重なる）ので、外す
+    tip.style.margin = "0";
     const size = tip.getBoundingClientRect();
     const view = tip.ownerDocument.defaultView;
     const width = view?.innerWidth ?? Infinity;

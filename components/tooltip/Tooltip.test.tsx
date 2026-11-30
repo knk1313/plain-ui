@@ -192,6 +192,8 @@ describe("Tooltip", () => {
     act(() => button.focus());
     expect(tooltip().style.top).toBe("58px");
     expect(tooltip().style.left).toBe("72px");
+    // my-1 の余白を外し、隙間を GAP の4pxだけにする
+    expect(tooltip().style.margin).toBe("0px");
   });
 
   it("anchor positioning に対応していれば、位置を計算しない", () => {

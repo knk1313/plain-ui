@@ -45,3 +45,12 @@ export const IconOnly: Story = {
     </Menu>
   ),
 };
+
+// 開いた状態を見る（スクリーンショットにも使う）。開くボタンを押して開く
+export const Opened: Story = {
+  name: "開いた状態",
+  render: WithDanger.render,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "ドキュメントの操作" }));
+  },
+};

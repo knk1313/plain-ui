@@ -14,6 +14,18 @@
 
 アイコンは、文字と組み合わせる。ただし、「閉じる」「メニューを開く」のような、アイコンだけで操作が伝わるボタンは、アイコンだけのボタン（`size="icon"`）にしてよい。アイコンだけのボタンには、`aria-label` で名前を付ける。
 
+### 選ぶ部品の使い分け
+
+選択肢から1つ選ぶ部品は、選択肢の数と選び方で決める。
+
+| 選択肢 | 部品 |
+| --- | --- |
+| 5個までで、見比べて選ぶ | ラジオボタン |
+| 6〜15個 | `Select` |
+| 16個以上か、名前で探して選ぶ | コンボボックス |
+
+オンとオフを切り替える部品は、反映する時機で決める。押したらすぐに反映するものはスイッチにし、保存のボタンを押してから反映するものはチェックボックスにする。
+
 ### props
 
 見た目は、propsで選ぶ。propsは、どのコンポーネントでも同じ名前と値にし、増やしすぎない。`disabled`、`type`、`aria-*` のような標準の属性は、そのまま受け取る。
@@ -23,13 +35,30 @@
 | `variant`（ボタン） | `primary`、`secondary`、`ghost`、`muted`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`muted` は、表の並べ替えの見出しのような補助的な操作に使い、`ghost` と同じ面に `muted-foreground` の文字で描く。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
 | `variant`（バナー、バッジ） | `interactive`、`danger`、`success`、`warning`、`info`、`inactive`、`neutral` | 状態の色のくくりに合わせる。`neutral` は状態を示さないときに使う |
 | `size`（ボタン） | `sm`、`md`、`lg`、`icon` | 見た目の高さは、`sm` が32px、`md` が44px、`lg` が48px。どの値でも、押せる範囲を44px以上にする。`sm` は、見た目の外に押せる範囲を広げて44pxにする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける |
-| `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない |
+| `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない。ただし、`Skeleton` の大きさ（`h-4 w-48` のような高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は、`className` で渡してよい。どちらも使う場所ごとに変わり、propsにすると数が増えすぎるためである |
 
 ```tsx
 <Button variant="primary">保存する</Button>
 <Button variant="danger">削除する</Button>
 <Button variant="ghost" size="icon" aria-label="閉じる"><XIcon className="size-4" /></Button>
 <Banner variant="warning">容量が残りわずかです。</Banner>
+```
+
+### 閉じるボタン
+
+ダイアログ、バナー、トーストを閉じる「閉じる」のボタンは、`CloseButton` で置く。`Button` の `ghost`・`icon` に、`×` のアイコン（`XIcon`）を入れた部品である。押せる範囲は44pxで、名前（`aria-label`）は既定で「閉じる」になる。名前の付け忘れや、アイコンの大きさの違いが起きないように、`Button` で組み立てずにこの部品を使う。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `aria-label` | 文字列 | 読み上げの名前。省いたときは「閉じる」。1つの画面に閉じるボタンが2つ以上あり、何を閉じるかを言い分けたいときだけ、「通知を閉じる」のように渡す |
+| `onClick` など | `button` の標準の属性 | そのまま受け取る。`type` は省くと `button` になる |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う |
+
+`variant`、`size`、`children` は受け取らない。見た目とアイコンは、どこに置いても同じにする。
+
+```tsx
+<CloseButton onClick={() => setOpen(false)} />
+<CloseButton aria-label="通知を閉じる" onClick={dismiss} />
 ```
 
 ### 本文へ移動のリンク
@@ -70,6 +99,8 @@
 共有中や下書きのような、対象の状態を短く示す。対象の名前のそばに置く。
 
 バッジの色は、[シナリオ](./scenario.md)の目的に照らして決める。どのバッジも、状態の色の `-surface` で塗る。目的にまだ届いていない状態（書き終えていない下書きなど）は、灰色の `inactive` で塗る。目的に届いた状態や、利用者に知らせたい状態は、`info` や `success` のような、意味に合うくくりで塗る。
+
+バッジは状態を示すだけで、押せない。使う人が選んだ絞り込みの条件や、付けたタグは、チップで示す。チップは、押して選んだり、消すボタンで外したりできる。
 
 ```tsx
 <span className="rounded-sm bg-inactive-surface px-2 py-1 text-xs text-inactive-surface-foreground">下書き</span>
@@ -145,7 +176,11 @@
 
 タブは、「コメント」「履歴」のように、同じ対象の表示する内容を切り替えるときに使う。開き直したり共有したりしたときに同じ内容を開けるように、選択中のタブはURLで復元できるようにする。タブの名前とパネルの見出しが同じなら、見出しは省く。
 
+同じデータの見せ方の切り替え（表と一覧など）には、セグメントコントロールを使う。中身ごと替わる区画の切り替えには、タブを使う。フォームで送る値を選ぶときは、ラジオボタンを使う。
+
 メニューは、関連する操作が2つ以上あるときに使う。操作が1つなら、直接押せるボタンを置く。削除のような破壊的な操作は、ほかの項目と区切って末尾に置く。
+
+区切り線は、余白だけでは区画や項目の境目が分からないときに引く。余白で足りるときは、線を引かない（[余白](./spacing.md)）。
 
 ### タブ
 
@@ -194,6 +229,32 @@ const tab = searchParams.get("tab") ?? "content";
   <MenuSeparator />
   <MenuItem variant="danger" onClick={confirmDelete}>ゴミ箱に移動する</MenuItem>
 </Menu>
+```
+
+`MenuSeparator` は、`Separator` を `decorative={false}` で描く。メニューの中の区切りは、項目のまとまりの区切りとして読み上げにも伝える。
+
+### 区切り線
+
+区切り線は `Separator` で引く。`border-t` や `border-l` を画面ごとに書かない。ネイティブの `hr` で描き、色は `border` のトークン、太さは1pxにする。
+
+既定は飾りの線にし、読み上げから外す（`aria-hidden="true"`）。見出しのない2つのまとまりの境目のように、区切りがあることを読み上げでも伝えたいときだけ、`decorative={false}` にして `role="separator"`（`hr` の暗黙の役割）として伝える。見出しやリストで区切りが伝わっているときは、飾りのままにする。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `orientation` | `horizontal`、`vertical` | 省いたときは `horizontal`。`vertical` は、横に並べた項目（`flex` の行）の間に置き、行の高さに伸ばす |
+| `decorative` | `true`、`false` | 省いたときは `true` で、読み上げから外す。`false` にすると `role="separator"` として伝え、`vertical` のときは `aria-orientation="vertical"` を付ける |
+| `className` | 余白のクラス | `my-4`、`mx-2` のような外側の配置だけに使う。色や太さは上書きしない |
+
+```tsx
+<section>…</section>
+<Separator className="my-6" />
+<section>…</section>
+
+<div className="flex items-center gap-4 text-sm text-muted-foreground">
+  <span>更新日 2026年11月30日</span>
+  <Separator orientation="vertical" />
+  <span>作成者 山田</span>
+</div>
 ```
 
 ## ダイアログ
@@ -252,6 +313,45 @@ const tab = searchParams.get("tab") ?? "content";
   confirmVariant="primary"
   onConfirm={() => moveToTrash(ids)}
 />
+```
+
+## アバター
+
+アバターは、ヘッダーのユーザーメニューやコメントの投稿者のように、人を小さな丸い画像で示すときに使う。角の丸みは `rounded-full`（[spacing.md](./spacing.md) の「角の丸み」）にする。
+
+画像がないときと、画像を読み込めないときは、`muted` の面に名前の頭文字を出す。頭文字の面を、状態の色や人ごとの色で塗り分けない。色で人を区別すると、色の見分けにくい人に伝わらず、状態の色の意味とも混ざる。
+
+### アバターの部品
+
+アバターは `Avatar` で置く。名前を必ず渡し、画像があれば `src` に渡す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `name` | 文字列 | 人の名前。画像の代替テキストと、頭文字の元になる |
+| `src` | 画像のURL | 省いたときと読み込めないときは、名前の頭文字を出す。`src` が変わったら、もう一度画像を読み込む |
+| `size` | `sm`、`md`、`lg` | 大きさは、`sm` が24px、`md` が32px、`lg` が40px。省いたときは `md` |
+| `decorative` | `true`、`false` | 隣に名前の文字があるときは `true` にする。画像を `alt=""` にし、頭文字も読み上げから外す。省いたときは `false` で、アバターを名前で読み上げる |
+| `className` | 余白のクラス | 外側の配置だけに使う。大きさ、色、角の丸みは上書きしない |
+
+頭文字は、名前から次のように取る。
+
+| 名前 | 取り方 | 例 |
+| --- | --- | --- |
+| 漢字、ひらがな、カタカナで始まる名前 | 先頭の1文字（姓の1文字目） | 「近藤 優太」は「近」 |
+| それ以外の名前 | 空白で分けた最初の語と最後の語の1文字目を、大文字で2文字まで | 「Yuta Kondo」は「YK」、「Plain」は「P」 |
+| 空の名前、空白だけの名前 | 頭文字の代わりに人のアイコン | 「 」は人のアイコン |
+
+日本語の名前を1文字にするのは、漢字を2文字並べると、24pxの丸に収まらないためである。
+
+```tsx
+// アバターだけで人を示す。名前で読み上げる
+<Avatar name="近藤 優太" src={user.avatarUrl} />
+
+// 隣に名前があるときは、名前を二度読み上げないように、アバターを読み上げから外す
+<div className="flex items-center gap-2">
+  <Avatar name="近藤 優太" src={user.avatarUrl} size="sm" decorative />
+  <span className="text-sm">近藤 優太</span>
+</div>
 ```
 
 ## フォーカスを動かす部品の作り方

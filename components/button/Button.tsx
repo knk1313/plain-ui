@@ -11,6 +11,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** どの値でも、押せる範囲を44px以上にする。icon のときは aria-label を必ず付ける */
   size?: ButtonSize;
   /**
+   * 押せなくする。disabled の属性ではなく aria-disabled にし、フォーカスは止まるが、押しても送信しても何もしない。
+   * 押せない理由を近くに書き、aria-describedby で結ぶ（docs/interaction.md の押せない状態）
+   */
+  disabled?: boolean;
+  /**
    * 押した後の処理中であることを示す。true の間は、スピナーと pendingLabel を出し、押しても何もしない。
    * 処理を持つボタンには、処理していない間も false を渡す（渡すと、2つの文言の長いほうで幅を保つ）
    */
@@ -25,6 +30,7 @@ export function Button({
   variant = "secondary",
   size = "md",
   type = "button",
+  disabled,
   pending,
   pendingLabel = "処理中",
   className,
@@ -34,35 +40,33 @@ export function Button({
 }: ButtonProps) {
   useIconLabelWarning("Button", size, props);
 
-  // pending を渡さないボタンは、これまでどおり中身をそのまま描く
-  if (pending === undefined) {
-    return (
-      <button type={type} className={buttonClassName(variant, size, className)} onClick={onClick} {...props}>
-        {trimText(children)}
-      </button>
-    );
-  }
-
-  // 処理中は disabled にせず aria-disabled にする。disabled にすると、押したボタンからフォーカスが外れ、
-  // キーボードと読み上げの位置が画面の先頭に飛ぶ（docs/interaction.md の INTERACTION-003）。押す操作と送信だけを止める
+  // 押せないときと処理中は、disabled の属性ではなく aria-disabled にする。disabled の属性にすると、
+  // フォーカスが止まらず、押したボタンからはフォーカスが外れ、aria-describedby で結んだ押せない理由も読まれない
+  // （docs/interaction.md の押せない状態）。押す操作と送信だけを止める
+  const inactive = Boolean(disabled || pending);
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (pending) {
+    if (inactive) {
       event.preventDefault();
       return;
     }
     onClick?.(event);
   };
+  const common = {
+    ...props,
+    type,
+    className: buttonClassName(variant, size, className),
+    // 押せない状態は disabled と pending だけで決める。後ろに書き、渡された属性で上書きされないようにする
+    "aria-disabled": inactive || props["aria-disabled"] || undefined,
+    onClick: handleClick,
+  };
+
+  // pending を渡さないボタンは、中身をそのまま描く
+  if (pending === undefined) {
+    return <button {...common}>{trimText(children)}</button>;
+  }
 
   return (
-    <button
-      type={type}
-      className={buttonClassName(variant, size, className)}
-      {...props}
-      // 処理中の状態は pending だけで決める。後ろに書き、渡された属性で上書きされないようにする
-      aria-disabled={pending || props["aria-disabled"] || undefined}
-      aria-busy={pending || undefined}
-      onClick={handleClick}
-    >
+    <button {...common} aria-busy={pending || undefined}>
       {/* 文言が変わっても幅を変えないように、2つの文言を重ね、使わないほうを見えなくする（docs/interaction.md の INTERACTION-014） */}
       <span className="grid">
         <span

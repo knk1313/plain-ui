@@ -10,14 +10,14 @@
 
 メニューの定義は1か所に置いて共通にし、権限に応じて項目の見せ方を切り替える。権限のない項目は、画面の中の操作と同じ基準（[interaction.md](./interaction.md)の「権限と状態による出し分け」）で、その人が権限を得られる見込みがあるかによって分ける。
 
-- **見込みがある**（管理者に頼めば得られる、プランを変えれば使えるなど）：項目を押せなくして、押せない理由と権限の得方を、項目のすぐ下に書く。押せない項目は、リンク（`href`）を外し、`aria-disabled="true"` を付け、`opacity-50` と `cursor-not-allowed` で示す。理由の文は、`aria-describedby` で項目から指す
+- **見込みがある**（管理者に頼めば得られる、プランを変えれば使えるなど）：項目を押せなくして、押せない理由と権限の得方を、項目のすぐ下に書く。押せない項目は、リンク（`href`）を外し、`aria-disabled="true"` を付け、`opacity-50` と `cursor-not-allowed` で示す。理由の文は、ボタンの押せない理由と同じく `text-sm text-muted-foreground` で書き（[interaction.md](./interaction.md)の押せない状態）、`aria-describedby` で項目から指す
 - **見込みがない**：項目を表示しない
 
 ```tsx
 <span role="link" aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
   テンプレートの管理
 </span>
-<p id="templates-manage-help" className="px-4 text-xs text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>
+<p id="templates-manage-help" className="px-4 text-sm text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>
 ```
 
 自分の作業と全体の管理で仕事が分かれる場合は、入口を分けてよい。「テンプレート」「テンプレートの管理」のように対象の名前をそろえ、近くに置く。
@@ -158,7 +158,7 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission) || item.howToG
 <span role="link" aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
   テンプレートの管理
 </span>
-<p id="templates-manage-help" className="px-4 text-xs text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>
+<p id="templates-manage-help" className="px-4 text-sm text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>
 
 // OK：見込みがないなら、表示しない
 {can("owner") && <a href="/billing">請求</a>}
@@ -181,7 +181,7 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission) || item.howToG
 <span role="link" aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
   テンプレートの管理
 </span>
-<p id="templates-manage-help" className="px-4 text-xs text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>
+<p id="templates-manage-help" className="px-4 text-sm text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>
 ```
 
 ### 3段以上の階層にしない

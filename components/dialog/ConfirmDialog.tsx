@@ -58,8 +58,8 @@ export function ConfirmDialog({
     actionsRef.current?.querySelector("button")?.focus();
   }, [open]);
 
-  // 実行のボタンは処理中もフォーカスを保つ（Button の pending）が、キャンセルのボタンは押せなくするので、
-  // そこにフォーカスがあると外れる（クリックでボタンにフォーカスが移らないブラウザもある）。失敗したら、末尾の実行のボタンへ置く。
+  // 失敗したら、もう一度押せるように、末尾の実行のボタンへフォーカスを置く。
+  // 開いたときのフォーカスはキャンセルのボタンにあり、クリックでボタンにフォーカスが移らないブラウザもあるため。
   // Button は ref を受け取らない（React 18 にも対応するため）ので、並びの末尾から探す
   useEffect(() => {
     if (error !== null) actionsRef.current?.querySelector<HTMLButtonElement>("button:last-child")?.focus();

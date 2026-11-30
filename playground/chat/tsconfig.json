@@ -1,0 +1,7 @@
+{
+  // 見本のページの型の検査。Vite で動かすので、モジュールの解決は bundler にする
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "module": "ESNext", "moduleResolution": "bundler", "types": ["vite/client"] },
+  "include": ["src", "e2e", "vite.config.ts", "../../playwright.config.ts", "../../components", "../../lib"],
+  "exclude": ["../../components/**/*.test.tsx"]
+}

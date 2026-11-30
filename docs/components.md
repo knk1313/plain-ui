@@ -146,6 +146,41 @@
 
 入力や編集には、フォームを持つダイアログを使う。確認のダイアログは、実行する前の確認に使う。確認のダイアログを開いた直後のフォーカスは、キャンセルのボタンに置く。
 
+### ダイアログの部品
+
+入力や編集のダイアログは `Dialog` で、確認のダイアログは `ConfirmDialog` で置く。どちらも開閉の状態は使う側で持ち、`open` で開き、`onClose` で `open` を `false` にする。閉じた後は、部品が開いた要素へフォーカスを戻す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `open` | `true`、`false` | 開いているか |
+| `onClose` | 関数 | Escキー、暗幕（`Dialog` だけ）、中のボタンで閉じたときに呼ばれる。`open` を `false` にする |
+| `title` | 文字列 | 見出し。ダイアログの名前（`aria-labelledby`）になる |
+| `children`（`Dialog`） | フォームとボタンなど | 中身 |
+| `description`（`ConfirmDialog`） | 文字列 | 操作の結果。元に戻せないなら、そのことを書く |
+| `confirmLabel`（`ConfirmDialog`） | 文字列 | 実行のボタンの文言（[writing.md](./writing.md) の「ボタンと確認」） |
+| `onConfirm`（`ConfirmDialog`） | 関数 | 実行のボタンを押したときに呼ばれる。呼んだ後、`onClose` も呼ぶ |
+
+```tsx
+<Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する">
+  <form className="space-y-6" onSubmit={save}>
+    <Field id="title" label="タイトル" required><Input /></Field>
+    <div className="flex justify-end gap-2">
+      <Button onClick={() => setOpen(false)}>キャンセル</Button>
+      <Button type="submit" variant="primary">保存する</Button>
+    </div>
+  </form>
+</Dialog>
+
+<ConfirmDialog
+  open={confirmOpen}
+  onClose={() => setConfirmOpen(false)}
+  title="このドキュメントを完全に削除しますか？"
+  description="完全に削除すると元に戻せません。"
+  confirmLabel="完全に削除する"
+  onConfirm={() => deletePermanently(id)}
+/>
+```
+
 ## フォーカスを動かす部品の作り方
 
 ダイアログ、タブ、メニューは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。

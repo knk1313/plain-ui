@@ -54,7 +54,7 @@ afterEach(() => {
 });
 
 // 出す関数を外から呼べるように取り出す
-function renderToast() {
+function renderToast({ withMain = false } = {}) {
   let toast!: ShowToast;
   function Capture() {
     toast = useToast();
@@ -62,7 +62,13 @@ function renderToast() {
   }
   render(
     <ToastProvider>
-      <Capture />
+      {withMain ? (
+        <main>
+          <Capture />
+        </main>
+      ) : (
+        <Capture />
+      )}
     </ToastProvider>,
   );
   return (message: string, options?: Parameters<ShowToast>[1]) => act(() => toast(message, options));
@@ -158,7 +164,7 @@ describe("ToastProvider", () => {
     expect(messages()).toEqual([]);
   });
 
-  it("フォーカスのあったトーストを閉じたら、ほかのトーストの時間を再開する", () => {
+  it("フォーカスのあったトーストを閉じても、次のトーストへ移ったフォーカスで時間を止め続け、外れたら再開する", () => {
     const toast = renderToast();
     toast("1件目");
     toast("2件目");
@@ -166,6 +172,9 @@ describe("ToastProvider", () => {
     act(() => close.focus());
     act(() => fireEvent.click(close));
     expect(messages()).toEqual(["1件目"]);
+    wait(10000);
+    expect(messages()).toEqual(["1件目"]);
+    act(() => screen.getByRole("button", { name: "外の操作" }).focus());
     wait(5000);
     expect(messages()).toEqual([]);
   });
@@ -198,6 +207,113 @@ describe("ToastProvider", () => {
     toast("ゴミ箱に移動しました。", { action: { label: "元に戻す", onClick: () => {} } });
     expect(warn).toHaveBeenCalledOnce();
     dialog.remove();
+  });
+
+  describe("フォーカスが乗っているトーストを閉じたとき", () => {
+    // トーストに移る前のフォーカスを、外の操作のボタンに置く
+    function focusOutside() {
+      const outside = screen.getByRole("button", { name: "外の操作" });
+      act(() => outside.focus());
+      return outside;
+    }
+
+    it("閉じるボタンで閉じたら、次のトースト（1つ下）の閉じるボタンへ移す", () => {
+      const toast = renderToast();
+      focusOutside();
+      toast("1件目");
+      toast("2件目");
+      toast("3件目");
+      const [newest, middle, oldest] = screen.getAllByRole("button", { name: "閉じる" });
+      act(() => middle.focus());
+      act(() => fireEvent.click(middle));
+      expect(messages()).toEqual(["3件目", "1件目"]);
+      expect(document.activeElement).toBe(oldest);
+      expect(newest).not.toBe(document.activeElement);
+    });
+
+    it("一番下のトーストを閉じたら、1つ上のトーストの閉じるボタンへ移す", () => {
+      const toast = renderToast();
+      toast("1件目");
+      toast("2件目");
+      const [newest, oldest] = screen.getAllByRole("button", { name: "閉じる" });
+      act(() => oldest.focus());
+      act(() => fireEvent.click(oldest));
+      expect(messages()).toEqual(["2件目"]);
+      expect(document.activeElement).toBe(newest);
+    });
+
+    it("ほかにトーストがなければ、トーストに移る前の要素へ戻す", () => {
+      const toast = renderToast();
+      const outside = focusOutside();
+      toast("保存しました。");
+      act(() => screen.getByRole("button", { name: "閉じる" }).focus());
+      act(() => fireEvent.click(screen.getByRole("button", { name: "閉じる" })));
+      expect(messages()).toEqual([]);
+      expect(document.activeElement).toBe(outside);
+    });
+
+    it("操作のボタンで閉じても、トーストに移る前の要素へ戻す", () => {
+      const toast = renderToast();
+      const outside = focusOutside();
+      toast("ゴミ箱に移動しました。", { action: { label: "元に戻す", onClick: () => {} } });
+      const action = screen.getByRole("button", { name: "元に戻す" });
+      act(() => action.focus());
+      act(() => fireEvent.click(action));
+      expect(messages()).toEqual([]);
+      expect(document.activeElement).toBe(outside);
+    });
+
+    it("操作の onClick がフォーカスをほかへ移したときは、移した先を残す", () => {
+      const toast = renderToast();
+      focusOutside();
+      const target = document.createElement("input");
+      document.body.append(target);
+      toast("ゴミ箱に移動しました。", { action: { label: "元に戻す", onClick: () => target.focus() } });
+      const action = screen.getByRole("button", { name: "元に戻す" });
+      act(() => action.focus());
+      act(() => fireEvent.click(action));
+      expect(document.activeElement).toBe(target);
+      target.remove();
+    });
+
+    it("時間切れで閉じても、トーストに移る前の要素へ戻す", () => {
+      const toast = renderToast();
+      const outside = focusOutside();
+      toast("保存しました。");
+      const close = screen.getByRole("button", { name: "閉じる" });
+      act(() => close.focus());
+      // ウィンドウを離れると、フォーカスは閉じるボタンに残ったまま blur が届き、時間が進む
+      act(() => fireEvent.focusOut(close, { relatedTarget: null }));
+      wait(5000);
+      expect(messages()).toEqual([]);
+      expect(document.activeElement).toBe(outside);
+    });
+
+    it("戻す先の要素がもうなければ、body に落とさず、使う側の main へ移す", () => {
+      const toast = renderToast({ withMain: true });
+      const removed = document.createElement("button");
+      document.body.append(removed);
+      act(() => removed.focus());
+      toast("保存しました。");
+      act(() => screen.getByRole("button", { name: "閉じる" }).focus());
+      removed.remove();
+      act(() => fireEvent.click(screen.getByRole("button", { name: "閉じる" })));
+      const main = screen.getByRole("main");
+      expect(document.activeElement).toBe(main);
+      // Tabキーの順に入らないように tabindex="-1" を付け、フォーカスが外れたら取り除く
+      expect(main.getAttribute("tabindex")).toBe("-1");
+      act(() => screen.getByRole("button", { name: "外の操作" }).focus());
+      expect(main.hasAttribute("tabindex")).toBe(false);
+    });
+
+    it("フォーカスが乗っていないトーストが消えても、フォーカスを動かさない", () => {
+      const toast = renderToast();
+      const outside = focusOutside();
+      toast("保存しました。");
+      wait(5000);
+      expect(messages()).toEqual([]);
+      expect(document.activeElement).toBe(outside);
+    });
   });
 
   it("ToastProvider の外で useToast を使うと、エラーにする", () => {

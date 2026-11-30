@@ -30,13 +30,15 @@
     "check:package": "node scripts/check-package.mjs",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build -o storybook-static",
-    "dev": "vite --config playground/vite.config.ts"
+    "dev": "vite --config playground/vite.config.ts",
+    "screenshot": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "^5.3.1",
     "lucide-react": "^1.70.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@storybook/react-vite": "^10.6.9",
     "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",

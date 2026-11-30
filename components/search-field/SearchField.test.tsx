@@ -112,6 +112,16 @@ describe("SearchField", () => {
     expect(document.activeElement).toBe(input());
   });
 
+  it("消すボタンの見た目を枠の内側（32px）に収め、押せる範囲だけを見えない領域で44pxに広げる", () => {
+    render(<DocumentSearch initial="議事録" />);
+    const classes = clearButton()!.className.split(" ");
+    expect(classes).toContain("size-8");
+    expect(classes).toContain("after:-inset-1.5");
+    expect(classes).not.toContain("-my-px");
+    // 入力欄の高さは44pxのまま
+    expect(input().parentElement!.className.split(" ")).toContain("min-h-11");
+  });
+
   it("Escキーで入力を消す", () => {
     const onChange = vi.fn();
     render(<DocumentSearch initial="議事録" onChange={onChange} />);

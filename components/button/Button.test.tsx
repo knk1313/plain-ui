@@ -24,10 +24,11 @@ describe("Button", () => {
   });
 
   it("どの大きさでも、押せる範囲を44px以上にする", () => {
-    for (const size of ["sm", "md", "lg", "icon"] as const) {
+    for (const size of ["sm", "md", "lg", "icon", "icon-sm"] as const) {
       const { unmount } = render(<Button size={size} aria-label="閉じる">閉じる</Button>);
-      // sm は見た目を32px（h-8）にし、::after を上下に6pxずつ広げて44pxにする
-      expect(screen.getByRole("button").className).toMatch(/min-h-11|min-h-12|size-11|h-8 .*after:-inset-y-1\.5/);
+      // sm は見た目を32px（h-8）にし、::after を上下に6pxずつ広げて44pxにする。
+      // icon-sm は見た目を32px四方（size-8）にし、::after を上下左右に6pxずつ広げて44×44pxにする
+      expect(screen.getByRole("button").className).toMatch(/min-h-11|min-h-12|size-11|h-8 .*after:-inset-y-1\.5|size-8 .*after:-inset-1\.5/);
       unmount();
     }
   });

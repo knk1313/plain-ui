@@ -36,7 +36,7 @@
 | --- | --- | --- |
 | `variant`（ボタン） | `primary`、`secondary`、`ghost`、`muted`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`muted` は、表の並べ替えの見出しのような補助的な操作に使い、`ghost` と同じ面に `muted-foreground` の文字で描く。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
 | `variant`（バナー、バッジ） | `interactive`、`danger`、`success`、`warning`、`info`、`inactive`、`neutral` | 状態の色のくくりに合わせる。`neutral` は状態を示さないときに使う |
-| `size`（ボタン） | `sm`、`md`、`lg`、`icon` | 見た目の高さは、`sm` が32px、`md` が44px、`lg` が48px。どの値でも、押せる範囲を44px以上にする。`sm` は、見た目の外に押せる範囲を広げて44pxにする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける |
+| `size`（ボタン） | `sm`、`md`、`lg`、`icon`、`icon-sm` | 見た目の高さは、`sm` が32px、`md` が44px、`lg` が48px。どの値でも、押せる範囲を44px以上にする。`sm` は、見た目の外に押せる範囲を広げて44pxにする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける。`icon-sm` は、入力欄の中のように44pxの見た目が収まらない場所に置くアイコンだけのボタンに使う。見た目は32px四方にし、押せる範囲は見えない領域で44×44pxに広げる |
 | `pending`（ボタン） | `true`、`false` | 押した後の処理中を示す。`true` の間は、スピナーと `pendingLabel` を出し、`aria-busy` を付け、押しても送信しても何もしない。`disabled` にはせず `aria-disabled` にし、押したボタンからフォーカスを外さない。処理を持つボタンには、処理していない間も `false` を渡す。渡すと、2つの文言の長いほうで幅を保つ（[interaction.md](./interaction.md) の INTERACTION-014） |
 | `pendingLabel`（ボタン） | 文字列 | 処理中の文言。「保存中」のように、何をしているかを書く。省いたときは「処理中」 |
 | `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない。ただし、`Skeleton` の大きさ（`h-4 w-48` のような高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は、`className` で渡してよい。どちらも使う場所ごとに変わり、propsにすると数が増えすぎるためである |
@@ -55,10 +55,11 @@
 | props | 値 | 決まり |
 | --- | --- | --- |
 | `aria-label` | 文字列 | 読み上げの名前。省いたときは「閉じる」。1つの画面に閉じるボタンが2つ以上あり、何を閉じるかを言い分けたいときだけ、「通知を閉じる」のように渡す |
+| `size` | `md`、`sm` | 省いたときは `md`（見た目も押せる範囲も44px）。`sm` は見た目を32pxにし、押せる範囲は見えない領域で44pxに広げる。検索欄の消すボタンのように、入力欄の中に置くときだけ使う |
 | `onClick` など | `button` の標準の属性 | そのまま受け取る。`type` は省くと `button` になる |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
 
-`variant`、`size`、`children` は受け取らない。見た目とアイコンは、どこに置いても同じにする。
+`variant`、`children` は受け取らない。色とアイコンは、どこに置いても同じにする。
 
 ```tsx
 <CloseButton onClick={() => setOpen(false)} />
@@ -278,7 +279,7 @@ const [notifyEmail, setNotifyEmail] = useState(settings.notifyEmail);
 
 ### 検索欄
 
-一覧の検索の語は、`SearchField` で入力する。左に虫眼鏡のアイコンを、入力があるときだけ右に消すボタンを出す。ブラウザーの既定の消すボタンは隠す。見た目は `Input` とそろえる。
+一覧の検索の語は、`SearchField` で入力する。左に虫眼鏡のアイコンを、入力があるときだけ右に消すボタン（`CloseButton` の `sm`、名前は「検索語を消す」）を出す。消すボタンの見た目は入力欄の枠の内側に収め、押せる範囲だけを見えない領域で44pxに広げる。ブラウザーの既定の消すボタンは隠す。見た目は `Input` とそろえる。
 
 `SearchField` は `<form role="search">` で囲み、ページの中で検索の場所として見つけられるようにする。Enter キーでのフォームの送信は部品が止めるので、`onSubmit` は書かなくてよい。
 

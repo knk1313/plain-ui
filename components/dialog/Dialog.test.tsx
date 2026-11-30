@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Button } from "../button/Button.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
 import { Dialog } from "./Dialog.js";
@@ -36,7 +36,13 @@ function DialogExample() {
   );
 }
 
-function ConfirmExample({ onConfirm = () => {} }: { onConfirm?: () => void }) {
+function ConfirmExample({
+  onConfirm = () => {},
+  confirmVariant,
+}: {
+  onConfirm?: () => void | Promise<unknown>;
+  confirmVariant?: "primary" | "danger";
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -47,6 +53,8 @@ function ConfirmExample({ onConfirm = () => {} }: { onConfirm?: () => void }) {
         title="このドキュメントを完全に削除しますか？"
         description="完全に削除すると元に戻せません。"
         confirmLabel="完全に削除する"
+        pendingLabel="削除中"
+        confirmVariant={confirmVariant}
         onConfirm={onConfirm}
       />
     </>
@@ -105,10 +113,11 @@ describe("Dialog", () => {
 });
 
 describe("ConfirmDialog", () => {
-  it("説明を持つ dialog の役割で開き、フォーカスを実行ではなくキャンセルに置く", () => {
+  it("説明を持つ alertdialog の役割で開き、フォーカスを実行ではなくキャンセルに置く", () => {
     render(<ConfirmExample />);
     open("完全に削除する");
-    const dialog = screen.getByRole("dialog", { name: "このドキュメントを完全に削除しますか？" });
+    const dialog = screen.getByRole("alertdialog", { name: "このドキュメントを完全に削除しますか？" });
+    expect(dialog.tagName).toBe("DIALOG");
     expect(dialog.getAttribute("aria-describedby")).toBe(screen.getByText("完全に削除すると元に戻せません。").id);
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "キャンセル" }));
   });
@@ -116,18 +125,18 @@ describe("ConfirmDialog", () => {
   it("暗幕を押しても閉じない", () => {
     render(<ConfirmExample />);
     open("完全に削除する");
-    const dialog = screen.getByRole("dialog");
+    const dialog = screen.getByRole("alertdialog");
     fireEvent.pointerDown(dialog);
     fireEvent.click(dialog);
-    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
   });
 
   it("Escキーで閉じ、開いた要素へフォーカスを戻す", () => {
     const onConfirm = vi.fn();
     render(<ConfirmExample onConfirm={onConfirm} />);
     const trigger = open("完全に削除する");
-    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
-    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(document.activeElement).toBe(trigger);
     expect(onConfirm).not.toHaveBeenCalled();
   });
@@ -140,7 +149,72 @@ describe("ConfirmDialog", () => {
     confirm.focus();
     fireEvent.click(confirm);
     expect(onConfirm).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it("実行のボタンの色は、省くと danger、primary を渡すと primary になる", () => {
+    const { unmount } = render(<ConfirmExample />);
+    const trigger = open("完全に削除する");
+    let confirm = screen.getAllByRole("button", { name: "完全に削除する" }).find(button => button !== trigger)!;
+    expect(confirm.className).toContain("text-danger-text");
+    unmount();
+
+    render(<ConfirmExample confirmVariant="primary" />);
+    const trigger2 = open("完全に削除する");
+    confirm = screen.getAllByRole("button", { name: "完全に削除する" }).find(button => button !== trigger2)!;
+    expect(confirm.className).toContain("bg-primary");
+  });
+
+  it("Promise を返すと、終わるまで開いたまま実行のボタンを処理中にし、解決したら閉じる", async () => {
+    let resolve!: () => void;
+    const onConfirm = vi.fn(() => new Promise<void>(r => (resolve = r)));
+    render(<ConfirmExample onConfirm={onConfirm} />);
+    const trigger = open("完全に削除する");
+    const confirm = screen.getAllByRole("button", { name: "完全に削除する" }).find(button => button !== trigger)!;
+    fireEvent.click(confirm);
+
+    const busy = screen.getByRole("button", { name: "削除中" });
+    expect(busy).toBe(confirm);
+    expect(busy.hasAttribute("disabled")).toBe(true);
+    expect(busy.getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("button", { name: "キャンセル" }).hasAttribute("disabled")).toBe(true);
+    // 処理中は、もう一度押しても、Escキーを押しても閉じない
+    fireEvent.click(busy);
+    expect(onConfirm).toHaveBeenCalledOnce();
+    fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+
+    await act(async () => resolve());
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("Promise が reject したら、閉じずに理由をダイアログの中に出し、実行のボタンを押せる状態に戻す", async () => {
+    const onConfirm = vi.fn(() => Promise.reject(new Error("削除できませんでした。時間をおいてもう一度削除してください。")));
+    render(<ConfirmExample onConfirm={onConfirm} />);
+    const trigger = open("完全に削除する");
+    const confirm = screen.getAllByRole("button", { name: "完全に削除する" }).find(button => button !== trigger)!;
+    await act(async () => fireEvent.click(confirm));
+
+    const dialog = screen.getByRole("alertdialog");
+    const alert = screen.getByRole("alert");
+    expect(dialog.contains(alert)).toBe(true);
+    expect(alert.textContent).toBe("削除できませんでした。時間をおいてもう一度削除してください。");
+    expect(confirm.hasAttribute("disabled")).toBe(false);
+    expect(confirm.hasAttribute("aria-busy")).toBe(false);
+    expect(document.activeElement).toBe(confirm);
+  });
+
+  it("reject の値に message がないときは、決まった文を出す。開き直すと消える", async () => {
+    render(<ConfirmExample onConfirm={() => Promise.reject("x")} />);
+    const trigger = open("完全に削除する");
+    const confirm = screen.getAllByRole("button", { name: "完全に削除する" }).find(button => button !== trigger)!;
+    await act(async () => fireEvent.click(confirm));
+    expect(screen.getByRole("alert").textContent).toBe("実行できませんでした。時間をおいてもう一度お試しください。");
+
+    fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
+    open("完全に削除する");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

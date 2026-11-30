@@ -163,6 +163,7 @@
 部品の決まりは、次のファイルに書く。
 
 - [グラフの部品](./components/chart.md)（`BarChart`、`LineChart`）
+- [ヒートマップ](./components/heatmap-chart.md)（`HeatmapChart`）
 
 ## フォーカスを動かす部品の作り方
 

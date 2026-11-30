@@ -17,6 +17,12 @@ export interface ChartFrameProps extends ChartProps {
   swatch: (index: number) => ReactNode;
   /** 図の中身。置いた場所の幅と、図の高さを受け取って svg を描く */
   children: (size: { width: number; height: number }) => ReactNode;
+  /** 系列の凡例の代わりに出す凡例。渡したときは、系列の数によらず図の上に出す（ヒートマップの段の凡例） */
+  legend?: ReactNode;
+  /** 系列の数の上限。超えたら開発時に知らせる。省いたときは5（CHART-008） */
+  maxSeries?: number;
+  /** 値の表で、系列を行に、項目を列にする。省いたときは、項目を行に、系列を列にする */
+  seriesAsRows?: boolean;
 }
 
 // 置いた場所の幅を測る。幅が変わったら測り直す。描く前（サーバーでの描画）は0を返し、図を描かない
@@ -34,8 +40,8 @@ function useWidth(node: HTMLElement | null): number {
 }
 
 // 系列が多すぎるときと、値の数が項目の数と合わないときに、開発時に1回だけ知らせる
-function useDataWarning(component: string, labels: readonly string[], series: ChartProps["series"]) {
-  const tooMany = series.length > MAX_SERIES;
+function useDataWarning(component: string, labels: readonly string[], series: ChartProps["series"], maxSeries: number) {
+  const tooMany = series.length > maxSeries;
   const mismatch = series.find(s => s.values.length !== labels.length)?.name;
   useEffect(() => {
     if (tooMany) console.warn(`${component}: 系列は${MAX_SERIES}つまでにする。6つ以上は系列を分けるか、表で示す（docs/chart.md の CHART-008）`);
@@ -61,6 +67,9 @@ export function ChartFrame({
   className,
   swatch,
   children,
+  legend,
+  maxSeries = MAX_SERIES,
+  seriesAsRows = false,
 }: ChartFrameProps) {
   const id = useId();
   const labelId = `${id}-label`;
@@ -68,7 +77,7 @@ export function ChartFrame({
   const [showTable, setShowTable] = useState(false);
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   const width = useWidth(node);
-  useDataWarning(component, labels, series);
+  useDataWarning(component, labels, series, maxSeries);
 
   const empty = !hasValues(labels, series);
   const title = axisTitle(valueLabel, unit);
@@ -94,29 +103,54 @@ export function ChartFrame({
         <div className="overflow-x-auto">
           <Table>
             <caption className="sr-only">{label}</caption>
-            <TableHead>
-              <TableRow>
-                <TableHeaderCell>{categoryLabel}</TableHeaderCell>
-                {series.map((s, i) => (
-                  <TableHeaderCell key={i} className="text-right">{s.name}</TableHeaderCell>
-                ))}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {labels.map((name, row) => (
-                <TableRow key={row}>
-                  <TableHeaderCell scope="row">{name}</TableHeaderCell>
+            {seriesAsRows ? (
+              <>
+                <TableHead>
+                  <TableRow>
+                    <TableHeaderCell>{categoryLabel}</TableHeaderCell>
+                    {labels.map((name, i) => (
+                      <TableHeaderCell key={i} className="text-right">{name}</TableHeaderCell>
+                    ))}
+                  </TableRow>
+                </TableHead>
+                <TableBody>
                   {series.map((s, i) => (
-                    <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, unit)}</TableCell>
+                    <TableRow key={i}>
+                      <TableHeaderCell scope="row">{s.name}</TableHeaderCell>
+                      {labels.map((_, col) => (
+                        <TableCell key={col} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[col] ?? null, unit)}</TableCell>
+                      ))}
+                    </TableRow>
                   ))}
-                </TableRow>
-              ))}
-            </TableBody>
+                </TableBody>
+              </>
+            ) : (
+              <>
+                <TableHead>
+                  <TableRow>
+                    <TableHeaderCell>{categoryLabel}</TableHeaderCell>
+                    {series.map((s, i) => (
+                      <TableHeaderCell key={i} className="text-right">{s.name}</TableHeaderCell>
+                    ))}
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {labels.map((name, row) => (
+                    <TableRow key={row}>
+                      <TableHeaderCell scope="row">{name}</TableHeaderCell>
+                      {series.map((s, i) => (
+                        <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, unit)}</TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </>
+            )}
           </Table>
         </div>
       ) : (
         <div className="space-y-4">
-          {series.length > 1 && <Legend items={series.map((s, i) => ({ name: s.name, swatch: swatch(i) }))} />}
+          {legend ?? (series.length > 1 && <Legend items={series.map((s, i) => ({ name: s.name, swatch: swatch(i) }))} />)}
           {/* 値の軸の名前は、描く領域の一部として S で近づける。凡例は M で離す（docs/chart.md の「間隔」） */}
           <div className="space-y-2">
             {title && <p className="text-xs text-muted-foreground">{title}</p>}

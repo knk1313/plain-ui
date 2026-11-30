@@ -115,6 +115,27 @@
 
 系列の色を、状態の色（`danger-solid` など）で代えない。状態の色を系列に使うと、系列が成功やエラーを示しているように読める。系列が6つ以上になるグラフは作らず、系列を分けるか、表で示す。
 
+### ヒートマップの段
+
+ヒートマップのセルを、値の大きさごとに5つの段で塗る色と、セルの上に書く値の色。1つの量の大小を示すので、系列の1つ目と同じく白黒にする。アクセントの色を選んでも変わらない。
+
+| トークン | 用途 | Tailwindクラス |
+| --- | --- | --- |
+| `heatmap-1` | ヒートマップの1段目のセルの面。いちばん薄い段 | `fill-heatmap-1`、`bg-heatmap-1` |
+| `heatmap-2` | ヒートマップの2段目のセルの面 | `fill-heatmap-2`、`bg-heatmap-2` |
+| `heatmap-3` | ヒートマップの3段目のセルの面 | `fill-heatmap-3`、`bg-heatmap-3` |
+| `heatmap-4` | ヒートマップの4段目のセルの面 | `fill-heatmap-4`、`bg-heatmap-4` |
+| `heatmap-5` | ヒートマップの5段目のセルの面。いちばん濃い段 | `fill-heatmap-5`、`bg-heatmap-5` |
+| `heatmap-1-foreground` | heatmap-1 の上に書くセルの値 | `fill-heatmap-1-foreground`、`text-heatmap-1-foreground` |
+| `heatmap-2-foreground` | heatmap-2 の上に書くセルの値 | `fill-heatmap-2-foreground`、`text-heatmap-2-foreground` |
+| `heatmap-3-foreground` | heatmap-3 の上に書くセルの値 | `fill-heatmap-3-foreground`、`text-heatmap-3-foreground` |
+| `heatmap-4-foreground` | heatmap-4 の上に書くセルの値 | `fill-heatmap-4-foreground`、`text-heatmap-4-foreground` |
+| `heatmap-5-foreground` | heatmap-5 の上に書くセルの値 | `fill-heatmap-5-foreground`、`text-heatmap-5-foreground` |
+
+段は、値が大きいほど、置いた面（`background`、`card`、`popover`）との差が大きくなるように並べる。ライトモードでは段が進むほど暗く、ダークモードでは段が進むほど明るくする。隣り合う段どうしの比は1.4:1以上、1段目と面の比は1.25:1以上にし、ライトモードとダークモードの両方で見分けられるようにする（`pnpm check:tokens` で測る）。
+
+段の比は3:1に届かないので、セルの値は色の濃さだけで示さない。セルに値を書き、値の表とツールチップでも同じ値を読めるようにする（[components/heatmap-chart.md](./components/heatmap-chart.md)）。セルの値は、段ごとの `-foreground` で書き、セルの面との比を4.5:1以上にする。段によって、値の色が黒と白で入れ替わる。
+
 ### アクセント
 
 `primary` と `ring` を、白黒から1色に切り替えるための値。ルート要素の `data-accent` の値で選ぶ。属性がないときと、表にない値のときは、白黒（`mono`）になる。
@@ -392,4 +413,18 @@ export const STATUS_VARIANT = {
   <span className="size-2 rounded-full bg-success-solid" />
   アップロード済み
 </span>
+```
+
+### ヒートマップの段を、ほかの面や文字に使わない
+
+決まり：`COLOR-014`、検査：`review`
+
+`heatmap-1`〜`heatmap-5` と、その `-foreground` を、ヒートマップのセルと、その凡例やツールチップの見本の外で使わない。白黒の段なので、灰色の面や区切りの色として使いたくなるが、段の値はヒートマップの見分けやすさに合わせて決めていて、ほかの面や文字との比は測っていない。値を変えたときに、関係のない画面の見た目まで変わる。面には `muted`、`secondary` などのニュートラルのトークンを使う。
+
+```tsx
+// NG：灰色の面がほしいので、ヒートマップの段を使う
+<div className="bg-heatmap-2 p-4">…</div>
+
+// OK
+<div className="bg-muted p-4">…</div>
 ```

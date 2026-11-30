@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes, type KeyboardEvent } from "react";
-import { SearchIcon, XIcon } from "lucide-react";
-import { Button } from "../button/Button.js";
+import { SearchIcon } from "lucide-react";
+import { CloseButton } from "../close-button/CloseButton.js";
 import { cn } from "../../lib/cn.js";
 
 export type SearchFieldSearchOn = "input" | "enter";
@@ -105,8 +105,9 @@ export function SearchField({
     <div
       className={cn(
         "flex min-h-11 w-full items-center gap-2 rounded-md border border-input bg-background pl-4 text-foreground has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50",
-        // 消すボタンがないときは、Input と同じく右にもMの余白を取る
-        showClear ? "" : "pr-4",
+        // 消すボタンがないときは、Input と同じく右にもMの余白を取る。
+        // あるときは、ボタンの見た目（32px）を枠の内側（42px）の上下と同じくらいの隙間で右端に置く
+        showClear ? "pr-1" : "pr-4",
         className,
       )}
     >
@@ -138,10 +139,8 @@ export function SearchField({
         {...props}
       />
       {showClear && (
-        // ボタンの高さ（44px）を枠の内側（42px）に収めるため、上下に1pxずつ枠へ重ねる
-        <Button variant="ghost" size="icon" aria-label="検索語を消す" className="-my-px shrink-0" onClick={clear}>
-          <XIcon aria-hidden="true" className="size-4" />
-        </Button>
+        // 見た目（32px）は枠の内側に収め、hover の面で枠線を欠かさない。押せる範囲は見えない領域で44pxに広げる
+        <CloseButton size="sm" aria-label="検索語を消す" className="shrink-0" onClick={clear} />
       )}
     </div>
   );

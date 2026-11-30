@@ -24,7 +24,7 @@
 
 hoverでは、面の色だけを変える。主要なボタンは `hover:bg-primary/90`、`secondary` の面のボタンは `hover:bg-muted` にする。面のないボタン、メニューの項目、一覧の行は、薄い `hover:bg-secondary` にし、選択中の色（`accent`）と見分けられるようにする。hoverと押せない状態の不透明度は、状態を示すためのもので、文字を薄くしたり面を透かしたりする使い方には当たらない。hoverは押せることを補う表示なので、hoverでしか見えない情報や操作を作らない。タッチの画面にはhoverがない。
 
-押せない状態（`disabled`）は、`disabled:opacity-50 disabled:cursor-not-allowed` で示す。押せない状態にするときは、押せない理由を近くに書く。処理中は、ボタンの中の「保存中」のような文言が理由になる。理由を書けないなら、押せるままにして、押したときに足りないものを伝える。権限や対象の状態によって使えない操作は、[権限と状態による出し分け](#権限と状態による出し分け)に従う。
+押せない状態は、不透明度を下げ、カーソルを禁止の形にして示す（`opacity-50`、`cursor-not-allowed`）。ボタンは、`Button` の `disabled` で押せなくする。`Button` は `disabled` の属性ではなく `aria-disabled` で描き、フォーカスは止めたまま、押す操作と送信だけを止める。`disabled` の属性にすると、フォーカスが止まらず、押せないことも理由も読み上げで伝わらない。押せない状態にするときは、押せない理由を近くに書き（`text-sm text-muted-foreground`）、`aria-describedby` でボタンに結ぶ。処理中は、ボタンの中の「保存中」のような文言が理由になる。理由を書けないなら、押せるままにして、押したときに足りないものを伝える。権限や対象の状態によって使えない操作は、[権限と状態による出し分け](#権限と状態による出し分け)に従う。
 
 マウスのカーソルは、押せる要素で指の形（`cursor-pointer`）、押せない状態で `cursor-not-allowed`、ドラッグできる要素で `cursor-grab`（つかんでいる間は `cursor-grabbing`）にする。ボタンの指の形は `tokens.css` が既定にしているので、ボタンごとに書かなくてよい。タッチの画面にはカーソルがないので、カーソルの形だけで押せることや状態を伝えない。
 
@@ -234,7 +234,7 @@ hoverしたときだけ現れるボタンを作らない。タッチの画面で
 
 // OK：見込みがあるなら、押せなくして、理由と権限の得方を近くに書く
 <Button disabled={!canShare} aria-describedby="share-help">ドキュメントを共有する</Button>
-{!canShare && <p id="share-help">共有するには、編集の権限が必要です。ワークスペースの管理者に依頼してください。</p>}
+{!canShare && <p id="share-help" className="text-sm text-muted-foreground">共有するには、編集の権限が必要です。ワークスペースの管理者に依頼してください。</p>}
 
 // OK：見込みがないなら、隠す
 {canDeleteWorkspace && <Button variant="danger">ワークスペースを削除する</Button>}
@@ -446,5 +446,5 @@ OSで動きを減らす設定にしている利用者にも、同じ動きを見
 
 // OK
 <Button disabled={editingByOthers} aria-describedby="trash-help">ゴミ箱に移動する</Button>
-{editingByOthers && <p id="trash-help">ほかの人が編集しているため、ゴミ箱に移動できません。編集が終わると移動できます。</p>}
+{editingByOthers && <p id="trash-help" className="text-sm text-muted-foreground">ほかの人が編集しているため、ゴミ箱に移動できません。編集が終わると移動できます。</p>}
 ```

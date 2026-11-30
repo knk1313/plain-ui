@@ -37,6 +37,8 @@
 | `variant`（ボタン） | `primary`、`secondary`、`ghost`、`muted`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`muted` は、表の並べ替えの見出しのような補助的な操作に使い、`ghost` と同じ面に `muted-foreground` の文字で描く。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
 | `variant`（バナー、バッジ） | `interactive`、`danger`、`success`、`warning`、`info`、`inactive`、`neutral` | 状態の色のくくりに合わせる。`neutral` は状態を示さないときに使う |
 | `size`（ボタン） | `sm`、`md`、`lg`、`icon` | 見た目の高さは、`sm` が32px、`md` が44px、`lg` が48px。どの値でも、押せる範囲を44px以上にする。`sm` は、見た目の外に押せる範囲を広げて44pxにする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける |
+| `pending`（ボタン） | `true`、`false` | 押した後の処理中を示す。`true` の間は、スピナーと `pendingLabel` を出し、`aria-busy` を付け、押しても送信しても何もしない。`disabled` にはせず `aria-disabled` にし、押したボタンからフォーカスを外さない。処理を持つボタンには、処理していない間も `false` を渡す。渡すと、2つの文言の長いほうで幅を保つ（[interaction.md](./interaction.md) の INTERACTION-014） |
+| `pendingLabel`（ボタン） | 文字列 | 処理中の文言。「保存中」のように、何をしているかを書く。省いたときは「処理中」 |
 | `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない。ただし、`Skeleton` の大きさ（`h-4 w-48` のような高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は、`className` で渡してよい。どちらも使う場所ごとに変わり、propsにすると数が増えすぎるためである |
 
 ```tsx
@@ -391,13 +393,11 @@ toast("下書きを保存しました。");
 
 ### スピナー
 
-ボタンや一部の領域で、処理が進行中であることを示す。処理中のボタンの中に、文言と一緒に出す。
+ボタンや一部の領域で、処理が進行中であることを示す。処理中のボタンでは、`Button` の `pending` が、文言と一緒にスピナーを出す。
 
 ```tsx
-<Button disabled aria-busy="true">
-  <Spinner className="size-4" />
-  保存中
-</Button>
+// 処理中のボタンは、Button の pending で出す。スピナーを手で入れない
+<Button pending pendingLabel="保存中">保存する</Button>
 ```
 
 ### スケルトン

@@ -201,15 +201,8 @@ const submit = async (event: FormEvent) => {
 <form noValidate onSubmit={submit} className="space-y-6">
   {failed && <Banner variant="danger">共有できませんでした。時間をおいてもう一度共有してください。</Banner>}
   …
-  <Button type="submit" variant="primary" disabled={submitting} aria-busy={submitting}>
-    {/* 長いほうの文言で幅を保つ（interaction.md の INTERACTION-014） */}
-    <span className="grid">
-      <span className="invisible col-start-1 row-start-1" aria-hidden="true">ドキュメントを共有する</span>
-      <span className="col-start-1 row-start-1 flex items-center justify-center gap-2">
-        {submitting && <Spinner className="size-4" />}
-        {submitting ? "共有中" : "ドキュメントを共有する"}
-      </span>
-    </span>
+  <Button type="submit" variant="primary" pending={submitting} pendingLabel="共有中">
+    ドキュメントを共有する
   </Button>
 </form>
 ```
@@ -478,15 +471,8 @@ const submit = async () => {
     setSubmitting(false);
   }
 };
-<Button type="submit" variant="primary" disabled={submitting} aria-busy={submitting}>
-  {/* 長いほうの文言で幅を保つ（interaction.md の INTERACTION-014） */}
-  <span className="grid">
-    <span className="invisible col-start-1 row-start-1" aria-hidden="true">ドキュメントを共有する</span>
-    <span className="col-start-1 row-start-1 flex items-center justify-center gap-2">
-      {submitting && <Spinner className="size-4" />}
-      {submitting ? "共有中" : "ドキュメントを共有する"}
-    </span>
-  </span>
+<Button type="submit" variant="primary" pending={submitting} pendingLabel="共有中">
+  ドキュメントを共有する
 </Button>
 ```
 

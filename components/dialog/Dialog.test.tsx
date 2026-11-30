@@ -176,7 +176,9 @@ describe("ConfirmDialog", () => {
 
     const busy = screen.getByRole("button", { name: "削除中" });
     expect(busy).toBe(confirm);
-    expect(busy.hasAttribute("disabled")).toBe(true);
+    // 処理中は disabled にせず aria-disabled にし、押したボタンからフォーカスを外さない
+    expect(busy.hasAttribute("disabled")).toBe(false);
+    expect(busy.getAttribute("aria-disabled")).toBe("true");
     expect(busy.getAttribute("aria-busy")).toBe("true");
     expect(screen.getByRole("button", { name: "キャンセル" }).hasAttribute("disabled")).toBe(true);
     // 処理中は、もう一度押しても、Escキーを押しても閉じない
@@ -201,7 +203,7 @@ describe("ConfirmDialog", () => {
     const alert = screen.getByRole("alert");
     expect(dialog.contains(alert)).toBe(true);
     expect(alert.textContent).toBe("削除できませんでした。時間をおいてもう一度削除してください。");
-    expect(confirm.hasAttribute("disabled")).toBe(false);
+    expect(confirm.hasAttribute("aria-disabled")).toBe(false);
     expect(confirm.hasAttribute("aria-busy")).toBe(false);
     expect(document.activeElement).toBe(confirm);
   });

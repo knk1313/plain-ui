@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "../banner/Banner.js";
 import { Button } from "../button/Button.js";
-import { Spinner } from "../spinner/Spinner.js";
 import { DialogFrame } from "./DialogFrame.js";
 
 export interface ConfirmDialogProps {
@@ -59,7 +58,8 @@ export function ConfirmDialog({
     actionsRef.current?.querySelector("button")?.focus();
   }, [open]);
 
-  // 押せなくなったボタンからはフォーカスが外れる。失敗して押せるように戻したら、末尾の実行のボタンへ戻す。
+  // 実行のボタンは処理中もフォーカスを保つ（Button の pending）が、キャンセルのボタンは押せなくするので、
+  // そこにフォーカスがあると外れる（クリックでボタンにフォーカスが移らないブラウザもある）。失敗したら、末尾の実行のボタンへ置く。
   // Button は ref を受け取らない（React 18 にも対応するため）ので、並びの末尾から探す
   useEffect(() => {
     if (error !== null) actionsRef.current?.querySelector<HTMLButtonElement>("button:last-child")?.focus();
@@ -105,20 +105,8 @@ export function ConfirmDialog({
       {error !== null && <Banner variant="danger">{error}</Banner>}
       <div ref={actionsRef} className="flex flex-wrap justify-end gap-2">
         <Button onClick={onClose} disabled={pending}>キャンセル</Button>
-        <Button variant={confirmVariant} onClick={confirm} disabled={pending} aria-busy={pending || undefined}>
-          {/* 文言が変わってもボタンの幅を変えないように、2つの文言を重ね、使わないほうを見えなくする（docs/interaction.md の INTERACTION-014） */}
-          <span className="grid">
-            <span className={pending ? "invisible col-start-1 row-start-1" : "col-start-1 row-start-1"} aria-hidden={pending || undefined}>
-              <span className="text-trim">{confirmLabel}</span>
-            </span>
-            <span
-              className={pending ? "col-start-1 row-start-1 flex items-center justify-center gap-2" : "invisible col-start-1 row-start-1 flex items-center justify-center gap-2"}
-              aria-hidden={!pending || undefined}
-            >
-              <Spinner />
-              <span className="text-trim">{pendingLabel}</span>
-            </span>
-          </span>
+        <Button variant={confirmVariant} onClick={confirm} pending={pending} pendingLabel={pendingLabel}>
+          {confirmLabel}
         </Button>
       </div>
     </DialogFrame>

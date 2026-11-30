@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PlusIcon, XIcon } from "lucide-react";
 import { Button } from "./Button.js";
-import { Spinner } from "../spinner/Spinner.js";
 
 const meta = {
   title: "操作と入力/Button",
@@ -34,7 +33,7 @@ export const IconOnly: Story = {
 
 export const Saving: Story = {
   name: "処理中",
-  args: { variant: "primary", disabled: true, "aria-busy": true, children: <><Spinner />保存中</> },
+  args: { variant: "primary", pending: true, pendingLabel: "保存中", children: "保存する" },
 };
 
 export const Sizes: Story = {

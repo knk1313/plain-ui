@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { Button } from "./Button.js";
 
 describe("Button", () => {
@@ -41,5 +41,55 @@ describe("Button", () => {
     render(<><Button size="sm">小さい</Button><Button size="md">ふつう</Button></>);
     expect(screen.getByRole("button", { name: "小さい" }).className).toContain("h-8");
     expect(screen.getByRole("button", { name: "ふつう" }).className).toContain("min-h-11");
+  });
+
+  it("pending のときは、名前を pendingLabel にし、aria-disabled と aria-busy を付け、押しても何もしない", () => {
+    const onClick = vi.fn();
+    render(
+      <Button pending pendingLabel="保存中" onClick={onClick}>
+        保存する
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "保存中" });
+    // disabled にすると、押したボタンからフォーカスが外れる
+    expect(button.hasAttribute("disabled")).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("pending のときは、フォームを送信しない", () => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" pending pendingLabel="保存中">
+          保存する
+        </Button>
+      </form>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "保存中" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("pending が false のときは、ふだんの文言で押せ、処理中の文言も見えないまま重ねて幅を保つ", () => {
+    const onClick = vi.fn();
+    render(
+      <Button pending={false} pendingLabel="保存中" onClick={onClick}>
+        保存する
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "保存する" });
+    expect(button.hasAttribute("aria-disabled")).toBe(false);
+    expect(button.hasAttribute("aria-busy")).toBe(false);
+    const hidden = [...button.querySelectorAll("[aria-hidden='true']")].find(element => element.textContent === "保存中");
+    expect(hidden?.className).toContain("invisible");
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("pending を渡さないボタンは、文言を重ねない", () => {
+    render(<Button>保存する</Button>);
+    expect(screen.getByRole("button").querySelector(".grid")).toBeNull();
   });
 });

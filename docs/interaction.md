@@ -122,9 +122,9 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 <Button onClick={save}>保存する</Button>
 
 // OK
-<Button onClick={save} disabled={saving} aria-busy={saving}>
-  {saving && <Spinner />}
-  {saving ? "保存中" : "保存する"}
+// pending の間は、スピナーと「保存中」を出し、押しても何もしない（components.md の props）
+<Button onClick={save} pending={saving} pendingLabel="保存中">
+  保存する
 </Button>
 ```
 
@@ -296,19 +296,14 @@ OSで動きを減らす設定にしている利用者にも、同じ動きを見
 
 決まり：`INTERACTION-014`、検査：`review`
 
-「保存する」から「保存中」のように文言が変わるときに、ボタンの幅を変えない。周りの要素がずれる。長いほうの文言を見えないまま重ねて、幅を保つ。
+「保存する」から「保存中」のように文言が変わるときに、ボタンの幅を変えない。周りの要素がずれる。長いほうの文言を見えないまま重ねて、幅を保つ。`Button` では、`pending` と `pendingLabel` を使えば、部品が重ねる。
 
 ```tsx
 // NG
 <Button>{saving ? "保存中" : "保存する"}</Button>
 
-// OK：長いほうの「保存する」で幅を保つ
-<Button>
-  <span className="grid">
-    <span className="invisible col-start-1 row-start-1" aria-hidden="true">保存する</span>
-    <span className="col-start-1 row-start-1">{saving ? "保存中" : "保存する"}</span>
-  </span>
-</Button>
+// OK：pending を使う。Button が2つの文言を重ね、長いほうの幅を保つ
+<Button pending={saving} pendingLabel="保存中">保存する</Button>
 ```
 
 ### 横に並ぶ要素の太さを、選択で変えない
@@ -352,7 +347,7 @@ OSで動きを減らす設定にしている利用者にも、同じ動きを見
 <body className="cursor-wait">…</body>
 
 // OK
-<Button disabled aria-busy="true"><Spinner />…</Button>
+<Button pending pendingLabel="保存中">保存する</Button>
 ```
 
 ### ドラッグできる要素のカーソルを、ふつうの矢印のままにしない

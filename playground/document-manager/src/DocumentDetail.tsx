@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Badge, Breadcrumb, Button, Card, Field, Input, Spinner } from "../../../components/index.js";
+import { Badge, Breadcrumb, Button, Card, Field, Input } from "../../../components/index.js";
 import { documents, formatDate, statusLabel, statusVariant } from "./data.js";
 
 export function DocumentDetail({ id }: { id: number }) {
@@ -58,9 +58,8 @@ export function DocumentDetail({ id }: { id: number }) {
           <Input value={title} onChange={e => setTitle(e.target.value)} />
         </Field>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="primary" disabled={saving} aria-busy={saving}>
-            {saving && <Spinner />}
-            {saving ? "保存中" : "保存する"}
+          <Button type="submit" variant="primary" pending={saving} pendingLabel="保存中">
+            保存する
           </Button>
           <Button variant="danger">ゴミ箱に移動する</Button>
         </div>

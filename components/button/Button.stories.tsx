@@ -36,6 +36,21 @@ export const Saving: Story = {
   args: { variant: "primary", pending: true, pendingLabel: "保存中", children: "保存する" },
 };
 
+// 押せないボタンにもフォーカスは止まる。押せない理由を近くに書き、aria-describedby で結ぶ（docs/interaction.md の押せない状態）
+export const DisabledWithReason: Story = {
+  name: "押せない理由を結ぶ",
+  render: args => (
+    <div className="space-y-2">
+      <Button {...args} variant="primary" disabled aria-describedby="share-help">
+        ドキュメントを共有する
+      </Button>
+      <p id="share-help" className="text-sm text-muted-foreground">
+        共有するには、編集の権限が必要です。ワークスペースの管理者に依頼してください。
+      </p>
+    </div>
+  ),
+};
+
 export const Sizes: Story = {
   name: "大きさ",
   render: args => (

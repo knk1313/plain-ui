@@ -194,6 +194,14 @@
 
 - [表](./components/table.md)（`Table`）
 
+## ブロック
+
+ブロックは、部品を組み合わせた、画面の大きな区画である。部品と同じく `components/` から配る。
+
+部品の決まりは、次のファイルに書く。
+
+- [認証カード](./components/auth-card.md)（`AuthCard`、`PasswordInput`）
+
 ## 禁止事項
 
 ### ボタンとリンクを取り違えない

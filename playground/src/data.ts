@@ -1,3 +1,5 @@
+import type { StatusVariant } from "../../components/index.js";
+
 // 見本のデータ。docs/scenario.md のシナリオ（前回の議事録を確かめる、下書きを共有する）から、
 // 一覧と詳細に出す情報だけを持たせる
 export type DocumentStatus = "draft" | "shared";
@@ -20,6 +22,9 @@ export const documents: DocumentItem[] = [
 ];
 
 export const statusLabel: Record<DocumentStatus, string> = { draft: "下書き", shared: "共有中" };
+
+// 状態のバッジの色の唯一の参照元（docs/color.md）。下書きは目的（書き終えて共有する）にまだ届いていないので inactive にする
+export const statusVariant = { draft: "inactive", shared: "info" } as const satisfies Record<DocumentStatus, StatusVariant>;
 
 export function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);

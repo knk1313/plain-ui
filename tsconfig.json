@@ -1,5 +1,5 @@
 {
-  // 型の検査用（テストと見本のページも含める）。配布物のビルドは tsconfig.build.json で行う
+  // 型の検査用（テストとストーリーも含める）。見本のページは playground/tsconfig.json で、配布物のビルドは tsconfig.build.json で行う
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",

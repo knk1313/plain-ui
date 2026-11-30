@@ -4,15 +4,14 @@ import {
   Badge, Banner, Button, EmptyState, ErrorState, Skeleton, SortableHeader,
   Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, type SortDirection,
 } from "../../components/index.js";
-import { documents, formatDate, statusLabel, type DocumentItem } from "./data.js";
+import { documents, formatDate, statusLabel, statusVariant, type DocumentItem } from "./data.js";
 
 type View = "loaded" | "loading" | "empty" | "error";
 
 const views: Record<View, string> = { loaded: "読み込んだ後", loading: "読み込み中", empty: "0件", error: "取得の失敗" };
 
 function StatusBadge({ item }: { item: DocumentItem }) {
-  // 下書きは目的（書き終えて共有する）にまだ届いていないので inactive にする（docs/components.md のバッジ）
-  return <Badge variant={item.status === "draft" ? "inactive" : "info"}>{statusLabel[item.status]}</Badge>;
+  return <Badge variant={statusVariant[item.status]}>{statusLabel[item.status]}</Badge>;
 }
 
 export function DocumentList() {

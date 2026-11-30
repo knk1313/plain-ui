@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Badge, Breadcrumb, Button, Card, Field, Input, Spinner } from "../../components/index.js";
-import { documents, formatDate, statusLabel } from "./data.js";
+import { documents, formatDate, statusLabel, statusVariant } from "./data.js";
 
 export function DocumentDetail({ id }: { id: number }) {
   const item = documents.find(d => d.id === id);
@@ -37,7 +37,7 @@ export function DocumentDetail({ id }: { id: number }) {
         <Breadcrumb items={[{ label: "ドキュメント", href: "#/documents" }, { label: item.title }]} />
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold leading-normal">{item.title}</h1>
-          <Badge variant={item.status === "draft" ? "inactive" : "info"}>{statusLabel[item.status]}</Badge>
+          <Badge variant={statusVariant[item.status]}>{statusLabel[item.status]}</Badge>
         </div>
         <p className="text-xs text-muted-foreground">最終更新：{formatDate(item.updatedAt)}</p>
       </section>

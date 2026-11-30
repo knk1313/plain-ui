@@ -169,20 +169,23 @@ const SOLID = { danger: "bg-danger-solid", success: "bg-success-solid" } as cons
 
 ### 状態色をコンポーネントに直書きしない
 
-ステータス、ロール、増減のような意味のある状態色を、コンポーネントの中にクラス文字列で直書きしない。`constants/`（またはプロジェクトで同じ役割の場所）の色マップを、唯一の参照元にする。
+ステータス、ロール、増減のような意味のある状態色を、コンポーネントの中に直書きしない。`constants/`（またはプロジェクトで同じ役割の場所）の色マップを、唯一の参照元にする。Plain UIの部品では、色マップの値を `variant` の名前（状態の色のくくり）にする。`className` は外側の配置だけに使うので、色を渡さない。
 
 ```tsx
-// NG
+// NG：クラス文字列で直書きする
 <Badge className={status === "failed" ? "bg-danger-surface text-danger-surface-foreground" : "bg-success-surface text-success-surface-foreground"} />
 
+// NG：画面ごとに variant を決める
+<Badge variant={status === "failed" ? "danger" : "success"} />
+
 // OK：constants/status.ts
-export const STATUS_COLOR = {
-  failed: "bg-danger-surface text-danger-surface-foreground",
-  uploaded: "bg-success-surface text-success-surface-foreground",
-} as const;
+export const STATUS_VARIANT = {
+  failed: "danger",
+  uploaded: "success",
+} as const satisfies Record<Status, StatusVariant>;
 
 // OK：コンポーネント
-<Badge className={STATUS_COLOR[status]} />
+<Badge variant={STATUS_VARIANT[status]} />
 ```
 
 ### 前景色を一律に白にしない

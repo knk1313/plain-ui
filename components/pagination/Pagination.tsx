@@ -52,16 +52,21 @@ const currentClass = cn(base, "bg-accent font-semibold text-accent-foreground");
 const disabledClass = cn(base, "text-foreground opacity-50");
 
 // 件数が多い一覧のページ送り（docs/list.md）。ページの移動はURLを変えるため、すべてリンクで描く。
-// 768px未満では、ページの番号を隠し、「前へ」「5 / 20」「次へ」だけにする
+// 置き場所の幅が768px未満では、ページの番号を隠し、「前へ」「5 / 20」「次へ」だけにする。
+// 画面の幅ではなく、外側の @container（本文の領域）の幅で切り替える（docs/layout.md の「幅とレスポンシブ」）
 export function Pagination({ page, pageCount, href, renderLink = defaultLink, className }: PaginationProps) {
   if (pageCount <= 1) return null;
   const current = Math.min(Math.max(1, page), pageCount);
 
-  const step = (target: number, label: string, icon: ReactNode, iconFirst: boolean) => {
+  // 見せる文字は短い「前へ」「次へ」にし、読み上げでは何へ移るかが分かる「前のページ」「次のページ」と伝える
+  const step = (target: number, label: string, spokenLabel: string, icon: ReactNode, iconFirst: boolean) => {
     const children = (
       <>
         {iconFirst && icon}
-        <span className="text-trim">{label}</span>
+        <span aria-hidden="true" className="text-trim">
+          {label}
+        </span>
+        <span className="sr-only">{spokenLabel}</span>
         {!iconFirst && icon}
       </>
     );
@@ -79,15 +84,15 @@ export function Pagination({ page, pageCount, href, renderLink = defaultLink, cl
   return (
     <nav aria-label="ページ送り" className={className}>
       {/* 揃える要素は flex の子として置く。li を block のままにすると、中の inline-flex のリンクが文字のベースラインに乗り、中央からずれる（docs/layout.md の並びの揃え） */}
-      <ul className="flex items-center justify-between gap-1 md:justify-start">
-        <li className="flex">{step(current - 1, "前へ", <ChevronLeftIcon aria-hidden="true" className="size-4 text-icon" />, true)}</li>
+      <ul className="flex items-center justify-between gap-1 @3xl:justify-start">
+        <li className="flex">{step(current - 1, "前へ", "前のページ", <ChevronLeftIcon aria-hidden="true" className="size-4 text-icon" />, true)}</li>
         {pageItems(current, pageCount).map((item, i) =>
           item === "gap" ? (
-            <li key={`gap-${i}`} aria-hidden="true" className="hidden min-w-11 justify-center text-sm text-muted-foreground md:flex">
+            <li key={`gap-${i}`} aria-hidden="true" className="hidden min-w-11 justify-center text-sm text-muted-foreground @3xl:flex">
               …
             </li>
           ) : (
-            <li key={item} className="hidden md:flex">
+            <li key={item} className="hidden @3xl:flex">
               {renderLink({
                 href: href(item),
                 className: item === current ? currentClass : linkClass,
@@ -97,7 +102,7 @@ export function Pagination({ page, pageCount, href, renderLink = defaultLink, cl
             </li>
           ),
         )}
-        <li className="flex md:hidden">
+        <li className="flex @3xl:hidden">
           <span aria-hidden="true" className="text-sm tabular-nums text-foreground">
             {formatNumber(current)} / {formatNumber(pageCount)}
           </span>
@@ -105,7 +110,7 @@ export function Pagination({ page, pageCount, href, renderLink = defaultLink, cl
             {formatNumber(pageCount)}ページ中 {formatNumber(current)}ページ目
           </span>
         </li>
-        <li className="flex">{step(current + 1, "次へ", <ChevronRightIcon aria-hidden="true" className="size-4 text-icon" />, false)}</li>
+        <li className="flex">{step(current + 1, "次へ", "次のページ", <ChevronRightIcon aria-hidden="true" className="size-4 text-icon" />, false)}</li>
       </ul>
     </nav>
   );

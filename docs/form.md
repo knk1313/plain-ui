@@ -409,6 +409,7 @@ useEffect(() => {
   title="保存していない変更を破棄しますか？"
   description="移動すると、入力した内容は元に戻せません。"
   confirmLabel="変更を破棄する"
+  confirmVariant="danger"
   onConfirm={() => navigate(leaveTo)}
 />
 ```

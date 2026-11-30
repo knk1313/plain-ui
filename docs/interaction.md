@@ -36,7 +36,7 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 
 ### 権限
 
-権限がなくて使えない画面の中の操作（「共有する」「削除する」など）は、その人が権限を得られる見込みがあるかで、押せなくするか隠すかを分ける。管理者に頼めば得られる、プランを変えれば使えるなど、見込みがあるなら、操作を押せなくして、押せない理由と権限の得方を近くに書く。見込みがないなら、操作を隠す。行の操作のメニュー（`Menu`）の項目と、ナビゲーションのメニューの項目も、画面の中の操作として、この基準に従う。`Menu` の項目は、`MenuItem` の `disabled` と `description` で、押せなくして理由と権限の得方を項目の下に書く（[components.md](./components.md) の「メニュー」）。ナビゲーションのメニューの項目の書き方は、[navigation.md](./navigation.md)の「メニュー項目」に書く。
+権限がなくて使えない画面の中の操作（「共有する」「削除する」など）は、その人が権限を得られる見込みがあるかで、押せなくするか隠すかを分ける。管理者に頼めば得られる、プランを変えれば使えるなど、見込みがあるなら、操作を押せなくして、押せない理由と権限の得方を近くに書く。見込みがないなら、操作を隠す。行の操作のメニュー（`Menu`）の項目と、ナビゲーションのメニューの項目も、画面の中の操作として、この基準に従う。`Menu` の項目は、`MenuItem` の `disabled` と `description` で、押せなくして理由と権限の得方を項目の下に書く（[components.md](./components.md) の「メニュー」）。ナビゲーションのメニューの項目は、`NavLink` の `disabled` と `description` で、同じように書く（[navigation.md](./navigation.md)の「メニュー項目」）。
 
 ### 読み取り専用の画面
 
@@ -70,9 +70,9 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 
 動きは、状態の変化を分かりやすくするときだけに使う。動きだけで状態を伝えず、文言か表示の変化でも分かるようにする。長さは150〜200ms（`duration-150`、`duration-200`）にし、動かすのは不透明度と位置（`transition-opacity`、`transition-transform`）だけにする。
 
-処理中を示すスピナーの回転だけは例外で、処理が終わるまで続けてよい（`animate-spin`）。
+処理中を示すスピナーの回転と、値なしのプログレスの明滅だけは例外で、処理が終わるまで続けてよい（`animate-spin`、`animate-pulse`）。
 
-利用者がOSで動きを減らす設定にしている場合は、動きを止める（`motion-reduce:transition-none`、スピナーは `motion-reduce:animate-none`）。
+利用者がOSで動きを減らす設定にしている場合は、動きを止める（`motion-reduce:transition-none`、スピナーと値なしのプログレスは `motion-reduce:animate-none`）。
 
 ## 禁止事項
 
@@ -90,6 +90,26 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 <Button onClick={() => { moveToTrash(id); toast("ゴミ箱に移動しました。", { action: { label: "元に戻す", onClick: () => restore(id) } }); }}>
   ゴミ箱に移動する
 </Button>
+```
+
+あとから取り消せる操作に確認のダイアログを出すのは、次の2つだけにする。実行のボタンは `primary` にする（[components.md](./components.md) の「ダイアログ」）。
+
+- **まとめて行う影響の大きい操作**：3件をゴミ箱に移動する、のように、選んだ何件もの対象に一度に行う操作。全件を選んだことに気づかないまま実行すると、元に戻す手間が大きい
+- **ほかの人に影響する操作**：共有をやめる、のように、自分が元に戻すまでの間に、ほかの人の作業が止まる操作
+
+1件の対象に行い、自分にしか影響しない取り消せる操作には、確認を出さない。
+
+```tsx
+// OK：まとめて行う影響の大きい操作。タイトルに件数を書く（list.md の「複数選択とまとめての操作」）
+<ConfirmDialog
+  open={trashOpen}
+  onClose={() => setTrashOpen(false)}
+  title="3件のドキュメントをゴミ箱に移動しますか？"
+  description="ゴミ箱のドキュメントは、30日後に完全に削除されます。それまではゴミ箱から元に戻せます。"
+  confirmLabel="ゴミ箱に移動する"
+  confirmVariant="primary"
+  onConfirm={() => moveToTrash(selectedIds)}
+/>
 ```
 
 ### 取り消せない操作を確認なしで実行しない
@@ -110,6 +130,7 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
   title="このドキュメントを完全に削除しますか？"
   description="完全に削除すると元に戻せません。"
   confirmLabel="完全に削除する"
+  confirmVariant="danger"
   onConfirm={() => deletePermanently(id)}
 />
 ```

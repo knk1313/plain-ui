@@ -57,7 +57,7 @@
 
 複数行になる文章の横に置くアイコンは、文章の1行目に揃える。並びを `items-start` にし、アイコンを1行の高さ（`h-lh`）の枠に入れて、その中で中央に置く。1行の高さを `h-5` のような数字で書き写さない。1行の高さは文字の大きさと行間で決まり（`text-sm` と `leading-relaxed` なら22.75px）、数字で書くと、行間を変えたときにアイコンだけが取り残されてずれる。ずれは `pnpm check:alignment` で測れる。
 
-押せる範囲が44pxの部品（チェックボックス、アイコンのボタン）を、複数行の文章の横に置くときは、文章の1行目を44pxの高さの行にし（`flex min-h-11 items-center`）、部品と1行目の中央を揃える。2行目からは、その下に続ける。
+見た目も44pxの部品（アイコンのボタン）を、複数行の文章の横に置くときは、文章の1行目を44pxの高さの行にし（`flex min-h-11 items-center`）、部品と1行目の中央を揃える。2行目からは、その下に続ける。チェックボックスは、見た目の箱（20px）の外へ見えない領域で押せる範囲を広げるため、アイコンと同じく1行目の高さの枠（`h-lh`）に入れて揃える。
 
 アイコンと1行の文字を横に並べるときは、文字を `span` で包み、`text-trim` を付ける。Noto Sans JPは、文字の箱の中で字が上寄りに描かれるため、箱どうしを `items-center` で揃えても、アイコンが字より1px強下に見える。`text-trim` は文字の箱を字の高さに切り詰め、見た目の中央を揃える。対応していないブラウザでは、何も変わらない。
 
@@ -71,18 +71,20 @@
 
 ボタンとリンクは、見た目の大きさとは別に、押せる範囲を決める。ボタン、行の操作、アイコンだけのボタンのように単独で押す要素は、押せる範囲を44×44px（`size-11`）以上にする。アイコンの見た目は小さくても、周りの余白を含めて押せるようにする。WCAG 2.2 AAの24pxは、どうしても44pxを取れない場合の下限とする。
 
+表の行のように、44pxの枠を置くと並びが高くなる場所に置く部品（`Button` の `sm`、`Checkbox`）は、見た目の大きさで並べ、押せる範囲だけを見えない領域（`::after` や、透明に広げた `input`）で44pxに広げる。
+
 ## 禁止事項
 
 ### 押せる部品と、複数行の文章の1行目をずらさない
 
 決まり：`LAYOUT-001`、検査：`review`
 
-44pxの押せる範囲を持つ部品を、複数行の文章の横に `items-start` で並べたまま、文章の1行目を部品より低い行にしない。部品の中央と1行目の中央がずれる。1行目を44pxの高さの行にする。
+見た目も44pxの部品（アイコンのボタン）を、複数行の文章の横に `items-start` で並べたまま、文章の1行目を部品より低い行にしない。部品の中央と1行目の中央がずれる。1行目を44pxの高さの行にする。
 
 ```tsx
-// NG：チェックボックスの中央は上から22px、1行目の中央は上から18px
+// NG：ボタンの中央は上から22px、1行目の中央は上から18px
 <li className="flex items-start">
-  <Checkbox className="size-11" />
+  <Button variant="ghost" size="icon" aria-label="週次の定例の議事録を共有する"><ShareIcon className="size-4" /></Button>
   <div className="py-2">
     <p>週次の定例の議事録</p>
     <p className="text-muted-foreground">マイフォルダ</p>
@@ -91,7 +93,7 @@
 
 // OK
 <li className="flex items-start">
-  <Checkbox className="size-11" />
+  <Button variant="ghost" size="icon" aria-label="週次の定例の議事録を共有する"><ShareIcon className="size-4" /></Button>
   <div className="pb-2">
     <p className="flex min-h-11 items-center">週次の定例の議事録</p>
     <p className="text-muted-foreground">マイフォルダ</p>

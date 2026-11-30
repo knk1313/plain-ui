@@ -13,7 +13,8 @@ export interface FieldErrorProps extends HTMLAttributes<HTMLParagraphElement> {
 export function FieldError({ className, children, ...props }: FieldErrorProps) {
   return (
     <p className={cn("flex items-start gap-2 text-sm leading-relaxed text-danger-text", className)} {...props}>
-      <span className="flex h-lh items-center">
+      {/* アイコンは、チェックボックスの箱と同じ幅20pxの枠の中央に置く。箱の下に出したとき、アイコンの中央が箱の中央に、文の書き出しがラベルの書き出しに揃う */}
+      <span className="flex h-lh w-5 shrink-0 items-center justify-center">
         <CircleAlertIcon aria-hidden="true" className="size-4 text-danger-icon" />
       </span>
       <span>{children}</span>

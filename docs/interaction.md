@@ -70,9 +70,9 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 
 動きは、状態の変化を分かりやすくするときだけに使う。動きだけで状態を伝えず、文言か表示の変化でも分かるようにする。長さは150〜200ms（`duration-150`、`duration-200`）にし、動かすのは不透明度と位置（`transition-opacity`、`transition-transform`）だけにする。
 
-処理中を示すスピナーの回転だけは例外で、処理が終わるまで続けてよい（`animate-spin`）。
+処理中を示すスピナーの回転と、値なしのプログレスの明滅だけは例外で、処理が終わるまで続けてよい（`animate-spin`、`animate-pulse`）。
 
-利用者がOSで動きを減らす設定にしている場合は、動きを止める（`motion-reduce:transition-none`、スピナーは `motion-reduce:animate-none`）。
+利用者がOSで動きを減らす設定にしている場合は、動きを止める（`motion-reduce:transition-none`、スピナーと値なしのプログレスは `motion-reduce:animate-none`）。
 
 ## 禁止事項
 

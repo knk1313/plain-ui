@@ -42,6 +42,8 @@ import { Badge, Button } from "@knk1313/plain-ui/components";
 
 見た目は、`variant` と `size` のpropsで選ぶ。`className` には、`mt-4` や `w-full` のような外側の配置だけを渡す。propsの決まりは [components.md](./components.md) に書く。
 
+使わない部品は、使う側のバンドラーが本番用のビルドで取り除く。`package.json` の `sideEffects` で、CSS のほかには読み込むだけで働くファイルがないと示している。
+
 状態を持つ部品（`Header`、`NavGroup`）には `"use client"` が付いているので、Next.jsのApp Routerでも、そのまま読み込める。
 
 ## ダークモード
@@ -76,3 +78,53 @@ import { Badge, Button } from "@knk1313/plain-ui/components";
 ```
 
 部品のクラスは変えなくてよい。`bg-primary` や `ring-ring` が、選んだ色になる。どの色の値を使うかは、[color.md](./color.md) の「アクセント」に書く。
+
+## AIのエージェントに決まりを渡す
+
+Plain UIの決まりのドキュメントは、パッケージに入っている。入れると、`node_modules/@knk1313/plain-ui/docs/` にファイルとして置かれる。使う側のプロジェクトでAIのエージェントに画面を作らせるときは、エージェントが読む設定のファイルに、このドキュメントの場所と守ることを書く。
+
+ドキュメントは、URLではなく `node_modules` の中を指す。入れた版の部品と同じ版の決まりを読めるためである。URLの先の決まりは、入れた版より新しいことがあり、部品と食い違う。
+
+### 文例
+
+使う側の `CLAUDE.md` や `AGENTS.md` に、次の文例を貼る。確かめるコマンドは、使う側のプロジェクトのものに書き換える。
+
+```md
+## Plain UI
+
+画面は、Plain UI（`@knk1313/plain-ui`）の決まりに従って作る。決まりのドキュメントは `node_modules/@knk1313/plain-ui/docs/` にある。
+
+### 画面を作る前に読む
+
+- `design.md`：原則と、ドキュメントの一覧
+- `components.md`：部品の使い方とprops
+- 作る画面に関わるドキュメント（色は `color.md`、余白は `spacing.md`、画面の骨格は `layout.md`、画面に出す日本語は `writing.md`）
+
+### 守ること
+
+- 部品は `@knk1313/plain-ui/components` から、アイコンは `@knk1313/plain-ui/icons` から読み込む
+- 部品の見た目は `variant` と `size` のpropsで選ぶ。`className` には、外側の配置だけを渡す
+- 色は、トークンのクラス（`bg-card`、`text-danger-text` など）だけを使う。`gray-200` のようなTailwindの生カラーパレットや、`dark:` のクラスを書かない
+- 各ドキュメントの「禁止事項」に書かれた作り方をしない
+- `node_modules` の中のドキュメントを書き換えない。決まりに合わない作り方が要るときは、作る前に人間に確かめる
+
+### 確かめること
+
+- `<型の検査のコマンド>` と `<テストのコマンド>` を実行し、結果を返答に書く
+- 画面を開き、ライトとダーク、狭い幅での見え方を確かめる。`a11y.md` の「確かめ方」に沿って、キーボードでも操作する
+```
+
+Claude Codeと、Codexのような `AGENTS.md` を読むエージェントを両方使うときは、文例を `AGENTS.md` に書き、`CLAUDE.md` から `@AGENTS.md` で取り込むと、1か所で管理できる。ファイルを置く場所や取り込みの書き方など、エージェントごとの設定の細かい書き方は、公式のドキュメントを見る。
+
+- Claude Code：[`CLAUDE.md` の書き方と読み込まれ方](https://code.claude.com/docs/en/memory)
+- Codex：[`AGENTS.md` の書き方と読み込まれ方](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+
+### 作業の記録
+
+使う側のプロジェクトでも、決まりや部品を変えた理由を残すときは、[log.md](./log.md) の決まりで記録する。文例の「守ること」に、次の1行を足す。
+
+```md
+- 決まりや部品を変えたときは、`node_modules/@knk1313/plain-ui/docs/log.md` の決まりで、このリポジトリの `LOG.md` に記録する
+```
+
+記録は使う側のリポジトリに置く。`node_modules` の中に書いても、入れ直すと消える。

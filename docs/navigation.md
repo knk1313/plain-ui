@@ -8,7 +8,17 @@
 
 同じ対象への入口は、1つにまとめる。「新規作成」のような操作は、対象の画面にボタンとして置く。「一覧」「カレンダー」のような表示の形式は、画面の中で切り替える。
 
-メニューの定義は1か所に置いて共通にし、権限に応じて項目の表示を切り替える。権限のない項目は、表示しない。画面の中の操作（「共有する」「削除する」など）を権限によって押せなくするか隠すかは、[interaction.md](./interaction.md)の「状態の見た目」に従う。
+メニューの定義は1か所に置いて共通にし、権限に応じて項目の見せ方を切り替える。権限のない項目は、画面の中の操作と同じ基準（[interaction.md](./interaction.md)の「権限と状態による出し分け」）で、その人が権限を得られる見込みがあるかによって分ける。
+
+- **見込みがある**（管理者に頼めば得られる、プランを変えれば使えるなど）：項目を押せなくして、押せない理由と権限の得方を、項目のすぐ下に書く。押せない項目は、リンク（`href`）を外し、`aria-disabled="true"` を付け、`opacity-50` と `cursor-not-allowed` で示す。理由の文は、`aria-describedby` で項目から指す
+- **見込みがない**：項目を表示しない
+
+```tsx
+<span role="link" aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
+  テンプレートの管理
+</span>
+<p id="templates-manage-help" className="px-4 text-xs text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>
+```
 
 自分の作業と全体の管理で仕事が分かれる場合は、入口を分けてよい。「テンプレート」「テンプレートの管理」のように対象の名前をそろえ、近くに置く。
 
@@ -124,27 +134,54 @@
 export const NAV_ITEMS = [
   { href: "/documents", label: "ドキュメント" },
   { href: "/templates", label: "テンプレート" },
-  { href: "/templates/manage", label: "テンプレートの管理", permission: "admin" },
+  { href: "/templates/manage", label: "テンプレートの管理", permission: "admin", howToGet: "管理者の権限が必要です。ワークスペースの管理者に依頼してください。" },
+  { href: "/billing", label: "請求", permission: "owner" },
   { href: "/trash", label: "ゴミ箱" },
 ] as const;
 
-// OK：権限のある項目だけを表示する
-NAV_ITEMS.filter(item => !item.permission || can(item.permission))
+// OK：権限の得方（howToGet）のある項目は押せなくして見せ、得方のない項目は表示しない
+NAV_ITEMS.filter(item => !item.permission || can(item.permission) || item.howToGet)
 ```
 
-### 権限のない項目を表示しない
+### 権限のない項目を、押せるまま表示しない
 
 決まり：`NAVIGATION-006`、検査：`review`
 
-権限のない項目を表示して、開いた後に「権限がありません」と伝えない。最初から表示しない。
+権限のない項目を押せるまま表示して、開いた後に「権限がありません」と伝えない。権限を得られる見込みがあるなら、押せなくして、押せない理由と権限の得方を項目のすぐ下に書く。見込みがないなら、表示しない。
 
 ```tsx
 // NG
 <a href="/templates/manage">テンプレートの管理</a>
 // 開くと「権限がありません。」と表示される
 
-// OK
+// OK：見込みがあるなら、押せなくして、理由と権限の得方を書く
+<span role="link" aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
+  テンプレートの管理
+</span>
+<p id="templates-manage-help" className="px-4 text-xs text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>
+
+// OK：見込みがないなら、表示しない
+{can("owner") && <a href="/billing">請求</a>}
+```
+
+### 権限を得られる項目を、隠したり理由なしで押せなくしたりしない
+
+決まり：`NAVIGATION-017`、検査：`review`
+
+管理者に頼めば得られるなど、権限を得られる見込みのある項目を、隠したり、理由を書かずに押せなくしたりしない。利用者は、その画面があることも、どうすれば開けるかも分からない。画面の中の操作の決まり（[interaction.md](./interaction.md)の `INTERACTION-009`）と同じ基準にそろえる。
+
+```tsx
+// NG：管理者に頼めば開けるのに、隠す
 {can("admin") && <a href="/templates/manage">テンプレートの管理</a>}
+
+// NG：理由と権限の得方を書かずに押せなくする
+<span aria-disabled="true" className="opacity-50">テンプレートの管理</span>
+
+// OK
+<span role="link" aria-disabled="true" aria-describedby="templates-manage-help" className="flex min-h-11 cursor-not-allowed items-center rounded-md px-4 text-sm opacity-50">
+  テンプレートの管理
+</span>
+<p id="templates-manage-help" className="px-4 text-xs text-muted-foreground">管理者の権限が必要です。ワークスペースの管理者に依頼してください。</p>
 ```
 
 ### 3段以上の階層にしない

@@ -309,6 +309,8 @@ const tab = searchParams.get("tab") ?? "content";
   <Separator orientation="vertical" />
   <span>作成者 山田</span>
 </div>
+```
+
 ### ポップオーバー
 
 ポップオーバーは `Popover` で置き、中身を `children` で渡す。開くボタンは `Popover` が `Button` で作る。開いたら中の最初の入力欄へフォーカスを移し、閉じたら開いたボタンへ戻す。

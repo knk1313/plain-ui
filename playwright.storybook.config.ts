@@ -8,6 +8,8 @@ const port = 6007;
 
 export default defineConfig({
   testDir: ".storybook/e2e",
+  // ストーリーごとのテストは互いに関わらないので、同じファイルの中のテストも並列に流す
+  fullyParallel: true,
   outputDir: "test-results",
   reporter: "list",
   use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${port}`, viewport: { width: 1280, height: 800 } },

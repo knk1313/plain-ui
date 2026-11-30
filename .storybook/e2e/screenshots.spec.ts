@@ -26,8 +26,12 @@ for (const story of stories) {
       // 動きを止め、書体の読み込みを待ってから撮る
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.evaluate(() => document.fonts.ready);
-      // ストーリーの play（開く操作など）が終わるのを待つ
-      await page.waitForLoadState("networkidle");
+      // ストーリーの描画と play（開く操作など）が終わるのを待つ。通信が止まるのを待つより速い
+      await page.waitForFunction(() => {
+        const phase = (window as { __STORYBOOK_PREVIEW__?: { currentRender?: { phase?: string } } }).__STORYBOOK_PREVIEW__?.currentRender?.phase;
+        return phase === "finished" || phase === "errored" || phase === "aborted";
+      });
+      // 出るときの動き（不透明度の変化など）が終わるのを待つ
       await page.waitForTimeout(300);
       // ダイアログやメニューが開いているときは、最前面の層に出て部品の範囲の外に描かれるので、画面全体を撮る
       const topLayerOpen = await page.evaluate(() => Boolean(document.querySelector("dialog[open], :popover-open")));

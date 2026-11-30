@@ -57,6 +57,7 @@ function ConfirmExample({ onConfirm }: { onConfirm: () => void | Promise<unknown
         description="完全に削除すると元に戻せません。"
         confirmLabel="完全に削除する"
         pendingLabel="削除中"
+        confirmVariant="danger"
         onConfirm={onConfirm}
       />
     </>
@@ -70,7 +71,8 @@ export const Confirm: Story = {
   render: () => <ConfirmExample onConfirm={() => new Promise(resolve => setTimeout(resolve, 1000))} />,
 };
 
-// 取り消せる操作の確認。実行のボタンは primary にする
+// 取り消せる操作の確認。実行のボタンは primary にする。
+// 取り消せる操作に確認を出すのは、まとめて行う影響の大きい操作と、ほかの人に影響する操作だけ（docs/interaction.md）
 export const ConfirmReversible: Story = {
   name: "確認（取り消せる操作）",
   args: { open: false, onClose: () => {}, title: "3件のドキュメントをゴミ箱に移動しますか？", children: null },
@@ -78,7 +80,7 @@ export const ConfirmReversible: Story = {
     const [open, setOpen] = useState(false);
     return (
       <>
-        <Button onClick={() => setOpen(true)}>ゴミ箱に移動する</Button>
+        <Button onClick={() => setOpen(true)}>3件をゴミ箱に移動する</Button>
         <ConfirmDialog
           open={open}
           onClose={() => setOpen(false)}
@@ -108,9 +110,6 @@ export const LongContent: Story = {
               <p key={i} className="leading-relaxed">第{i + 1}条　この規約は、ドキュメントを共有するときの決まりを定めます。</p>
             ))}
           </div>
-          <div className="flex justify-end">
-            <Button onClick={() => setOpen(false)}>閉じる</Button>
-          </div>
         </Dialog>
       </>
     );
@@ -138,7 +137,7 @@ export const ConfirmReversibleOpened: Story = {
   ...ConfirmReversible,
   name: "確認（取り消せる操作、開いた状態）",
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "ゴミ箱に移動する" }));
+    await userEvent.click(canvas.getByRole("button", { name: "3件をゴミ箱に移動する" }));
   },
 };
 

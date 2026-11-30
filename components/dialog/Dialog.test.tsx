@@ -30,7 +30,8 @@ function DialogExample() {
     <>
       <Button onClick={() => setOpen(true)}>名前を変更する</Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する">
-        <Button onClick={() => setOpen(false)}>閉じる</Button>
+        <input aria-label="タイトル" />
+        <Button onClick={() => setOpen(false)}>キャンセル</Button>
       </Dialog>
     </>
   );
@@ -38,7 +39,7 @@ function DialogExample() {
 
 function ConfirmExample({
   onConfirm = () => {},
-  confirmVariant,
+  confirmVariant = "danger",
 }: {
   onConfirm?: () => void | Promise<unknown>;
   confirmVariant?: "primary" | "danger";
@@ -77,12 +78,32 @@ describe("Dialog", () => {
     expect(screen.getByRole("heading", { level: 2, name: "名前を変更する" })).toBeTruthy();
     expect(document.documentElement.style.overflow).toBe("hidden");
 
-    const close = screen.getByRole("button", { name: "閉じる" });
+    const close = screen.getByRole("button", { name: "キャンセル" });
     close.focus();
     fireEvent.click(close);
     expect((dialog as HTMLDialogElement).open).toBe(false);
     expect(document.activeElement).toBe(trigger);
     expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("右上の閉じるボタン（×）で閉じ、開いた要素へフォーカスを戻す", () => {
+    render(<DialogExample />);
+    const trigger = open("名前を変更する");
+    const close = screen.getByRole("button", { name: "閉じる" });
+    close.focus();
+    fireEvent.click(close);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("閉じるボタンを中身の後ろに置き、開いた直後のフォーカスが中身の最初の要素に移るようにする", () => {
+    render(<DialogExample />);
+    open("名前を変更する");
+    const dialog = screen.getByRole("dialog");
+    const focusables = [...dialog.querySelectorAll("input, button")];
+    // showModal() は、中の最初のフォーカスできる要素へフォーカスを移す（jsdom では移らないので、並びで確かめる）
+    expect(focusables[0]).toBe(screen.getByRole("textbox", { name: "タイトル" }));
+    expect(focusables.at(-1)).toBe(screen.getByRole("button", { name: "閉じる" }));
   });
 
   it("Escキーで閉じる", () => {
@@ -122,6 +143,12 @@ describe("ConfirmDialog", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "キャンセル" }));
   });
 
+  it("閉じるボタン（×）を置かない", () => {
+    render(<ConfirmExample />);
+    open("完全に削除する");
+    expect(screen.queryByRole("button", { name: "閉じる" })).toBeNull();
+  });
+
   it("暗幕を押しても閉じない", () => {
     render(<ConfirmExample />);
     open("完全に削除する");
@@ -153,8 +180,12 @@ describe("ConfirmDialog", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it("実行のボタンの色は、省くと danger、primary を渡すと primary になる", () => {
-    const { unmount } = render(<ConfirmExample />);
+  it("実行のボタンの色は、confirmVariant で渡した色になる。省くと型の検査で落ちる", () => {
+    // @ts-expect-error confirmVariant は必須。既定の値はない
+    const missing = <ConfirmDialog open={false} onClose={() => {}} title="t" description="d" confirmLabel="c" onConfirm={() => {}} />;
+    expect(missing).toBeTruthy();
+
+    const { unmount } = render(<ConfirmExample confirmVariant="danger" />);
     const trigger = open("完全に削除する");
     let confirm = screen.getAllByRole("button", { name: "完全に削除する" }).find(button => button !== trigger)!;
     expect(confirm.className).toContain("text-danger-text");

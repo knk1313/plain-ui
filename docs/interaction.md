@@ -92,6 +92,26 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 </Button>
 ```
 
+あとから取り消せる操作に確認のダイアログを出すのは、次の2つだけにする。実行のボタンは `primary` にする（[components.md](./components.md) の「ダイアログ」）。
+
+- **まとめて行う影響の大きい操作**：3件をゴミ箱に移動する、のように、選んだ何件もの対象に一度に行う操作。全件を選んだことに気づかないまま実行すると、元に戻す手間が大きい
+- **ほかの人に影響する操作**：共有をやめる、のように、自分が元に戻すまでの間に、ほかの人の作業が止まる操作
+
+1件の対象に行い、自分にしか影響しない取り消せる操作には、確認を出さない。
+
+```tsx
+// OK：まとめて行う影響の大きい操作。タイトルに件数を書く（list.md の「複数選択とまとめての操作」）
+<ConfirmDialog
+  open={trashOpen}
+  onClose={() => setTrashOpen(false)}
+  title="3件のドキュメントをゴミ箱に移動しますか？"
+  description="ゴミ箱のドキュメントは、30日後に完全に削除されます。それまではゴミ箱から元に戻せます。"
+  confirmLabel="ゴミ箱に移動する"
+  confirmVariant="primary"
+  onConfirm={() => moveToTrash(selectedIds)}
+/>
+```
+
 ### 取り消せない操作を確認なしで実行しない
 
 決まり：`INTERACTION-002`、検査：`review`
@@ -108,6 +128,7 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
   title="このドキュメントを完全に削除しますか？"
   description="完全に削除すると元に戻せません。"
   confirmLabel="完全に削除する"
+  confirmVariant="danger"
 />
 ```
 

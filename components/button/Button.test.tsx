@@ -19,7 +19,8 @@ describe("Button", () => {
   it("どの大きさでも、押せる範囲を44px以上にする", () => {
     for (const size of ["sm", "md", "lg", "icon"] as const) {
       const { unmount } = render(<Button size={size} aria-label="閉じる">閉じる</Button>);
-      expect(screen.getByRole("button").className).toMatch(/min-h-11|min-h-12|size-11/);
+      // sm は見た目を32px（h-8）にし、::after を上下に6pxずつ広げて44pxにする
+      expect(screen.getByRole("button").className).toMatch(/min-h-11|min-h-12|size-11|h-8 .*after:-inset-y-1\.5/);
       unmount();
     }
   });
@@ -27,5 +28,11 @@ describe("Button", () => {
   it("文字を text-trim の span で包む", () => {
     render(<Button>追加する</Button>);
     expect(screen.getByText("追加する").className).toBe("text-trim");
+  });
+
+  it("sm は md より見た目を小さくする", () => {
+    render(<><Button size="sm">小さい</Button><Button size="md">ふつう</Button></>);
+    expect(screen.getByRole("button", { name: "小さい" }).className).toContain("h-8");
+    expect(screen.getByRole("button", { name: "ふつう" }).className).toContain("min-h-11");
   });
 });

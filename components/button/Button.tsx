@@ -22,10 +22,12 @@ const variants: Record<ButtonVariant, string> = {
   danger: "bg-secondary text-danger-text hover:bg-muted",
 };
 
+// 見た目の高さ：sm 32px、md 44px、lg 48px。sm も押せる範囲は44pxにするため、
+// 見えない ::after を上下に6pxずつ広げる（docs/layout.md の押せる範囲）
 const sizes: Record<ButtonSize, string> = {
-  sm: "min-h-11 px-3 py-2 text-sm",
+  sm: "relative h-8 px-2 text-sm after:absolute after:inset-x-0 after:-inset-y-1.5",
   md: "min-h-11 px-4 py-2 text-sm",
-  lg: "min-h-12 px-6 py-3 text-base",
+  lg: "min-h-12 px-6 text-base",
   icon: "size-11",
 };
 

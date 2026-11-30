@@ -17,7 +17,7 @@ export function NavLink({ current, className, children, ...props }: NavLinkProps
     <a
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-2 rounded-md px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex min-h-11 items-center gap-2 rounded-md px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
         current ? "bg-accent font-semibold text-accent-foreground" : "text-foreground hover:bg-secondary",
         className,
       )}
@@ -47,7 +47,7 @@ export function NavGroup({ label, children, defaultOpen = false }: NavGroupProps
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen(o => !o)}
-        className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-sm font-medium text-foreground outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-11 w-full items-center gap-2 rounded-md px-4 text-sm font-medium text-foreground outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="text-trim">{label}</span>
         <ChevronDownIcon
@@ -55,7 +55,7 @@ export function NavGroup({ label, children, defaultOpen = false }: NavGroupProps
           className={cn("ml-auto size-4 text-icon transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")}
         />
       </button>
-      <div id={listId} hidden={!open} className="space-y-1 pl-3">
+      <div id={listId} hidden={!open} className="space-y-1 pl-4">
         {children}
       </div>
     </div>

@@ -440,6 +440,8 @@ toast("下書きを保存しました。");
 
 タブは、「コメント」「履歴」のように、同じ対象の表示する内容を切り替えるときに使う。開き直したり共有したりしたときに同じ内容を開けるように、選択中のタブはURLで復元できるようにする。タブの名前とパネルの見出しが同じなら、見出しは省く。
 
+アコーディオンは、よくある質問や詳しい設定のように、全体を見渡してから一部だけを読む項目を、縦に並べて畳むときに使う。タブとは、1つだけを見せて切り替えるか、並べたまま開くかで使い分ける。区画を切り替えて1つだけ見せ、選んだものをURLで復元したいならタブにする。項目の名前を並べて全体を見せ、いくつかを同時に開いて見比べたいとき、狭い幅で横に並べられないときはアコーディオンにする。すべての人が読む大事な情報は、畳まずに本文に書く。
+
 同じデータの見せ方の切り替え（表と一覧など）には、セグメントコントロールを使う。中身ごと替わる区画の切り替えには、タブを使う。フォームで送る値を選ぶときは、ラジオボタンを使う。
 
 メニューは、関連する操作が2つ以上あるときに使う。操作が1つなら、直接押せるボタンを置く。削除のような破壊的な操作は、ほかの項目と区切って末尾に置く。
@@ -472,6 +474,36 @@ const tab = searchParams.get("tab") ?? "content";
   <TabPanel value="comments" className="mt-4">…</TabPanel>
   <TabPanel value="history" className="mt-4">…</TabPanel>
 </Tabs>
+```
+
+### アコーディオン
+
+アコーディオンは、`Accordion` の中に `AccordionItem` を並べて置く。ネイティブの `<details>` と `<summary>` で描き、開閉、キーボードの操作（Enter、Space）、開閉の状態の読み上げは、ブラウザーに任せる。開閉の行は、高さ44px以上を押せる範囲にし、右端の下向きの矢印（`ChevronDownIcon`）を、開いているときに上向きにする。矢印を回す動きは150msで、動きを減らす設定では止める。中身を開く動きは付けない。高さを動かすことになり、[interaction.md](./interaction.md) の「動き」で、動かすのは不透明度と位置だけと決めているためである。
+
+同時に1つだけ開くときは、`exclusive` を付ける。`<details>` の `name` 属性で作り、1つを開くとブラウザーがほかを閉じる。`name` はページの中で共有されるので、`Accordion` がグループごとに重ならない値を作る。`name` 属性はBaseline 2024で、Chrome・Edge 120、Firefox 130、Safari 17.2から使える（[MDN](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDetailsElement/name)、[Chrome for Developers](https://developer.chrome.com/docs/css-ui/exclusive-accordion)）。対応しないブラウザーでは、同時にいくつでも開ける形になるだけで、開閉はできる。
+
+開閉の行（`summary`）には、見出しの要素を入れない。`summary` はボタンとして読み上げられ、中の見出しは、読み上げの見出しの一覧に出ないことがある（[Scott O'Hara「details summary」](https://www.scottohara.me/blog/2022/09/12/details-summary.html)）。見出しは、アコーディオンの前に置く。項目ごとに見出しの一覧から移りたい内容なら、畳まずに見出しと本文で並べる。
+
+| 部品 | props | 値 | 決まり |
+| --- | --- | --- | --- |
+| `Accordion` | `exclusive` | `true`、`false` | 省いたときは `false` で、いくつでも同時に開ける。`true` にすると、同時に1つだけ開く |
+| `AccordionItem` | `label` | 文字列 | 開閉の行に出す名前。文字列だけを受け取り、見出しの要素は入れない |
+| `AccordionItem` | `defaultOpen` | `true`、`false` | 最初に開いておく。開いた後の開閉は、ブラウザーが持つ |
+| `AccordionItem` | `onToggle` など | `details` の標準の属性 | そのまま受け取る。`name`、`open`、`title` は受け取らない |
+| どちらも | `className` | 余白と幅のクラス | 外側の配置だけに使う |
+
+```tsx
+<section>
+  <h2 className="mb-4 text-xl font-semibold">よくある質問</h2>
+  <Accordion exclusive>
+    <AccordionItem label="ゴミ箱に移したドキュメントは、いつ消えますか" defaultOpen>
+      <p>ゴミ箱に移してから30日後に、完全に削除されます。</p>
+    </AccordionItem>
+    <AccordionItem label="共有したリンクを止めるには">
+      <p>共有の設定で「リンクを知っている人」をオフにします。</p>
+    </AccordionItem>
+  </Accordion>
+</section>
 ```
 
 ### メニュー
@@ -1194,4 +1226,24 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 // OK：押した時点で反映する設定は、スイッチで置く
 <Label htmlFor="notify-email">メールで通知する</Label>
 <Switch id="notify-email" checked={notifyEmail} onChange={checked => saveSettings({ notifyEmail: checked })} />
+```
+
+### アコーディオンの開閉の行に見出しを入れない
+
+決まり：`COMPONENTS-026`、検査：`review`
+
+アコーディオンの開閉の行（`summary`）の中に、`h2` や `h3` のような見出しを置かない。`summary` はボタンとして読み上げられ、中の見出しは、読み上げの見出しの一覧に出ないことがある。見出しはアコーディオンの前に置き、開閉の行は文字だけにする。
+
+```tsx
+// NG
+<details>
+  <summary><h3>共有したリンクを止めるには</h3></summary>
+  …
+</details>
+
+// OK
+<h2>よくある質問</h2>
+<Accordion>
+  <AccordionItem label="共有したリンクを止めるには">…</AccordionItem>
+</Accordion>
 ```

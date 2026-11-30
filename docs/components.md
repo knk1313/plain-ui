@@ -88,6 +88,30 @@
 </Field>
 ```
 
+### セレクト
+
+決まった選択肢から1つを選ぶ入力欄は、`Select` で置く。ネイティブの `<select>` をそのまま使い、選択肢は `<option>` で渡す。閉じた状態の見た目（枠線、高さ、角の丸み、フォーカス、エラー）は `Input` とそろえ、右端の下向きの矢印はアイコンで描く。
+
+開いた選択肢のリストは、`appearance: base-select` に対応するブラウザーでだけ、メニューと同じ面（`bg-popover`、`rounded-lg`、`shadow-md`）で描く。対応しないブラウザーでは、OSの既定のリストのままにする。どちらでも、キーボードの操作と読み上げはブラウザーに任せ、自作のリストボックスは作らない。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `value`、`defaultValue`、`onChange`、`name`、`required`、`disabled`、`aria-*` | `select` の標準の属性 | そのまま `select` に渡す。`multiple` と `size` は受け取らない |
+| `children` | `<option>`（`<optgroup>` も可） | 選択肢。`<option>` の中には文字だけを書く |
+| `className` | 余白と幅のクラス | `select` ではなく、矢印のアイコンを含む外側の要素に付く |
+
+ラベルとエラーは、`Input` と同じく `Field` で組にする。
+
+```tsx
+<Field id="folder" label="保存先のフォルダ" required error={folderError}>
+  <Select value={folder} onChange={e => setFolder(e.target.value)}>
+    <option value="minutes">議事録</option>
+    <option value="specs">仕様書</option>
+    <option value="reports">週次の報告</option>
+  </Select>
+</Field>
+```
+
 ### 本文へ移動のリンク
 
 共通のナビゲーションを飛ばすリンク（[a11y.md](./a11y.md) の「本文へ移動」）は、`SkipLink` で置く。ふだんは見えず、フォーカスしたときだけ画面の左上に出る。文言は「本文へ移動」に固定する。

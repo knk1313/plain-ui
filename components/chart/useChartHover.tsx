@@ -46,17 +46,20 @@ export interface TooltipRow {
   value: string;
 }
 
-// ツールチップの中身：項目の名前（切り詰めない全文）と、系列ごとの見本、名前、値
+// ツールチップの中身：項目の名前（切り詰めない全文）と、系列ごとの見本、名前、値。
+// 見本と名前は S で1つにまとめ、値とは M で離す。名前と行どうしは XS（docs/chart.md の「間隔」）
 export function ChartTooltipContent({ label, rows }: { label: string; rows: readonly TooltipRow[] }) {
   return (
     <div className="space-y-1">
       <p className="font-medium">{label}</p>
       <ul className="space-y-1">
         {rows.map((row, i) => (
-          <li key={i} className="flex items-center gap-2">
-            {row.swatch}
-            <span className="min-w-0 flex-1 text-trim">{row.name}</span>
-            <span className="ml-4 whitespace-nowrap text-trim tabular-nums">{row.value}</span>
+          <li key={i} className="flex items-center gap-4">
+            <span className="flex min-w-0 flex-1 items-center gap-2">
+              {row.swatch}
+              <span className="min-w-0 text-trim">{row.name}</span>
+            </span>
+            <span className="whitespace-nowrap text-trim tabular-nums">{row.value}</span>
           </li>
         ))}
       </ul>

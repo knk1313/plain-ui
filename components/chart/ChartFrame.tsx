@@ -46,7 +46,7 @@ function useDataWarning(component: string, labels: readonly string[], series: Ch
 }
 
 // グラフの枠。名前、要点の説明、表への切り替え、凡例、値の軸の名前、図、値の表、値がないときの文を受け持つ。
-// 幅は置いた場所に合わせ、高さは height で決める（docs/chart.md の「枠と大きさ」）
+// 幅は置いた場所に合わせ、高さは height で決める（docs/chart.md の「枠と大きさ」）。間隔は docs/chart.md の「間隔」の表に従う
 export function ChartFrame({
   component,
   label,
@@ -75,8 +75,8 @@ export function ChartFrame({
 
   return (
     <figure aria-labelledby={labelId} aria-describedby={descriptionId} className={cn("min-w-0 space-y-4", className)}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 space-y-1">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 space-y-2">
           <p id={labelId} className="font-medium">{label}</p>
           <p id={descriptionId} className="text-sm text-muted-foreground">{description}</p>
         </div>
@@ -115,11 +115,14 @@ export function ChartFrame({
           </Table>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-4">
           {series.length > 1 && <Legend items={series.map((s, i) => ({ name: s.name, swatch: swatch(i) }))} />}
-          {title && <p className="text-xs text-muted-foreground">{title}</p>}
-          <div ref={setNode} style={{ height }} className="w-full">
-            {width > 0 && children({ width, height })}
+          {/* 値の軸の名前は、描く領域の一部として S で近づける。凡例は M で離す（docs/chart.md の「間隔」） */}
+          <div className="space-y-2">
+            {title && <p className="text-xs text-muted-foreground">{title}</p>}
+            <div ref={setNode} style={{ height }} className="w-full">
+              {width > 0 && children({ width, height })}
+            </div>
           </div>
         </div>
       )}

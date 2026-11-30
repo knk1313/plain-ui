@@ -1,5 +1,6 @@
 // グラフの目盛りと、文字の幅の見積もり。どのグラフでも同じ計算を使う（docs/chart.md の「軸と目盛り」）
 
+import { LABEL_GAP } from "./spacing.js";
 import type { ChartSeries } from "./types.js";
 
 // 軸の文字の大きさ（text-xs）
@@ -66,8 +67,8 @@ export function truncate(text: string, maxWidth: number, fontSize = AXIS_FONT_SI
 }
 
 // 項目の軸のラベルの、間引きの間隔と、1つのラベルに使える幅。
-// ラベルは斜めにしない（CHART-006）。重なるときは、間をあけて出し、それでも長いラベルは切り詰める
-export const LABEL_GAP = 8;
+// ラベルは斜めにしない（CHART-006）。重なるときは、間をあけて出し、それでも長いラベルは切り詰める。
+// 隣り合うラベルの間は、LABEL_GAP（S）より狭くしない
 const LABEL_MAX = 96;
 
 export function labelLayout(labels: readonly string[], band: number, fontSize = AXIS_FONT_SIZE): { step: number; maxWidth: number } {

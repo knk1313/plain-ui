@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
-
-// ツールチップと、マウスの位置の間の隙間と、画面の端から離す幅
-const OFFSET = 12;
-const EDGE = 8;
+import { TOOLTIP_EDGE as EDGE, TOOLTIP_OFFSET as OFFSET } from "./spacing.js";
 
 export interface ChartTooltipProps {
   /** 出す位置（画面の座標。マウスの位置）。null のときは消す */
@@ -64,8 +61,9 @@ export function ChartTooltip({ position, onDismiss, children }: ChartTooltipProp
       popover="manual"
       // 値の表と同じ値なので、読み上げには出さない
       aria-hidden="true"
-      // Tooltip と同じ面、枠、角の丸み、影。マウスの下に重なっても項目の上の判定を妨げないように、マウスの操作を通す
-      className="pointer-events-none fixed inset-auto m-0 max-w-xs rounded-sm border bg-popover px-2 py-1 text-sm text-popover-foreground shadow-md"
+      // Tooltip と同じ面、枠、角の丸み、影。マウスの下に重なっても項目の上の判定を妨げないように、マウスの操作を通す。
+      // 内側は、行どうしの間（XS）より広い S にする。1行の Tooltip（px-2 py-1）と違い、行が並ぶため（docs/chart.md の「間隔」）
+      className="pointer-events-none fixed inset-auto m-0 max-w-xs rounded-sm border bg-popover p-2 text-sm text-popover-foreground shadow-md"
     >
       {children}
     </div>

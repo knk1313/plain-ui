@@ -7,6 +7,7 @@ import { ChartTooltip } from "../chart/ChartTooltip.js";
 import { formatValue } from "../chart/format.js";
 import { valueRange } from "../chart/scale.js";
 import { BarSwatch, SeriesPattern, barPaint, safeId } from "../chart/series.js";
+import { BAR_GAP, groupGap } from "../chart/spacing.js";
 import type { ChartProps } from "../chart/types.js";
 import { ChartTooltipContent, useChartHover } from "../chart/useChartHover.js";
 
@@ -23,18 +24,17 @@ export function BarChart(props: BarChartProps) {
   );
 }
 
-// 1つの項目の帯のうち、棒を並べる幅の割合と、棒の太さの上限、並べた棒の間の隙間（px）
-const GROUP_RATIO = 0.7;
+// 棒の太さの上限（px）。上限に達したら、残りの幅は群どうしの間に回す
 const BAR_MAX = 40;
-const BAR_GAP = 2;
 
 function BarPlot({ id, labels, series, unit, width, height }: BarChartProps & { id: string; width: number; height: number }) {
   const { plot, scale } = layoutPlot(valueRange(series), width, height);
   const hover = useChartHover(plot, labels.length);
   const band = plot.width / Math.max(labels.length, 1);
   const count = Math.max(series.length, 1);
-  // 棒の太さは、並べる幅を系列の数で分け、隙間を引いた幅。1px より細くしない
-  const barWidth = Math.max(1, Math.min(BAR_MAX, (band * GROUP_RATIO - BAR_GAP * (count - 1)) / count));
+  // 項目の中の棒どうしは XS、群どうしは帯の幅に合わせた L、M、S をあける（docs/chart.md の「間隔」）。
+  // 棒の太さは、帯から群どうしの間を引いた幅を系列の数で分け、棒どうしの間を引いた幅。1px より細くしない
+  const barWidth = Math.max(1, Math.min(BAR_MAX, (band - groupGap(band) - BAR_GAP * (count - 1)) / count));
   const groupWidth = barWidth * count + BAR_GAP * (count - 1);
   const zero = scale.y(0);
   const patternId = (i: number) => `${id}-bar-${i}`;

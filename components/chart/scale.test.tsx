@@ -1,5 +1,6 @@
 import { formatValue, axisTitle } from "./format.js";
 import { hasValues, labelLayout, niceTicks, textWidth, truncate, valueRange } from "./scale.js";
+import { BAR_GAP, groupGap } from "./spacing.js";
 
 describe("niceTicks", () => {
   it("0 を含め、区切りのよい間隔で分ける", () => {
@@ -59,5 +60,20 @@ describe("値の書き方", () => {
     expect(axisTitle("問い合わせの数", "件")).toBe("問い合わせの数（件）");
     expect(axisTitle(undefined, "件")).toBe("単位：件");
     expect(axisTitle()).toBeUndefined();
+  });
+});
+
+describe("棒の群どうしの間", () => {
+  it("L、M、S のうち、帯の幅の1/3以下で最も大きい段にする", () => {
+    expect(groupGap(200)).toBe(24);
+    expect(groupGap(72)).toBe(24);
+    expect(groupGap(71)).toBe(16);
+    expect(groupGap(48)).toBe(16);
+    expect(groupGap(47)).toBe(8);
+    expect(groupGap(10)).toBe(8);
+  });
+
+  it("群の中の棒どうしの間より、いつも広い", () => {
+    for (const band of [10, 30, 60, 120, 300]) expect(groupGap(band)).toBeGreaterThan(BAR_GAP);
   });
 });

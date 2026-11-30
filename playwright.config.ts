@@ -1,11 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// 見本のページのスクリーンショットを撮る。pnpm screenshot で、screenshots/ に書き出す
+// ドキュメントを管理するアプリの見本のページのスクリーンショットを撮る。pnpm screenshot で、screenshots/ に書き出す
 // 初めて使うときは、pnpm exec playwright install chromium でブラウザを入れる
 const port = 5174;
 
 export default defineConfig({
-  testDir: "playground/e2e",
+  testDir: "playground/document-manager/e2e",
   outputDir: "test-results",
   reporter: "list",
   use: { baseURL: `http://localhost:${port}` },
@@ -15,7 +15,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, hasTouch: true } },
   ],
   webServer: {
-    command: `pnpm dev --port ${port} --strictPort`,
+    command: `pnpm dev:document-manager --port ${port} --strictPort`,
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
   },

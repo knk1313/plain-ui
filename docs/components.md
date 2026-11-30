@@ -80,13 +80,18 @@
 
 「保存しました。」のような、操作の完了を短く知らせる。画面の右下（768px未満では下の中央）に出し、5秒で消す。「元に戻す」のような操作を含むトーストは、10秒にする。トーストにマウスを乗せているときと、フォーカスがあるときは、消えるまでの時間を止める。どのトーストにも、すぐに閉じられる「閉じる」ボタンを付ける。
 
+トーストは、`popover="manual"` で最前面の層（top layer）に出す。ダイアログを開いている間に出したトーストも、ダイアログと暗幕の後ろに隠れず、手前に見えるようにするためである。`popover="manual"` にするのは、ほかの場所を押したときやほかのメニューを開いたときに、勝手に閉じないようにするためである（消すのは、時間と「閉じる」ボタンだけ）。最前面の層では `z-index` が効かないため、`z-60` のような重なり順のクラスは付けない（[レイアウト](./layout.md)の「地色、重なり、影」）。
+
+最前面の層の中では、後から出したものが手前に重なる。トーストを出した後にダイアログを開いたときも、トーストがダイアログの後ろに隠れないように、部品の側で、出ているトーストを手前に出し直す。
+
 ```tsx
-<div role="status" className="fixed bottom-4 right-4 z-60 flex items-center gap-2 rounded-lg bg-popover p-4 text-popover-foreground shadow-md">
+<div popover="manual" role="status" className="m-0 inset-auto bottom-4 right-4 flex items-center gap-2 rounded-lg bg-popover p-4 text-popover-foreground shadow-md">
   <p>保存しました。</p>
   <Button variant="ghost" size="icon" aria-label="閉じる">
     <XIcon className="size-4" />
   </Button>
 </div>
+// 出すときは toastRef.current?.showPopover()
 ```
 
 ### スピナー
@@ -142,6 +147,31 @@
 
 メニューは、関連する操作が2つ以上あるときに使う。操作が1つなら、直接押せるボタンを置く。削除のような破壊的な操作は、ほかの項目と区切って末尾に置く。
 
+### タブ
+
+タブは、`Tabs` の中に、`TabList` と `Tab`、`TabPanel` を組み合わせて置く。選択中のタブは使う側で持ち、URLから読んだ値を `value` に渡し、`onChange` でURLに書く。
+
+| 部品 | props | 値 | 決まり |
+| --- | --- | --- | --- |
+| `Tabs` | `value` | 文字列 | 選択中のタブの `value` |
+| `Tabs` | `onChange` | `(value: string) => void` | タブを押したとき、矢印キー、Home、Endで移ったときに、選んだタブの `value` で呼ぶ。選択中のタブを押し直したときは呼ばない |
+| `TabList` | `aria-label`、`aria-labelledby` | 文字列 | タブの並びの名前。見える見出しがあれば `aria-labelledby` で結ぶ |
+| `Tab`、`TabPanel` | `value` | 空白を含まない文字列 | 対応する `Tab` と `TabPanel` に同じ値を渡す |
+
+```tsx
+const tab = searchParams.get("tab") ?? "content";
+
+<Tabs value={tab} onChange={value => setSearchParams({ tab: value })}>
+  <TabList aria-label="ドキュメント">
+    <Tab value="content">内容</Tab>
+    <Tab value="comments">コメント</Tab>
+    <Tab value="history">履歴</Tab>
+  </TabList>
+  <TabPanel value="content" className="mt-4">…</TabPanel>
+  <TabPanel value="comments" className="mt-4">…</TabPanel>
+  <TabPanel value="history" className="mt-4">…</TabPanel>
+</Tabs>
+
 ### メニュー
 
 メニューは `Menu` で置き、項目を `MenuItem` で2つ以上並べる。開くボタンは `Menu` が `Button` で作る。破壊的な項目は、`MenuSeparator` の後ろの末尾に、`variant="danger"` で置く。
@@ -168,6 +198,41 @@
 
 入力や編集には、フォームを持つダイアログを使う。確認のダイアログは、実行する前の確認に使う。確認のダイアログを開いた直後のフォーカスは、キャンセルのボタンに置く。
 
+### ダイアログの部品
+
+入力や編集のダイアログは `Dialog` で、確認のダイアログは `ConfirmDialog` で置く。どちらも開閉の状態は使う側で持ち、`open` で開き、`onClose` で `open` を `false` にする。閉じた後は、部品が開いた要素へフォーカスを戻す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `open` | `true`、`false` | 開いているか |
+| `onClose` | 関数 | Escキー、暗幕（`Dialog` だけ）、中のボタンで閉じたときに呼ばれる。`open` を `false` にする |
+| `title` | 文字列 | 見出し。ダイアログの名前（`aria-labelledby`）になる |
+| `children`（`Dialog`） | フォームとボタンなど | 中身 |
+| `description`（`ConfirmDialog`） | 文字列 | 操作の結果。元に戻せないなら、そのことを書く |
+| `confirmLabel`（`ConfirmDialog`） | 文字列 | 実行のボタンの文言（[writing.md](./writing.md) の「ボタンと確認」） |
+| `onConfirm`（`ConfirmDialog`） | 関数 | 実行のボタンを押したときに呼ばれる。呼んだ後、`onClose` も呼ぶ |
+
+```tsx
+<Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する">
+  <form className="space-y-6" onSubmit={save}>
+    <Field id="title" label="タイトル" required><Input /></Field>
+    <div className="flex justify-end gap-2">
+      <Button onClick={() => setOpen(false)}>キャンセル</Button>
+      <Button type="submit" variant="primary">保存する</Button>
+    </div>
+  </form>
+</Dialog>
+
+<ConfirmDialog
+  open={confirmOpen}
+  onClose={() => setConfirmOpen(false)}
+  title="このドキュメントを完全に削除しますか？"
+  description="完全に削除すると元に戻せません。"
+  confirmLabel="完全に削除する"
+  onConfirm={() => deletePermanently(id)}
+/>
+```
+
 ## フォーカスを動かす部品の作り方
 
 ダイアログ、タブ、メニューは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
@@ -181,10 +246,21 @@
 | 分け方 | 内容 |
 | --- | --- |
 | ネイティブに任せる | 手前の層（top layer）への表示、暗幕（`::backdrop`）、ダイアログの外を操作できなくすること、Escキーで閉じること、開いた直後のフォーカス（`autoFocus` を付けた要素） |
-| 自作する | 開閉の状態と `open` のpropsの同期（`close` イベントで閉じたことを受け取る）、閉じた後に開いたボタンへフォーカスを戻すこと |
+| 自作する | 開閉の状態と `open` のpropsの同期（`close` イベントで閉じたことを受け取る）、閉じた後に開いたボタンへフォーカスを戻すこと。暗幕を押したときに閉じること（確認のダイアログでは閉じない）。開いている間、後ろのページのスクロールを止めること |
 | 作らない | `div` に `role="dialog"` を付けたダイアログ、フォーカスを中に閉じ込める自作の仕組み、重なり順の `z-40` |
 
-暗幕は、`backdrop:bg-overlay/50` のように `::backdrop` に `overlay` のトークンで塗る。手前の層に出るため、[レイアウト](./layout.md)の重なり順の表にある `z-` のクラスは付けない。
+暗幕は、`backdrop:bg-overlay/50` のように `::backdrop` に `overlay` のトークンで塗る。手前の層に出て `z-index` が効かないため、`z-` のクラスは付けない（[レイアウト](./layout.md)の「地色、重なり、影」）。
+
+閉じ方は、ダイアログの種類で分ける。
+
+| ダイアログ | Escキー | 取り消しのボタン | 暗幕を押す |
+| --- | --- | --- | --- |
+| 確認のダイアログ | 閉じる | 閉じる | 閉じない |
+| それ以外のダイアログ（入力や編集のフォームなど） | 閉じる | 閉じる | 閉じる |
+
+Escキーで閉じるのは、WAI-ARIA Authoring Practices（APG）のDialog (Modal) Patternのキーボード操作に沿う。確認のダイアログで暗幕を押しても閉じないのは、APGのAlert Dialog Patternが、確認のダイアログを、作業を止めて応答を求めるものとしているためである。暗幕を押しただけで閉じると、実行するのかしないのかを選ばないまま、確認が消える。それ以外のダイアログは、APGが、ダイアログの外を操作しようとしたときに閉じる作り方も挙げているため、暗幕を押すと閉じる。
+
+開いている間は、後ろのページのスクロールを止める。APGは、モーダルのダイアログの後ろを操作できない（inert）ものとしているが、`showModal()` で開いても、ホイールやタッチでの後ろのページのスクロールは止まらない。後ろが動くと、閉じた後に、開く前に見ていた位置を見失う。
 
 ### タブの作り方
 
@@ -193,8 +269,12 @@
 | 分け方 | 内容 |
 | --- | --- |
 | ネイティブに任せる | なし。選択中のタブをURLで復元するのは、使う側のルーターで行う |
-| 自作する | 矢印キーでのタブの移動（左右の矢印キーで隣へ、端では反対の端へ回る。Home、Endで最初と最後へ）。roving tabindexで、Tabキーで止まるのは選択中のタブだけにし、ほかのタブは `tabIndex={-1}` にする。`aria-selected`、`aria-controls`、`aria-labelledby` の付け方 |
-| 作らない | 縦に並ぶタブ、タブの中のタブ |
+| 自作する | 矢印キーでのタブの移動（左右の矢印キーで隣へ、端では反対の端へ回る。Home、Endで最初と最後へ）。移ったタブをすぐに選び、そのパネルを出すこと（自動の選択）。roving tabindexで、Tabキーで止まるのは選択中のタブだけにし、ほかのタブは `tabIndex={-1}` にする。`aria-selected`、`aria-controls`、`aria-labelledby` の付け方 |
+| 作らない | 縦に並ぶタブ、タブの中のタブ、移っただけでは選ばず、SpaceキーかEnterキーで選ぶ操作（手動の選択） |
+
+矢印キーで移ったタブは、すぐに選ぶ。APGのTabs Patternが、パネルを目立った遅れなく出せるなら、フォーカスを受けたタブを自動で選ぶことを推奨しているためである。HomeキーとEndキーで最初と最後のタブへ移るのも、APGのキーボード操作に沿う（APGでは省いてよい操作だが、タブが多いときに端まで矢印キーを押し続けずに済むため、作る）。
+
+自動の選択では、矢印キーを押すたびにパネルが切り替わる。パネルの中身の読み込みに時間がかかると、タブを移るたびに待たされるため、パネルは遅れなく出せるようにする。
 
 ### メニューの作り方
 
@@ -203,8 +283,12 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 | 分け方 | 内容 |
 | --- | --- |
 | ネイティブに任せる | 手前の層への表示、メニューの外を押したときに閉じること（light dismiss）、ほかのメニューを開いたときに前のメニューを閉じること |
-| 自作する | `role="menu"`、`role="menuitem"` と、開くボタンの `aria-haspopup="menu"`、`aria-expanded`。開いたら最初の項目にフォーカスを移すこと。上下の矢印キーで項目を移動し（端では反対の端へ回る）、Home、Endで最初と最後へ移ること。Escキーで閉じること。項目を選んだときと、Escキーで閉じたときに、開いたボタンへフォーカスを戻すこと |
-| 作らない | サブメニュー（項目の中のメニュー） |
+| 自作する | `role="menu"`、`role="menuitem"` と、開くボタンの `aria-haspopup="menu"`、`aria-expanded`。開いたら最初の項目にフォーカスを移すこと。上下の矢印キーで項目を移動し（端では反対の端へ回る）、Home、Endで最初と最後へ移ること。Escキーで閉じること。Tabキー（Shift+Tabキー）でメニューの外へ出たときに閉じること。項目を選んだときと、Escキーで閉じたときに、開いたボタンへフォーカスを戻すこと |
+| 作らない | サブメニュー（項目の中のメニュー）、項目の頭文字のキーで項目へ移る操作（type-ahead） |
+
+Tabキーでメニューの外へ出たときは、メニューを閉じ、フォーカスはTabキーのふつうの移動先へ進める。開いたボタンへは戻さない。APGのMenu and Menubar Patternが、Tabキーでメニューの外へフォーカスを移し、メニューを閉じるとしているためである。Tabキーはメニューの項目の間を移らない。項目の間は矢印キーで移る。
+
+頭文字のキーで項目へ移る操作は作らない。APGでは省いてよい操作であり、操作が2つ以上で多すぎないメニューなら、矢印キーとHome、Endで足りる。
 
 サブメニューを作らないのは、[ナビゲーション](./navigation.md)と同じく、操作を深い階層に隠さないためである。操作が多いときは、メニューを分けるか、画面に直接置く。
 
@@ -220,6 +304,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 
 ### ボタンとリンクを取り違えない
 
+決まり：`COMPONENTS-001`、検査：`review`
+
 ページの移動にボタンを、操作の実行にリンクを使わない。
 
 ```tsx
@@ -234,6 +320,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 
 ### `div` をボタンにしない
 
+決まり：`COMPONENTS-002`、検査：なし（lint の予定）
+
 `div` や `span` に `onClick` を付けて、ボタンの代わりにしない。キーボードで押せず、読み上げでもボタンと伝わらない。共通のボタンのコンポーネントを使う。
 
 ```tsx
@@ -245,6 +333,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 ```
 
 ### 主要なボタンを2つ以上置かない
+
+決まり：`COMPONENTS-003`、検査：`review`
 
 1つの画面やダイアログに、`bg-primary` のボタンを2つ以上置かない。最も重要な操作の1つだけにする。
 
@@ -260,6 +350,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 
 ### 入力欄をプレースホルダだけにしない
 
+決まり：`COMPONENTS-004`、検査：`review`
+
 ラベルを付けずに、プレースホルダだけで入力欄の内容を伝えない。ラベルを付けて、入力欄と関連付ける。
 
 ```tsx
@@ -273,6 +365,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 
 ### 入力のエラーを入力欄から離さない
 
+決まり：`COMPONENTS-005`、検査：`review`
+
 入力のエラーを、画面の上やトーストだけに出さない。その入力欄のすぐ下に出し、入力欄と関連付ける。`aria-invalid` と `aria-describedby` を付ける時機と外す時機は、[form.md](./form.md) に書く。
 
 ```tsx
@@ -285,6 +379,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 ```
 
 ### すべてのボタンにアイコンを付けない
+
+決まり：`COMPONENTS-006`、検査：`review`
 
 飾りのために、すべてのボタンや見出しにアイコンを付けない。アイコンは、文字だけでは見つけにくい操作に付ける。
 
@@ -300,6 +396,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 
 ### 目的に届いていない状態を、目的に届いた状態と同じ色で塗らない
 
+決まり：`COMPONENTS-007`、検査：`review`
+
 書き終えていない下書きのように、シナリオの目的にまだ届いていない状態のバッジを、`info` のような色の付いたくくりで塗らない。目的に届いた状態と同じ重さに見え、見分けにくくなる。灰色の `inactive` で塗る。
 
 ```tsx
@@ -311,6 +409,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 ```
 
 ### 対応が必要な通知をトーストで消さない
+
+決まり：`COMPONENTS-008`、検査：`review`
 
 アップロードの失敗のように、利用者の対応が必要な通知を、数秒で消えるトーストにしない。バナーとして残す。
 
@@ -324,6 +424,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 
 ### 何にでもトーストを出さない
 
+決まり：`COMPONENTS-009`、検査：`review`
+
 画面を見れば結果が分かる操作に、トーストを出さない。タブを切り替えた、フォルダを開いた、のような操作には要らない。
 
 ```tsx
@@ -336,6 +438,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 
 ### 読み込み中に配置を崩さない
 
+決まり：`COMPONENTS-010`、検査：`review`
+
 内容の読み込み中に、画面の真ん中にスピナーだけを出さない。読み込んだ後と同じ配置のスケルトンを出す。
 
 ```tsx
@@ -347,6 +451,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 ```
 
 ### 取得の失敗を空の状態として見せない
+
+決まり：`COMPONENTS-011`、検査：`review`
 
 取得に失敗したときに、「まだドキュメントがありません。」のような空の状態を見せない。エラーの状態として、もう一度読み込む手段を示す。
 
@@ -366,6 +472,8 @@ Popover API（`popover` 属性）で開閉し、キーボードの操作を自�
 
 ### タブの選択をURLから外さない
 
+決まり：`COMPONENTS-012`、検査：`review`
+
 選択中のタブを、画面の中の状態だけで持たない。URLで復元できるようにする。
 
 ```tsx
@@ -377,6 +485,8 @@ const tab = searchParams.get("tab") ?? "comments";
 ```
 
 ### タブの名前を見出しで繰り返さない
+
+決まり：`COMPONENTS-013`、検査：`review`
 
 タブの名前と同じ見出しを、パネルの中に置かない。
 
@@ -393,6 +503,8 @@ const tab = searchParams.get("tab") ?? "comments";
 
 ### 操作が1つだけのメニューを作らない
 
+決まり：`COMPONENTS-014`、検査：`review`
+
 操作が1つしかないのに、メニューの中に入れない。直接押せるボタンにする。
 
 ```tsx
@@ -406,6 +518,8 @@ const tab = searchParams.get("tab") ?? "comments";
 ```
 
 ### 破壊的な操作をメニューの途中に置かない
+
+決まり：`COMPONENTS-015`、検査：`review`
 
 削除のような破壊的な操作を、ほかの項目の間に置かない。区切り線のあと、末尾に置く。
 
@@ -428,6 +542,8 @@ const tab = searchParams.get("tab") ?? "comments";
 
 ### 確認のダイアログで、実行のボタンにフォーカスを置かない
 
+決まり：`COMPONENTS-016`、検査：`review`
+
 取り消せない操作の確認のダイアログを開いた直後に、実行のボタンにフォーカスを置かない。Enterキーを押しただけで実行されてしまう。キャンセルのボタンに置く。
 
 ```tsx
@@ -441,6 +557,8 @@ const tab = searchParams.get("tab") ?? "comments";
 
 ### 必須の項目を記号だけで示さない
 
+決まり：`COMPONENTS-017`、検査：`review`
+
 必須の項目を、`*` のような記号だけで示さない。ラベルの後ろに「必須」と書く。
 
 ```tsx
@@ -452,6 +570,8 @@ const tab = searchParams.get("tab") ?? "comments";
 ```
 
 ### 表に縞模様を付けない
+
+決まり：`COMPONENTS-018`、検査：なし（lint の予定）
 
 表の行を、1行おきに色を変える縞模様にしない。行の区切りは `border-b` の線で示す。
 
@@ -465,6 +585,8 @@ const tab = searchParams.get("tab") ?? "comments";
 
 ### 入力欄の種類を内容に合わせ忘れない
 
+決まり：`COMPONENTS-019`、検査：`review`
+
 メールアドレスや数値の入力欄を、`type="text"` のままにしない。スマートフォンで、入力に合ったキーボードが出ない。`type`、`inputMode`、`autoComplete` を内容に合わせる。
 
 ```tsx
@@ -477,6 +599,8 @@ const tab = searchParams.get("tab") ?? "comments";
 ```
 
 ### `div` でダイアログを作らない
+
+決まり：`COMPONENTS-020`、検査：なし（lint の予定）
 
 `div` に `role="dialog"` を付け、暗幕と重なり順を自分で組んだダイアログを作らない。ダイアログの外を操作できなくすることや、Escキーで閉じることを、すべて自作することになる。ネイティブの `<dialog>` を `showModal()` で開く。
 
@@ -493,6 +617,8 @@ const tab = searchParams.get("tab") ?? "comments";
 
 ### フォーカスの管理のためにヘッドレスのライブラリを入れない
 
+決まり：`COMPONENTS-021`、検査：なし（lint の予定）
+
 ダイアログ、タブ、メニューのフォーカスの管理とキーボードの操作のために、RadixやBase UIのようなヘッドレスのライブラリを入れない。配る部品の依存が増える。ネイティブの機能に、足りない分の自作を足す。
 
 ```tsx
@@ -505,6 +631,8 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 ```
 
 ### タブのすべてをTabキーの止まる位置にしない
+
+決まり：`COMPONENTS-022`、検査：`review`
 
 タブを並べるときに、すべてのタブをTabキーで1つずつ止まる位置にしない。タブの数だけTabキーを押さないと、パネルに進めない。Tabキーで止まるのは選択中のタブだけにし、ほかのタブへは矢印キーで移る。
 
@@ -519,6 +647,8 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 ```
 
 ### メニューにサブメニューを作らない
+
+決まり：`COMPONENTS-023`、検査：`review`
 
 メニューの項目の中に、さらにメニューを作らない。操作が深い階層に隠れ、キーボードでもたどりにくい。メニューを分けるか、画面に直接置く。
 

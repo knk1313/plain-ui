@@ -42,6 +42,7 @@
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
 - [入力欄](./components/input.md)（`Input`）
 - [ボタンの見た目のリンク](./components/link-button.md)（`LinkButton`）
+- [数値フィールド](./components/number-field.md)（`NumberField`）
 - [ラジオボタン](./components/radio.md)（`RadioGroup`、`Radio`）
 - [検索欄](./components/search-field.md)（`SearchField`）
 - [セレクト](./components/select.md)（`Select`）

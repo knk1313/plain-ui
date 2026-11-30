@@ -12,6 +12,22 @@ describe("Table", () => {
     expect(screen.getByRole("columnheader").closest("thead")!.className).toContain("bg-muted");
     expect(screen.getByText("週次の定例の議事録").closest("tr")!.className).toContain("border-b");
   });
+
+  it("見出しのセルは既定で左揃えにし、揃えを渡したときは text-left を付けない", () => {
+    render(
+      <table><thead><tr>
+        <TableHeaderCell>タイトル</TableHeaderCell>
+        <TableHeaderCell className="text-center">状態</TableHeaderCell>
+        <SortableHeader direction="none" onSort={() => {}} className="text-right">件数</SortableHeader>
+      </tr></thead></table>,
+    );
+    const [title, status, count] = screen.getAllByRole("columnheader").map(th => th.className.split(" "));
+    expect(title).toContain("text-left");
+    expect(status).toContain("text-center");
+    expect(status).not.toContain("text-left");
+    expect(count).toContain("text-right");
+    expect(count).not.toContain("text-left");
+  });
 });
 
 describe("SortableHeader", () => {

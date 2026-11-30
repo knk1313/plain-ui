@@ -15,6 +15,11 @@ describe("niceTicks", () => {
     expect(niceTicks(0, 0, 4).length).toBeGreaterThanOrEqual(2);
   });
 
+  it("includeZero を false にすると、0 を含めずに値の範囲で分ける", () => {
+    expect(niceTicks(420, 500, 4, false)).toEqual([420, 440, 460, 480, 500]);
+    expect(niceTicks(-500, -420, 4, false)).toEqual([-500, -480, -460, -440, -420]);
+  });
+
   it("小数の誤差を目盛りに残さない", () => {
     expect(niceTicks(0, 0.3, 3)).toEqual([0, 0.1, 0.2, 0.3]);
   });

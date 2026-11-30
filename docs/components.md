@@ -163,6 +163,7 @@
 部品の決まりは、次のファイルに書く。
 
 - [グラフの部品](./components/chart.md)（`BarChart`、`LineChart`）
+- [統計カード](./components/stat-card.md)（`StatCard`）
 
 ## フォーカスを動かす部品の作り方
 

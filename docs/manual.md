@@ -51,3 +51,28 @@ import { Badge, Button } from "@knk1313/plain-ui/components";
 ```html
 <html data-theme="dark">
 ```
+
+## アクセントの色
+
+既定では、主要なボタン（`primary`）もフォーカスリング（`ring`）も白黒になる。ルート要素に `data-accent` を付けると、この2つだけが選んだ色になる。ほかの色は白黒のまま変わらない。
+
+```html
+<html data-accent="blue">
+```
+
+| 値 | 色 |
+| --- | --- |
+| 付けない、または `mono` | 白黒（既定） |
+| `blue` | ブルー |
+| `purple` | パープル |
+| `green` | グリーン |
+| `red` | レッド |
+| `orange` | オレンジ |
+
+ダークモードの `data-theme` と一緒に付けられる。アクセントの色も、モードに合わせて切り替わる。
+
+```html
+<html data-theme="dark" data-accent="purple">
+```
+
+部品のクラスは変えなくてよい。`bg-primary` や `ring-ring` が、選んだ色になる。どの色の値を使うかは、[color.md](./color.md) の「アクセント」に書く。

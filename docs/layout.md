@@ -18,14 +18,16 @@
 
 ページの地色は、共通レイアウトで `bg-background` を指定する。カードを使う画面では、地色の `bg-background` とカードの `bg-card` で区別する。
 
-固定のナビゲーション、モーダル、メニュー、通知の重なり順は、次のように共通で決める。モーダルの中で開くメニューも、モーダルが表示されている間の通知も、手前に見える。
+ダイアログ、メニュー、トーストは、ブラウザの最前面の層（top layer）に出す。ダイアログはネイティブの `<dialog>` を `showModal()` で開き、メニューとトーストは `popover` 属性で出す（[コンポーネント](./components.md)の「フォーカスを動かす部品の作り方」と「トースト」）。最前面の層に出たものは、ページのどの要素よりも手前に出て、`z-index` が効かない。そのため、ダイアログ、メニュー、トーストと、ダイアログの暗幕（`::backdrop`）には、`z-` のクラスを付けない。
+
+最前面の層の中では、後から出したものが手前に重なる。ダイアログの中で開くメニューは、ダイアログより後に開くため、手前に見える。トーストは、ダイアログを開いている間に出しても、手前に見える。
+
+最前面の層に出ないものの重なり順だけを、次のように共通で決める。
 
 | 重なるもの | Tailwindクラス |
 | --- | --- |
 | 固定のヘッダー、固定のナビゲーション | `z-10` |
-| ドロワー、モーダルと、その暗幕 | `z-40` |
-| メニュー、ポップオーバー、ツールチップ | `z-50` |
-| 通知 | `z-60` |
+| 本文へ移動のリンク（フォーカスしたとき） | `z-50` |
 
 モーダルとドロワーの暗幕には、`overlay` のトークンを使う。
 
@@ -186,8 +188,22 @@
 // NG
 <div className="fixed z-[9999]">…</div>
 
-// OK：通知
-<div className="fixed z-60">…</div>
+// OK：固定のヘッダー
+<header className="sticky top-0 z-10">…</header>
+```
+
+### 最前面の層に出るものに重なり順を付けない
+
+ダイアログ、メニュー、トーストに、`z-50` のような重なり順のクラスを付けない。最前面の層（top layer）に出るため `z-index` は効かず、効くように見えるクラスが残ると、読む人が重なり順を取り違える。ダイアログは `<dialog>` を `showModal()` で開き、メニューとトーストは `popover` 属性で出す。
+
+```tsx
+// NG
+<div id="document-menu" popover="auto" role="menu" className="z-50 rounded-lg bg-popover shadow-md">…</div>
+<div popover="manual" role="status" className="m-0 inset-auto bottom-4 right-4 z-60">…</div>
+
+// OK
+<div id="document-menu" popover="auto" role="menu" className="rounded-lg bg-popover shadow-md">…</div>
+<div popover="manual" role="status" className="m-0 inset-auto bottom-4 right-4">…</div>
 ```
 
 ### 暗幕に個別の色を使わない
@@ -196,10 +212,10 @@
 
 ```tsx
 // NG
-<div className="fixed inset-0 bg-black/50" />
+<dialog className="backdrop:bg-black/50">…</dialog>
 
 // OK
-<div className="fixed inset-0 z-40 bg-overlay/50" />
+<dialog className="backdrop:bg-overlay/50">…</dialog>
 ```
 
 ### 固定の幅で横にはみ出させない
@@ -358,7 +374,7 @@
 
 // OK
 <div className="rounded-lg border bg-card p-4">…</div>
-<div role="menu" className="rounded-lg bg-popover shadow-md">…</div>
+<div id="document-menu" popover="auto" role="menu" className="rounded-lg bg-popover shadow-md">…</div>
 ```
 
 ### 強い影を付けない
@@ -367,10 +383,10 @@
 
 ```tsx
 // NG
-<div role="dialog" className="rounded-lg bg-popover shadow-2xl">…</div>
+<dialog className="rounded-lg bg-popover shadow-2xl">…</dialog>
 
 // OK
-<div role="dialog" className="rounded-lg bg-popover shadow-lg">…</div>
+<dialog className="rounded-lg bg-popover shadow-lg">…</dialog>
 ```
 
 ### 横に並べた要素の縦の位置をずらさない
@@ -496,18 +512,14 @@ const rows = sortAndFilter(documents, sort, filter);
 
 ### ダイアログの中身を画面からはみ出させない
 
-768px未満で、ダイアログの中身を画面からはみ出させない。外側の枠に余白を付け、ダイアログの高さをその中に収めて、中身だけをスクロールさせる。
+768px未満で、ダイアログの中身を画面からはみ出させない。画面の端に余白を残し、ダイアログの高さと幅をその中に収めて、中身だけをスクロールさせる。`max-h-none` で `<dialog>` の高さの上限を外すと、中身の多いダイアログが画面の下にはみ出し、閉じるボタンや実行のボタンに届かなくなる。
 
 ```tsx
 // NG
-<div className="fixed inset-0 flex items-center justify-center">
-  <div role="dialog" className="rounded-lg bg-popover p-6">…</div>
-</div>
+<dialog className="max-h-none rounded-lg bg-popover p-6">…</dialog>
 
-// OK
-<div className="fixed inset-0 flex items-center justify-center p-4">
-  <div role="dialog" className="max-h-full overflow-y-auto rounded-lg bg-popover p-6">…</div>
-</div>
+// OK：上下左右に16pxずつ余白を残す
+<dialog className="max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg bg-popover p-6">…</dialog>
 ```
 
 ### 押せる要素どうしを詰めすぎない

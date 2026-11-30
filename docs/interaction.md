@@ -225,7 +225,7 @@ hoverしたときに、`hover:scale-105` や `hover:-translate-y-1` で要素を
 <button className="transition-all duration-500">保存する</button>
 
 // OK
-<div role="menu" className="transition-opacity duration-150 motion-reduce:transition-none">…</div>
+<div id="document-menu" popover="auto" role="menu" className="transition-opacity duration-150 motion-reduce:transition-none">…</div>
 ```
 
 ### 動きを減らす設定を無視しない

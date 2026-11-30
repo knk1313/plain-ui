@@ -54,7 +54,7 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 
 ### 2.5 拡張の仕方と `className`：見た目を上書きしていないか
 
-- `className` を、外側の配置（余白と幅）以外に使っていないか（`docs/components.md` の props の表）。部品の中で、別の部品の `className` に色、大きさ、角の丸み、文字の太さを渡していたら指摘する
+- `className` を、外側の配置（余白と幅）以外に使っていないか（`docs/components.md` の props の表）。部品の中で、別の部品の `className` に色、大きさ、角の丸み、文字の太さを渡していたら指摘する。ただし、`Skeleton` の大きさ（高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は例外で、`className` で渡してよい。使う場所ごとに変わり、props にすると数が増えすぎるためである
 - `lib/cn.ts` はクラスの競合を解かない。同じ性質のクラス（文字色どうし、高さどうし）が1つの要素に2つ付くと、どちらが効くかはCSSの出力順で決まり、書いた順では決まらない。この形は「直す」にする（例：#24）
 - 新しい種類の見た目は、部品を包んで上書きするのではなく、部品の variant として足す（表の並べ替えの見出しのために、`Button` に `muted` を足した形）。足した variant は、`docs/components.md` の props の表にも書く
 

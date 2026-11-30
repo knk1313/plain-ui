@@ -12,6 +12,7 @@ import {
 } from "react";
 import { ChevronDownIcon } from "lucide-react";
 import { Button, type ButtonVariant } from "../button/Button.js";
+import { Separator } from "../separator/Separator.js";
 import { placeBelowAnchor } from "../../lib/anchor.js";
 import { cn } from "../../lib/cn.js";
 
@@ -178,7 +179,7 @@ export function MenuItem({ variant = "ghost", type = "button", className, childr
   );
 }
 
-// 破壊的な項目の前に置く区切り線
+// 破壊的な項目の前に置く区切り線。項目のまとまりの区切りを読み上げにも伝えるので、飾りにしない
 export function MenuSeparator() {
-  return <div role="separator" className="my-1 border-t" />;
+  return <Separator decorative={false} className="my-1" />;
 }

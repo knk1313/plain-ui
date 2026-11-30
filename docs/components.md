@@ -186,6 +186,7 @@
 
 - [件数と範囲](./components/item-range.md)（`ItemRange`）
 - [ページ送り](./components/pagination.md)（`Pagination`）
+- [タスクリスト](./components/task-list.md)（`TaskList`、`TaskItem`）
 
 ## 表
 

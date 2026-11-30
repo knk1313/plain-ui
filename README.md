@@ -54,9 +54,9 @@ import { Button } from "@knk1313/plain-ui/components";
 | `pnpm build:components` | コンポーネントを `dist/` にビルドする |
 | `pnpm storybook` | Storybookを開き、部品を1つずつ確かめる |
 | `pnpm dev:document-manager` | 見本のページ（ドキュメントを管理するアプリ）を開く |
-| `pnpm screenshot:components` | Storybookをビルドし、部品のストーリーを1つずつ、ライトとダークで `screenshots/components/` に撮る。`--grep "Tabs"` のように title で絞れる（初めては `pnpm exec playwright install chromium` が要る） |
-| `pnpm screenshot` | 見本のページの画面を、Playwrightで `screenshots/` に撮る（初めては `pnpm exec playwright install chromium` が要る） |
+| `pnpm screenshot:components` | Storybookをビルドし、部品のストーリーを1つずつ、ライトとダークで `screenshots/components/` に撮る。`--grep "Tabs"` のように title で絞れる。並べて動かすときは `PW_STORYBOOK_PORT=6201` のようにポートを変える（既定は6007）。入っているChromeを使うときは `PW_CHROME_PATH=/usr/bin/google-chrome` を付ける（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
+| `pnpm screenshot` | 見本のページの画面を、Playwrightで `screenshots/` に撮る。並べて動かすときは `PW_PLAYGROUND_PORT=5201` のようにポートを変える（既定は5174）。入っているChromeを使うときは `PW_CHROME_PATH` を付ける（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） |
-| `pnpm check:alignment` | Storybookをビルドし、横に並べたアイコンと文字が縦にずれていないかを測る（初めては `pnpm exec playwright install chromium` が要る） |
+| `pnpm check:alignment` | Storybookをビルドし、横に並べたアイコンと文字が縦にずれていないかを測る。ポートとブラウザは `pnpm screenshot:components` と同じ環境変数で変えられる（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
 | `pnpm test` | コンポーネントの振る舞いのテストを実行する |
 | `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかを確かめる |

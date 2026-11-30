@@ -28,13 +28,14 @@ export function Field({ id, label, required, error, children, className }: Field
   const errorId = `${id}-error`;
   const control = cloneElement(children, {
     id,
-    required,
-    "aria-invalid": error ? true : undefined,
+    // 入力欄に直に付けた値は、Field の指定がないときに残す
+    required: required ?? children.props.required,
+    "aria-invalid": error ? true : children.props["aria-invalid"],
     "aria-describedby": cn(children.props["aria-describedby"], error && errorId) || undefined,
   });
   return (
     <div className={cn("space-y-2", className)}>
-      <Label htmlFor={id} required={required}>
+      <Label htmlFor={id} required={required ?? children.props.required}>
         {label}
       </Label>
       {control}

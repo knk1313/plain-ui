@@ -20,4 +20,11 @@ describe("Field", () => {
     render(<Field id="title" label="タイトル" required><Input /></Field>);
     expect(screen.getByRole("textbox")).toHaveProperty("required", true);
   });
+
+  it("入力欄に直に付けた required と aria-invalid を消さない", () => {
+    render(<Field id="title" label="タイトル"><Input required aria-invalid /></Field>);
+    const input = screen.getByRole("textbox");
+    expect(input).toHaveProperty("required", true);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+  });
 });

@@ -38,7 +38,15 @@ export function Header({ brand, nav, children, className }: HeaderProps) {
         <div className="flex items-center font-semibold">{brand}</div>
         <div className="ml-auto flex items-center gap-2">{children}</div>
       </div>
-      <div id={navId} hidden={!open} className="border-t px-4 py-2 md:hidden">
+      {/* 項目を選んだら閉じる。画面を移っても開いたままだと、本文を押し下げ続けるため */}
+      <div
+        id={navId}
+        hidden={!open}
+        className="border-t px-4 py-2 md:hidden"
+        onClick={e => {
+          if ((e.target as Element).closest("a")) setOpen(false);
+        }}
+      >
         {nav}
       </div>
     </header>

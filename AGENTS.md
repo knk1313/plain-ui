@@ -20,7 +20,7 @@
 | `pnpm check:tokens` | `tokens/tokens.json` の形、コントラスト比、`docs/color.md` とのずれを検査し、`tokens/tokens.css` が最新かを確かめる | リポジトリのルート |
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） | リポジトリのルート |
 | `pnpm storybook` | Storybookを開く。部品を変えたときは、ここで確かめる | リポジトリのルート |
-| `pnpm dev` | 見本のページを開く。画面を変えたときは、ここで確かめる | リポジトリのルート |
+| `pnpm dev:document-manager` | 見本のページ（ドキュメントを管理するアプリ）を開く。画面を変えたときは、ここで確かめる | リポジトリのルート |
 | `pnpm screenshot` | 見本のページの画面を、幅（1280px、390px）とモードごとに `screenshots/` へ撮る。画面を変えたPRには、撮った画像を載せる | リポジトリのルート |
 | `pnpm screenshot:components` | Storybookをビルドし、部品のストーリーを1つずつ、ライトとダークで `screenshots/components/` へ撮る。部品を変えたPRには、変えた部品の画像を載せる（`--grep "<部品の title>"` で絞れる） | リポジトリのルート |
 | `pnpm test` | コンポーネントの振る舞いのテストを実行する | リポジトリのルート |

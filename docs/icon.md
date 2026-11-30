@@ -51,6 +51,8 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ### 小さな文字に、アイコンを並べない
 
+決まり：`ICON-001`、検査：`review`
+
 `text-xs`（12px）の文字の横に、アイコンを並べない。いちばん小さなアイコン（`size-4`、16px）でも文字の行より高くなり、並びがずれて見える。アイコンが要る行は、`text-sm` にする。
 
 ```tsx
@@ -62,6 +64,8 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 ```
 
 ### 線の太さをアイコンごとに変えない
+
+決まり：`ICON-002`、検査：なし（lint の予定）
 
 アイコンによって、線の太さを1.5や2.5に変えない。すべて2にそろえる。
 
@@ -77,6 +81,8 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ### 細部のつぶれを線の細さで済ませない
 
+決まり：`ICON-003`、検査：`review`
+
 16pxで細部がつぶれるときに、そのアイコンだけ線を細くして済ませない。形を単純にする。
 
 ```tsx
@@ -88,6 +94,8 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 ```
 
 ### 同じ意味に違う形を使わない
+
+決まり：`ICON-004`、検査：`review`
 
 同じ操作に、画面によって違うアイコンを使わない。
 
@@ -103,6 +111,8 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ### 選択の状態で別の形に差し替えない
 
+決まり：`ICON-005`、検査：`review`
+
 選択の状態に合わせて、線画と塗りを切り替えるときに、輪郭や向きの違う形にしない。
 
 ```tsx
@@ -114,6 +124,8 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 ```
 
 ### 色を直接書かない
+
+決まり：`ICON-006`、検査：なし（lint の予定）
 
 アイコンに、`color="#333"` や `stroke="#333"` のような色を直接書かない。トークンのクラスで色を付ける。
 
@@ -129,6 +141,8 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ### 大きさを属性で書かない
 
+決まり：`ICON-007`、検査：なし（lint の予定）
+
 アイコンの大きさを、`size={18}` や `width="24"` のような属性で書かない。`size-*` のクラスで指定する。
 
 ```tsx
@@ -141,6 +155,8 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 ```
 
 ### 決まった大きさの外を使わない
+
+決まり：`ICON-008`、検査：なし（lint の予定）
 
 `size-[18px]` や `size-7` のような、16px、20px、24pxのほかの大きさを使わない。
 
@@ -155,6 +171,8 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ### 同じSVGを画面ごとに書かない
 
+決まり：`ICON-009`、検査：なし（lint の予定）
+
 Lucideのアイコンや描き足したアイコンのSVGを、画面ごとに書き写さない。`@knk1313/plain-ui/icons` から読み込む。
 
 ```tsx
@@ -166,6 +184,8 @@ Lucideのアイコンや描き足したアイコンのSVGを、画面ごとに�
 ```
 
 ### ラベルと同じ意味のアイコンを読み上げない
+
+決まり：`ICON-010`、検査：`review`
 
 文字のラベルと並んでいるアイコンを、読み上げに残さない。`aria-hidden="true"` で外す。
 
@@ -179,6 +199,8 @@ Lucideのアイコンや描き足したアイコンのSVGを、画面ごとに�
 
 ### 絵文字をアイコンの代わりにしない
 
+決まり：`ICON-011`、検査：なし（lint の予定）
+
 絵文字を、アイコンの代わりに使わない。OSによって形と色が変わり、ほかのアイコンとそろわない。
 
 ```tsx
@@ -190,6 +212,8 @@ Lucideのアイコンや描き足したアイコンのSVGを、画面ごとに�
 ```
 
 ### 複数のアイコンのセットを混ぜない
+
+決まり：`ICON-012`、検査：なし（lint の予定）
 
 Lucideのほかのアイコンのライブラリを、混ぜて使わない。線の太さや角の丸みがそろわなくなる。Lucideにないアイコンは、この決まりに沿って描き足す。
 
@@ -203,6 +227,8 @@ import { FolderIcon, TrashIcon } from "@knk1313/plain-ui/icons";
 ```
 
 ### アイコンを色の付いた丸で飾らない
+
+決まり：`ICON-013`、検査：`review`
 
 アイコンを、`bg-blue-100 rounded-full p-2` のような色の付いた丸や四角の中に入れて飾らない。
 

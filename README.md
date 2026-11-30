@@ -36,7 +36,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | [components/](./components/) | コンポーネントの本体（1部品1ディレクトリ） |
 | [lib/](./lib/) | 部品で共通に使う小さな関数と型 |
 | [.storybook/](./.storybook/) | 部品を1つずつ確かめるStorybookの設定。ストーリーは各部品のディレクトリに置く。ストーリーの `title` の分類は、その部品の決まりを書いたドキュメントの見出しにそろえる（例：`操作と入力/Button`、`ナビゲーション/Header`） |
-| [playground/](./playground/) | 見た目を確かめる見本のページ（ドキュメントを管理するアプリ） |
+| [playground/](./playground/) | 見た目を確かめる見本のページ。見本ごとに1ディレクトリで、今は `document-manager/`（ドキュメントを管理するアプリ）がある |
 | [scripts/](./scripts/) | トークンとパッケージの検査、`tokens.css` の生成のスクリプト |
 | [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |
 
@@ -49,7 +49,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | `pnpm check:tokens` | `tokens/tokens.json` を検査し、`tokens/tokens.css` が最新かを確かめる |
 | `pnpm build:components` | コンポーネントを `dist/` にビルドする |
 | `pnpm storybook` | Storybookを開き、部品を1つずつ確かめる |
-| `pnpm dev` | 見本のページを開く |
+| `pnpm dev:document-manager` | 見本のページ（ドキュメントを管理するアプリ）を開く |
 | `pnpm screenshot:components` | Storybookをビルドし、部品のストーリーを1つずつ、ライトとダークで `screenshots/components/` に撮る。`--grep "Tabs"` のように title で絞れる（初めては `pnpm exec playwright install chromium` が要る） |
 | `pnpm screenshot` | 見本のページの画面を、Playwrightで `screenshots/` に撮る（初めては `pnpm exec playwright install chromium` が要る） |
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） |

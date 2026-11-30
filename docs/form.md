@@ -77,6 +77,7 @@
           <li key={e.id}>
             <a
               href={`#${e.id}`}
+              className="underline"
               onClick={event => {
                 event.preventDefault();
                 document.getElementById(e.id)?.focus();
@@ -201,8 +202,14 @@ const submit = async (event: FormEvent) => {
   {failed && <Banner variant="danger">共有できませんでした。時間をおいてもう一度共有してください。</Banner>}
   …
   <Button type="submit" variant="primary" disabled={submitting} aria-busy={submitting}>
-    {submitting && <Spinner className="size-4" />}
-    {submitting ? "共有中" : "ドキュメントを共有する"}
+    {/* 長いほうの文言で幅を保つ（interaction.md の INTERACTION-014） */}
+    <span className="grid">
+      <span className="invisible col-start-1 row-start-1" aria-hidden="true">ドキュメントを共有する</span>
+      <span className="col-start-1 row-start-1 flex items-center justify-center gap-2">
+        {submitting && <Spinner className="size-4" />}
+        {submitting ? "共有中" : "ドキュメントを共有する"}
+      </span>
+    </span>
   </Button>
 </form>
 ```
@@ -353,8 +360,8 @@ if (errors.length > 0) {
 <Banner variant="danger">
   <p>2件の入力を直してください。</p>
   <ul>
-    <li><a href="#title" onClick={focusField}>タイトル：タイトルを入力してください。</a></li>
-    <li><a href="#share-email" onClick={focusField}>共有する相手のメールアドレス：メールアドレスの形で入力してください。</a></li>
+    <li><a href="#title" className="underline" onClick={focusField}>タイトル：タイトルを入力してください。</a></li>
+    <li><a href="#share-email" className="underline" onClick={focusField}>共有する相手のメールアドレス：メールアドレスの形で入力してください。</a></li>
   </ul>
 </Banner>
 ```
@@ -472,8 +479,14 @@ const submit = async () => {
   }
 };
 <Button type="submit" variant="primary" disabled={submitting} aria-busy={submitting}>
-  {submitting && <Spinner className="size-4" />}
-  {submitting ? "共有中" : "ドキュメントを共有する"}
+  {/* 長いほうの文言で幅を保つ（interaction.md の INTERACTION-014） */}
+  <span className="grid">
+    <span className="invisible col-start-1 row-start-1" aria-hidden="true">ドキュメントを共有する</span>
+    <span className="col-start-1 row-start-1 flex items-center justify-center gap-2">
+      {submitting && <Spinner className="size-4" />}
+      {submitting ? "共有中" : "ドキュメントを共有する"}
+    </span>
+  </span>
 </Button>
 ```
 

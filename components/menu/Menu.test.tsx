@@ -1,63 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { EllipsisIcon } from "lucide-react";
+import { installPopoverPolyfill, isPopoverOpen } from "../../test/popover.js";
 import { Menu, MenuItem, MenuSeparator } from "./Menu.js";
 
-// jsdom は Popover API を持たない（[popover] を隠す既定のスタイルだけを持つ）。
-// 開閉、toggle イベント、popovertarget の押下、開いている間の表示だけを、最小の形で補う
-const openPopovers = new WeakSet<HTMLElement>();
-const style = document.createElement("style");
-style.textContent = "[data-popover-open] { display: block !important; }";
-
-function dispatchToggle(el: HTMLElement, type: "beforetoggle" | "toggle", newState: "open" | "closed") {
-  el.dispatchEvent(Object.assign(new Event(type), { newState, oldState: newState === "open" ? "closed" : "open" }));
-}
-
-function showPopover(this: HTMLElement) {
-  if (openPopovers.has(this)) return;
-  dispatchToggle(this, "beforetoggle", "open");
-  openPopovers.add(this);
-  this.setAttribute("data-popover-open", "");
-  dispatchToggle(this, "toggle", "open");
-}
-
-function hidePopover(this: HTMLElement) {
-  if (!openPopovers.has(this)) return;
-  dispatchToggle(this, "beforetoggle", "closed");
-  openPopovers.delete(this);
-  this.removeAttribute("data-popover-open");
-  dispatchToggle(this, "toggle", "closed");
-}
-
-function togglePopover(this: HTMLElement) {
-  if (openPopovers.has(this)) hidePopover.call(this);
-  else showPopover.call(this);
-  return openPopovers.has(this);
-}
-
-function invokePopoverTarget(e: Event) {
-  const invoker = (e.target as Element).closest("[popovertarget]");
-  if (!invoker) return;
-  const target = document.getElementById(invoker.getAttribute("popovertarget") ?? "");
-  if (target) togglePopover.call(target);
-}
-
-const original = {
-  showPopover: HTMLElement.prototype.showPopover,
-  hidePopover: HTMLElement.prototype.hidePopover,
-  togglePopover: HTMLElement.prototype.togglePopover,
-};
-
-beforeAll(() => {
-  Object.assign(HTMLElement.prototype, { showPopover, hidePopover, togglePopover });
-  document.addEventListener("click", invokePopoverTarget);
-  document.head.append(style);
-});
-
-afterAll(() => {
-  Object.assign(HTMLElement.prototype, original);
-  document.removeEventListener("click", invokePopoverTarget);
-  style.remove();
-});
+installPopoverPolyfill();
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -87,7 +33,7 @@ function open(button: HTMLElement) {
 }
 
 function isOpen() {
-  return openPopovers.has(document.querySelector<HTMLElement>('[role="menu"]')!);
+  return isPopoverOpen(document.querySelector<HTMLElement>('[role="menu"]'));
 }
 
 function key(name: string) {

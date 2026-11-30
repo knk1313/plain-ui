@@ -14,6 +14,18 @@
 
 アイコンは、文字と組み合わせる。ただし、「閉じる」「メニューを開く」のような、アイコンだけで操作が伝わるボタンは、アイコンだけのボタン（`size="icon"`）にしてよい。アイコンだけのボタンには、`aria-label` で名前を付ける。
 
+### 選ぶ部品の使い分け
+
+選択肢から1つ選ぶ部品は、選択肢の数と選び方で決める。
+
+| 選択肢 | 部品 |
+| --- | --- |
+| 5個までで、見比べて選ぶ | ラジオボタン |
+| 6〜15個 | `Select` |
+| 16個以上か、名前で探して選ぶ | コンボボックス |
+
+オンとオフを切り替える部品は、反映する時機で決める。押したらすぐに反映するものはスイッチにし、保存のボタンを押してから反映するものはチェックボックスにする。
+
 ### props
 
 見た目は、propsで選ぶ。propsは、どのコンポーネントでも同じ名前と値にし、増やしすぎない。`disabled`、`type`、`aria-*` のような標準の属性は、そのまま受け取る。
@@ -23,13 +35,57 @@
 | `variant`（ボタン） | `primary`、`secondary`、`ghost`、`muted`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`muted` は、表の並べ替えの見出しのような補助的な操作に使い、`ghost` と同じ面に `muted-foreground` の文字で描く。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
 | `variant`（バナー、バッジ） | `interactive`、`danger`、`success`、`warning`、`info`、`inactive`、`neutral` | 状態の色のくくりに合わせる。`neutral` は状態を示さないときに使う |
 | `size`（ボタン） | `sm`、`md`、`lg`、`icon` | 見た目の高さは、`sm` が32px、`md` が44px、`lg` が48px。どの値でも、押せる範囲を44px以上にする。`sm` は、見た目の外に押せる範囲を広げて44pxにする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける |
-| `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない |
+| `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない。ただし、`Skeleton` の大きさ（`h-4 w-48` のような高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は、`className` で渡してよい。どちらも使う場所ごとに変わり、propsにすると数が増えすぎるためである |
 
 ```tsx
 <Button variant="primary">保存する</Button>
 <Button variant="danger">削除する</Button>
 <Button variant="ghost" size="icon" aria-label="閉じる"><XIcon className="size-4" /></Button>
 <Banner variant="warning">容量が残りわずかです。</Banner>
+```
+
+### 閉じるボタン
+
+ダイアログ、バナー、トーストを閉じる「閉じる」のボタンは、`CloseButton` で置く。`Button` の `ghost`・`icon` に、`×` のアイコン（`XIcon`）を入れた部品である。押せる範囲は44pxで、名前（`aria-label`）は既定で「閉じる」になる。名前の付け忘れや、アイコンの大きさの違いが起きないように、`Button` で組み立てずにこの部品を使う。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `aria-label` | 文字列 | 読み上げの名前。省いたときは「閉じる」。1つの画面に閉じるボタンが2つ以上あり、何を閉じるかを言い分けたいときだけ、「通知を閉じる」のように渡す |
+| `onClick` など | `button` の標準の属性 | そのまま受け取る。`type` は省くと `button` になる |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う |
+
+`variant`、`size`、`children` は受け取らない。見た目とアイコンは、どこに置いても同じにする。
+
+```tsx
+<CloseButton onClick={() => setOpen(false)} />
+<CloseButton aria-label="通知を閉じる" onClick={dismiss} />
+```
+
+### 複数行の入力欄
+
+コメントや説明のような、複数行の文章の入力には `Textarea` を使う。枠線、フォーカス、無効、エラーの見た目は `Input` と同じにする。ラベルとエラーは、`Input` と同じく `Field` で結び付ける。
+
+高さは、入力に合わせて伸ばし（`field-sizing: content`）、最大の高さ（`max-h-60`、240px）を超えたら中をスクロールする。最小の高さは3行（`min-h-24`）にする。`field-sizing` に対応しないブラウザでは、`rows` の行数の固定の高さになり、あふれた分は中をスクロールする。どちらのブラウザでも、縦方向だけ大きさを変えられる（`resize-y`）。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `rows` | 数値 | 省いたときは3。`field-sizing` に対応しないブラウザでの高さになる。対応するブラウザでは、高さは入力に合わせて決まる |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う |
+
+`disabled`、`required`、`maxLength`、`aria-*` のような `textarea` の標準の属性は、そのまま受け取る。
+
+```tsx
+<Field id="comment" label="コメント" error={error}>
+  <Textarea
+    value={comment}
+    onChange={e => {
+      setComment(e.target.value);
+      // エラーが出ている間だけ、入力中にも確かめ直す（form.md）
+      if (error) setError(validateComment(e.target.value));
+    }}
+    onBlur={() => setError(validateComment(comment))}
+  />
+</Field>
 ```
 
 ### 本文へ移動のリンク
@@ -96,6 +152,8 @@
 共有中や下書きのような、対象の状態を短く示す。対象の名前のそばに置く。
 
 バッジの色は、[シナリオ](./scenario.md)の目的に照らして決める。どのバッジも、状態の色の `-surface` で塗る。目的にまだ届いていない状態（書き終えていない下書きなど）は、灰色の `inactive` で塗る。目的に届いた状態や、利用者に知らせたい状態は、`info` や `success` のような、意味に合うくくりで塗る。
+
+バッジは状態を示すだけで、押せない。使う人が選んだ絞り込みの条件や、付けたタグは、チップで示す。チップは、押して選んだり、消すボタンで外したりできる。
 
 ```tsx
 <span className="rounded-sm bg-inactive-surface px-2 py-1 text-xs text-inactive-surface-foreground">下書き</span>
@@ -171,11 +229,16 @@
 
 タブは、「コメント」「履歴」のように、同じ対象の表示する内容を切り替えるときに使う。開き直したり共有したりしたときに同じ内容を開けるように、選択中のタブはURLで復元できるようにする。タブの名前とパネルの見出しが同じなら、見出しは省く。
 
+同じデータの見せ方の切り替え（表と一覧など）には、セグメントコントロールを使う。中身ごと替わる区画の切り替えには、タブを使う。フォームで送る値を選ぶときは、ラジオボタンを使う。
+
 メニューは、関連する操作が2つ以上あるときに使う。操作が1つなら、直接押せるボタンを置く。削除のような破壊的な操作は、ほかの項目と区切って末尾に置く。
+
+区切り線は、余白だけでは区画や項目の境目が分からないときに引く。余白で足りるときは、線を引かない（[余白](./spacing.md)）。
+ポップオーバーは、絞り込みの条件や共有の設定のような、操作の一覧ではない補足の内容や小さなフォームを、開いたボタンの近くに出すときに使う。操作を並べるだけならメニューを、後ろの画面を止めて入力させるならダイアログを使う。
 
 ### タブ
 
-タブは、`Tabs` の中に、`TabList` と `Tab`、`TabPanel` を組み合わせて置く。選択中のタブは使う側で持ち、URLから読んだ値を `value` に渡し、`onChange` でURLに書く。
+タブは、`Tabs` の中に、`TabList` と `Tab`、`TabPanel` を組み合わせて置く。選択中のタブは使う側で持ち、URLから読んだ値を `value` に渡し、`onChange` でURLに書く。URLは履歴に積まずに置き換える（`replace`）。タブを切り替えるたびに履歴が増えると、ブラウザの戻るで前のページへ戻れなくなる。
 
 | 部品 | props | 値 | 決まり |
 | --- | --- | --- | --- |
@@ -187,7 +250,8 @@
 ```tsx
 const tab = searchParams.get("tab") ?? "content";
 
-<Tabs value={tab} onChange={value => setSearchParams({ tab: value })}>
+// URLは置き換える（replace）。タブを切り替えても履歴に積まない
+<Tabs value={tab} onChange={value => setSearchParams({ tab: value }, { replace: true })}>
   <TabList aria-label="ドキュメント">
     <Tab value="content">内容</Tab>
     <Tab value="comments">コメント</Tab>
@@ -221,9 +285,58 @@ const tab = searchParams.get("tab") ?? "content";
 </Menu>
 ```
 
+`MenuSeparator` は、`Separator` を `decorative={false}` で描く。メニューの中の区切りは、項目のまとまりの区切りとして読み上げにも伝える。
+
+### 区切り線
+
+区切り線は `Separator` で引く。`border-t` や `border-l` を画面ごとに書かない。ネイティブの `hr` で描き、色は `border` のトークン、太さは1pxにする。
+
+既定は飾りの線にし、読み上げから外す（`aria-hidden="true"`）。見出しのない2つのまとまりの境目のように、区切りがあることを読み上げでも伝えたいときだけ、`decorative={false}` にして `role="separator"`（`hr` の暗黙の役割）として伝える。見出しやリストで区切りが伝わっているときは、飾りのままにする。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `orientation` | `horizontal`、`vertical` | 省いたときは `horizontal`。`vertical` は、横に並べた項目（`flex` の行）の間に置き、行の高さに伸ばす |
+| `decorative` | `true`、`false` | 省いたときは `true` で、読み上げから外す。`false` にすると `role="separator"` として伝え、`vertical` のときは `aria-orientation="vertical"` を付ける |
+| `className` | 余白のクラス | `my-4`、`mx-2` のような外側の配置だけに使う。色や太さは上書きしない |
+
+```tsx
+<section>…</section>
+<Separator className="my-6" />
+<section>…</section>
+
+<div className="flex items-center gap-4 text-sm text-muted-foreground">
+  <span>更新日 2026年11月30日</span>
+  <Separator orientation="vertical" />
+  <span>作成者 山田</span>
+</div>
+### ポップオーバー
+
+ポップオーバーは `Popover` で置き、中身を `children` で渡す。開くボタンは `Popover` が `Button` で作る。開いたら中の最初の入力欄へフォーカスを移し、閉じたら開いたボタンへ戻す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `label` | 文字列 | 開くボタンの名前。ポップオーバーの名前（`aria-labelledby`）にもなる |
+| `children` | 補足の文や、小さなフォーム | 中身。入力欄があれば、開いたときに最初の入力欄へフォーカスを移す |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う。開くボタンに付く |
+
+```tsx
+<Popover label="絞り込む">
+  <form className="space-y-4" onSubmit={applyFilter}>
+    <Field id="owner" label="作成者"><Input /></Field>
+    <div className="flex justify-end">
+      <Button type="submit" variant="primary">適用する</Button>
+    </div>
+  </form>
+</Popover>
+```
+
 ## ダイアログ
 
 入力や編集には、フォームを持つダイアログを使う。確認のダイアログは、実行する前の確認に使う。確認のダイアログを開いた直後のフォーカスは、キャンセルのボタンに置く。
+
+確認のダイアログは、作業を止めて応答を求めるので、役割を `alertdialog` にする。実行のボタンを押したら、処理が終わるまでダイアログを開いたままにし、実行のボタンを処理中（スピナーと「削除中」のような文言）にする。処理中は、キャンセル、Escキーでも閉じない。失敗したら、閉じずにダイアログの中に理由をバナー（`danger`）で出し、もう一度実行できるようにする。
+
+実行のボタンの色は、取り消せない操作では `danger`、ゴミ箱への移動のようにあとから取り消せる操作では `primary` にする。
 
 ### ダイアログの部品
 
@@ -232,12 +345,14 @@ const tab = searchParams.get("tab") ?? "content";
 | props | 値 | 決まり |
 | --- | --- | --- |
 | `open` | `true`、`false` | 開いているか |
-| `onClose` | 関数 | Escキー、暗幕（`Dialog` だけ）、中のボタンで閉じたときに呼ばれる。`open` を `false` にする |
+| `onClose` | 関数 | Escキー、暗幕（`Dialog` だけ）、中のボタンで閉じたとき、`ConfirmDialog` の実行が終わったときに呼ばれる。`open` を `false` にする |
 | `title` | 文字列 | 見出し。ダイアログの名前（`aria-labelledby`）になる |
 | `children`（`Dialog`） | フォームとボタンなど | 中身 |
 | `description`（`ConfirmDialog`） | 文字列 | 操作の結果。元に戻せないなら、そのことを書く |
 | `confirmLabel`（`ConfirmDialog`） | 文字列 | 実行のボタンの文言（[writing.md](./writing.md) の「ボタンと確認」） |
-| `onConfirm`（`ConfirmDialog`） | 関数 | 実行のボタンを押したときに呼ばれる。呼んだ後、`onClose` も呼ぶ |
+| `onConfirm`（`ConfirmDialog`） | 関数 | 実行のボタンを押したときに呼ばれる。何も返さなければ、すぐに `onClose` を呼ぶ。Promiseを返すと、終わるまで開いたまま実行のボタンを処理中にし、解決したら `onClose` を呼ぶ。rejectしたら閉じずに、`Error` の `message` をダイアログの中に出す。`message` には、理由と次に取れる行動を書く（[writing.md](./writing.md) の「エラーと空の状態」）。`message` がないときは「実行できませんでした。時間をおいてもう一度お試しください。」を出す |
+| `pendingLabel`（`ConfirmDialog`） | 文字列 | 処理中の実行のボタンの文言（例：`削除中`）。省いたときは `処理中`。ボタンの幅は、長いほうの文言に合わせて変えない |
+| `confirmVariant`（`ConfirmDialog`） | `danger`、`primary` | 実行のボタンの色。省いたときは `danger`。取り消せない操作は `danger`、あとから取り消せる操作は `primary` にする |
 
 ```tsx
 <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する">
@@ -256,13 +371,65 @@ const tab = searchParams.get("tab") ?? "content";
   title="このドキュメントを完全に削除しますか？"
   description="完全に削除すると元に戻せません。"
   confirmLabel="完全に削除する"
+  pendingLabel="削除中"
+  // Promiseを返すと、終わるまで開いたまま処理中にする。rejectした Error の message を中に出す
   onConfirm={() => deletePermanently(id)}
 />
+
+<ConfirmDialog
+  open={trashOpen}
+  onClose={() => setTrashOpen(false)}
+  title="3件のドキュメントをゴミ箱に移動しますか？"
+  description="ゴミ箱のドキュメントは、30日後に完全に削除されます。それまではゴミ箱から元に戻せます。"
+  confirmLabel="ゴミ箱に移動する"
+  pendingLabel="移動中"
+  confirmVariant="primary"
+  onConfirm={() => moveToTrash(ids)}
+/>
+```
+
+## アバター
+
+アバターは、ヘッダーのユーザーメニューやコメントの投稿者のように、人を小さな丸い画像で示すときに使う。角の丸みは `rounded-full`（[spacing.md](./spacing.md) の「角の丸み」）にする。
+
+画像がないときと、画像を読み込めないときは、`muted` の面に名前の頭文字を出す。頭文字の面を、状態の色や人ごとの色で塗り分けない。色で人を区別すると、色の見分けにくい人に伝わらず、状態の色の意味とも混ざる。
+
+### アバターの部品
+
+アバターは `Avatar` で置く。名前を必ず渡し、画像があれば `src` に渡す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `name` | 文字列 | 人の名前。画像の代替テキストと、頭文字の元になる |
+| `src` | 画像のURL | 省いたときと読み込めないときは、名前の頭文字を出す。`src` が変わったら、もう一度画像を読み込む |
+| `size` | `sm`、`md`、`lg` | 大きさは、`sm` が24px、`md` が32px、`lg` が40px。省いたときは `md` |
+| `decorative` | `true`、`false` | 隣に名前の文字があるときは `true` にする。画像を `alt=""` にし、頭文字も読み上げから外す。省いたときは `false` で、アバターを名前で読み上げる |
+| `className` | 余白のクラス | 外側の配置だけに使う。大きさ、色、角の丸みは上書きしない |
+
+頭文字は、名前から次のように取る。
+
+| 名前 | 取り方 | 例 |
+| --- | --- | --- |
+| 漢字、ひらがな、カタカナで始まる名前 | 先頭の1文字（姓の1文字目） | 「近藤 優太」は「近」 |
+| それ以外の名前 | 空白で分けた最初の語と最後の語の1文字目を、大文字で2文字まで | 「Yuta Kondo」は「YK」、「Plain」は「P」 |
+| 空の名前、空白だけの名前 | 頭文字の代わりに人のアイコン | 「 」は人のアイコン |
+
+日本語の名前を1文字にするのは、漢字を2文字並べると、24pxの丸に収まらないためである。
+
+```tsx
+// アバターだけで人を示す。名前で読み上げる
+<Avatar name="近藤 優太" src={user.avatarUrl} />
+
+// 隣に名前があるときは、名前を二度読み上げないように、アバターを読み上げから外す
+<div className="flex items-center gap-2">
+  <Avatar name="近藤 優太" src={user.avatarUrl} size="sm" decorative />
+  <span className="text-sm">近藤 優太</span>
+</div>
 ```
 
 ## フォーカスを動かす部品の作り方
 
-ダイアログ、タブ、メニューは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
+ダイアログ、タブ、メニュー、ポップオーバーは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
 
 どの部品も、RadixやBase UIのようなヘッドレスのライブラリを使わずに作る。ブラウザが持つ機能（`<dialog>`、Popover API）に任せられることは任せ、足りない分だけを自作する。原則の「Plain to build」に沿って標準のWeb技術だけで作り、配る部品の依存を増やさないためである。
 
@@ -273,7 +440,7 @@ const tab = searchParams.get("tab") ?? "content";
 | 分け方 | 内容 |
 | --- | --- |
 | ネイティブに任せる | 手前の層（top layer）への表示、暗幕（`::backdrop`）、ダイアログの外を操作できなくすること、Escキーで閉じること、開いた直後のフォーカス（中の最初のフォーカスできる要素へ移す） |
-| 自作する | 開閉の状態と `open` のpropsの同期（`close` イベントで閉じたことを受け取る）、閉じた後に開いたボタンへフォーカスを戻すこと。暗幕を押したときに閉じること（確認のダイアログでは閉じない）。開いている間、後ろのページのスクロールを止めること。確認のダイアログで、開いた直後のフォーカスをキャンセルのボタンへ移すこと（Reactは閉じた `<dialog>` の中に `autofocus` を書き出さないため、`autoFocus` では移らない） |
+| 自作する | 開閉の状態と `open` のpropsの同期（`close` イベントで閉じたことを受け取る）、閉じた後に開いたボタンへフォーカスを戻すこと。暗幕を押したときに閉じること（確認のダイアログでは閉じない）。開いている間、後ろのページのスクロールを止めること。確認のダイアログで、開いた直後のフォーカスをキャンセルのボタンへ移すこと（Reactは閉じた `<dialog>` の中に `autofocus` を書き出さないため、`autoFocus` では移らない）。確認のダイアログの `role="alertdialog"`。確認のダイアログの処理中に、Escキーで閉じないこと（`cancel` イベントを取り消し、続けて押されて閉じたときは開き直す） |
 | 作らない | `div` に `role="dialog"` を付けたダイアログ、フォーカスを中に閉じ込める自作の仕組み、重なり順の `z-40` |
 
 暗幕は、`backdrop:bg-overlay/50` のように `::backdrop` に `overlay` のトークンで塗る。手前の層に出て `z-index` が効かないため、`z-` のクラスは付けない（[レイアウト](./layout.md)の「地色、重なり、影」）。
@@ -283,9 +450,12 @@ const tab = searchParams.get("tab") ?? "content";
 | ダイアログ | Escキー | 取り消しのボタン | 暗幕を押す |
 | --- | --- | --- | --- |
 | 確認のダイアログ | 閉じる | 閉じる | 閉じない |
+| 確認のダイアログ（実行の処理中） | 閉じない | 閉じない（押せない） | 閉じない |
 | それ以外のダイアログ（入力や編集のフォームなど） | 閉じる | 閉じる | 閉じる |
 
 Escキーで閉じるのは、WAI-ARIA Authoring Practices（APG）のDialog (Modal) Patternのキーボード操作に沿う。確認のダイアログで暗幕を押しても閉じないのは、APGのAlert Dialog Patternが、確認のダイアログを、作業を止めて応答を求めるものとしているためである。暗幕を押しただけで閉じると、実行するのかしないのかを選ばないまま、確認が消える。それ以外のダイアログは、APGが、ダイアログの外を操作しようとしたときに閉じる作り方も挙げているため、暗幕を押すと閉じる。
+
+処理中に閉じないのは、閉じると、実行が済んだのか失敗したのかを伝える場所がなくなるためである。キャンセルも押せなくする。部品には始まった処理を止める手段がなく、押せても実行は止まらないためである。
 
 開いている間は、後ろのページのスクロールを止める。APGは、モーダルのダイアログの後ろを操作できない（inert）ものとしているが、`showModal()` で開いても、ホイールやタッチでの後ろのページのスクロールは止まらない。後ろが動くと、閉じた後に、開く前に見ていた位置を見失う。
 
@@ -320,6 +490,22 @@ Tabキーでメニューの外へ出たときは、メニューを閉じ、フ�
 サブメニューを作らないのは、[ナビゲーション](./navigation.md)と同じく、操作を深い階層に隠さないためである。操作が多いときは、メニューを分けるか、画面に直接置く。
 
 メニューは、CSSのanchor positioningで、開いたボタンの真下に、ボタンの左端に合わせて置く（`position-area: block-end span-inline-end`）。下に入りきらないときは、ボタンの上に出す（`position-try-fallbacks: flip-block`）。anchor positioningに対応していないブラウザでは、開いたときに、ボタンの位置からメニューの位置を計算して真下に置く。どちらの場合も、重なり順の `z-50` は付けない。
+
+### ポップオーバーの作り方
+
+メニューと同じく、Popover API（`popover="auto"` と `popovertarget`）で開閉し、フォーカスの移し方と戻し方を自作する。中身は操作の一覧ではないため、`role="dialog"` を付け、矢印キーでの移動は作らない。
+
+| 分け方 | 内容 |
+| --- | --- |
+| ネイティブに任せる | 手前の層への表示、外を押したときに閉じること（light dismiss）、Tabキーで中身へ進めること（中身は、開いたボタンのすぐ後ろに並ぶ） |
+| 自作する | `role="dialog"` と、開いたボタンを名前にする `aria-labelledby`。開くボタンの `aria-expanded`、`aria-controls`。開いたら中の最初の入力欄へフォーカスを移すこと（入力欄がなければ最初のフォーカスできる要素へ、それもなければボタンに残す）。Escキーで閉じること（変換中のEscキーと、中のメニューが受けたEscキーでは閉じない）。閉じたら開いたボタンへフォーカスを戻すこと |
+| 作らない | Tabキーで外へ出たときに閉じること、フォーカスを中に閉じ込める仕組み、後ろの画面の操作やスクロールを止めること |
+
+Tabキーで外へ出ても閉じない。メニューと違い、中で入力の途中のことがあり、Tabキーで外へ出ただけで閉じると、入力した内容を失うためである。閉じるのは、Escキーを押したときと、外を押したときにする。
+
+閉じたら、開いたボタンへフォーカスを戻す。ただし、外の別の入力欄やボタンを押して閉じたときと、Tabキーで外へ出てから閉じたときは、フォーカスを移った先に残す。使う人が選んだ移動先を、奪い返さないためである。
+
+置き方はメニューと同じにし、計算の処理（`lib/anchor.ts`）をメニューと共有する。anchor positioningで開いたボタンの真下・左端そろえに置き、下に入りきらないときは上に出す。対応していないブラウザでは、開いたときにボタンの位置から計算して真下に置く。重なり順の `z-` は付けない。
 
 ## 表
 

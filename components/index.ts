@@ -1,10 +1,12 @@
 // Plain UIのコンポーネントの書き出し口（@knk1313/plain-ui/components）
 export * from "./button/index.js";
+export * from "./close-button/index.js";
 export * from "./badge/index.js";
 export * from "./card/index.js";
 export * from "./skeleton/index.js";
 export * from "./label/index.js";
 export * from "./input/index.js";
+export * from "./textarea/index.js";
 export * from "./field-error/index.js";
 export * from "./table/index.js";
 export * from "./spinner/index.js";
@@ -19,5 +21,8 @@ export * from "./skip-link/index.js";
 export * from "./dialog/index.js";
 export * from "./tabs/index.js";
 export * from "./menu/index.js";
+export * from "./avatar/index.js";
+export * from "./separator/index.js";
+export * from "./popover/index.js";
 export * from "./checkbox/index.js";
 export type { StatusVariant } from "../lib/variant.js";

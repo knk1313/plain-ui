@@ -50,7 +50,7 @@ const [filters, setFilters] = useState(activeFilters);
 
 「すべて解除」のような、チップではないボタンは、`TagGroup` の外（すぐ後ろ）に置く。並びの中に置くと、矢印キーで移る先にチップ以外が混ざる。
 
-トークン入力（[#65](https://github.com/knk1313/plain-ui/issues/65) の TokenInput）は、入力欄の前に `TagGroup` を置いて作る。入力欄が空のときの Backspace キーで直前のタグを外すのは、トークン入力の側で `onRemove` と同じ処理を呼ぶ。`onEmpty` で入力欄へフォーカスを戻す。末尾のタグで右矢印キーを押したとき、`TagGroup` はイベントを止めないので、トークン入力の側で受け取って入力欄へ戻せる。
+[トークン入力](./token-input.md)（`TokenInput`）は、入力欄の前に `TagGroup` を置いて作る。入力欄が空のときの Backspace キーで直前のタグを外すのは、トークン入力の側で `onRemove` と同じ処理を呼ぶ。`onEmpty` で入力欄へフォーカスを戻す。末尾のタグで右矢印キーを押したとき、`TagGroup` はイベントを止めないので、トークン入力の側で受け取って入力欄へ戻せる。
 
 ## タググループの作り方
 

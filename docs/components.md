@@ -50,6 +50,7 @@
 - [タググループ](./components/tag-group.md)（`TagGroup`）
 - [本文の中のリンク](./components/text-link.md)（`TextLink`）
 - [複数行の入力欄](./components/textarea.md)（`Textarea`）
+- [トークン入力](./components/token-input.md)（`TokenInput`）
 - [ツールチップ](./components/tooltip.md)（`Tooltip`）
 
 ### 選ぶ部品の使い分け

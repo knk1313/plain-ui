@@ -1,34 +1,27 @@
-import { useState, type FormEvent } from "react";
-import { Badge, Breadcrumb, Button, Card, Field, Input } from "../../../components/index.js";
-import { documents, formatDate, statusLabel, statusVariant } from "./data.js";
+import { PencilIcon } from "lucide-react";
+import { Badge, Breadcrumb, Button, Card, LinkButton, TextLink, useToast } from "../../../components/index.js";
+import { formatDate, moveToTrash, restoreFromTrash, statusLabel, statusVariant, useDocuments } from "./data.js";
+import { navigate } from "./router.js";
 
 export function DocumentDetail({ id }: { id: number }) {
-  const item = documents.find(d => d.id === id);
-  const [title, setTitle] = useState(item?.title ?? "");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string>();
+  const item = useDocuments().find(d => d.id === id);
+  const toast = useToast();
 
   if (!item) {
     return (
       <section className="space-y-2">
         <h1 className="text-2xl font-semibold leading-normal">ドキュメントが見つかりません</h1>
-        <a href="#/documents" className="text-interactive-text">ドキュメントの一覧に戻る</a>
+        <TextLink href="#/documents">ドキュメントの一覧に戻る</TextLink>
       </section>
     );
   }
 
-  const save = (e: FormEvent) => {
-    e.preventDefault();
-    const message = !title.trim() ? "タイトルを入力してください。" : title.length > 255 ? "255文字以内で入力してください。" : undefined;
-    if (message) {
-      setError(message);
-      // エラーのある入力欄にフォーカスを移し、読み上げでもエラーが伝わるようにする
-      document.getElementById("title")?.focus();
-      return;
-    }
-    setError(undefined);
-    setSaving(true);
-    setTimeout(() => setSaving(false), 1500);
+  // ゴミ箱への移動は取り消せる軽い操作なので、確認せずに実行し、「元に戻す」を用意する（docs/interaction/before.md の INTERACTION-001）。
+  // このドキュメントはもう開けないので、一覧へ移る
+  const trash = () => {
+    moveToTrash(item.id);
+    navigate("/documents");
+    toast(`${item.title}をゴミ箱に移動しました。`, { action: { label: "元に戻す", onClick: () => restoreFromTrash([item.id]) } });
   };
 
   return (
@@ -42,28 +35,23 @@ export function DocumentDetail({ id }: { id: number }) {
         <p className="text-xs text-muted-foreground">最終更新：{formatDate(item.updatedAt)}</p>
       </section>
 
+      <div className="flex flex-wrap gap-2">
+        <LinkButton href={`#/documents/${item.id}/edit`} variant="primary">
+          <PencilIcon aria-hidden="true" className="size-4" />
+          編集する
+        </LinkButton>
+        <Button variant="danger" onClick={trash}>ゴミ箱に移動する</Button>
+      </div>
+
       <section className="space-y-2">
         <h2 className="text-xl font-semibold leading-normal">本文</h2>
-        <p className="max-w-prose leading-relaxed">{item.body}</p>
+        <p className="max-w-prose whitespace-pre-wrap leading-relaxed">{item.body}</p>
       </section>
 
       <Card className="space-y-2">
         <h2 className="text-lg font-medium leading-normal">共有している相手</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">{item.sharedWith.length ? item.sharedWith.join("、") : "まだ共有していません。"}</p>
       </Card>
-
-      <form onSubmit={save} noValidate className="space-y-4">
-        <h2 className="text-xl font-semibold leading-normal">タイトルを変える</h2>
-        <Field id="title" label="タイトル" required error={error}>
-          <Input value={title} onChange={e => setTitle(e.target.value)} />
-        </Field>
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="primary" pending={saving} pendingLabel="保存中">
-            保存する
-          </Button>
-          <Button variant="danger">ゴミ箱に移動する</Button>
-        </div>
-      </form>
     </div>
   );
 }

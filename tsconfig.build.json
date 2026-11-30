@@ -9,5 +9,5 @@
     "types": []
   },
   "include": ["components", "lib"],
-  "exclude": ["**/*.test.tsx"]
+  "exclude": ["**/*.test.tsx", "**/*.stories.tsx"]
 }

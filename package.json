@@ -27,14 +27,18 @@
     "prepack": "pnpm build:components",
     "check:types": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "check:package": "node scripts/check-package.mjs"
+    "check:package": "node scripts/check-package.mjs",
+    "storybook": "storybook dev -p 6006",
+    "build:storybook": "storybook build -o storybook-static"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "^5.3.1",
     "lucide-react": "^1.70.0"
   },
   "devDependencies": {
+    "@storybook/react-vite": "^10.6.9",
     "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.3",
@@ -42,8 +46,10 @@
     "jsdom": "^31.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "storybook": "^10.6.9",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
+    "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {

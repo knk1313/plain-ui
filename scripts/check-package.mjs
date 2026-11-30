@@ -1,7 +1,7 @@
 // パッケージを、使う側と同じ形で読み込めるかを確かめる。
 // 公開するまでは、pnpm pack で作った tgz を test/fixture/.pack/node_modules に展開し、そこから読み込む。
 // - @knk1313/plain-ui/icons からアイコンを読み込める
-// - @knk1313/plain-ui/components からコンポーネントを読み込んで描ける
+// - @knk1313/plain-ui/components からコンポーネントを読み込んで描ける。状態を持つ部品に "use client" が付いている
 // - @knk1313/plain-ui/tokens.css を Tailwind CSS v4 で読み込み、トークンのクラスと書体、コンポーネントのクラスが生成される
 // 依存パッケージを入れてから実行する。コンポーネントのビルドは、pnpm pack の前に prepack が行う。
 
@@ -34,12 +34,15 @@ for (const name of ["FolderIcon", "TrashIcon", "XIcon"]) {
 
 /* 2. コンポーネント */
 const components = await import(pkg(exportsOf["./components"].default));
-for (const name of ["Button"]) {
+for (const name of ["Button", "Badge", "Banner", "Field", "Header", "NavGroup", "SortableHeader"]) {
   if (!components[name]) errors.push(`@knk1313/plain-ui/components から ${name} を読み込めない`);
 }
 if (components.Button) {
   const html = renderToStaticMarkup(createElement(components.Button, { variant: "primary" }, "保存する"));
   if (!html.includes("bg-primary") || !html.includes('type="button"')) errors.push(`Button を描けない（${html}）`);
+}
+for (const file of ["dist/components/header/Header.js", "dist/components/nav-group/NavGroup.js"]) {
+  if (!readFileSync(join(pkgDir, file), "utf8").startsWith('"use client"')) errors.push(`${file} に "use client" がない`);
 }
 
 /* 3. tokens.css を Tailwind CSS v4 で読み込む */
@@ -64,7 +67,8 @@ const expect = [
   ["border-color: var(--border)", "枠線の既定の色"],
   ["text-box: trim-both cap alphabetic", "text-trim のクラス"],
   // index.html には書かず、コンポーネントだけが使うクラス
-  [".hover\\:bg-primary\\/90", "Button の hover:bg-primary/90 のクラス"],
+  [".bg-inactive-surface", "Badge の bg-inactive-surface のクラス"],
+  [".aria-invalid\\:border-danger-icon", "Input の aria-invalid:border-danger-icon のクラス"],
 ];
 for (const [needle, label] of expect) if (!css.includes(needle)) errors.push(`生成した CSS に ${label}（${needle}）がない`);
 

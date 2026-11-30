@@ -18,7 +18,8 @@
 | `pnpm install` | 依存パッケージを入れる | リポジトリのルート |
 | `pnpm build:tokens` | `tokens/tokens.json` を検査してから、`tokens/tokens.css` を生成する | リポジトリのルート |
 | `pnpm check:tokens` | `tokens/tokens.json` の形、コントラスト比、`docs/color.md` とのずれを検査し、`tokens/tokens.css` が最新かを確かめる | リポジトリのルート |
-| `pnpm check:types` | 型を検査する | リポジトリのルート |
+| `pnpm check:types` | 型を検査する（ストーリーを含む） | リポジトリのルート |
+| `pnpm storybook` | Storybookを開く。部品を変えたときは、ここで確かめる | リポジトリのルート |
 | `pnpm test` | コンポーネントの振る舞いのテストを実行する | リポジトリのルート |
 | `pnpm check:package` | コンポーネントをビルドしてから、使う側と同じ形で、`@knk1313/plain-ui/icons`、`@knk1313/plain-ui/components`、`tokens.css` を読み込めるかを確かめる（`pnpm install` の後） | リポジトリのルート |
 

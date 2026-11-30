@@ -105,9 +105,12 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 // OK
 <Button onClick={() => setConfirmOpen(true)}>完全に削除する</Button>
 <ConfirmDialog
+  open={confirmOpen}
+  onClose={() => setConfirmOpen(false)}
   title="このドキュメントを完全に削除しますか？"
   description="完全に削除すると元に戻せません。"
   confirmLabel="完全に削除する"
+  onConfirm={() => deletePermanently(id)}
 />
 ```
 
@@ -188,10 +191,14 @@ hoverしたときだけ現れるボタンを作らない。タッチの画面で
   <Button variant="danger" className="opacity-0 group-hover:opacity-100">削除する</Button>
 </li>
 
-// OK
+// OK：行の操作は、いつも見えるメニューのボタンにまとめる
 <li>
   週次の定例の議事録
-  <Button variant="ghost" size="icon" aria-label="週次の定例の議事録の操作"><EllipsisIcon className="size-4" /></Button>
+  <Menu label="週次の定例の議事録の操作" icon={<EllipsisIcon aria-hidden="true" className="size-4" />}>
+    <MenuItem onClick={rename}>名前を変更する</MenuItem>
+    <MenuSeparator />
+    <MenuItem variant="danger" onClick={moveToTrash}>削除する</MenuItem>
+  </Menu>
 </li>
 ```
 
@@ -246,7 +253,7 @@ hoverしたときに、`hover:scale-105` や `hover:-translate-y-1` で要素を
 <div className="rounded-lg border bg-card transition-all hover:-translate-y-1 hover:scale-105 hover:shadow-xl">…</div>
 
 // OK
-<div className="rounded-lg border bg-card">…</div>
+<Card>…</Card>
 ```
 
 ### 長く派手な動きを付けない
@@ -260,8 +267,8 @@ hoverしたときに、`hover:scale-105` や `hover:-translate-y-1` で要素を
 <section className="animate-in fade-in slide-in-from-bottom-8 duration-700">…</section>
 <button className="transition-all duration-500">保存する</button>
 
-// OK
-<div id="document-menu" popover="auto" role="menu" className="transition-opacity duration-150 motion-reduce:transition-none">…</div>
+// OK：出るときだけ、不透明度を150msで変える。動きを減らす設定では動かさない（Toast と同じ）
+<div className="transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none">…</div>
 ```
 
 ### 動きを減らす設定を無視しない
@@ -317,9 +324,14 @@ OSで動きを減らす設定にしている利用者にも、同じ動きを見
 <a role="tab" aria-selected="true" className="font-semibold">内容</a>
 <a role="tab" aria-selected="false" className="font-normal">履歴</a>
 
-// OK
-<a role="tab" aria-selected="true" className="border-b-2 border-foreground font-medium text-foreground">内容</a>
-<a role="tab" aria-selected="false" className="border-b-2 border-transparent font-medium text-muted-foreground">履歴</a>
+// OK：Tab を使う。選択は、文字の太さを変えずに、下の線と文字の色で示す
+<Tabs value={tab} onChange={setTab}>
+  <TabList aria-label="ドキュメント">
+    <Tab value="content">内容</Tab>
+    <Tab value="history">履歴</Tab>
+  </TabList>
+  …
+</Tabs>
 ```
 
 ### 押せない要素を指の形にしない
@@ -333,7 +345,7 @@ OSで動きを減らす設定にしている利用者にも、同じ動きを見
 <div className="cursor-pointer rounded-lg border bg-card p-4">…</div>
 
 // OK
-<div className="rounded-lg border bg-card p-4">…</div>
+<Card>…</Card>
 ```
 
 ### 処理中をカーソルだけで示さない

@@ -16,6 +16,13 @@ describe("Button", () => {
     expect(className).toContain("text-danger-text");
   });
 
+  it("muted は text-foreground を付けず、text-muted-foreground だけで描く", () => {
+    render(<Button variant="muted">更新日</Button>);
+    const classes = screen.getByRole("button").className.split(" ");
+    expect(classes).toContain("text-muted-foreground");
+    expect(classes).not.toContain("text-foreground");
+  });
+
   it("どの大きさでも、押せる範囲を44px以上にする", () => {
     for (const size of ["sm", "md", "lg", "icon"] as const) {
       const { unmount } = render(<Button size={size} aria-label="閉じる">閉じる</Button>);

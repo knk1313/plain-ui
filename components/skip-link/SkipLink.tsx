@@ -12,7 +12,7 @@ export interface SkipLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorEleme
 // 置く場所と、移動先の main の id は、使う側のレイアウトで決める（docs/a11y.md の「本文へ移動」）。
 // focus:not-sr-only は位置、余白、幅を打ち消すので、それと重なる性質のクラスには focus: を付ける。
 // 付けないと、フォーカスしたときに not-sr-only の値が効いてしまう。
-// 重なり順は、固定のヘッダー（z-10）より手前に出すため、ツールチップと同じ z-50 にする（docs/layout.md）
+// 重なり順は、固定のヘッダー（z-10）より手前に出すため z-50 にする（docs/layout.md の重なり順の表）
 export function SkipLink({ href, className, ...props }: SkipLinkProps) {
   return (
     <a

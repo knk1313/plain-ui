@@ -191,6 +191,7 @@
 
 部品の決まりは、次のファイルに書く。
 
+- [データグリッド](./components/data-grid.md)（`DataGrid`）
 - [表](./components/table.md)（`Table`）
 
 ## 禁止事項

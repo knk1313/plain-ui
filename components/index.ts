@@ -4,6 +4,7 @@ export * from "./close-button/index.js";
 export * from "./link-button/index.js";
 export * from "./text-link/index.js";
 export * from "./badge/index.js";
+export * from "./chip/index.js";
 export * from "./card/index.js";
 export * from "./skeleton/index.js";
 export * from "./label/index.js";

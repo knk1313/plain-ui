@@ -41,21 +41,15 @@
 
 かけている絞り込みは、一覧の上にチップで示す。チップには、項目と値を書き（「状態：共有中」）、そこから1つずつ外せるようにする。2つ以上かけているときは、チップの後に「すべて解除」を置く。ポップオーバーにまとめたときも、閉じた後に何で絞っているかが一覧の上で分かるようにするためである。
 
-チップの外すボタンは、何を外すかが分かる `aria-label` を付ける。押せる範囲は、[layout.md](./layout.md) の「押せる範囲」に従う。
+チップは `Chip` で置く（[components.md](./components.md) の「チップ」）。外すボタンには、何を外すかが分かる名前（`removeLabel`）を付ける。押せる範囲は、[layout.md](./layout.md) の「押せる範囲」に従い、部品が44×44pxに広げる。
 
 ```tsx
-<ul className="flex flex-wrap gap-2" aria-label="かけている絞り込み">
-  <li className="flex items-center gap-1 rounded-sm bg-muted pl-2 text-sm">
-    状態：共有中
-    <Button variant="ghost" size="icon" aria-label="「状態：共有中」の絞り込みを外す" onClick={() => removeFilter("status")}>
-      <XIcon className="size-4" />
-    </Button>
+<ul className="flex flex-wrap items-center gap-2" aria-label="かけている絞り込み">
+  <li>
+    <Chip onRemove={() => removeFilter("status")} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip>
   </li>
-  <li className="flex items-center gap-1 rounded-sm bg-muted pl-2 text-sm">
-    フォルダ：自分のドキュメント
-    <Button variant="ghost" size="icon" aria-label="「フォルダ：自分のドキュメント」の絞り込みを外す" onClick={() => removeFilter("folder")}>
-      <XIcon className="size-4" />
-    </Button>
+  <li>
+    <Chip onRemove={() => removeFilter("folder")} removeLabel="「フォルダ：自分のドキュメント」の絞り込みを外す">フォルダ：自分のドキュメント</Chip>
   </li>
   <li><Button variant="muted" size="sm" onClick={clearFilters}>すべて解除</Button></li>
 </ul>
@@ -270,7 +264,7 @@ router.replace(`/documents?q=${encodeURIComponent(q)}`);
 // OK
 <Button>絞り込み</Button>
 <ul aria-label="かけている絞り込み">
-  <li>状態：共有中 <Button variant="ghost" size="icon" aria-label="「状態：共有中」の絞り込みを外す"><XIcon className="size-4" /></Button></li>
+  <li><Chip onRemove={() => removeFilter("status")} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip></li>
 </ul>
 <ul>…</ul>
 ```

@@ -84,7 +84,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
   }, []);
 
   // 読み上げの領域は、トーストを足す前から置いておく必要があるので、出ている間ずっと最前面の層に出しておく。
-  // 中が空のときは大きさがなく、何も覆わない
+  // 中が空のときも領域は残るが、押す操作を通す（pointer-events-none）ので、後ろの画面の操作を妨げない
   useEffect(() => {
     const region = regionRef.current;
     if (!region || typeof region.showPopover !== "function") return;
@@ -169,8 +169,9 @@ function ToastItem({ toast, paused, onDismiss }: ToastItemProps) {
 
   return (
     // 出るときだけ、不透明度を150msで変える。動きを減らす設定では動かさない
-    <div className="pointer-events-auto flex items-center gap-2 rounded-lg border bg-popover py-2 pl-4 pr-2 text-popover-foreground shadow-md transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none">
-      <p className="flex-1 text-sm">{message}</p>
+    // 文が折り返しても、ボタン（44px）を文の1行目に揃える。文の上下に (44px - 1行) / 2 の余白を足し、1行目の中央をボタンの中央に合わせる（docs/layout.md の並びの揃え）
+    <div className="pointer-events-auto flex items-start gap-2 rounded-lg border bg-popover py-2 pl-4 pr-2 text-popover-foreground shadow-md transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none">
+      <p className="flex-1 py-[calc((2.75rem-1lh)/2)] text-sm">{message}</p>
       {action && (
         <Button
           onClick={() => {

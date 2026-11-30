@@ -69,6 +69,24 @@ export const Opened: Story = {
   },
 };
 
+function LongMessageButton() {
+  const toast = useToast();
+  return (
+    <Button onClick={() => toast("「週次の定例の議事録（11月17日）」と、ほか2件のドキュメントを、チームの共有フォルダに移動しました。")}>
+      移動する
+    </Button>
+  );
+}
+
+// 文が折り返しても、閉じるボタンは文の1行目に揃える
+export const LongMessage: Story = {
+  name: "折り返す文を出した状態",
+  render: () => <LongMessageButton />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "移動する" }));
+  },
+};
+
 // 上限の3件を超えて出すと、古いものから消える。新しいものが上に並ぶ
 export const Stacked: Story = {
   name: "上限を超えて出した状態",

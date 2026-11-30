@@ -8,10 +8,10 @@ export interface ChartHover {
   index: number | null;
   /** ツールチップを出す位置（画面の座標） */
   position: { x: number; y: number } | null;
-  /** 描く範囲に重ねる、透明な受け皿の rect に渡す */
+  /** 描く範囲に重ねる、透明な受け皿（rect や circle）に渡す */
   handlers: {
-    onPointerMove: (e: PointerEvent<SVGRectElement>) => void;
-    onPointerLeave: (e: PointerEvent<SVGRectElement>) => void;
+    onPointerMove: (e: PointerEvent<SVGElement>) => void;
+    onPointerLeave: (e: PointerEvent<SVGElement>) => void;
   };
   dismiss: () => void;
 }
@@ -19,20 +19,25 @@ export interface ChartHover {
 // マウスの横の位置から、乗せている項目を決める。項目の帯（描く範囲を項目の数で等分した幅）の中なら、その項目にする。
 // タッチでは出さない（Tooltip とそろえる）。タッチの画面では、値の表で値を読む
 export function useChartHover(plot: PlotArea, count: number): ChartHover {
+  return usePointerPick(count === 0 ? () => null : x => Math.min(count - 1, Math.max(0, Math.floor((x - plot.left) / (plot.width / count)))));
+}
+
+// マウスの位置（svg の中の座標）から、乗せている項目の番号を決める関数を受け取る形。
+// 項目の帯で決めないグラフ（レーダーチャートは、中心から見た向きで決める）が使う。出し方と消し方は useChartHover と同じ
+export function usePointerPick(pick: (x: number, y: number) => number | null): ChartHover {
   const [state, setState] = useState<{ index: number; position: { x: number; y: number } } | null>(null);
   const dismiss = useCallback(() => setState(null), []);
 
-  function onPointerMove(e: PointerEvent<SVGRectElement>) {
-    if (e.pointerType === "touch" || count === 0) return;
+  function onPointerMove(e: PointerEvent<SVGElement>) {
+    if (e.pointerType === "touch") return;
     const svg = e.currentTarget.ownerSVGElement;
     if (!svg) return;
-    const x = e.clientX - svg.getBoundingClientRect().left;
-    const band = plot.width / count;
-    const index = Math.min(count - 1, Math.max(0, Math.floor((x - plot.left) / band)));
-    setState({ index, position: { x: e.clientX, y: e.clientY } });
+    const box = svg.getBoundingClientRect();
+    const index = pick(e.clientX - box.left, e.clientY - box.top);
+    setState(index === null ? null : { index, position: { x: e.clientX, y: e.clientY } });
   }
 
-  function onPointerLeave(e: PointerEvent<SVGRectElement>) {
+  function onPointerLeave(e: PointerEvent<SVGElement>) {
     if (e.pointerType === "touch") return;
     setState(null);
   }

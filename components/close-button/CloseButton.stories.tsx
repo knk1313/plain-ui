@@ -16,6 +16,8 @@ export const CustomLabel: Story = {
   args: { "aria-label": "通知を閉じる" },
 };
 
+export const Small: Story = { name: "小さい（sm）", args: { size: "sm" } };
+
 export const Disabled: Story = { name: "無効", args: { disabled: true } };
 
 // トーストのような、文と並べて右端に置く使い方

@@ -41,21 +41,15 @@
 
 かけている絞り込みは、一覧の上にチップで示す。チップには、項目と値を書き（「状態：共有中」）、そこから1つずつ外せるようにする。2つ以上かけているときは、チップの後に「すべて解除」を置く。ポップオーバーにまとめたときも、閉じた後に何で絞っているかが一覧の上で分かるようにするためである。
 
-チップの外すボタンは、何を外すかが分かる `aria-label` を付ける。押せる範囲は、[layout.md](./layout.md) の「押せる範囲」に従う。
+チップは `Chip` で置く（[components.md](./components.md) の「チップ」）。外すボタンには、何を外すかが分かる名前（`removeLabel`）を付ける。押せる範囲は、[layout.md](./layout.md) の「押せる範囲」に従い、部品が44×44pxに広げる。
 
 ```tsx
-<ul className="flex flex-wrap gap-2" aria-label="かけている絞り込み">
-  <li className="flex items-center gap-1 rounded-sm bg-muted pl-2 text-sm">
-    状態：共有中
-    <Button variant="ghost" size="icon" aria-label="「状態：共有中」の絞り込みを外す" onClick={() => removeFilter("status")}>
-      <XIcon className="size-4" />
-    </Button>
+<ul className="flex flex-wrap items-center gap-2" aria-label="かけている絞り込み">
+  <li>
+    <Chip onRemove={() => removeFilter("status")} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip>
   </li>
-  <li className="flex items-center gap-1 rounded-sm bg-muted pl-2 text-sm">
-    フォルダ：自分のドキュメント
-    <Button variant="ghost" size="icon" aria-label="「フォルダ：自分のドキュメント」の絞り込みを外す" onClick={() => removeFilter("folder")}>
-      <XIcon className="size-4" />
-    </Button>
+  <li>
+    <Chip onRemove={() => removeFilter("folder")} removeLabel="「フォルダ：自分のドキュメント」の絞り込みを外す">フォルダ：自分のドキュメント</Chip>
   </li>
   <li><Button variant="muted" size="sm" onClick={clearFilters}>すべて解除</Button></li>
 </ul>
@@ -93,17 +87,23 @@
 
 1ページの件数は、25件、50件、100件から利用者が選べるようにする。既定は50件にする。選んだ件数は、ほかの状態と同じくURLのクエリに持つ（[一覧の状態とURL](#一覧の状態とurl)）。画面ごとに別の件数や選択肢にしない。
 
-ページ送りは、一覧の下に置く。前のページと次のページへの移動と、ページの番号を並べ、今のページを示す。今のページは、色に加えて `aria-current="page"` でも示す。ページの移動はURLを変えるため、ボタンではなくリンクにする。全体が1ページに収まるときは、ページ送りを置かない。
+ページ送りは、一覧の下に置く。前のページと次のページへの移動と、ページの番号を並べ、今のページを示す。前後への移動は、見せる文字を「前へ」「次へ」にし、読み上げでは「前のページ」「次のページ」と補う（[components.md](./components.md) の「ページ送り」）。今のページは、色に加えて `aria-current="page"` でも示す。ページの移動はURLを変えるため、ボタンではなくリンクにする。全体が1ページに収まるときは、ページ送りを置かない。
 
 ```tsx
 <p className="text-sm text-muted-foreground">1,234件中 51〜100件</p>
 <ul>…</ul>
 <nav aria-label="ページ送り">
-  <a href="/documents?page=1">前のページ</a>
-  <a href="/documents?page=1">1</a>
+  <a href="/documents">
+    <span aria-hidden="true">前へ</span>
+    <span className="sr-only">前のページ</span>
+  </a>
+  <a href="/documents">1</a>
   <a href="/documents?page=2" aria-current="page">2</a>
   <a href="/documents?page=3">3</a>
-  <a href="/documents?page=3">次のページ</a>
+  <a href="/documents?page=3">
+    <span aria-hidden="true">次へ</span>
+    <span className="sr-only">次のページ</span>
+  </a>
 </nav>
 ```
 
@@ -150,6 +150,7 @@
   title="3件のドキュメントを完全に削除しますか？"
   description="完全に削除すると元に戻せません。"
   confirmLabel="完全に削除する"
+  confirmVariant="danger"
   onConfirm={() => deletePermanently(selectedIds)}
 />
 ```
@@ -205,10 +206,10 @@
 
 ```tsx
 // NG
-<button onClick={() => setPage(page + 1)}>次のページ</button>
+<button onClick={() => setPage(page + 1)}>次へ</button>
 
 // OK
-<a href="/documents?page=3">次のページ</a>
+<a href="/documents?page=3">次へ</a>
 ```
 
 ### 一覧の状態を、画面の中の状態だけで持たない
@@ -270,7 +271,7 @@ router.replace(`/documents?q=${encodeURIComponent(q)}`);
 // OK
 <Button>絞り込み</Button>
 <ul aria-label="かけている絞り込み">
-  <li>状態：共有中 <Button variant="ghost" size="icon" aria-label="「状態：共有中」の絞り込みを外す"><XIcon className="size-4" /></Button></li>
+  <li><Chip onRemove={() => removeFilter("status")} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip></li>
 </ul>
 <ul>…</ul>
 ```

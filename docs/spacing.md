@@ -74,15 +74,17 @@
 
 ラベルと入力欄の間はS、フォームの項目どうしの間はMにする。ラベルと入力欄を、隣の項目より近づけることで、どのラベルがどの入力欄のものかが見て分かる。この2つを同じ値にしない。
 
+`Field` は、ラベル、入力欄、エラーをこの形（`space-y-2`）で組む（[components.md](./components.md)）。
+
 ```tsx
 <form className="space-y-4">
   <div className="space-y-2">
-    <label htmlFor="title">タイトル</label>
-    <input id="title" />
+    <Label htmlFor="title">タイトル</Label>
+    <Input id="title" />
   </div>
   <div className="space-y-2">
-    <label htmlFor="folder">保存先のフォルダ</label>
-    <select id="folder" />
+    <Label htmlFor="folder">保存先のフォルダ</Label>
+    <Select id="folder" placeholder="選択してください">{folderOptions}</Select>
   </div>
 </form>
 ```
@@ -133,6 +135,17 @@
 <span className="rounded-sm px-2 py-1">共有中</span>
 ```
 
+### チップの内側
+
+チップの内側は、横にSの余白を付ける。外すボタンを置くときは、右だけXSにし、文字とボタンの間もXSにする。高さ32pxのチップの中で、24pxのボタンの上下と右の余白が、同じ4pxになる。
+
+```tsx
+<span className="inline-flex h-8 items-center gap-1 rounded-md border pr-1 pl-2">
+  状態：共有中
+  <button className="size-6 rounded-sm" aria-label="「状態：共有中」の絞り込みを外す">…</button>
+</span>
+```
+
 ## 角の丸み
 
 角の丸みは、基準の値 `--radius` から決めた3段階から選ぶ。`--radius` は8px（`0.5rem`）とする。
@@ -148,11 +161,13 @@
 | 部品 | Tailwindクラス |
 | --- | --- |
 | カード、パネル、ダイアログ、ポップオーバー、ドロップダウン | `rounded-lg` |
-| ボタン、入力欄、セレクト、メニューの項目、タブ | `rounded-md` |
-| バッジ、チェックボックス、ツールチップ、コード | `rounded-sm` |
-| アバター、ステータスドット、トグルのつまみ | `rounded-full` |
+| ボタン、入力欄、セレクト、メニューの項目、タブ、チップ | `rounded-md` |
+| バッジ、チェックボックス、ツールチップ、コード、チップの外すボタン | `rounded-sm` |
+| アバター、ステータスドット、トグルのつまみ、プログレスの棒 | `rounded-full` |
 
 内側に入れる部品は、外側の部品より小さい角の丸みにする。カード（`rounded-lg`）の中のボタンは `rounded-md` にする。
+
+チップは、バッジ（`rounded-sm`）と同じくらいの小ささだが、押して外せる操作の部品なので、ボタンと同じ `rounded-md` にする。角の丸みでも、押せないバッジと見分けられるようにするためである。中の外すボタンは、1段小さい `rounded-sm` にする。
 
 ## 禁止事項
 
@@ -275,21 +290,21 @@
 ```tsx
 // NG
 <form className="space-y-4">
-  <label htmlFor="title">タイトル</label>
-  <input id="title" />
-  <label htmlFor="folder">保存先のフォルダ</label>
-  <select id="folder" />
+  <Label htmlFor="title">タイトル</Label>
+  <Input id="title" />
+  <Label htmlFor="folder">保存先のフォルダ</Label>
+  <Select id="folder" placeholder="選択してください">{folderOptions}</Select>
 </form>
 
 // OK
 <form className="space-y-4">
   <div className="space-y-2">
-    <label htmlFor="title">タイトル</label>
-    <input id="title" />
+    <Label htmlFor="title">タイトル</Label>
+    <Input id="title" />
   </div>
   <div className="space-y-2">
-    <label htmlFor="folder">保存先のフォルダ</label>
-    <select id="folder" />
+    <Label htmlFor="folder">保存先のフォルダ</Label>
+    <Select id="folder" placeholder="選択してください">{folderOptions}</Select>
   </div>
 </form>
 ```

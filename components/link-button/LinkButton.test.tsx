@@ -18,7 +18,7 @@ describe("LinkButton", () => {
 
   it("同じ variant と size なら、Button と同じクラスを付ける", () => {
     for (const variant of ["primary", "secondary", "ghost", "muted", "danger"] as const) {
-      for (const size of ["sm", "md", "lg", "icon"] as const) {
+      for (const size of ["sm", "md", "lg", "icon", "icon-sm"] as const) {
         const { unmount } = render(
           <>
             <Button variant={variant} size={size} aria-label="作成">作成</Button>

@@ -275,7 +275,7 @@ const [notifyEmail, setNotifyEmail] = useState(settings.notifyEmail);
 
 ツールチップは `popover="manual"` で最前面の層に出し、`z-index` は付けない。`popover="auto"` で出すと、開いているメニューがツールチップを出すたびに閉じてしまうためである。`popover="hint"` は、対応していないブラウザがあるため使わない。Escキーは、ツールチップが出ている間はツールチップだけを消し、ダイアログには伝えない。もう一度押すと、ダイアログが閉じる。
 
-置き方は[メニューの作り方](#メニューの作り方)と同じく、CSSのanchor positioningで対象の真下の中央に置き（`position-area: block-end`）、下に入りきらないときは上に出す（`position-try-fallbacks: flip-block`）。anchor positioningに対応していないブラウザでは、出したときに、対象の位置から計算して置く。
+置き方は[メニューの作り方](#メニューの作り方)と同じく、CSSのanchor positioningで対象の真下の中央に置き（`position-area: block-end`）、下に入りきらないときは上に出す（`position-try-fallbacks: flip-block`）。anchor positioningに対応していないブラウザでは、出したときに、対象の位置から計算して置く。計算の処理（`lib/anchor.ts`）は、メニュー、ポップオーバーと共有する。
 
 ### 検索欄
 

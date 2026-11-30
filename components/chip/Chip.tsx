@@ -34,9 +34,10 @@ export function Chip({ children, onRemove, removeLabel, className, ...props }: C
       )}
       {...props}
     >
-      <span className="truncate whitespace-nowrap">
-        <span className="text-trim">{children}</span>
-      </span>
+      {/* 文字の箱そのものを text-trim で切り詰め、items-center で外すボタンと中央をそろえる。
+          内側の行の箱で切り詰めると、書体によって行の中央と字の中央がずれる。
+          overflow-x-clip にして、切り詰めた箱の上下で字の形を切らない */}
+      <span className="min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap text-trim">{children}</span>
       {onRemove && (
         <button
           type="button"

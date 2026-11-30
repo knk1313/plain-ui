@@ -1,0 +1,13 @@
+{
+  // 配布するコンポーネントを dist/ にビルドする。テストは含めない
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "outDir": "dist",
+    "rootDir": ".",
+    "types": []
+  },
+  "include": ["components", "lib"],
+  "exclude": ["**/*.test.tsx"]
+}

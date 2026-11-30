@@ -1,0 +1,57 @@
+import { Children, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { cn } from "../../lib/cn.js";
+
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonSize = "sm" | "md" | "lg" | "icon";
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** 省いたときは secondary。primary は1つの画面やダイアログに1つだけ */
+  variant?: ButtonVariant;
+  /** どの値でも、押せる範囲を44px以上にする。icon のときは aria-label を必ず付ける */
+  size?: ButtonSize;
+  /** 外側の配置（余白と幅）だけに使う。部品の見た目は上書きしない */
+  className?: string;
+}
+
+// Tailwind がクラスを読み取れるように、クラス名は組み立てずにそのまま書く
+const variants: Record<ButtonVariant, string> = {
+  primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+  secondary: "bg-secondary text-secondary-foreground hover:bg-muted",
+  ghost: "text-foreground hover:bg-secondary",
+  // 破壊的な操作は、secondary の面に danger-text の文字で描く
+  danger: "bg-secondary text-danger-text hover:bg-muted",
+};
+
+const sizes: Record<ButtonSize, string> = {
+  sm: "min-h-11 px-3 py-2 text-sm",
+  md: "min-h-11 px-4 py-2 text-sm",
+  lg: "min-h-12 px-6 py-3 text-base",
+  icon: "size-11",
+};
+
+// アイコンと並べる文字の箱を字の高さに切り詰める（docs/layout.md の並びの揃え）
+function trimText(children: ReactNode): ReactNode {
+  return Children.map(children, child =>
+    typeof child === "string" || typeof child === "number" ? <span className="text-trim">{child}</span> : child,
+  );
+}
+
+export function Button({ variant = "secondary", size = "md", type = "button", className, children, ...props }: ButtonProps) {
+  if (size === "icon" && !props["aria-label"] && !props["aria-labelledby"]) {
+    console.warn("Button: size=\"icon\" のボタンには aria-label を付ける");
+  }
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        variants[variant],
+        sizes[size],
+        className,
+      )}
+      {...props}
+    >
+      {trimText(children)}
+    </button>
+  );
+}

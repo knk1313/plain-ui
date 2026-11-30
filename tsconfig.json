@@ -1,0 +1,14 @@
+{
+  // 型の検査用（テストと見本のページも含める）。配布物のビルドは tsconfig.build.json で行う
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["vitest/globals"]
+  },
+  "include": ["components", "lib", "vitest.config.ts"]
+}

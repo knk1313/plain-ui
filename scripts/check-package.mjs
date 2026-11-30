@@ -1,26 +1,52 @@
 // パッケージを、使う側と同じ形で読み込めるかを確かめる。
+// 公開するまでは、pnpm pack で作った tgz を test/fixture/.pack/node_modules に展開し、そこから読み込む。
 // - @knk1313/plain-ui/icons からアイコンを読み込める
-// - @knk1313/plain-ui/tokens.css を Tailwind CSS v4 で読み込み、トークンのクラスと書体が生成される
-// 依存パッケージを入れてから（pnpm install）実行する。
+// - @knk1313/plain-ui/components からコンポーネントを読み込んで描ける
+// - @knk1313/plain-ui/tokens.css を Tailwind CSS v4 で読み込み、トークンのクラスと書体、コンポーネントのクラスが生成される
+// 依存パッケージを入れ、コンポーネントをビルドしてから（pnpm build:components）実行する。pnpm check:package は両方を行う。
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
 
+/* 0. pnpm pack で作った tgz を展開する */
+const work = join(root, "test/fixture/.pack");
+rmSync(work, { recursive: true, force: true });
+const pkgDir = join(work, "node_modules/@knk1313/plain-ui");
+mkdirSync(pkgDir, { recursive: true });
+execFileSync("pnpm", ["pack", "--pack-destination", work], { cwd: root, stdio: "pipe" });
+const tgz = readdirSync(work).find(f => f.endsWith(".tgz"));
+execFileSync("tar", ["-xzf", join(work, tgz), "-C", pkgDir, "--strip-components=1"]);
+const pkg = path => pathToFileURL(join(pkgDir, path)).href;
+const exportsOf = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8")).exports;
+
 /* 1. アイコン */
-const icons = await import("@knk1313/plain-ui/icons");
+const icons = await import(pkg(exportsOf["./icons"].default));
 for (const name of ["FolderIcon", "TrashIcon", "XIcon"]) {
   if (!icons[name]) errors.push(`@knk1313/plain-ui/icons から ${name} を読み込めない`);
 }
 
-/* 2. tokens.css を Tailwind CSS v4 で読み込む */
-const out = join(mkdtempSync(join(tmpdir(), "plain-ui-")), "out.css");
-execFileSync(join(root, "node_modules/.bin/tailwindcss"), ["-i", join(root, "test/fixture/input.css"), "-o", out], { cwd: root, stdio: "pipe" });
+/* 2. コンポーネント */
+const components = await import(pkg(exportsOf["./components"].default));
+for (const name of ["Button"]) {
+  if (!components[name]) errors.push(`@knk1313/plain-ui/components から ${name} を読み込めない`);
+}
+if (components.Button) {
+  const html = renderToStaticMarkup(createElement(components.Button, { variant: "primary" }, "保存する"));
+  if (!html.includes("bg-primary") || !html.includes('type="button"')) errors.push(`Button を描けない（${html}）`);
+}
+
+/* 3. tokens.css を Tailwind CSS v4 で読み込む */
+const input = join(work, "input.css");
+writeFileSync(input, readFileSync(join(root, "test/fixture/input.css"), "utf8").replace('@source "./index.html";', '@source "../index.html";'));
+const out = join(work, "out.css");
+execFileSync(join(root, "node_modules/.bin/tailwindcss"), ["-i", input, "-o", out], { cwd: work, stdio: "pipe" });
 const css = readFileSync(out, "utf8");
 const expect = [
   [".bg-card", "bg-card のクラス"],
@@ -30,12 +56,16 @@ const expect = [
   ["Noto Sans JP Variable", "font-sans の書体"],
   ["border-color: var(--border)", "枠線の既定の色"],
   ["text-box: trim-both cap alphabetic", "text-trim のクラス"],
+  // index.html には書かず、コンポーネントだけが使うクラス
+  [".hover\\:bg-primary\\/90", "Button の hover:bg-primary/90 のクラス"],
 ];
 for (const [needle, label] of expect) if (!css.includes(needle)) errors.push(`生成した CSS に ${label}（${needle}）がない`);
+
+rmSync(work, { recursive: true, force: true });
 
 if (errors.length) {
   console.error(`パッケージの検査：${errors.length}件の問題`);
   for (const e of errors) console.error(`- ${e}`);
   process.exit(1);
 }
-console.log("パッケージの検査：問題なし（アイコンの読み込み、tokens.css の生成）");
+console.log("パッケージの検査：問題なし（アイコンとコンポーネントの読み込み、tokens.css の生成）");

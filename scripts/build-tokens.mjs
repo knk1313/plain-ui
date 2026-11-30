@@ -10,6 +10,7 @@
 // - 枠線の既定の色を border のトークンにする（Tailwind v4 の既定は currentColor のため）
 // - アイコンと並べる文字の箱を字の高さに切り詰める text-trim のクラスを足す（Noto Sans JP は箱の中で字が上寄りのため）
 // - ボタンのカーソルを指の形にする（Tailwind v4 の既定は矢印のため）
+// - ビルドしたコンポーネント（dist/）を @source で読ませる（Tailwind v4 は既定で node_modules の中を読まないため）
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -37,6 +38,9 @@ const css = `/**
  */
 
 @import "${tokens.font.import}";
+
+/* ビルドしたコンポーネントのクラスを生成させる。使う側で @source を書かなくてよいように、ここで読ませる */
+@source "../dist";
 
 :root {
   color-scheme: light;

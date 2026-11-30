@@ -13,7 +13,38 @@ function DialogExample() {
     <>
       <Button onClick={() => setOpen(true)}>名前を変更する</Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する">
-        <Button onClick={() => setOpen(false)}>閉じる</Button>
+        <input aria-label="タイトル" />
+        <Button onClick={() => setOpen(false)}>キャンセル</Button>
+      </Dialog>
+    </>
+  );
+}
+
+// 送信すると、save が終わるまで pending にし、終わったら閉じるフォームのダイアログ。失敗したら開いたまま
+function SubmitExample({ save }: { save: () => Promise<unknown> }) {
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>名前を変更する</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する" pending={pending}>
+        <form
+          onSubmit={async event => {
+            event.preventDefault();
+            setPending(true);
+            try {
+              await save();
+              setOpen(false);
+            } catch {
+              // 失敗したら閉じずに、もう一度送信できるようにする
+            } finally {
+              setPending(false);
+            }
+          }}
+        >
+          <input aria-label="タイトル" />
+          <Button type="submit" pending={pending} pendingLabel="保存中">保存する</Button>
+        </form>
       </Dialog>
     </>
   );
@@ -21,7 +52,7 @@ function DialogExample() {
 
 function ConfirmExample({
   onConfirm = () => {},
-  confirmVariant,
+  confirmVariant = "danger",
 }: {
   onConfirm?: () => void | Promise<unknown>;
   confirmVariant?: "primary" | "danger";
@@ -60,12 +91,32 @@ describe("Dialog", () => {
     expect(screen.getByRole("heading", { level: 2, name: "名前を変更する" })).toBeTruthy();
     expect(document.documentElement.style.overflow).toBe("hidden");
 
-    const close = screen.getByRole("button", { name: "閉じる" });
+    const close = screen.getByRole("button", { name: "キャンセル" });
     close.focus();
     fireEvent.click(close);
     expect((dialog as HTMLDialogElement).open).toBe(false);
     expect(document.activeElement).toBe(trigger);
     expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("右上の閉じるボタン（×）で閉じ、開いた要素へフォーカスを戻す", () => {
+    render(<DialogExample />);
+    const trigger = open("名前を変更する");
+    const close = screen.getByRole("button", { name: "閉じる" });
+    close.focus();
+    fireEvent.click(close);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("閉じるボタンを中身の後ろに置き、開いた直後のフォーカスが中身の最初の要素に移るようにする", () => {
+    render(<DialogExample />);
+    open("名前を変更する");
+    const dialog = screen.getByRole("dialog");
+    const focusables = [...dialog.querySelectorAll("input, button")];
+    // showModal() は、中の最初のフォーカスできる要素へフォーカスを移す（jsdom では移らないので、並びで確かめる）
+    expect(focusables[0]).toBe(screen.getByRole("textbox", { name: "タイトル" }));
+    expect(focusables.at(-1)).toBe(screen.getByRole("button", { name: "閉じる" }));
   });
 
   it("Escキーで閉じる", () => {
@@ -82,6 +133,50 @@ describe("Dialog", () => {
     const dialog = screen.getByRole("dialog");
     fireEvent.pointerDown(dialog);
     fireEvent.click(dialog);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("送信中（pending）は、Escキー、暗幕、閉じるボタン（×）のどれでも閉じない。× は押せなくするがフォーカスを保つ", async () => {
+    let finish = () => {};
+    const save = () => new Promise<void>(resolve => (finish = resolve));
+    render(<SubmitExample save={save} />);
+    const trigger = open("名前を変更する");
+    fireEvent.submit(screen.getByRole("textbox", { name: "タイトル" }).closest("form")!);
+    const dialog = screen.getByRole("dialog");
+    const close = screen.getByRole("button", { name: "閉じる" });
+    expect(close.getAttribute("aria-disabled")).toBe("true");
+    expect(close.hasAttribute("disabled")).toBe(false);
+    // 閉じてから開き直すのではなく、閉じること自体が起きないのを確かめる
+    const closed = vi.fn();
+    dialog.addEventListener("close", closed);
+
+    close.focus();
+    fireEvent.click(close);
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    fireEvent.pointerDown(dialog);
+    fireEvent.click(dialog);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect((dialog as HTMLDialogElement).open).toBe(true);
+    expect(closed).not.toHaveBeenCalled();
+
+    // 送信が終わったら閉じ、開いた要素へフォーカスを戻す
+    await act(async () => finish());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("送信が失敗して pending が false に戻ったら、× で閉じられる", async () => {
+    let fail = () => {};
+    const save = () => new Promise<void>((_, reject) => (fail = () => reject(new Error("保存できませんでした"))));
+    render(<SubmitExample save={save} />);
+    open("名前を変更する");
+    fireEvent.submit(screen.getByRole("textbox", { name: "タイトル" }).closest("form")!);
+    expect(screen.getByRole("button", { name: "閉じる" }).getAttribute("aria-disabled")).toBe("true");
+    await act(async () => fail());
+    const close = screen.getByRole("button", { name: "閉じる" });
+    expect(close.hasAttribute("aria-disabled")).toBe(false);
+    fireEvent.click(close);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -103,6 +198,12 @@ describe("ConfirmDialog", () => {
     expect(dialog.tagName).toBe("DIALOG");
     expect(dialog.getAttribute("aria-describedby")).toBe(screen.getByText("完全に削除すると元に戻せません。").id);
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "キャンセル" }));
+  });
+
+  it("閉じるボタン（×）を置かない", () => {
+    render(<ConfirmExample />);
+    open("完全に削除する");
+    expect(screen.queryByRole("button", { name: "閉じる" })).toBeNull();
   });
 
   it("暗幕を押しても閉じない", () => {
@@ -136,8 +237,12 @@ describe("ConfirmDialog", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it("実行のボタンの色は、省くと danger、primary を渡すと primary になる", () => {
-    const { unmount } = render(<ConfirmExample />);
+  it("実行のボタンの色は、confirmVariant で渡した色になる。省くと型の検査で落ちる", () => {
+    // @ts-expect-error confirmVariant は必須。既定の値はない
+    const missing = <ConfirmDialog open={false} onClose={() => {}} title="t" description="d" confirmLabel="c" onConfirm={() => {}} />;
+    expect(missing).toBeTruthy();
+
+    const { unmount } = render(<ConfirmExample confirmVariant="danger" />);
     const trigger = open("完全に削除する");
     let confirm = screen.getAllByRole("button", { name: "完全に削除する" }).find(button => button !== trigger)!;
     expect(confirm.className).toContain("text-danger-text");

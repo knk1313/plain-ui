@@ -156,6 +156,7 @@
   title="3件のドキュメントを完全に削除しますか？"
   description="完全に削除すると元に戻せません。"
   confirmLabel="完全に削除する"
+  confirmVariant="danger"
   onConfirm={() => deletePermanently(selectedIds)}
 />
 ```

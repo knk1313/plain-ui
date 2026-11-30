@@ -67,7 +67,8 @@ export function useModalDialog({ open, onClose, closeOnBackdrop, dismissible = t
       // 中身は内側の要素が覆うので、<dialog> そのものに当たったクリックは暗幕を押したものになる
       const onBackdrop = pressedBackdrop.current && event.target === event.currentTarget;
       pressedBackdrop.current = false;
-      if (closeOnBackdrop && onBackdrop) event.currentTarget.close();
+      // 閉じられない間（処理中、送信中）は、暗幕を押しても閉じる操作そのものをしない
+      if (closeOnBackdrop && dismissible && onBackdrop) event.currentTarget.close();
     },
   };
 

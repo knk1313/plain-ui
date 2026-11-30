@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { Button } from "../button/Button.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
 import { Dialog } from "./Dialog.js";
@@ -45,6 +45,33 @@ function SubmitExample({ save }: { save: () => Promise<unknown> }) {
           <input aria-label="タイトル" />
           <Button type="submit" pending={pending} pendingLabel="保存中">保存する</Button>
         </form>
+      </Dialog>
+    </>
+  );
+}
+
+// 保存していない変更がある間 dirty にするフォームのダイアログ。キャンセルには children の関数が受け取る close を渡す
+function DirtyExample({ onClose = () => {} }: { onClose?: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState("");
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>名前を変更する</Button>
+      <Dialog
+        open={open}
+        onClose={() => {
+          onClose();
+          setOpen(false);
+        }}
+        title="名前を変更する"
+        dirty={value !== ""}
+      >
+        {close => (
+          <>
+            <input aria-label="タイトル" value={value} onChange={event => setValue(event.target.value)} />
+            <Button onClick={close}>キャンセル</Button>
+          </>
+        )}
       </Dialog>
     </>
   );
@@ -187,6 +214,95 @@ describe("Dialog", () => {
     fireEvent.pointerDown(screen.getByRole("heading"));
     fireEvent.click(dialog);
     expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+});
+
+describe("Dialog の dirty", () => {
+  function edit() {
+    fireEvent.change(screen.getByRole("textbox", { name: "タイトル" }), { target: { value: "週次の定例" } });
+  }
+
+  it("変更がないときは、children の関数が受け取る close ですぐに閉じる", () => {
+    const onClose = vi.fn();
+    render(<DirtyExample onClose={onClose} />);
+    const trigger = open("名前を変更する");
+    fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it.each([
+    ["Escキー", () => fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" })],
+    ["暗幕", () => {
+      const dialog = screen.getByRole("dialog");
+      fireEvent.pointerDown(dialog);
+      fireEvent.click(dialog);
+    }],
+    ["閉じるボタン（×）", () => fireEvent.click(screen.getByRole("button", { name: "閉じる" }))],
+    ["キャンセルのボタン", () => fireEvent.click(screen.getByRole("button", { name: "キャンセル" }))],
+  ])("変更があるときは、%sで閉じずに、決まった文言の確認を重ねて出す", (_, attemptClose) => {
+    const onClose = vi.fn();
+    render(<DirtyExample onClose={onClose} />);
+    open("名前を変更する");
+    edit();
+    const dialog = screen.getByRole("dialog") as HTMLDialogElement;
+    attemptClose();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(dialog.open).toBe(true);
+    const confirm = screen.getByRole("alertdialog", { name: "保存していない変更を破棄しますか？" });
+    expect(screen.getByText("閉じると、入力した内容は元に戻せません。")).toBeTruthy();
+    // 開いた直後のフォーカスは、破棄ではなくキャンセルに置く（ConfirmDialog の決まり）
+    expect(document.activeElement).toBe(within(confirm).getByRole("button", { name: "キャンセル" }));
+    expect(within(confirm).getByRole("button", { name: "変更を破棄する" }).className).toContain("text-danger-text");
+  });
+
+  it("確認でキャンセルを押すと、確認だけを閉じ、閉じようとした要素へフォーカスを戻す", () => {
+    const onClose = vi.fn();
+    render(<DirtyExample onClose={onClose} />);
+    open("名前を変更する");
+    edit();
+    const close = screen.getByRole("button", { name: "閉じる" });
+    close.focus();
+    fireEvent.click(close);
+    const confirm = screen.getByRole("alertdialog");
+    fireEvent.click(within(confirm).getByRole("button", { name: "キャンセル" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect((screen.getByRole("dialog") as HTMLDialogElement).open).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(close);
+    // 入力した値は残る
+    expect((screen.getByRole("textbox", { name: "タイトル" }) as HTMLInputElement).value).toBe("週次の定例");
+  });
+
+  it("確認をEscキーで閉じても、下のダイアログは開いたままにする", () => {
+    const onClose = vi.fn();
+    render(<DirtyExample onClose={onClose} />);
+    open("名前を変更する");
+    edit();
+    fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
+    fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("確認で変更を破棄すると、両方を閉じて onClose を呼び、開いた要素へフォーカスを戻す", () => {
+    const onClose = vi.fn();
+    render(<DirtyExample onClose={onClose} />);
+    const trigger = open("名前を変更する");
+    edit();
+    const cancel = screen.getByRole("button", { name: "キャンセル" });
+    cancel.focus();
+    fireEvent.click(cancel);
+    const discard = within(screen.getByRole("alertdialog")).getByRole("button", { name: "変更を破棄する" });
+    discard.focus();
+    fireEvent.click(discard);
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 });
 

@@ -24,7 +24,7 @@
 
 ## 保存していない変更
 
-[form/unsaved-changes.md](./form/unsaved-changes.md) に書く。
+[form/unsaved-changes.md](./form/unsaved-changes.md) に書く。閉じる前の確認は `Dialog` の `dirty` で、画面を離れるときの確認は `useUnsavedChanges` で出す。
 
 ## 長いフォームの分け方
 

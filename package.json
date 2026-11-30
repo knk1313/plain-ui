@@ -36,7 +36,8 @@
     "build:storybook": "storybook build -o storybook-static",
     "dev:document-manager": "vite --config playground/document-manager/vite.config.ts",
     "screenshot": "playwright test",
-    "screenshot:components": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts"
+    "screenshot:components": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts screenshots",
+    "check:alignment": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts alignment"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "^5.3.1",

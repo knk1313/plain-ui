@@ -50,7 +50,7 @@ export function Banner({ variant = "info", className, children, ...props }: Bann
       {...props}
     >
       {/* 複数行の文章の1行目に揃える（docs/layout.md の並びの揃え） */}
-      <span className="flex h-5 items-center">
+      <span className="flex h-lh items-center">
         <Icon aria-hidden="true" className={cn("size-4", iconColors[variant])} />
       </span>
       <div className="space-y-4">{children}</div>

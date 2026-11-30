@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Storybook の部品のスクリーンショットを撮る。pnpm screenshot:components で、screenshots/components/ に書き出す
-// 先に storybook-static/ へビルドしておく（pnpm screenshot:components はビルドしてから撮る）
+// Storybook の部品を描いて確かめる。pnpm screenshot:components でスクリーンショットを screenshots/components/ に書き出し、
+// pnpm check:alignment でアイコンと文字の縦のずれを測る
+// 先に storybook-static/ へビルドしておく（どちらのコマンドもビルドしてから動かす）
 // 初めて使うときは、pnpm exec playwright install chromium でブラウザを入れる
 const port = 6007;
 

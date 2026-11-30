@@ -15,6 +15,7 @@ on:
       - "tsconfig.json"
       - "tsconfig.build.json"
       - "vitest.config.ts"
+      - "playwright.storybook.config.ts"
       - ".storybook/**"
       - "playground/**"
       - "scripts/check-package.mjs"
@@ -34,6 +35,7 @@ on:
       - "tsconfig.json"
       - "tsconfig.build.json"
       - "vitest.config.ts"
+      - "playwright.storybook.config.ts"
       - ".storybook/**"
       - "playground/**"
       - "scripts/check-package.mjs"
@@ -68,3 +70,6 @@ jobs:
       - run: pnpm test
       # 使う側と同じ形で、アイコン、コンポーネント、tokens.css を読み込めるかの確認
       - run: pnpm check:package
+      # 横に並べたアイコンと文字が縦にずれていないかを、Storybook を描いて測る
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm check:alignment

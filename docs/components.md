@@ -329,7 +329,7 @@ const q = searchParams.get("q") ?? "";
 
 ```tsx
 <div role="status" className="flex items-start gap-2 rounded-md bg-warning-surface p-4 text-warning-surface-foreground">
-  <span className="flex h-5 items-center"><TriangleAlertIcon className="size-4 text-warning-surface-icon" /></span>
+  <span className="flex h-lh items-center"><TriangleAlertIcon className="size-4 text-warning-surface-icon" /></span>
   <p>容量が残りわずかです。不要なファイルをゴミ箱に移動してください。</p>
 </div>
 ```

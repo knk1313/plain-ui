@@ -51,7 +51,7 @@
 
 ### 閉じるボタン
 
-ダイアログ、バナー、トーストを閉じる「閉じる」のボタンは、`CloseButton` で置く。`Button` の `ghost`・`icon` に、`×` のアイコン（`XIcon`）を入れた部品である。押せる範囲は44pxで、名前（`aria-label`）は既定で「閉じる」になる。名前の付け忘れや、アイコンの大きさの違いが起きないように、`Button` で組み立てずにこの部品を使う。
+ダイアログ、ドロワー、バナー、トーストを閉じる「閉じる」のボタンは、`CloseButton` で置く。`Button` の `ghost`・`icon` に、`×` のアイコン（`XIcon`）を入れた部品である。押せる範囲は44pxで、名前（`aria-label`）は既定で「閉じる」になる。名前の付け忘れや、アイコンの大きさの違いが起きないように、`Button` で組み立てずにこの部品を使う。
 
 | props | 値 | 決まり |
 | --- | --- | --- |
@@ -652,6 +652,45 @@ const tab = searchParams.get("tab") ?? "content";
 />
 ```
 
+### ドロワー
+
+ドロワーは、画面の端から出すパネルである。今の画面を見せたまま、768px未満のナビゲーションや、一覧の項目の詳細のような補助の中身を出すときに使う。入力や編集のフォームと、実行する前の確認には、ドロワーではなくダイアログを使う。
+
+ドロワーは `Drawer` で置く。ダイアログと同じく、ネイティブの `<dialog>` を `showModal()` で最前面の層に出し、開閉とフォーカスの管理を `Dialog` と共有する（[ダイアログの作り方](#ダイアログの作り方)）。暗幕を押すと閉じ、Escキーでも閉じる。閉じた後は、開いた要素へフォーカスを戻す。開いている間は、後ろのページのスクロールを止める。見出しの横に、閉じるボタン（`CloseButton`）を置く。
+
+高さは画面いっぱい（`h-dvh`）にし、幅は320px（`w-80`）にする。幅の上限はブラウザの既定（画面の幅から余白を引いた値）に任せ、狭い画面でも暗幕を押せる所を残す。中身が多いときは、見出しと閉じるボタンを残して、中身だけをスクロールする。
+
+出るときは、外から端へ200msで位置だけを動かす。動きを減らす設定にしている利用者には、動かさずに出す（[インタラクション](./interaction.md)の動き）。閉じるときは動かさない。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `open` | `true`、`false` | 開いているか |
+| `onClose` | 関数 | Escキー、暗幕、閉じるボタン、中のボタンで閉じたときに呼ばれる。`open` を `false` にする |
+| `title` | 文字列 | 見出し。ドロワーの名前（`aria-labelledby`）になる |
+| `side` | `right`、`left` | 出す端。省いたときは `right`。768px未満のナビゲーションは `left` にする |
+| `children` | ナビゲーションや詳細など | 中身 |
+
+768px未満では、メニューをボタンで開く形にしてよい（[ナビゲーション](./navigation.md)の「ヘッダーと画面の移動」）。その形をドロワーで作るときは、左から出す。開くボタンは768px未満だけに出し、768px以上ではメニューを常に表示する。項目を選んだら、ドロワーを閉じる。
+
+```tsx
+<nav aria-label="メニュー" className="hidden md:block">{items}</nav>
+<div className="md:hidden">
+  <Button variant="ghost" size="icon" aria-label="メニューを開く" onClick={() => setMenuOpen(true)}>
+    <MenuIcon aria-hidden="true" className="size-4" />
+  </Button>
+</div>
+<Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="メニュー" side="left">
+  {/* 項目を選んだら閉じる。画面を移っても開いたままにしない */}
+  <nav aria-label="メニュー" onClick={event => (event.target as Element).closest("a") && setMenuOpen(false)}>
+    {items}
+  </nav>
+</Drawer>
+
+<Drawer open={detailsOpen} onClose={() => setDetailsOpen(false)} title="ドキュメントの詳細">
+  <dl>…</dl>
+</Drawer>
+```
+
 ## 表示
 
 この見出しには、アバターのように、操作を持たず、人やものを示すだけの部品をまとめる。
@@ -703,7 +742,7 @@ const tab = searchParams.get("tab") ?? "content";
 
 ### ダイアログの作り方
 
-ネイティブの `<dialog>` を、`showModal()` で開く。
+ネイティブの `<dialog>` を、`showModal()` で開く。ドロワー（`Drawer`）も同じ作り方にし、下の「自作する」の仕組み（確認のダイアログだけのものを除く）を、ダイアログと共有する。
 
 | 分け方 | 内容 |
 | --- | --- |
@@ -720,6 +759,7 @@ const tab = searchParams.get("tab") ?? "content";
 | 確認のダイアログ | 閉じる | 閉じる | 閉じない |
 | 確認のダイアログ（実行の処理中） | 閉じない | 閉じない（押せない） | 閉じない |
 | それ以外のダイアログ（入力や編集のフォームなど） | 閉じる | 閉じる | 閉じる |
+| ドロワー | 閉じる | 閉じる（閉じるボタン） | 閉じる |
 
 Escキーで閉じるのは、WAI-ARIA Authoring Practices（APG）のDialog (Modal) Patternのキーボード操作に沿う。確認のダイアログで暗幕を押しても閉じないのは、APGのAlert Dialog Patternが、確認のダイアログを、作業を止めて応答を求めるものとしているためである。暗幕を押しただけで閉じると、実行するのかしないのかを選ばないまま、確認が消える。それ以外のダイアログは、APGが、ダイアログの外を操作しようとしたときに閉じる作り方も挙げているため、暗幕を押すと閉じる。
 

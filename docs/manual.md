@@ -34,12 +34,15 @@ import { FolderIcon } from "@knk1313/plain-ui/icons";
 コンポーネントは、`@knk1313/plain-ui/components` から読み込む。部品のクラスのCSSは、`tokens.css` を読み込めば生成されるので、`@source` を書き足さなくてよい。
 
 ```tsx
-import { Button } from "@knk1313/plain-ui/components";
+import { Badge, Button } from "@knk1313/plain-ui/components";
 
 <Button variant="primary">保存する</Button>
+<Badge variant="inactive">下書き</Badge>
 ```
 
 見た目は、`variant` と `size` のpropsで選ぶ。`className` には、`mt-4` や `w-full` のような外側の配置だけを渡す。propsの決まりは [components.md](./components.md) に書く。
+
+状態を持つ部品（`Header`、`NavGroup`）には `"use client"` が付いているので、Next.jsのApp Routerでも、そのまま読み込める。
 
 ## ダークモード
 

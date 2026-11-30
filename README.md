@@ -34,7 +34,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | [tokens/](./tokens/) | デザイントークン |
 | [icons/](./icons/) | アイコンの読み込み口（Lucide） |
 | [components/](./components/) | コンポーネントの本体（1部品1ディレクトリ） |
-| [lib/](./lib/) | 部品で共通に使う小さな関数 |
+| [lib/](./lib/) | 部品で共通に使う小さな関数と型 |
 | [scripts/](./scripts/) | トークンとパッケージの検査、`tokens.css` の生成のスクリプト |
 | [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |
 

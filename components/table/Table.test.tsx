@@ -1,0 +1,27 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { SortableHeader, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "./index.js";
+
+describe("Table", () => {
+  it("見出しの行を muted の面にし、行を線で区切る", () => {
+    render(
+      <Table>
+        <TableHead><TableRow><TableHeaderCell>タイトル</TableHeaderCell></TableRow></TableHead>
+        <TableBody><TableRow><TableCell>週次の定例の議事録</TableCell></TableRow></TableBody>
+      </Table>,
+    );
+    expect(screen.getByRole("columnheader").closest("thead")!.className).toContain("bg-muted");
+    expect(screen.getByText("週次の定例の議事録").closest("tr")!.className).toContain("border-b");
+  });
+});
+
+describe("SortableHeader", () => {
+  it("並べ替えの向きを aria-sort で示し、押すと onSort を呼ぶ", () => {
+    const onSort = vi.fn();
+    render(
+      <table><thead><tr><SortableHeader direction="descending" onSort={onSort}>更新日</SortableHeader></tr></thead></table>,
+    );
+    expect(screen.getByRole("columnheader").getAttribute("aria-sort")).toBe("descending");
+    fireEvent.click(screen.getByRole("button", { name: "更新日" }));
+    expect(onSort).toHaveBeenCalledOnce();
+  });
+});

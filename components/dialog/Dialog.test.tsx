@@ -3,26 +3,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Button } from "../button/Button.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
 import { Dialog } from "./Dialog.js";
+import { installDialogPolyfill } from "../../test/dialog.js";
 
-// jsdom の <dialog> は showModal() と close() を持たない。ブラウザの振る舞いのうち、
-// テストに要る分だけを足す：open の切り替え、close イベント、Escキーで cancel から close へ進むこと
-beforeAll(() => {
-  const proto = HTMLDialogElement.prototype;
-  if (typeof proto.showModal === "function") return;
-  proto.showModal = function (this: HTMLDialogElement) {
-    this.open = true;
-  };
-  proto.close = function (this: HTMLDialogElement) {
-    if (!this.open) return;
-    this.open = false;
-    this.dispatchEvent(new Event("close"));
-  };
-  document.addEventListener("keydown", event => {
-    const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
-    if (event.key !== "Escape" || !dialog) return;
-    if (dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close();
-  });
-});
+beforeAll(installDialogPolyfill);
 
 function DialogExample() {
   const [open, setOpen] = useState(false);

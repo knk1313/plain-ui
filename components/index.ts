@@ -21,6 +21,7 @@ export * from "./header/index.js";
 export * from "./nav-group/index.js";
 export * from "./skip-link/index.js";
 export * from "./dialog/index.js";
+export * from "./drawer/index.js";
 export * from "./tabs/index.js";
 export * from "./menu/index.js";
 export * from "./avatar/index.js";

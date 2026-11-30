@@ -147,6 +147,32 @@
 
 メニューは、関連する操作が2つ以上あるときに使う。操作が1つなら、直接押せるボタンを置く。削除のような破壊的な操作は、ほかの項目と区切って末尾に置く。
 
+### タブ
+
+タブは、`Tabs` の中に、`TabList` と `Tab`、`TabPanel` を組み合わせて置く。選択中のタブは使う側で持ち、URLから読んだ値を `value` に渡し、`onChange` でURLに書く。
+
+| 部品 | props | 値 | 決まり |
+| --- | --- | --- | --- |
+| `Tabs` | `value` | 文字列 | 選択中のタブの `value` |
+| `Tabs` | `onChange` | `(value: string) => void` | タブを押したとき、矢印キー、Home、Endで移ったときに、選んだタブの `value` で呼ぶ。選択中のタブを押し直したときは呼ばない |
+| `TabList` | `aria-label`、`aria-labelledby` | 文字列 | タブの並びの名前。見える見出しがあれば `aria-labelledby` で結ぶ |
+| `Tab`、`TabPanel` | `value` | 空白を含まない文字列 | 対応する `Tab` と `TabPanel` に同じ値を渡す |
+
+```tsx
+const tab = searchParams.get("tab") ?? "content";
+
+<Tabs value={tab} onChange={value => setSearchParams({ tab: value })}>
+  <TabList aria-label="ドキュメント">
+    <Tab value="content">内容</Tab>
+    <Tab value="comments">コメント</Tab>
+    <Tab value="history">履歴</Tab>
+  </TabList>
+  <TabPanel value="content" className="mt-4">…</TabPanel>
+  <TabPanel value="comments" className="mt-4">…</TabPanel>
+  <TabPanel value="history" className="mt-4">…</TabPanel>
+</Tabs>
+```
+
 ## ダイアログ
 
 入力や編集には、フォームを持つダイアログを使う。確認のダイアログは、実行する前の確認に使う。確認のダイアログを開いた直後のフォーカスは、キャンセルのボタンに置く。

@@ -18,9 +18,10 @@ pnpm add @knk1313/plain-ui
 
 ```tsx
 import { FolderIcon } from "@knk1313/plain-ui/icons";
+import { Button } from "@knk1313/plain-ui/components";
 ```
 
-`tokens.css` で色と書体が、`icons` でアイコン（Lucide）が使えるようになる。アイコンにはReactが要る。詳しくは [docs/manual.md](./docs/manual.md) に書く。
+`tokens.css` で色と書体が、`icons` でアイコン（Lucide）が、`components` でコンポーネントが使えるようになる。アイコンとコンポーネントにはReactが要る。詳しくは [docs/manual.md](./docs/manual.md) に書く。
 
 ## 中身
 
@@ -32,6 +33,8 @@ import { FolderIcon } from "@knk1313/plain-ui/icons";
 | [docs/log.md](./docs/log.md) | 変更の記録のしかた |
 | [tokens/](./tokens/) | デザイントークン |
 | [icons/](./icons/) | アイコンの読み込み口（Lucide） |
+| [components/](./components/) | コンポーネントの本体（1部品1ディレクトリ） |
+| [lib/](./lib/) | 部品で共通に使う小さな関数 |
 | [scripts/](./scripts/) | トークンとパッケージの検査、`tokens.css` の生成のスクリプト |
 | [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |
 
@@ -42,4 +45,7 @@ import { FolderIcon } from "@knk1313/plain-ui/icons";
 | `pnpm install` | 依存パッケージを入れる |
 | `pnpm build:tokens` | `tokens/tokens.json` を検査してから、`tokens/tokens.css` を生成する |
 | `pnpm check:tokens` | `tokens/tokens.json` を検査し、`tokens/tokens.css` が最新かを確かめる |
-| `pnpm check:package` | 使う側と同じ形で、アイコンと `tokens.css` を読み込めるかを確かめる |
+| `pnpm build:components` | コンポーネントを `dist/` にビルドする |
+| `pnpm check:types` | 型を検査する |
+| `pnpm test` | コンポーネントの振る舞いのテストを実行する |
+| `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかを確かめる |

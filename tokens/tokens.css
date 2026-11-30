@@ -5,6 +5,9 @@
 
 @import "@fontsource-variable/noto-sans-jp";
 
+/* ビルドしたコンポーネントのクラスを生成させる。使う側で @source を書かなくてよいように、ここで読ませる */
+@source "../dist";
+
 :root {
   color-scheme: light;
 

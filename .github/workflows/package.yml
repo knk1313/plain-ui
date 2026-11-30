@@ -10,7 +10,13 @@ on:
       - "pnpm-workspace.yaml"
       - "tokens/tokens.css"
       - "icons/**"
+      - "components/**"
+      - "lib/**"
+      - "tsconfig.json"
+      - "tsconfig.build.json"
+      - "vitest.config.ts"
       - "scripts/check-package.mjs"
+      - "scripts/build-tokens.mjs"
       - "test/**"
       - ".nvmrc"
       - ".github/workflows/package.yml"
@@ -21,7 +27,13 @@ on:
       - "pnpm-workspace.yaml"
       - "tokens/tokens.css"
       - "icons/**"
+      - "components/**"
+      - "lib/**"
+      - "tsconfig.json"
+      - "tsconfig.build.json"
+      - "vitest.config.ts"
       - "scripts/check-package.mjs"
+      - "scripts/build-tokens.mjs"
       - "test/**"
       - ".nvmrc"
       - ".github/workflows/package.yml"
@@ -47,5 +59,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # 使う側と同じ形で、アイコンと tokens.css を読み込めるかの確認
+      # コンポーネントの型と振る舞い
+      - run: pnpm check:types
+      - run: pnpm test
+      # 使う側と同じ形で、アイコン、コンポーネント、tokens.css を読み込めるかの確認
       - run: pnpm check:package

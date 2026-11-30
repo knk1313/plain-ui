@@ -29,6 +29,18 @@ import { FolderIcon } from "@knk1313/plain-ui/icons";
 <FolderIcon className="size-4 text-icon" aria-hidden="true" />
 ```
 
+### コンポーネント
+
+コンポーネントは、`@knk1313/plain-ui/components` から読み込む。部品のクラスのCSSは、`tokens.css` を読み込めば生成されるので、`@source` を書き足さなくてよい。
+
+```tsx
+import { Button } from "@knk1313/plain-ui/components";
+
+<Button variant="primary">保存する</Button>
+```
+
+見た目は、`variant` と `size` のpropsで選ぶ。`className` には、`mt-4` や `w-full` のような外側の配置だけを渡す。propsの決まりは [components.md](./components.md) に書く。
+
 ## ダークモード
 
 ダークモードは、OSの設定に従って切り替わる。ルート要素に `data-theme="light"` または `data-theme="dark"` を付けると、OSの設定より優先される。

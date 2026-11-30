@@ -5,13 +5,14 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type FocusEvent,
   type ReactNode,
 } from "react";
-import { XIcon } from "lucide-react";
 import { Button } from "../button/Button.js";
+import { CloseButton } from "../close-button/CloseButton.js";
 
 export interface ToastAction {
   /** 操作のボタンの文言（「元に戻す」など） */
@@ -58,6 +59,27 @@ function modalDialogOpen(doc: Document): boolean {
   });
 }
 
+// 戻す先の要素にフォーカスを移す。移せたら true。ページから消えた要素や、押せなくなった要素には移せない
+function focusIfPossible(element: HTMLElement | null): boolean {
+  if (!element || !element.isConnected) return false;
+  element.focus();
+  return element.ownerDocument.activeElement === element;
+}
+
+// 戻す先がないときの移し先。body に落とすと、キーボードと読み上げの位置がページの先頭に飛ぶので、
+// 使う側の本文（main）へ移す。main がフォーカスできなければ、Tabキーの順に入らない tabindex="-1" を
+// 移している間だけ付け、外れたら取り除く
+function focusMain(doc: Document) {
+  const main = doc.querySelector<HTMLElement>("main, [role='main']");
+  if (!main) return;
+  if (!main.hasAttribute("tabindex")) {
+    main.setAttribute("tabindex", "-1");
+    main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
+  }
+  // 見ていた位置が動かないように、スクロールせずに移す
+  main.focus({ preventScroll: true });
+}
+
 // トーストを出す仕組み。画面の右下（768px未満では下の中央）の、最前面の層（popover="manual"）に並べる
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
@@ -67,6 +89,12 @@ export function ToastProvider({ children }: ToastProviderProps) {
   const nextId = useRef(0);
   // モーダルのダイアログを開いている間の、操作のあるトーストを、出すたびではなく1回だけ知らせる
   const warned = useRef(false);
+  // フォーカスが乗っているトーストの id と、トーストに移る前にフォーカスがあった要素。
+  // 閉じたトーストからフォーカスを移す先を決めるのに使う
+  const focusedId = useRef<number | null>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  // 前の描画での並び。閉じたトーストが並びのどこにあったかを知るのに使う
+  const previousToasts = useRef<ToastEntry[]>([]);
 
   const dismiss = useCallback((id: number) => {
     setToasts(prev => prev.filter(toast => toast.id !== id));
@@ -105,6 +133,33 @@ export function ToastProvider({ children }: ToastProviderProps) {
     };
   }, []);
 
+  // フォーカスが乗っていたトーストが消えたら（閉じるボタン、操作のボタン、時間切れ、上限を超えたとき）、
+  // 次のトーストの閉じるボタンへ、なければトーストに移る前の要素へ、フォーカスを移す。
+  // 操作の onClick がフォーカスをほかへ移したときは、移した先を優先して何もしない
+  useLayoutEffect(() => {
+    const previous = previousToasts.current;
+    previousToasts.current = toasts;
+    const region = regionRef.current;
+    const id = focusedId.current;
+    if (!region || id === null || toasts.some(toast => toast.id === id)) return;
+    focusedId.current = null;
+    const doc = region.ownerDocument;
+    if (doc.activeElement && doc.activeElement !== doc.body) return;
+    // 次のトーストは、閉じたものの1つ下（古いほう）。一番下だったときは、1つ上
+    const index = previous.findIndex(toast => toast.id === id);
+    const remaining = new Set(toasts.map(toast => toast.id));
+    const after = previous.slice(index + 1).find(toast => remaining.has(toast.id));
+    const before = previous.slice(0, Math.max(index, 0)).reverse().find(toast => remaining.has(toast.id));
+    const next = after ?? before;
+    const close = next && region.querySelector<HTMLElement>(`[data-toast-id="${next.id}"] [data-toast-close]`);
+    if (close) {
+      close.focus();
+      return;
+    }
+    if (!focusIfPossible(returnFocus.current)) focusMain(doc);
+    returnFocus.current = null;
+  }, [toasts]);
+
   // 閉じたトーストの中にフォーカスがあったときは、blur が届かないことがあるので、並びが変わるたびに確かめ直す
   useEffect(() => {
     const region = regionRef.current;
@@ -112,8 +167,22 @@ export function ToastProvider({ children }: ToastProviderProps) {
     setFocused(region.contains(region.ownerDocument.activeElement));
   }, [toasts]);
 
+  function handleFocus(e: FocusEvent<HTMLDivElement>) {
+    setFocused(true);
+    // 外から入ってきたときだけ、戻す先を覚える
+    if (!e.currentTarget.contains(e.relatedTarget) && e.relatedTarget instanceof HTMLElement) {
+      returnFocus.current = e.relatedTarget;
+    }
+    const item = e.target.closest<HTMLElement>("[data-toast-id]");
+    focusedId.current = item ? Number(item.dataset.toastId) : null;
+  }
+
   function handleBlur(e: FocusEvent<HTMLDivElement>) {
-    if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+    if (e.currentTarget.contains(e.relatedTarget)) return;
+    setFocused(false);
+    // ほかの要素へ移ったときだけ、乗っていたトーストを忘れる。
+    // 移る先がない（relatedTarget が null）のは、ウィンドウを離れたときか、トーストが消えたときなので覚えておく
+    if (e.relatedTarget) focusedId.current = null;
   }
 
   // マウスやフォーカスがどれかに乗っている間は、すべてのトーストの時間を止める。
@@ -129,7 +198,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
         role="status"
         onPointerEnter={() => setHovering(true)}
         onPointerLeave={() => setHovering(false)}
-        onFocus={() => setFocused(true)}
+        onFocus={handleFocus}
         onBlur={handleBlur}
         // 最前面の層に出るので z- は付けない。popover の既定の枠、余白、地の色を外す。
         // 768px未満は下の中央、768px以上は右下に置き、ホームバーに重ならないようにセーフエリアの分を空ける。
@@ -170,7 +239,10 @@ function ToastItem({ toast, paused, onDismiss }: ToastItemProps) {
   return (
     // 出るときだけ、不透明度を150msで変える。動きを減らす設定では動かさない
     // 文が折り返しても、ボタン（44px）を文の1行目に揃える。文の上下に (44px - 1行) / 2 の余白を足し、1行目の中央をボタンの中央に合わせる（docs/layout.md の並びの揃え）
-    <div className="pointer-events-auto flex items-start gap-2 rounded-lg border bg-popover py-2 pl-4 pr-2 text-popover-foreground shadow-md transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none">
+    <div
+      data-toast-id={id}
+      className="pointer-events-auto flex items-start gap-2 rounded-lg border bg-popover py-2 pl-4 pr-2 text-popover-foreground shadow-md transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none"
+    >
       <p className="flex-1 py-[calc((2.75rem-1lh)/2)] text-sm">{message}</p>
       {action && (
         <Button
@@ -182,9 +254,7 @@ function ToastItem({ toast, paused, onDismiss }: ToastItemProps) {
           {action.label}
         </Button>
       )}
-      <Button variant="ghost" size="icon" aria-label="閉じる" onClick={() => onDismiss(id)}>
-        <XIcon aria-hidden="true" className="size-4 text-icon" />
-      </Button>
+      <CloseButton data-toast-close="" onClick={() => onDismiss(id)} />
     </div>
   );
 }

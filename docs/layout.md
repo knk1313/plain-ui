@@ -61,6 +61,8 @@
 
 アイコンと1行の文字を横に並べるときは、文字を `span` で包み、`text-trim` を付ける。Noto Sans JPは、文字の箱の中で字が上寄りに描かれるため、箱どうしを `items-center` で揃えても、アイコンが字より1px強下に見える。`text-trim` は文字の箱を字の高さに切り詰め、見た目の中央を揃える。対応していないブラウザでは、何も変わらない。
 
+決まった大きさの箱（日付のボタン、ページ番号、件数のバッジ）の中央に、文字や数字だけを置くときも、文字を `span` で包み、`text-trim` を付ける。文字の箱のまま中央に置くと、字の高さの中央が箱の中央からずれる。Noto Sans JPでは、44pxのボタンの数字が1px下に描かれる。このずれは書体が字を描く位置によるもので、`pnpm check:alignment` では測れない。
+
 揃える要素は、`flex` の子として直に置く。`span` のような要素で包まない。包んだ要素の中の `inline-flex` は、文字のベースラインに合わせて置かれ、ほかの要素の中央からずれる。
 
 ボタンの文言は折り返さない（`whitespace-nowrap`）。並べたボタンが1行に収まらないときは、ボタンごと次の行に送る（`flex-wrap`）。
@@ -604,4 +606,18 @@ const rows = sortAndFilter(documents, sort, filter);
   <button>キャンセル</button>
   <button>保存する</button>
 </div>
+```
+
+### 箱の中央に置く文字の箱を、そのままにしない
+
+決まり：`LAYOUT-033`、検査：`review`
+
+決まった大きさの箱の中央に、文字や数字だけを置くとき、文字の箱をそのままにしない。字の高さの中央が箱の中央からずれ、並べたときに文字だけが上下に寄って見える。文字を `span` で包み、`text-trim` を付ける。
+
+```tsx
+// NG
+<button className="inline-flex size-11 items-center justify-center">18</button>
+
+// OK
+<button className="inline-flex size-11 items-center justify-center"><span className="text-trim">18</span></button>
 ```

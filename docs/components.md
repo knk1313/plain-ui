@@ -32,6 +32,41 @@
 <Banner variant="warning">容量が残りわずかです。</Banner>
 ```
 
+### ボタンの見た目のリンク
+
+「ドキュメントを作成する」のような、ボタンの見た目でページへ移動する操作は、`LinkButton` で置く。`<a>` を出し、`variant` と `size` は `Button` と同じ名前と値にする（上の props の表）。見た目のクラスは `Button` と共有する。`<a>` に `Button` のクラスを写したり、`Button` の `onClick` で移動したりしない（[ボタンとリンクを取り違えない](#ボタンとリンクを取り違えない)）。
+
+ルーターのリンク（Next.js の `Link` など）を使うときは、`asChild` を付け、リンクの要素を1つだけ子に渡す。部品は `<a>` を出さず、子の要素に見た目と props を渡す。`href` は子の要素に書く。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `href` | 文字列 | 移動先のURL。`asChild` のときは書かず、子の要素に渡す |
+| `variant`、`size` | `Button` と同じ | 省いたときは `secondary` の `md`。`size="icon"` のときは `aria-label` を必ず付ける |
+| `asChild` | `true` | 子の要素1つに、見た目と props を渡す。子の要素は `<a>` を出すものにする |
+
+```tsx
+<LinkButton href="/documents/new" variant="primary"><PlusIcon aria-hidden="true" className="size-4" />ドキュメントを作成する</LinkButton>
+<LinkButton asChild><Link href="/trash">ゴミ箱</Link></LinkButton>
+```
+
+### 本文の中のリンク
+
+本文の中の文字のリンクは、`TextLink` で置く。`interactive` の色、下線、訪問済みの色を付ける（[color.md](./color.md) の「本文の中のリンクを色だけで区別しない」）。文字の大きさは周りの本文に合わせる。ナビゲーション、ボタンの形のリンク、カード全体のリンク、一覧のリンクには使わない。
+
+外部のサイトへのリンクには `external` を付ける。新しいタブで開き、文言の後ろに印のアイコンを付け、読み上げでは「（新しいタブで開く）」と伝える。ルーターのリンクを使うときは、`LinkButton` と同じく `asChild` を付ける。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `href` | 文字列 | 移動先のURL。`asChild` のときは書かず、子の要素に渡す |
+| `external` | `true` | 外部のサイトへのリンクに付ける。`target` と `rel` は部品が付ける |
+| `asChild` | `true` | 子の要素1つに、見た目と props を渡す。子の要素は `<a>` を出すものにする |
+
+```tsx
+<p>リンクを知っている人も閲覧できます。<TextLink href="/help/share">共有の設定について</TextLink>を確かめてください。</p>
+<p>アイコンは<TextLink href="https://lucide.dev/" external>Lucideのアイコンの一覧</TextLink>から選ぶ。</p>
+<p>消したドキュメントは<TextLink asChild><Link href="/trash">ゴミ箱</Link></TextLink>から戻せます。</p>
+```
+
 ### 本文へ移動のリンク
 
 共通のナビゲーションを飛ばすリンク（[a11y.md](./a11y.md) の「本文へ移動」）は、`SkipLink` で置く。ふだんは見えず、フォーカスしたときだけ画面の左上に出る。文言は「本文へ移動」に固定する。

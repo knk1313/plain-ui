@@ -35,6 +35,7 @@
 | [interaction.md](./interaction.md) | `INTERACTION` |
 | [a11y.md](./a11y.md) | `A11Y` |
 | [icon.md](./icon.md) | `ICON` |
+| [chart.md](./chart.md) | `CHART` |
 | [log.md](./log.md) | `LOG` |
 | [rules.md](./rules.md) | `RULES` |
 

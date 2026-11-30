@@ -1,0 +1,108 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { installPopoverPolyfill, isPopoverOpen } from "../../test/popover.js";
+import { BarChart, type BarChartProps } from "./BarChart.js";
+
+installPopoverPolyfill();
+
+// jsdom は大きさを測らないので、置いた場所の幅を600pxにする
+const clientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 600 });
+});
+afterAll(() => {
+  if (clientWidth) Object.defineProperty(HTMLElement.prototype, "clientWidth", clientWidth);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+const props: BarChartProps = {
+  label: "窓口ごとの問い合わせ",
+  description: "どの月もメールがいちばん多くなっています。",
+  labels: ["4月", "5月", "6月"],
+  series: [
+    { name: "メール", values: [80, 1120, 140] },
+    { name: "電話", values: [30, null, 52] },
+  ],
+  unit: "件",
+  valueLabel: "問い合わせの数",
+  categoryLabel: "月",
+};
+
+function tooltip() {
+  return document.querySelector<HTMLElement>("[popover]");
+}
+
+describe("BarChart", () => {
+  it("図に、名前と要点の説明を結ぶ", () => {
+    render(<BarChart {...props} />);
+    const figure = screen.getByRole("figure", { name: "窓口ごとの問い合わせ" });
+    const description = document.getElementById(figure.getAttribute("aria-describedby") ?? "");
+    expect(description?.textContent).toBe("どの月もメールがいちばん多くなっています。");
+  });
+
+  it("系列ごとに棒を描き、凡例と値の軸の名前を出す", () => {
+    render(<BarChart {...props} />);
+    // 値のない項目（null）の棒は描かない
+    expect(document.querySelectorAll("svg[width] rect.fill-chart-1")).toHaveLength(3);
+    expect(document.querySelectorAll("svg[width] > rect.stroke-chart-2")).toHaveLength(2);
+    const legend = screen.getByRole("list", { name: "凡例" });
+    expect(within(legend).getAllByRole("listitem").map(item => item.textContent)).toEqual(["メール", "電話"]);
+    expect(screen.getByText("問い合わせの数（件）")).not.toBeNull();
+  });
+
+  it("図は読み上げから外し、値の表に切り替えられる", () => {
+    render(<BarChart {...props} />);
+    expect(document.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "表で見る" }));
+    const table = screen.getByRole("table", { name: "窓口ごとの問い合わせ" });
+    expect(within(table).getAllByRole("columnheader").map(cell => cell.textContent)).toEqual(["月", "メール", "電話"]);
+    expect(within(table).getByRole("rowheader", { name: "5月" })).not.toBeNull();
+    expect(within(table).getByText("1,120件")).not.toBeNull();
+    expect(within(table).getByText("値なし")).not.toBeNull();
+    expect(document.querySelector("svg rect")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "グラフで見る" }));
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("値が1つもないときは、図と切り替えの代わりに文を出す", () => {
+    render(<BarChart {...props} labels={[]} series={[{ name: "メール", values: [] }]} emptyMessage="まだ問い合わせがありません。" />);
+    expect(screen.getByText("まだ問い合わせがありません。")).not.toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(document.querySelector("svg")).toBeNull();
+  });
+
+  it("マウスを乗せた項目の値をツールチップに出し、離すと Esc キーで消す", () => {
+    render(<BarChart {...props} />);
+    const target = document.querySelector<SVGRectElement>('svg rect[fill="transparent"]')!;
+    // 600pxの幅のうち、右端に近い位置は3つ目の項目（6月）
+    act(() => {
+      fireEvent.pointerMove(target, { clientX: 560, clientY: 100, pointerType: "mouse" });
+    });
+    expect(isPopoverOpen(tooltip())).toBe(true);
+    expect(tooltip()?.textContent).toContain("6月");
+    expect(tooltip()?.textContent).toContain("メール140件");
+    expect(tooltip()?.textContent).toContain("電話52件");
+    act(() => {
+      fireEvent.keyDown(document, { key: "Escape" });
+    });
+    expect(isPopoverOpen(tooltip())).toBe(false);
+  });
+
+  it("タッチではツールチップを出さない", () => {
+    render(<BarChart {...props} />);
+    const target = document.querySelector<SVGRectElement>('svg rect[fill="transparent"]')!;
+    act(() => {
+      fireEvent.pointerMove(target, { clientX: 560, clientY: 100, pointerType: "touch" });
+    });
+    expect(isPopoverOpen(tooltip())).toBe(false);
+  });
+
+  it("系列が6つ以上のときは、開発時に知らせる", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const series = Array.from({ length: 6 }, (_, i) => ({ name: `系列${i + 1}`, values: [1, 2, 3] }));
+    render(<BarChart {...props} series={series} />);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain("CHART-008");
+  });
+});

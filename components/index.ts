@@ -41,4 +41,7 @@ export * from "./item-range/index.js";
 export * from "./progress/index.js";
 export * from "./calendar/index.js";
 export * from "./segmented-control/index.js";
+export * from "./bar-chart/index.js";
+export * from "./line-chart/index.js";
+export type { ChartSeries } from "./chart/index.js";
 export type { StatusVariant } from "../lib/variant.js";

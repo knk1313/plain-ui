@@ -39,7 +39,8 @@ function decorate(children: ReactNode, external: boolean | undefined): ReactNode
   return (
     <>
       {children}
-      <ExternalLinkIcon aria-hidden="true" className="ml-1 inline size-4 align-text-bottom" />
+      {/* 周りの文字の大きさに合わせる。text-base で size-5 と同じ20px（docs/icon.md） */}
+      <ExternalLinkIcon aria-hidden="true" className="ml-1 inline size-[1.25em] align-text-bottom" />
       <span className="sr-only">（新しいタブで開く）</span>
     </>
   );

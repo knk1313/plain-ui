@@ -26,7 +26,7 @@ export function SortableHeader({ children, direction, onSort, className }: Sorta
       aria-sort={direction}
       className={cn("whitespace-nowrap px-2 py-0 text-left text-sm font-medium leading-tight text-muted-foreground", className)}
     >
-      <Button variant="ghost" size="sm" onClick={onSort} className="text-muted-foreground">
+      <Button variant="muted" size="sm" onClick={onSort}>
         {children}
         <Icon aria-hidden="true" className="size-4" />
       </Button>

@@ -24,4 +24,14 @@ describe("SortableHeader", () => {
     fireEvent.click(screen.getByRole("button", { name: "更新日" }));
     expect(onSort).toHaveBeenCalledOnce();
   });
+
+  it("見出しのボタンに、文字色のクラスを1つだけ付ける", () => {
+    render(
+      <table><thead><tr><SortableHeader direction="none" onSort={() => {}}>更新日</SortableHeader></tr></thead></table>,
+    );
+    const classes = screen.getByRole("button", { name: "更新日" }).className.split(" ");
+    // text-sm のような文字の大きさと、text-left のような揃えを除いた text-* を、文字色として数える
+    const colors = classes.filter(c => c.startsWith("text-") && !/^text-(xs|sm|base|lg|[2-9]?xl|left|center|right|trim)$/.test(c));
+    expect(colors).toEqual(["text-muted-foreground"]);
+  });
 });

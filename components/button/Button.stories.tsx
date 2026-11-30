@@ -8,7 +8,7 @@ const meta = {
   component: Button,
   args: { children: "保存する" },
   argTypes: {
-    variant: { control: "inline-radio", options: ["primary", "secondary", "ghost", "danger"] },
+    variant: { control: "inline-radio", options: ["primary", "secondary", "ghost", "muted", "danger"] },
     size: { control: "inline-radio", options: ["sm", "md", "lg", "icon"] },
   },
 } satisfies Meta<typeof Button>;
@@ -19,6 +19,7 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = { args: { variant: "primary" } };
 export const Secondary: Story = {};
 export const Ghost: Story = { args: { variant: "ghost" } };
+export const Muted: Story = { args: { variant: "muted", size: "sm", children: "更新日" } };
 export const Danger: Story = { args: { variant: "danger", children: "削除する" } };
 
 export const WithIcon: Story = {

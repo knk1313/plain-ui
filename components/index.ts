@@ -1,5 +1,6 @@
 // Plain UIのコンポーネントの書き出し口（@knk1313/plain-ui/components）
 export * from "./button/index.js";
+export * from "./close-button/index.js";
 export * from "./badge/index.js";
 export * from "./card/index.js";
 export * from "./skeleton/index.js";

@@ -4,15 +4,33 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode, type Toggl
 import { ChevronDownIcon } from "lucide-react";
 import { Button } from "../button/Button.js";
 import { placeBelowAnchor } from "../../lib/anchor.js";
+import { cn } from "../../lib/cn.js";
+
+export type PopoverSize = "md" | "lg";
 
 export interface PopoverProps {
   /** 開くボタンの名前。ポップオーバーの名前（aria-labelledby）にもなる */
   label: string;
-  /** 補足の内容や、絞り込みの条件のような小さなフォーム */
-  children: ReactNode;
+  /**
+   * 補足の内容や、絞り込みの条件のような小さなフォーム。
+   * 中の操作でポップオーバーを閉じるときは、閉じる関数を受け取る関数で渡す（例：通知を開いたら閉じる）
+   */
+  children: ReactNode | ((close: () => void) => ReactNode);
+  /** 開くボタンの名前の後ろに添える、未読の件数のような短い表示。ポップオーバーの名前には含めない */
+  badge?: ReactNode;
+  /** 幅。省いたときは md（320px）。lg は通知の一覧のような広い中身に使い、384px にし、768px 未満では画面の幅いっぱいに広げる */
+  size?: PopoverSize;
   /** 開くボタンの外側の配置（余白と幅）だけに使う */
   className?: string;
 }
+
+// Tailwind がクラスを読み取れるように、クラス名は組み立てずにそのまま書く。
+// lg の768px未満は、anchor positioning では開いたボタンの下の行の全幅（block-end span-all）に引き伸ばす。
+// 対応しないブラウザでは、placeBelowAnchor が書く left を !important の left-0 と right-0 で上書きし、画面の幅に広げる
+const sizes: Record<PopoverSize, string> = {
+  md: "w-80 max-w-[calc(100vw-2rem)]",
+  lg: "w-96 max-w-[calc(100vw-2rem)] max-md:w-auto max-md:max-w-none max-md:left-0! max-md:right-0! max-md:justify-self-stretch max-md:[position-area:block-end_span-all]",
+};
 
 // 開いたときにフォーカスを移す先。中の最初の入力欄を選び、なければ最初のフォーカスできる要素を選ぶ
 const INPUT_SELECTOR = 'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)';
@@ -20,9 +38,10 @@ const FOCUSABLE_SELECTOR = 'button:not(:disabled), a[href], [tabindex]:not([tabi
 
 // Popover API（popovertarget）で開閉し、フォーカスの移し方と戻し方を自作する（docs/components/popover.md の「ポップオーバーの作り方」）。
 // 外を押したときと Esc キーで閉じる。Tab キーで外へ出ても閉じない（入力の途中で内容を失わないため）
-export function Popover({ label, children, className }: PopoverProps) {
+export function Popover({ label, children, badge, size = "md", className }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const buttonId = useId();
+  const labelId = useId();
   const popoverId = useId();
   const popoverRef = useRef<HTMLDivElement>(null);
 
@@ -57,6 +76,10 @@ export function Popover({ label, children, className }: PopoverProps) {
     target?.focus();
   }
 
+  function close() {
+    popoverRef.current?.hidePopover();
+  }
+
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     // 変換中の Esc キーは変換の取り消しに使う。中のメニューが先に Esc キーを受けたときも閉じない
     if (e.key !== "Escape" || e.nativeEvent.isComposing || e.defaultPrevented) return;
@@ -73,8 +96,9 @@ export function Popover({ label, children, className }: PopoverProps) {
         popoverTarget={popoverId}
         className={className}
       >
-        {/* 文字を Button の text-trim で包ませるため、Fragment で包まずに並べる */}
-        {label}
+        {/* ポップオーバーの名前を label の文字だけにするため、id を付けて包む。Button が文字を包むときと同じ text-trim を付ける */}
+        <span id={labelId} className="text-trim">{label}</span>
+        {badge}
         <ChevronDownIcon aria-hidden="true" className="size-4 text-icon" />
       </Button>
       <div
@@ -82,15 +106,18 @@ export function Popover({ label, children, className }: PopoverProps) {
         id={popoverId}
         popover="auto"
         role="dialog"
-        aria-labelledby={buttonId}
+        aria-labelledby={labelId}
         onBeforeToggle={handleBeforeToggle}
         onToggle={handleToggle}
         onKeyDown={handleKeyDown}
         // 手前の層に出るので z- は付けない。置き方は Menu と同じ：anchor positioning では、ボタンの真下・左端そろえに置き、
         // 下に入らなければ上に出す。popover の既定の inset と margin を外して、置き場所の既定の揃えを使う
-        className="inset-auto mx-0 my-1 w-80 max-w-[calc(100vw-2rem)] rounded-lg border bg-popover p-4 text-popover-foreground shadow-md [position-area:block-end_span-inline-end] [position-try-fallbacks:flip-block]"
+        className={cn(
+          "inset-auto mx-0 my-1 rounded-lg border bg-popover p-4 text-popover-foreground shadow-md [position-area:block-end_span-inline-end] [position-try-fallbacks:flip-block]",
+          sizes[size],
+        )}
       >
-        {children}
+        {typeof children === "function" ? children(close) : children}
       </div>
     </>
   );

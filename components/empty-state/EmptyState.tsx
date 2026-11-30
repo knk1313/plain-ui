@@ -4,9 +4,10 @@ import { cn } from "../../lib/cn.js";
 export interface EmptyStateProps {
   /** 状況の文（例：まだドキュメントがありません。） */
   message: string;
-  /** 次の操作のボタンの文言 */
-  actionLabel: string;
-  onAction: () => void;
+  /** 次の操作のボタンの文言。次の操作がないとき（通知の0件など）は、onAction と一緒に省き、文だけを出す */
+  actionLabel?: string;
+  /** 次の操作のボタンを押したときに呼ぶ。actionLabel と組で渡す */
+  onAction?: () => void;
   /** 外側の配置（余白と幅）だけに使う */
   className?: string;
 }
@@ -16,7 +17,7 @@ export function EmptyState({ message, actionLabel, onAction, className }: EmptyS
   return (
     <div className={cn("space-y-4 text-center", className)}>
       <p>{message}</p>
-      <Button onClick={onAction}>{actionLabel}</Button>
+      {actionLabel && onAction && <Button onClick={onAction}>{actionLabel}</Button>}
     </div>
   );
 }

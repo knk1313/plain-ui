@@ -94,6 +94,7 @@
 - [バナー](./components/banner.md)（`Banner`）
 - [空の状態](./components/empty-state.md)（`EmptyState`）
 - [エラーの状態](./components/error-state.md)（`ErrorState`）
+- [通知センター](./components/notification-center.md)（`NotificationCenter`）
 - [通知](./components/notification.md)（`Notification`）
 - [プログレス](./components/progress.md)（`Progress`）
 - [スケルトン](./components/skeleton.md)（`Skeleton`）

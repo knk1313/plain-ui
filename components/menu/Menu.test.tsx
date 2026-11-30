@@ -9,13 +9,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderMenu(onDelete = vi.fn()) {
+function renderMenu(onDelete = vi.fn(), onMove = vi.fn()) {
   render(
     <>
       <Menu label="ドキュメントの操作">
         <MenuItem>名前を変更する</MenuItem>
         <MenuItem>複製する</MenuItem>
-        <MenuItem disabled>移動する</MenuItem>
+        <MenuItem disabled description="編集者だけが移動できます。" onClick={onMove}>
+          移動する
+        </MenuItem>
         <MenuSeparator />
         <MenuItem variant="danger" onClick={onDelete}>削除する</MenuItem>
       </Menu>
@@ -68,10 +70,12 @@ describe("Menu", () => {
     }
   });
 
-  it("上下の矢印キーで項目を移り、端では反対の端へ回る。押せない項目は飛ばす", () => {
+  it("上下の矢印キーで項目を移り、端では反対の端へ回る。押せない項目にも止まる", () => {
     open(renderMenu());
     key("ArrowDown");
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "複製する" }));
+    key("ArrowDown");
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "移動する" }));
     key("ArrowDown");
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "削除する" }));
     key("ArrowDown");
@@ -192,5 +196,24 @@ describe("MenuItem", () => {
     open(renderMenu());
     expect(screen.getByRole("menuitem", { name: "削除する" }).className).toContain("text-danger-text");
     expect(screen.getByRole("separator")).toBeTruthy();
+  });
+
+  it("押せない項目は aria-disabled にし、押しても実行せず、閉じない", () => {
+    const onMove = vi.fn();
+    open(renderMenu(vi.fn(), onMove));
+    const item = screen.getByRole("menuitem", { name: "移動する" });
+    expect(item.hasAttribute("disabled")).toBe(false);
+    expect(item.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(item);
+    expect(onMove).not.toHaveBeenCalled();
+    expect(isOpen()).toBe(true);
+  });
+
+  it("description を項目の下に出し、aria-describedby で結ぶ", () => {
+    open(renderMenu());
+    const item = screen.getByRole("menuitem", { name: "移動する" });
+    const description = document.getElementById(item.getAttribute("aria-describedby")!);
+    expect(description?.textContent).toBe("編集者だけが移動できます。");
+    expect(item.contains(description)).toBe(true);
   });
 });

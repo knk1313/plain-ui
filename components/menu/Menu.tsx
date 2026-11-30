@@ -27,8 +27,8 @@ export interface MenuProps {
   className?: string;
 }
 
-// 選べる項目。押せない項目（disabled）は、矢印キーでの移動から外す
-const ITEM_SELECTOR = '[role="menuitem"]:not(:disabled)';
+// 項目。押せない項目（aria-disabled）にも、矢印キーで止まる。何があり、なぜ押せないかを読めるようにする（WAI-ARIA APG のメニュー）
+const ITEM_SELECTOR = '[role="menuitem"]';
 
 // Popover API（popovertarget）で開閉し、キーボードの操作とフォーカスの戻しを自作する（docs/components.md の「メニューの作り方」）
 export function Menu({ label, icon, children, className }: MenuProps) {
@@ -106,7 +106,9 @@ export function Menu({ label, icon, children, className }: MenuProps) {
   // 項目の onClick より先に閉じて、フォーカスを戻す。項目からダイアログを開いたときに、
   // ダイアログが開いたボタンを「開いた要素」として受け取り、フォーカスを奪い返さないようにする
   function handleClickCapture(e: MouseEvent<HTMLDivElement>) {
-    if ((e.target as Element).closest(ITEM_SELECTOR)) closeAndReturn();
+    const item = (e.target as Element).closest(ITEM_SELECTOR);
+    // 押せない項目を押しても、閉じずに残す
+    if (item && item.getAttribute("aria-disabled") !== "true") closeAndReturn();
   }
 
   return (
@@ -150,6 +152,13 @@ export function Menu({ label, icon, children, className }: MenuProps) {
 export interface MenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** 省いたときは ghost。削除のような破壊的な操作は danger にし、MenuSeparator の後ろの末尾に置く */
   variant?: Extract<ButtonVariant, "ghost" | "danger">;
+  /**
+   * 押せなくする。矢印キーでは止まり、押しても何もしない（disabled の属性ではなく aria-disabled にする）。
+   * 権限がなくて押せないときは、description に押せない理由と権限の得方を書く（docs/interaction.md の権限）
+   */
+  disabled?: boolean;
+  /** 項目の下に出す補足。押せない理由と権限の得方など。項目に aria-describedby で結ぶ */
+  description?: string;
   /** 外側の配置だけに使う */
   className?: string;
 }
@@ -161,20 +170,37 @@ const itemVariants: Record<NonNullable<MenuItemProps["variant"]>, string> = {
 };
 
 // メニューの項目。フォーカスは矢印キーで動かすので、Tab キーで止まらないようにする
-export function MenuItem({ variant = "ghost", type = "button", className, children, ...props }: MenuItemProps) {
+export function MenuItem({ variant = "ghost", type = "button", disabled, description, className, children, onClick, ...props }: MenuItemProps) {
+  const descriptionId = useId();
   return (
     <button
+      {...props}
       type={type}
       role="menuitem"
       tabIndex={-1}
+      aria-disabled={disabled || undefined}
+      aria-describedby={description ? cn(props["aria-describedby"], descriptionId) : props["aria-describedby"]}
       className={cn(
-        "flex min-h-11 w-full items-center gap-2 whitespace-nowrap rounded-md px-4 text-left text-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        "flex min-h-11 w-full flex-col items-start justify-center rounded-md px-4 py-2 text-left text-sm outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent",
         itemVariants[variant],
         className,
       )}
-      {...props}
+      onClick={event => {
+        if (disabled) {
+          event.preventDefault();
+          return;
+        }
+        onClick?.(event);
+      }}
     >
-      {children}
+      {/* 押せないときに薄くするのは名前だけにする。理由は読めるように、薄くしない */}
+      <span className={cn("flex items-center gap-2 whitespace-nowrap", disabled && "opacity-50")}>{children}</span>
+      {description && (
+        // 項目の名前に混ぜないように読み上げから外し、aria-describedby で説明として読ませる
+        <span id={descriptionId} aria-hidden="true" className="max-w-56 text-muted-foreground">
+          {description}
+        </span>
+      )}
     </button>
   );
 }

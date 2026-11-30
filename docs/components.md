@@ -483,6 +483,8 @@ const tab = searchParams.get("tab") ?? "content";
 | `label`（`Menu`） | 文字列 | 開くボタンの名前。`icon` を渡したときは、ボタンの `aria-label` になる |
 | `icon`（`Menu`） | アイコン | 渡すと、アイコンだけのボタン（`ghost`、`size="icon"`）で開く。行の操作のメニューに使う。省いたときは、`label` の文字の `secondary` のボタンで開く |
 | `variant`（`MenuItem`） | `ghost`、`danger` | 省いたときは `ghost`。`danger` は `danger-text` の文字で描き、末尾に置く |
+| `disabled`（`MenuItem`） | `true` | 押せなくする。`disabled` の属性ではなく `aria-disabled` にし、矢印キーでは止まるが、押しても実行せず、メニューも閉じない。項目の名前だけを薄くする |
+| `description`（`MenuItem`） | 文字列 | 項目の名前の下に出す補足。押せない項目には、押せない理由と権限の得方を書く。`aria-describedby` で項目に結ぶ |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う。`Menu` では開くボタンに付く |
 
 `MenuItem` は `button` の標準の属性（`onClick` など）を、そのまま受け取る。項目を選ぶと、メニューを閉じて開いたボタンへフォーカスを戻してから、`onClick` を実行する。項目が1つ以下のメニューを開くと、開発時に `console.warn` で1回だけ知らせる。
@@ -494,6 +496,14 @@ const tab = searchParams.get("tab") ?? "content";
   <MenuSeparator />
   <MenuItem variant="danger" onClick={confirmDelete}>ゴミ箱に移動する</MenuItem>
 </Menu>
+```
+
+権限がなくて押せない項目は、権限を得られる見込みがあるなら、隠さずに `disabled` にし、`description` に押せない理由と権限の得方を書く（[interaction.md](./interaction.md) の「権限」）。押せない項目にも矢印キーで止まり、読み上げでは、押せないことと理由が伝わる（WAI-ARIAのメニューの書き方と同じ）。
+
+```tsx
+<MenuItem disabled description="編集者だけが移動できます。管理者に編集者の権限を頼んでください。">
+  フォルダに移動する
+</MenuItem>
 ```
 
 `MenuSeparator` は、`Separator` を `decorative={false}` で描く。メニューの中の区切りは、項目のまとまりの区切りとして読み上げにも伝える。

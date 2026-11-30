@@ -54,3 +54,23 @@ export const Opened: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "ドキュメントの操作" }));
   },
 };
+
+// 権限を得られる見込みのある項目は、隠さずに押せなくし、押せない理由と権限の得方を項目の下に書く（docs/interaction.md の権限）
+export const DisabledWithReason: Story = {
+  name: "押せない項目と理由（開いた状態）",
+  render: args => (
+    <Menu {...args}>
+      <MenuItem>複製する</MenuItem>
+      <MenuItem disabled description="編集者だけが移動できます。管理者に編集者の権限を頼んでください。">
+        フォルダに移動する
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem variant="danger" disabled description="作成者だけがゴミ箱に移動できます。">
+        ゴミ箱に移動する
+      </MenuItem>
+    </Menu>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "ドキュメントの操作" }));
+  },
+};

@@ -191,6 +191,7 @@
 
 部品の決まりは、次のファイルに書く。
 
+- [データテーブル](./components/data-table.md)（`DataTable`）
 - [表](./components/table.md)（`Table`）
 
 ## 禁止事項

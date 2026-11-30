@@ -13,6 +13,7 @@ import {
 import { ChevronDownIcon } from "lucide-react";
 import { Button, type ButtonVariant } from "../button/Button.js";
 import { Separator } from "../separator/Separator.js";
+import { placeBelowAnchor } from "../../lib/anchor.js";
 import { cn } from "../../lib/cn.js";
 
 export interface MenuProps {
@@ -28,11 +29,6 @@ export interface MenuProps {
 
 // 選べる項目。押せない項目（disabled）は、矢印キーでの移動から外す
 const ITEM_SELECTOR = '[role="menuitem"]:not(:disabled)';
-
-// anchor positioning に対応しているか。対応していなければ、開くときにボタンの位置から計算して置く
-function supportsAnchorPositioning(): boolean {
-  return typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("position-area", "block-end");
-}
 
 // Popover API（popovertarget）で開閉し、キーボードの操作とフォーカスの戻しを自作する（docs/components.md の「メニューの作り方」）
 export function Menu({ label, icon, children, className }: MenuProps) {
@@ -61,12 +57,8 @@ export function Menu({ label, icon, children, className }: MenuProps) {
   }
 
   function handleBeforeToggle(e: ToggleEvent<HTMLDivElement>) {
-    if (e.newState !== "open" || supportsAnchorPositioning()) return;
-    // 代わりの計算：ボタンの真下に、ボタンの左端に合わせて置く（popover は position: fixed）
-    const rect = trigger()?.getBoundingClientRect();
-    if (!rect) return;
-    e.currentTarget.style.top = `${rect.bottom}px`;
-    e.currentTarget.style.left = `${rect.left}px`;
+    // anchor positioning に対応しないブラウザでだけ、ボタンの位置から計算して置く（lib/anchor.ts）
+    if (e.newState === "open") placeBelowAnchor(e.currentTarget, trigger());
   }
 
   function handleToggle(e: ToggleEvent<HTMLDivElement>) {

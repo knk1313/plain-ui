@@ -127,21 +127,25 @@
 | `id` | 文字列 | `Label` の `htmlFor` と同じ値にする |
 | `className` | 余白のクラス | 外側の配置だけに使う。幅と色は上書きしない |
 
-見た目の溝は44×24pxで、押せる範囲は見えない領域で44×44pxに広げる。ラベルと横に並べる行は、`flex min-h-11 items-center` にし、ラベルとスイッチの中央を揃える。
+見た目の溝は44×24pxで、押せる範囲は見えない領域で44×44pxに広げる。ラベルと横に並べる行は、`flex min-h-11 items-center` にして44pxの高さを取る。ラベルが折り返しても、スイッチをラベルの1行目に揃えるよう、スイッチはラベルと同じ文字の大きさと行間（`text-sm leading-tight`）の、1行の高さ（`h-lh`）の枠に入れ、その中で中央に置く（[layout.md](./layout.md) の「並びの揃え」）。
 
 ```tsx
 const [notifyEmail, setNotifyEmail] = useState(settings.notifyEmail);
 
-<div className="flex min-h-11 items-center justify-between gap-4">
-  <Label htmlFor="notify-email">メールで通知する</Label>
-  <Switch
-    id="notify-email"
-    checked={notifyEmail}
-    onChange={checked => {
-      setNotifyEmail(checked);
-      saveSettings({ notifyEmail: checked });
-    }}
-  />
+<div className="flex min-h-11 items-center">
+  <div className="flex flex-1 items-start justify-between gap-4">
+    <Label htmlFor="notify-email">メールで通知する</Label>
+    <span className="flex h-lh shrink-0 items-center text-sm leading-tight">
+      <Switch
+        id="notify-email"
+        checked={notifyEmail}
+        onChange={checked => {
+          setNotifyEmail(checked);
+          saveSettings({ notifyEmail: checked });
+        }}
+      />
+    </span>
+  </div>
 </div>
 ```
 

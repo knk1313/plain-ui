@@ -31,15 +31,33 @@ export const WithLabel: Story = {
   render: function Render() {
     const [email, setEmail] = useState(true);
     const [comment, setComment] = useState(false);
+    const [mention, setMention] = useState(false);
     return (
       <div className="w-80 space-y-2">
-        <div className="flex min-h-11 items-center justify-between gap-4">
-          <Label htmlFor="notify-email">メールで通知する</Label>
-          <Switch id="notify-email" checked={email} onChange={setEmail} />
+        <div className="flex min-h-11 items-center">
+          <div className="flex flex-1 items-start justify-between gap-4">
+            <Label htmlFor="notify-email">メールで通知する</Label>
+            <span className="flex h-lh shrink-0 items-center text-sm leading-tight">
+              <Switch id="notify-email" checked={email} onChange={setEmail} />
+            </span>
+          </div>
         </div>
-        <div className="flex min-h-11 items-center justify-between gap-4">
-          <Label htmlFor="notify-comment">コメントを通知する</Label>
-          <Switch id="notify-comment" checked={comment} onChange={setComment} />
+        <div className="flex min-h-11 items-center">
+          <div className="flex flex-1 items-start justify-between gap-4">
+            <Label htmlFor="notify-comment">コメントを通知する</Label>
+            <span className="flex h-lh shrink-0 items-center text-sm leading-tight">
+              <Switch id="notify-comment" checked={comment} onChange={setComment} />
+            </span>
+          </div>
+        </div>
+        {/* ラベルが折り返しても、スイッチはラベルの1行目に揃える */}
+        <div className="flex min-h-11 items-center">
+          <div className="flex flex-1 items-start justify-between gap-4">
+            <Label htmlFor="notify-mention">自分あてのメンションと、参加しているドキュメントへのコメントを、メールでまとめて通知する</Label>
+            <span className="flex h-lh shrink-0 items-center text-sm leading-tight">
+              <Switch id="notify-mention" checked={mention} onChange={setMention} />
+            </span>
+          </div>
         </div>
       </div>
     );

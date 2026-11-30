@@ -22,6 +22,7 @@
 | `pnpm storybook` | Storybookを開く。部品を変えたときは、ここで確かめる | リポジトリのルート |
 | `pnpm dev:document-manager` | 見本のページ（ドキュメントを管理するアプリ）を開く。画面を変えたときは、ここで確かめる | リポジトリのルート |
 | `pnpm screenshot` | 見本のページの画面を、幅（1280px、390px）とモードごとに `screenshots/` へ撮る。画面を変えたPRには、撮った画像を載せる | リポジトリのルート |
+| `pnpm screenshot:components` | Storybookをビルドし、部品のストーリーを1つずつ、ライトとダークで `screenshots/components/` へ撮る。部品を変えたPRには、変えた部品の画像を載せる（`--grep "<部品の title>"` で絞れる） | リポジトリのルート |
 | `pnpm test` | コンポーネントの振る舞いのテストを実行する | リポジトリのルート |
 | `pnpm check:package` | コンポーネントをビルドしてから、使う側と同じ形で、`@knk1313/plain-ui/icons`、`@knk1313/plain-ui/components`、`tokens.css` を読み込めるかを確かめる（`pnpm install` の後） | リポジトリのルート |
 

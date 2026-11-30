@@ -106,6 +106,32 @@
 
 `main` には `tabIndex={-1}` を付け、移った後にフォーカスを受けられるようにする。URLの `#` の後ろで画面を切り替えるアプリでは、`#main` に移ると画面が変わる。`onClick` で移動を止め（`preventDefault`）、`main` にフォーカスを移す。
 
+### チェックボックス
+
+オンとオフを選ぶ項目（同意、通知の設定）と、一覧の複数選択は、`Checkbox` で置く。中身はネイティブの `<input type="checkbox">` で、キーボードの操作（Tabキーで移り、スペースキーで切り替える）と読み上げは、ブラウザに任せる。
+
+押せる範囲は44×44px（`size-11`）にし、見た目の箱（20px、`rounded-sm`）をその中央に描く。ラベルの文字を渡すと、文字を44pxの行の中央に置き、文字を押しても切り替わる。ラベルの文字は1行に収まる短い文言にし、補足はチェックボックスの外に書く。
+
+表の行の選択のように、ラベルの文字を置かないときは、`aria-label` で何を選ぶのかを書く（「週次の定例の議事録を選ぶ」）。複数行の文章の横に置くときは、[layout.md](./layout.md) の「並びの揃え」に従い、文章の1行目を44pxの行にして、`aria-labelledby` で1行目を指す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `children` | ラベルの文字 | 1行に収まる短い文言にする。省くときは、`aria-label` か `aria-labelledby` を必ず付ける |
+| `indeterminate` | `true`、`false` | 一部だけ選んだ状態にし、チェックの代わりに横線を出す。一覧の「すべて選ぶ」で、選んだ行が一部だけのときに使う。押しても渡した値のままなので、`onChange` で選んだ行と一緒に変える。省いたときは `false` |
+| `checked`、`defaultChecked`、`onChange`、`disabled`、`aria-invalid`、`aria-describedby` | 標準の属性 | `input` にそのまま渡す。エラーは、チェックボックスのすぐ下に `FieldError` で出し、`aria-describedby` で結び付ける（[form.md](./form.md)）。押せない状態は全体を薄くし、押せない理由を近くに書く（[interaction.md](./interaction.md)） |
+| `className` | 余白と幅のクラス | ラベルの文字を渡したときは `label` に、省いたときは44pxの枠に付ける |
+
+```tsx
+<Checkbox checked={agreed} onChange={e => setAgreed(e.target.checked)} aria-invalid={!!error || undefined} aria-describedby={error ? "terms-error" : undefined}>
+  利用規約に同意する
+</Checkbox>
+{error && <FieldError id="terms-error">{error}</FieldError>}
+
+// 表の「すべて選ぶ」と、行の選択
+<Checkbox aria-label="すべて選ぶ" checked={all} indeterminate={some} onChange={toggleAll} />
+<Checkbox aria-label={`${row.title}を選ぶ`} checked={selected.has(row.id)} onChange={() => toggle(row.id)} />
+```
+
 ## 通知と状態
 
 通知と状態は、次のコンポーネントで示す。入力のエラーと、対応が必要な通知は、利用者が確かめられる位置に残す。
@@ -283,6 +309,8 @@ const tab = searchParams.get("tab") ?? "content";
   <Separator orientation="vertical" />
   <span>作成者 山田</span>
 </div>
+```
+
 ### ポップオーバー
 
 ポップオーバーは `Popover` で置き、中身を `children` で渡す。開くボタンは `Popover` が `Button` で作る。開いたら中の最初の入力欄へフォーカスを移し、閉じたら開いたボタンへ戻す。

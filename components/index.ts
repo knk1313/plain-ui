@@ -24,4 +24,5 @@ export * from "./menu/index.js";
 export * from "./avatar/index.js";
 export * from "./separator/index.js";
 export * from "./popover/index.js";
+export * from "./checkbox/index.js";
 export type { StatusVariant } from "../lib/variant.js";

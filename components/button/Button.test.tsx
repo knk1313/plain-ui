@@ -24,10 +24,11 @@ describe("Button", () => {
   });
 
   it("どの大きさでも、押せる範囲を44px以上にする", () => {
-    for (const size of ["sm", "md", "lg", "icon"] as const) {
+    for (const size of ["sm", "md", "lg", "icon", "icon-sm"] as const) {
       const { unmount } = render(<Button size={size} aria-label="閉じる">閉じる</Button>);
-      // sm は見た目を32px（h-8）にし、::after を上下に6pxずつ広げて44pxにする
-      expect(screen.getByRole("button").className).toMatch(/min-h-11|min-h-12|size-11|h-8 .*after:-inset-y-1\.5/);
+      // sm は見た目を32px（h-8）にし、::after を上下に6pxずつ広げて44pxにする。
+      // icon-sm は見た目を32px四方（size-8）にし、::after を上下左右に6pxずつ広げて44×44pxにする
+      expect(screen.getByRole("button").className).toMatch(/min-h-11|min-h-12|size-11|h-8 .*after:-inset-y-1\.5|size-8 .*after:-inset-1\.5/);
       unmount();
     }
   });
@@ -91,5 +92,38 @@ describe("Button", () => {
   it("pending を渡さないボタンは、文言を重ねない", () => {
     render(<Button>保存する</Button>);
     expect(screen.getByRole("button").querySelector(".grid")).toBeNull();
+  });
+
+  it("disabled は aria-disabled で描き、フォーカスは止まるが、押しても何もしない", () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        <Button disabled aria-describedby="share-help" onClick={onClick}>
+          共有する
+        </Button>
+        <p id="share-help">共有するには、編集の権限が必要です。</p>
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "共有する" });
+    expect(button.hasAttribute("disabled")).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.getAttribute("aria-describedby")).toBe("share-help");
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("disabled のときは、フォームを送信しない", () => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" disabled>
+          共有する
+        </Button>
+      </form>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "共有する" }));
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

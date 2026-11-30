@@ -21,7 +21,7 @@ import { dirname, join } from "node:path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tokens = JSON.parse(readFileSync(join(root, "tokens/tokens.json"), "utf8"));
 const outPath = join(root, tokens.meta.output.css);
-const SECTIONS = ["neutral", "semantic", "external"];
+const SECTIONS = ["neutral", "semantic", "chart", "external"];
 
 const entries = SECTIONS.flatMap(section =>
   Object.entries(tokens[section] ?? {}).map(([name, t]) => ({ section, name, ...t })));

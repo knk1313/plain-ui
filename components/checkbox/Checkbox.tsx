@@ -11,7 +11,8 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   className?: string;
 }
 
-// ネイティブの <input type="checkbox"> を、押せる範囲（44×44px）いっぱいに透明で広げ、見た目の箱（20px）とチェックの印を後ろの兄弟に描く。
+// 見た目の箱（20px）の上に、ネイティブの <input type="checkbox"> を44×44pxの透明な領域として中央に重ね、押せる範囲を箱の外まで広げる。
+// 押せる範囲は見えない領域なので、並びの大きさは見た目の箱のまま変わらず、表の行に置いても行が高くならない（Button の sm と同じ形、#87）。
 // 状態（checked、indeterminate、フォーカス、aria-invalid）は peer で受け取る。押せない状態は、外側の has-disabled で全体を薄くする
 export function Checkbox({ children, indeterminate = false, className, onChange, ...props }: CheckboxProps) {
   const ref = useRef<HTMLInputElement>(null);
@@ -31,12 +32,22 @@ export function Checkbox({ children, indeterminate = false, className, onChange,
   }, [unlabeled]);
 
   const box = (
-    <span className={cn("relative inline-flex size-11 shrink-0 items-center justify-center", children == null && "has-disabled:opacity-50", children == null && className)}>
+    // 枠は見た目の箱と同じ20px。ラベルの文字と組み合わせるときは、枠の高さを文字の行と同じ44pxにし、箱をその中央に置く
+    <span
+      className={cn(
+        "relative flex w-5 shrink-0 items-center justify-center",
+        children == null ? cn("h-5 has-disabled:opacity-50", className) : "h-11",
+      )}
+    >
       <input
         ref={ref}
         type="checkbox"
         onChange={handleChange}
-        className="peer absolute inset-0 m-0 cursor-pointer appearance-none outline-none disabled:cursor-not-allowed"
+        // 箱の外へ左右に12pxずつ広げ、44pxにする。ラベルの文字と組み合わせるときは、上下は44pxの枠のまま
+        className={cn(
+          "peer absolute m-0 cursor-pointer appearance-none outline-none disabled:cursor-not-allowed",
+          children == null ? "-inset-3" : "-inset-x-3 inset-y-0",
+        )}
         {...props}
       />
       <span
@@ -53,9 +64,10 @@ export function Checkbox({ children, indeterminate = false, className, onChange,
   );
 
   if (children == null) return box;
-  // ラベルの文字は、押せる範囲と同じ44pxの行の中央に置く（docs/layout.md の並びの揃え）。文字を押しても切り替わる
+  // ラベルの文字は、44pxの行の中央に置く（docs/layout.md の並びの揃え）。文字を押しても切り替わり、行の高さの分だけ押せる。
+  // 箱の左の押せる範囲は、見えない領域で label の外に12pxはみ出す
   return (
-    <label className={cn("flex w-fit cursor-pointer items-start has-disabled:cursor-not-allowed has-disabled:opacity-50", className)}>
+    <label className={cn("flex w-fit cursor-pointer items-start gap-2 has-disabled:cursor-not-allowed has-disabled:opacity-50", className)}>
       {box}
       <span className="flex min-h-11 items-center text-sm leading-tight text-foreground">
         <span className="text-trim">{children}</span>

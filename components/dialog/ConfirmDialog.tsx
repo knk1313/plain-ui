@@ -17,10 +17,10 @@ export interface ConfirmDialogProps {
   /** 処理中の実行のボタンの文言（例：削除中）。省いたときは「処理中」 */
   pendingLabel?: string;
   /**
-   * 実行のボタンの色。省いたときは danger。
+   * 実行のボタンの色。既定の値はなく、必ず渡す（色の選び忘れを型で防ぐ）。
    * 取り消せない操作は danger、あとから取り消せる操作は primary にする
    */
-  confirmVariant?: "primary" | "danger";
+  confirmVariant: "primary" | "danger";
   /**
    * 実行のボタンを押したとき。Promise を返すと、終わるまでダイアログを開いたまま実行のボタンを処理中にし、
    * 解決したら閉じる。reject したら閉じずに、Error の message をダイアログの中に出す
@@ -31,7 +31,7 @@ export interface ConfirmDialogProps {
 // reject の値が Error でないか、message が空のときに出す文
 const fallbackError = "実行できませんでした。時間をおいてもう一度お試しください。";
 
-// 実行する前の確認。暗幕を押しても閉じない（Escキーとキャンセルでは閉じる）。
+// 実行する前の確認。暗幕を押しても閉じない（Escキーとキャンセルでは閉じる）。閉じるボタン（×）は置かない。
 // 開いた直後のフォーカスはキャンセルに置き、実行のボタンには置かない（docs/components.md の禁止事項）
 export function ConfirmDialog({
   open,
@@ -40,7 +40,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   pendingLabel = "処理中",
-  confirmVariant = "danger",
+  confirmVariant,
   onConfirm,
 }: ConfirmDialogProps) {
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -58,8 +58,8 @@ export function ConfirmDialog({
     actionsRef.current?.querySelector("button")?.focus();
   }, [open]);
 
-  // 実行のボタンは処理中もフォーカスを保つ（Button の pending）が、キャンセルのボタンは押せなくするので、
-  // そこにフォーカスがあると外れる（クリックでボタンにフォーカスが移らないブラウザもある）。失敗したら、末尾の実行のボタンへ置く。
+  // 失敗したら、もう一度押せるように、末尾の実行のボタンへフォーカスを置く。
+  // 開いたときのフォーカスはキャンセルのボタンにあり、クリックでボタンにフォーカスが移らないブラウザもあるため。
   // Button は ref を受け取らない（React 18 にも対応するため）ので、並びの末尾から探す
   useEffect(() => {
     if (error !== null) actionsRef.current?.querySelector<HTMLButtonElement>("button:last-child")?.focus();

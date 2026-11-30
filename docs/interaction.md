@@ -24,7 +24,7 @@
 
 hoverでは、面の色だけを変える。主要なボタンは `hover:bg-primary/90`、`secondary` の面のボタンは `hover:bg-muted` にする。面のないボタン、メニューの項目、一覧の行は、薄い `hover:bg-secondary` にし、選択中の色（`accent`）と見分けられるようにする。hoverと押せない状態の不透明度は、状態を示すためのもので、文字を薄くしたり面を透かしたりする使い方には当たらない。hoverは押せることを補う表示なので、hoverでしか見えない情報や操作を作らない。タッチの画面にはhoverがない。
 
-押せない状態（`disabled`）は、`disabled:opacity-50 disabled:cursor-not-allowed` で示す。押せない状態にするときは、押せない理由を近くに書く。処理中は、ボタンの中の「保存中」のような文言が理由になる。理由を書けないなら、押せるままにして、押したときに足りないものを伝える。権限や対象の状態によって使えない操作は、[権限と状態による出し分け](#権限と状態による出し分け)に従う。
+押せない状態は、不透明度を下げ、カーソルを禁止の形にして示す（`opacity-50`、`cursor-not-allowed`）。ボタンは、`Button` の `disabled` で押せなくする。`Button` は `disabled` の属性ではなく `aria-disabled` で描き、フォーカスは止めたまま、押す操作と送信だけを止める。`disabled` の属性にすると、フォーカスが止まらず、押せないことも理由も読み上げで伝わらない。押せない状態にするときは、押せない理由を近くに書き（`text-sm text-muted-foreground`）、`aria-describedby` でボタンに結ぶ。処理中は、ボタンの中の「保存中」のような文言が理由になる。理由を書けないなら、押せるままにして、押したときに足りないものを伝える。権限や対象の状態によって使えない操作は、[権限と状態による出し分け](#権限と状態による出し分け)に従う。
 
 マウスのカーソルは、押せる要素で指の形（`cursor-pointer`）、押せない状態で `cursor-not-allowed`、ドラッグできる要素で `cursor-grab`（つかんでいる間は `cursor-grabbing`）にする。ボタンの指の形は `tokens.css` が既定にしているので、ボタンごとに書かなくてよい。タッチの画面にはカーソルがないので、カーソルの形だけで押せることや状態を伝えない。
 
@@ -36,7 +36,7 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 
 ### 権限
 
-権限がなくて使えない画面の中の操作（「共有する」「削除する」など）は、その人が権限を得られる見込みがあるかで、押せなくするか隠すかを分ける。管理者に頼めば得られる、プランを変えれば使えるなど、見込みがあるなら、操作を押せなくして、押せない理由と権限の得方を近くに書く。見込みがないなら、操作を隠す。行の操作のメニュー（`Menu`）の項目と、ナビゲーションのメニューの項目も、画面の中の操作として、この基準に従う。`Menu` の項目は、`MenuItem` の `disabled` と `description` で、押せなくして理由と権限の得方を項目の下に書く（[components.md](./components.md) の「メニュー」）。ナビゲーションのメニューの項目の書き方は、[navigation.md](./navigation.md)の「メニュー項目」に書く。
+権限がなくて使えない画面の中の操作（「共有する」「削除する」など）は、その人が権限を得られる見込みがあるかで、押せなくするか隠すかを分ける。管理者に頼めば得られる、プランを変えれば使えるなど、見込みがあるなら、操作を押せなくして、押せない理由と権限の得方を近くに書く。見込みがないなら、操作を隠す。行の操作のメニュー（`Menu`）の項目と、ナビゲーションのメニューの項目も、画面の中の操作として、この基準に従う。`Menu` の項目は、`MenuItem` の `disabled` と `description` で、押せなくして理由と権限の得方を項目の下に書く（[components.md](./components.md) の「メニュー」）。ナビゲーションのメニューの項目は、`NavLink` の `disabled` と `description` で、同じように書く（[navigation.md](./navigation.md)の「メニュー項目」）。
 
 ### 読み取り専用の画面
 
@@ -70,9 +70,9 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 
 動きは、状態の変化を分かりやすくするときだけに使う。動きだけで状態を伝えず、文言か表示の変化でも分かるようにする。長さは150〜200ms（`duration-150`、`duration-200`）にし、動かすのは不透明度と位置（`transition-opacity`、`transition-transform`）だけにする。
 
-処理中を示すスピナーの回転だけは例外で、処理が終わるまで続けてよい（`animate-spin`）。
+処理中を示すスピナーの回転と、値なしのプログレスの明滅だけは例外で、処理が終わるまで続けてよい（`animate-spin`、`animate-pulse`）。
 
-利用者がOSで動きを減らす設定にしている場合は、動きを止める（`motion-reduce:transition-none`、スピナーは `motion-reduce:animate-none`）。
+利用者がOSで動きを減らす設定にしている場合は、動きを止める（`motion-reduce:transition-none`、スピナーと値なしのプログレスは `motion-reduce:animate-none`）。
 
 ## 禁止事項
 
@@ -92,6 +92,26 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 </Button>
 ```
 
+あとから取り消せる操作に確認のダイアログを出すのは、次の2つだけにする。実行のボタンは `primary` にする（[components.md](./components.md) の「ダイアログ」）。
+
+- **まとめて行う影響の大きい操作**：3件をゴミ箱に移動する、のように、選んだ何件もの対象に一度に行う操作。全件を選んだことに気づかないまま実行すると、元に戻す手間が大きい
+- **ほかの人に影響する操作**：共有をやめる、のように、自分が元に戻すまでの間に、ほかの人の作業が止まる操作
+
+1件の対象に行い、自分にしか影響しない取り消せる操作には、確認を出さない。
+
+```tsx
+// OK：まとめて行う影響の大きい操作。タイトルに件数を書く（list.md の「複数選択とまとめての操作」）
+<ConfirmDialog
+  open={trashOpen}
+  onClose={() => setTrashOpen(false)}
+  title="3件のドキュメントをゴミ箱に移動しますか？"
+  description="ゴミ箱のドキュメントは、30日後に完全に削除されます。それまではゴミ箱から元に戻せます。"
+  confirmLabel="ゴミ箱に移動する"
+  confirmVariant="primary"
+  onConfirm={() => moveToTrash(selectedIds)}
+/>
+```
+
 ### 取り消せない操作を確認なしで実行しない
 
 決まり：`INTERACTION-002`、検査：`review`
@@ -105,9 +125,13 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 // OK
 <Button onClick={() => setConfirmOpen(true)}>完全に削除する</Button>
 <ConfirmDialog
+  open={confirmOpen}
+  onClose={() => setConfirmOpen(false)}
   title="このドキュメントを完全に削除しますか？"
   description="完全に削除すると元に戻せません。"
   confirmLabel="完全に削除する"
+  confirmVariant="danger"
+  onConfirm={() => deletePermanently(id)}
 />
 ```
 
@@ -188,10 +212,14 @@ hoverしたときだけ現れるボタンを作らない。タッチの画面で
   <Button variant="danger" className="opacity-0 group-hover:opacity-100">削除する</Button>
 </li>
 
-// OK
+// OK：行の操作は、いつも見えるメニューのボタンにまとめる
 <li>
   週次の定例の議事録
-  <Button variant="ghost" size="icon" aria-label="週次の定例の議事録の操作"><EllipsisIcon className="size-4" /></Button>
+  <Menu label="週次の定例の議事録の操作" icon={<EllipsisIcon aria-hidden="true" className="size-4" />}>
+    <MenuItem onClick={rename}>名前を変更する</MenuItem>
+    <MenuSeparator />
+    <MenuItem variant="danger" onClick={moveToTrash}>削除する</MenuItem>
+  </Menu>
 </li>
 ```
 
@@ -227,7 +255,7 @@ hoverしたときだけ現れるボタンを作らない。タッチの画面で
 
 // OK：見込みがあるなら、押せなくして、理由と権限の得方を近くに書く
 <Button disabled={!canShare} aria-describedby="share-help">ドキュメントを共有する</Button>
-{!canShare && <p id="share-help">共有するには、編集の権限が必要です。ワークスペースの管理者に依頼してください。</p>}
+{!canShare && <p id="share-help" className="text-sm text-muted-foreground">共有するには、編集の権限が必要です。ワークスペースの管理者に依頼してください。</p>}
 
 // OK：見込みがないなら、隠す
 {canDeleteWorkspace && <Button variant="danger">ワークスペースを削除する</Button>}
@@ -246,7 +274,7 @@ hoverしたときに、`hover:scale-105` や `hover:-translate-y-1` で要素を
 <div className="rounded-lg border bg-card transition-all hover:-translate-y-1 hover:scale-105 hover:shadow-xl">…</div>
 
 // OK
-<div className="rounded-lg border bg-card">…</div>
+<Card>…</Card>
 ```
 
 ### 長く派手な動きを付けない
@@ -260,8 +288,8 @@ hoverしたときに、`hover:scale-105` や `hover:-translate-y-1` で要素を
 <section className="animate-in fade-in slide-in-from-bottom-8 duration-700">…</section>
 <button className="transition-all duration-500">保存する</button>
 
-// OK
-<div id="document-menu" popover="auto" role="menu" className="transition-opacity duration-150 motion-reduce:transition-none">…</div>
+// OK：出るときだけ、不透明度を150msで変える。動きを減らす設定では動かさない（Toast と同じ）
+<div className="transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none">…</div>
 ```
 
 ### 動きを減らす設定を無視しない
@@ -317,9 +345,14 @@ OSで動きを減らす設定にしている利用者にも、同じ動きを見
 <a role="tab" aria-selected="true" className="font-semibold">内容</a>
 <a role="tab" aria-selected="false" className="font-normal">履歴</a>
 
-// OK
-<a role="tab" aria-selected="true" className="border-b-2 border-foreground font-medium text-foreground">内容</a>
-<a role="tab" aria-selected="false" className="border-b-2 border-transparent font-medium text-muted-foreground">履歴</a>
+// OK：Tab を使う。選択は、文字の太さを変えずに、下の線と文字の色で示す
+<Tabs value={tab} onChange={setTab}>
+  <TabList aria-label="ドキュメント">
+    <Tab value="content">内容</Tab>
+    <Tab value="history">履歴</Tab>
+  </TabList>
+  …
+</Tabs>
 ```
 
 ### 押せない要素を指の形にしない
@@ -333,7 +366,7 @@ OSで動きを減らす設定にしている利用者にも、同じ動きを見
 <div className="cursor-pointer rounded-lg border bg-card p-4">…</div>
 
 // OK
-<div className="rounded-lg border bg-card p-4">…</div>
+<Card>…</Card>
 ```
 
 ### 処理中をカーソルだけで示さない
@@ -434,5 +467,5 @@ OSで動きを減らす設定にしている利用者にも、同じ動きを見
 
 // OK
 <Button disabled={editingByOthers} aria-describedby="trash-help">ゴミ箱に移動する</Button>
-{editingByOthers && <p id="trash-help">ほかの人が編集しているため、ゴミ箱に移動できません。編集が終わると移動できます。</p>}
+{editingByOthers && <p id="trash-help" className="text-sm text-muted-foreground">ほかの人が編集しているため、ゴミ箱に移動できません。編集が終わると移動できます。</p>}
 ```

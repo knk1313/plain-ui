@@ -27,10 +27,11 @@ const sizes: Record<ButtonSize, string> = {
   icon: "size-11",
 };
 
-// ボタンの見た目のクラスを返す。className は外側の配置（余白と幅）だけに使う
+// ボタンの見た目のクラスを返す。className は外側の配置（余白と幅）だけに使う。
+// 押せないボタン（aria-disabled）にもフォーカスは止まる。全体を薄くすると、フォーカスの輪が同じ灰色の面に溶けるので、輪と面の間を2px空ける
 export function buttonClassName(variant: ButtonVariant, size: ButtonSize, className?: string): string {
   return cn(
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:focus-visible:ring-offset-2 aria-disabled:focus-visible:ring-offset-background",
     variants[variant],
     sizes[size],
     className,

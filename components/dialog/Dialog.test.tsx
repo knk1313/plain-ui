@@ -180,7 +180,7 @@ describe("ConfirmDialog", () => {
     expect(busy.hasAttribute("disabled")).toBe(false);
     expect(busy.getAttribute("aria-disabled")).toBe("true");
     expect(busy.getAttribute("aria-busy")).toBe("true");
-    expect(screen.getByRole("button", { name: "キャンセル" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "キャンセル" }).getAttribute("aria-disabled")).toBe("true");
     // 処理中は、もう一度押しても、Escキーを押しても閉じない
     fireEvent.click(busy);
     expect(onConfirm).toHaveBeenCalledOnce();

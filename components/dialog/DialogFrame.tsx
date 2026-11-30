@@ -8,13 +8,17 @@ export interface DialogFrameProps {
   description?: string;
   /** 暗幕を押したときに閉じるか。確認のダイアログでは閉じない */
   closeOnBackdrop: boolean;
+  /** 役割。確認のダイアログは alertdialog にする。省いたときは <dialog> の既定の dialog */
+  role?: "alertdialog";
+  /** false の間は、Escキーでも閉じない。確認のダイアログの処理中に使う */
+  dismissible?: boolean;
   children: ReactNode;
 }
 
 // ネイティブの <dialog> を showModal() で開く（docs/components.md の「ダイアログの作り方」）。
 // 手前の層、暗幕、外の操作の無効化、Escキーで閉じることはブラウザに任せ、
 // open との同期、暗幕を押したときの閉じ方、後ろのスクロールの停止、閉じた後のフォーカスの戻しだけを持つ
-export function DialogFrame({ open, onClose, title, description, closeOnBackdrop, children }: DialogFrameProps) {
+export function DialogFrame({ open, onClose, title, description, closeOnBackdrop, role, dismissible = true, children }: DialogFrameProps) {
   const ref = useRef<HTMLDialogElement>(null);
   // 暗幕の上で押し始めたか。中の文字を選んだまま暗幕の上で離したときに閉じないようにする
   const pressedBackdrop = useRef(false);
@@ -44,11 +48,22 @@ export function DialogFrame({ open, onClose, title, description, closeOnBackdrop
   return (
     <dialog
       ref={ref}
+      role={role}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       // Escキーやボタンで閉じたことを受け取り、使う側の open に伝える
-      onClose={() => {
-        if (open) onClose();
+      onCancel={event => {
+        if (!dismissible) event.preventDefault();
+      }}
+      onClose={event => {
+        if (!open) return;
+        // Chrome は、利用者の操作を挟まずに続けて押されたEscキーの cancel を取り消せず、閉じてしまう。
+        // 閉じられない間に閉じたときは、開き直して open との同期を保つ
+        if (!dismissible) {
+          event.currentTarget.showModal();
+          return;
+        }
+        onClose();
       }}
       onPointerDown={event => {
         pressedBackdrop.current = event.target === event.currentTarget;

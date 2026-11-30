@@ -8,11 +8,25 @@
 
 ボタンは操作の実行に、リンクはページの移動に使う。1つの画面やダイアログで最も重要な操作を1つ決め、主要なボタン（`bg-primary`）で示す。
 
-入力欄には、関連付けたラベルを付ける。入力のエラーは、その入力欄のすぐ下に出し、どう直せばよいかを書く。入力を確かめる時機と、エラーを消す時機は [form.md](./form.md) に書く。
+入力欄には、関連付けたラベルを付ける。入力のエラーは、その入力欄のすぐ下に出し、どう直せばよいかを書く。入力を確かめる時機、エラーを消す時機、送信したときのエラーのまとめ、送信中と送信後の振る舞い、プレースホルダと初期値と補足の説明の使い分けは [form.md](./form.md) に書く。
 
 必須の項目は、ラベルの後ろに「必須」と書いて示す。`*` のような記号だけで示さない。すべての項目が必須のフォームでは、「すべての項目が必須です。」とフォームの先頭に書き、項目ごとには付けない。
 
+オンとオフの切り替えは、押した時点で反映するかどうかで、スイッチとチェックボックスを使い分ける。通知の設定のように、押した時点で反映し、保存のボタンが要らない切り替えには、スイッチを使う。フォームの中で、保存のボタンを押すまで反映しない選択と、一覧の行を選ぶことには、チェックボックスを使う。
+
 アイコンは、文字と組み合わせる。ただし、「閉じる」「メニューを開く」のような、アイコンだけで操作が伝わるボタンは、アイコンだけのボタン（`size="icon"`）にしてよい。アイコンだけのボタンには、`aria-label` で名前を付ける。
+
+### 選ぶ部品の使い分け
+
+選択肢から1つ選ぶ部品は、選択肢の数と選び方で決める。
+
+| 選択肢 | 部品 |
+| --- | --- |
+| 5個までで、見比べて選ぶ | ラジオボタン |
+| 6〜15個 | `Select` |
+| 16個以上か、名前で探して選ぶ | コンボボックス |
+
+オンとオフを切り替える部品は、反映する時機で決める。押したらすぐに反映するものはスイッチにし、保存のボタンを押してから反映するものはチェックボックスにする。
 
 ### props
 
@@ -23,13 +37,116 @@
 | `variant`（ボタン） | `primary`、`secondary`、`ghost`、`muted`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`muted` は、表の並べ替えの見出しのような補助的な操作に使い、`ghost` と同じ面に `muted-foreground` の文字で描く。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
 | `variant`（バナー、バッジ） | `interactive`、`danger`、`success`、`warning`、`info`、`inactive`、`neutral` | 状態の色のくくりに合わせる。`neutral` は状態を示さないときに使う |
 | `size`（ボタン） | `sm`、`md`、`lg`、`icon` | 見た目の高さは、`sm` が32px、`md` が44px、`lg` が48px。どの値でも、押せる範囲を44px以上にする。`sm` は、見た目の外に押せる範囲を広げて44pxにする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける |
-| `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない |
+| `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない。ただし、`Skeleton` の大きさ（`h-4 w-48` のような高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は、`className` で渡してよい。どちらも使う場所ごとに変わり、propsにすると数が増えすぎるためである |
 
 ```tsx
 <Button variant="primary">保存する</Button>
 <Button variant="danger">削除する</Button>
 <Button variant="ghost" size="icon" aria-label="閉じる"><XIcon className="size-4" /></Button>
 <Banner variant="warning">容量が残りわずかです。</Banner>
+```
+
+### 閉じるボタン
+
+ダイアログ、バナー、トーストを閉じる「閉じる」のボタンは、`CloseButton` で置く。`Button` の `ghost`・`icon` に、`×` のアイコン（`XIcon`）を入れた部品である。押せる範囲は44pxで、名前（`aria-label`）は既定で「閉じる」になる。名前の付け忘れや、アイコンの大きさの違いが起きないように、`Button` で組み立てずにこの部品を使う。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `aria-label` | 文字列 | 読み上げの名前。省いたときは「閉じる」。1つの画面に閉じるボタンが2つ以上あり、何を閉じるかを言い分けたいときだけ、「通知を閉じる」のように渡す |
+| `onClick` など | `button` の標準の属性 | そのまま受け取る。`type` は省くと `button` になる |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う |
+
+`variant`、`size`、`children` は受け取らない。見た目とアイコンは、どこに置いても同じにする。
+
+```tsx
+<CloseButton onClick={() => setOpen(false)} />
+<CloseButton aria-label="通知を閉じる" onClick={dismiss} />
+```
+
+### 複数行の入力欄
+
+コメントや説明のような、複数行の文章の入力には `Textarea` を使う。枠線、フォーカス、無効、エラーの見た目は `Input` と同じにする。ラベルとエラーは、`Input` と同じく `Field` で結び付ける。
+
+高さは、入力に合わせて伸ばし（`field-sizing: content`）、最大の高さ（`max-h-60`、240px）を超えたら中をスクロールする。最小の高さは3行（`min-h-24`）にする。`field-sizing` に対応しないブラウザでは、`rows` の行数の固定の高さになり、あふれた分は中をスクロールする。どちらのブラウザでも、縦方向だけ大きさを変えられる（`resize-y`）。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `rows` | 数値 | 省いたときは3。`field-sizing` に対応しないブラウザでの高さになる。対応するブラウザでは、高さは入力に合わせて決まる |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う |
+
+`disabled`、`required`、`maxLength`、`aria-*` のような `textarea` の標準の属性は、そのまま受け取る。
+
+```tsx
+<Field id="comment" label="コメント" error={error}>
+  <Textarea
+    value={comment}
+    onChange={e => {
+      setComment(e.target.value);
+      // エラーが出ている間だけ、入力中にも確かめ直す（form.md）
+      if (error) setError(validateComment(e.target.value));
+    }}
+    onBlur={() => setError(validateComment(comment))}
+  />
+</Field>
+```
+
+### セレクト
+
+決まった選択肢から1つを選ぶ入力欄は、`Select` で置く。ネイティブの `<select>` をそのまま使い、選択肢は `<option>` で渡す。閉じた状態の見た目（枠線、高さ、角の丸み、フォーカス、エラー）は `Input` とそろえ、右端の下向きの矢印はアイコンで描く。
+
+開いた選択肢のリストは、`appearance: base-select` に対応するブラウザーでだけ、メニューと同じ面（`bg-popover`、`rounded-lg`、`shadow-md`）で描く。対応しないブラウザーでは、OSの既定のリストのままにする。どちらでも、キーボードの操作と読み上げはブラウザーに任せ、自作のリストボックスは作らない。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `value`、`defaultValue`、`onChange`、`name`、`required`、`disabled`、`aria-*` | `select` の標準の属性 | そのまま `select` に渡す。`multiple` と `size` は受け取らない |
+| `children` | `<option>`（`<optgroup>` も可） | 選択肢。`<option>` の中には文字だけを書く |
+| `className` | 余白と幅のクラス | `select` ではなく、矢印のアイコンを含む外側の要素に付く |
+
+ラベルとエラーは、`Input` と同じく `Field` で組にする。
+
+```tsx
+<Field id="folder" label="保存先のフォルダ" required error={folderError}>
+  <Select value={folder} onChange={e => setFolder(e.target.value)}>
+    <option value="minutes">議事録</option>
+    <option value="specs">仕様書</option>
+    <option value="reports">週次の報告</option>
+  </Select>
+</Field>
+```
+
+### スイッチ
+
+押した時点で反映するオンとオフの切り替えは、`Switch` で置く。`<button role="switch" aria-checked>` で作り、フォームで送る入力にはしない。オンとオフは、溝の色だけでなく、つまみの位置と色でも示す。オンとオフで幅は変えない。
+
+状態は使う側で持つ。保存した値を `checked` に渡し、`onChange` で設定を保存する。名前は、`Label` の `htmlFor` に `Switch` の `id` を渡して結ぶ。ラベルを押しても切り替わる。見えるラベルを置けないときは、`aria-label` を付ける。どちらもないときは、開発時に `console.warn` で1回だけ知らせる。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `checked` | `true`、`false` | オンか |
+| `onChange` | `(checked: boolean) => void` | 押したときに、切り替えた後の値で呼ぶ。`disabled` のときと、`onClick` で `preventDefault()` したときは呼ばない |
+| `id` | 文字列 | `Label` の `htmlFor` と同じ値にする |
+| `className` | 余白のクラス | 外側の配置だけに使う。幅と色は上書きしない |
+
+見た目の溝は44×24pxで、押せる範囲は見えない領域で44×44pxに広げる。ラベルと横に並べる行は、`flex min-h-11 items-center` にして44pxの高さを取る。ラベルが折り返しても、スイッチをラベルの1行目に揃えるよう、スイッチはラベルと同じ文字の大きさと行間（`text-sm leading-tight`）の、1行の高さ（`h-lh`）の枠に入れ、その中で中央に置く（[layout.md](./layout.md) の「並びの揃え」）。
+
+```tsx
+const [notifyEmail, setNotifyEmail] = useState(settings.notifyEmail);
+
+<div className="flex min-h-11 items-center">
+  <div className="flex flex-1 items-start justify-between gap-4">
+    <Label htmlFor="notify-email">メールで通知する</Label>
+    <span className="flex h-lh shrink-0 items-center text-sm leading-tight">
+      <Switch
+        id="notify-email"
+        checked={notifyEmail}
+        onChange={checked => {
+          setNotifyEmail(checked);
+          saveSettings({ notifyEmail: checked });
+        }}
+      />
+    </span>
+  </div>
+</div>
 ```
 
 ### ラジオボタン
@@ -75,6 +192,98 @@
 
 `main` には `tabIndex={-1}` を付け、移った後にフォーカスを受けられるようにする。URLの `#` の後ろで画面を切り替えるアプリでは、`#main` に移ると画面が変わる。`onClick` で移動を止め（`preventDefault`）、`main` にフォーカスを移す。
 
+### チェックボックス
+
+オンとオフを選ぶ項目（同意、通知の設定）と、一覧の複数選択は、`Checkbox` で置く。中身はネイティブの `<input type="checkbox">` で、キーボードの操作（Tabキーで移り、スペースキーで切り替える）と読み上げは、ブラウザに任せる。
+
+押せる範囲は44×44px（`size-11`）にし、見た目の箱（20px、`rounded-sm`）をその中央に描く。ラベルの文字を渡すと、文字を44pxの行の中央に置き、文字を押しても切り替わる。ラベルの文字は1行に収まる短い文言にし、補足はチェックボックスの外に書く。
+
+表の行の選択のように、ラベルの文字を置かないときは、`aria-label` で何を選ぶのかを書く（「週次の定例の議事録を選ぶ」）。複数行の文章の横に置くときは、[layout.md](./layout.md) の「並びの揃え」に従い、文章の1行目を44pxの行にして、`aria-labelledby` で1行目を指す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `children` | ラベルの文字 | 1行に収まる短い文言にする。省くときは、`aria-label` か `aria-labelledby` を必ず付ける |
+| `indeterminate` | `true`、`false` | 一部だけ選んだ状態にし、チェックの代わりに横線を出す。一覧の「すべて選ぶ」で、選んだ行が一部だけのときに使う。押しても渡した値のままなので、`onChange` で選んだ行と一緒に変える。省いたときは `false` |
+| `checked`、`defaultChecked`、`onChange`、`disabled`、`aria-invalid`、`aria-describedby` | 標準の属性 | `input` にそのまま渡す。エラーは、チェックボックスのすぐ下に `FieldError` で出し、`aria-describedby` で結び付ける（[form.md](./form.md)）。押せない状態は全体を薄くし、押せない理由を近くに書く（[interaction.md](./interaction.md)） |
+| `className` | 余白と幅のクラス | ラベルの文字を渡したときは `label` に、省いたときは44pxの枠に付ける |
+
+```tsx
+<Checkbox checked={agreed} onChange={e => setAgreed(e.target.checked)} aria-invalid={!!error || undefined} aria-describedby={error ? "terms-error" : undefined}>
+  利用規約に同意する
+</Checkbox>
+{error && <FieldError id="terms-error">{error}</FieldError>}
+
+// 表の「すべて選ぶ」と、行の選択
+<Checkbox aria-label="すべて選ぶ" checked={all} indeterminate={some} onChange={toggleAll} />
+<Checkbox aria-label={`${row.title}を選ぶ`} checked={selected.has(row.id)} onChange={() => toggle(row.id)} />
+```
+
+### ツールチップ
+
+アイコンだけのボタンの名前や、短い補足を目で見る人にも示すときは、`Tooltip` で対象を包む。マウスを乗せてから0.5秒後と、キーボードでフォーカスしたときにすぐ出す。マウスを離してから0.1秒後と、フォーカスが外れたとき、Escキーを押したときに消える。ツールチップの上へマウスを移しても消えないので、文字を拡大して読める（WCAG 1.4.13）。
+
+ツールチップの文字は、対象の `aria-describedby` で結ぶ。アイコンだけのボタンでは、`aria-label` と同じ文字を `content` に渡す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `content` | 文字列 | 出す文字。名前か1文の短い補足にする。押せるものや大事な情報は入れない（タッチの画面では見えない） |
+| `children` | 要素を1つ | 対象。`Button` のように、受け取った props を DOM の要素へそのまま渡す部品にする。`aria-describedby`、`onFocus`、`onBlur`、`onPointerEnter`、`onPointerLeave`、`style` を渡していれば、ツールチップの分と両方が効く |
+
+```tsx
+<Tooltip content="共有する">
+  <Button variant="ghost" size="icon" aria-label="共有する"><ShareIcon aria-hidden="true" className="size-4" /></Button>
+</Tooltip>
+```
+
+ツールチップは `popover="manual"` で最前面の層に出し、`z-index` は付けない。`popover="auto"` で出すと、開いているメニューがツールチップを出すたびに閉じてしまうためである。`popover="hint"` は、対応していないブラウザがあるため使わない。Escキーは、ツールチップが出ている間はツールチップだけを消し、ダイアログには伝えない。もう一度押すと、ダイアログが閉じる。
+
+置き方は[メニューの作り方](#メニューの作り方)と同じく、CSSのanchor positioningで対象の真下の中央に置き（`position-area: block-end`）、下に入りきらないときは上に出す（`position-try-fallbacks: flip-block`）。anchor positioningに対応していないブラウザでは、出したときに、対象の位置から計算して置く。
+
+### 検索欄
+
+一覧の検索の語は、`SearchField` で入力する。左に虫眼鏡のアイコンを、入力があるときだけ右に消すボタンを出す。ブラウザーの既定の消すボタンは隠す。見た目は `Input` とそろえる。
+
+`SearchField` は `<form role="search">` で囲み、ページの中で検索の場所として見つけられるようにする。Enter キーでのフォームの送信は部品が止めるので、`onSubmit` は書かなくてよい。
+
+部品は、入力中の語を中に持ち、確定した語だけを `onChange` で知らせる。既定では、入力が止まってから約0.3秒待って知らせる。結果を出すのに時間がかかる一覧では、`searchOn="enter"` にして Enter キーで知らせる。どちらの形でも、Enter キーを押すとすぐに知らせ、消すボタンと Esc キーで消すとすぐに空の語で知らせる。かな漢字の変換中は知らせない。
+
+URLとの結び付けは、使う側で行う（[list.md](./list.md) の「一覧の状態とURL」）。`value` にはURLのクエリ（`q`）から読んだ値を渡し、`onChange` でクエリを書き換える。入力のたびに履歴が増えないように、URLは置き換える（`replace`）。語を変えたときは、`page` をクエリから外す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `value` | 文字列 | 確定した検索の語。URLのクエリから読んだ値を渡す。戻るボタンなどで外から変わったときは、入力欄もその値にそろえる |
+| `onChange` | `(value: string) => void` | 語が確定したときに呼ぶ。確定した語と同じなら呼ばない |
+| `searchOn` | `input`、`enter` | 知らせる時機。省いたときは `input`（入力のたびに待って知らせる） |
+| `delay` | ミリ秒の数値 | `searchOn` が `input` のときに、入力が止まってから知らせるまでの時間。省いたときは `300` |
+| `aria-label`、`aria-labelledby` | 文字列 | 検索欄の名前。見える見出しやラベルがなければ `aria-label` を付ける。名前がないと、開発時に `console.warn` で1回だけ知らせる |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う |
+
+`placeholder`、`name`、`disabled` のような `input` の標準の属性は、そのまま受け取る。プレースホルダは、名前の代わりにしない（[入力欄をプレースホルダだけにしない](#入力欄をプレースホルダだけにしない)）。
+
+```tsx
+const q = searchParams.get("q") ?? "";
+
+<form role="search">
+  <SearchField
+    aria-label="ドキュメントを検索"
+    placeholder="タイトルで検索"
+    value={q}
+    onChange={value =>
+      setSearchParams(
+        prev => {
+          const next = new URLSearchParams(prev);
+          if (value) next.set("q", value);
+          else next.delete("q");
+          next.delete("page");
+          return next;
+        },
+        { replace: true },
+      )
+    }
+  />
+</form>
+```
+
 ## 通知と状態
 
 通知と状態は、次のコンポーネントで示す。入力のエラーと、対応が必要な通知は、利用者が確かめられる位置に残す。
@@ -95,6 +304,8 @@
 共有中や下書きのような、対象の状態を短く示す。対象の名前のそばに置く。
 
 バッジの色は、[シナリオ](./scenario.md)の目的に照らして決める。どのバッジも、状態の色の `-surface` で塗る。目的にまだ届いていない状態（書き終えていない下書きなど）は、灰色の `inactive` で塗る。目的に届いた状態や、利用者に知らせたい状態は、`info` や `success` のような、意味に合うくくりで塗る。
+
+バッジは状態を示すだけで、押せない。使う人が選んだ絞り込みの条件や、付けたタグは、チップで示す。チップは、押して選んだり、消すボタンで外したりできる。
 
 ```tsx
 <span className="rounded-sm bg-inactive-surface px-2 py-1 text-xs text-inactive-surface-foreground">下書き</span>
@@ -170,11 +381,16 @@
 
 タブは、「コメント」「履歴」のように、同じ対象の表示する内容を切り替えるときに使う。開き直したり共有したりしたときに同じ内容を開けるように、選択中のタブはURLで復元できるようにする。タブの名前とパネルの見出しが同じなら、見出しは省く。
 
+同じデータの見せ方の切り替え（表と一覧など）には、セグメントコントロールを使う。中身ごと替わる区画の切り替えには、タブを使う。フォームで送る値を選ぶときは、ラジオボタンを使う。
+
 メニューは、関連する操作が2つ以上あるときに使う。操作が1つなら、直接押せるボタンを置く。削除のような破壊的な操作は、ほかの項目と区切って末尾に置く。
+
+区切り線は、余白だけでは区画や項目の境目が分からないときに引く。余白で足りるときは、線を引かない（[余白](./spacing.md)）。
+ポップオーバーは、絞り込みの条件や共有の設定のような、操作の一覧ではない補足の内容や小さなフォームを、開いたボタンの近くに出すときに使う。操作を並べるだけならメニューを、後ろの画面を止めて入力させるならダイアログを使う。
 
 ### タブ
 
-タブは、`Tabs` の中に、`TabList` と `Tab`、`TabPanel` を組み合わせて置く。選択中のタブは使う側で持ち、URLから読んだ値を `value` に渡し、`onChange` でURLに書く。
+タブは、`Tabs` の中に、`TabList` と `Tab`、`TabPanel` を組み合わせて置く。選択中のタブは使う側で持ち、URLから読んだ値を `value` に渡し、`onChange` でURLに書く。URLは履歴に積まずに置き換える（`replace`）。タブを切り替えるたびに履歴が増えると、ブラウザの戻るで前のページへ戻れなくなる。
 
 | 部品 | props | 値 | 決まり |
 | --- | --- | --- | --- |
@@ -186,7 +402,8 @@
 ```tsx
 const tab = searchParams.get("tab") ?? "content";
 
-<Tabs value={tab} onChange={value => setSearchParams({ tab: value })}>
+// URLは置き換える（replace）。タブを切り替えても履歴に積まない
+<Tabs value={tab} onChange={value => setSearchParams({ tab: value }, { replace: true })}>
   <TabList aria-label="ドキュメント">
     <Tab value="content">内容</Tab>
     <Tab value="comments">コメント</Tab>
@@ -220,9 +437,60 @@ const tab = searchParams.get("tab") ?? "content";
 </Menu>
 ```
 
+`MenuSeparator` は、`Separator` を `decorative={false}` で描く。メニューの中の区切りは、項目のまとまりの区切りとして読み上げにも伝える。
+
+### 区切り線
+
+区切り線は `Separator` で引く。`border-t` や `border-l` を画面ごとに書かない。ネイティブの `hr` で描き、色は `border` のトークン、太さは1pxにする。
+
+既定は飾りの線にし、読み上げから外す（`aria-hidden="true"`）。見出しのない2つのまとまりの境目のように、区切りがあることを読み上げでも伝えたいときだけ、`decorative={false}` にして `role="separator"`（`hr` の暗黙の役割）として伝える。見出しやリストで区切りが伝わっているときは、飾りのままにする。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `orientation` | `horizontal`、`vertical` | 省いたときは `horizontal`。`vertical` は、横に並べた項目（`flex` の行）の間に置き、行の高さに伸ばす |
+| `decorative` | `true`、`false` | 省いたときは `true` で、読み上げから外す。`false` にすると `role="separator"` として伝え、`vertical` のときは `aria-orientation="vertical"` を付ける |
+| `className` | 余白のクラス | `my-4`、`mx-2` のような外側の配置だけに使う。色や太さは上書きしない |
+
+```tsx
+<section>…</section>
+<Separator className="my-6" />
+<section>…</section>
+
+<div className="flex items-center gap-4 text-sm text-muted-foreground">
+  <span>更新日 2026年11月30日</span>
+  <Separator orientation="vertical" />
+  <span>作成者 山田</span>
+</div>
+```
+
+### ポップオーバー
+
+ポップオーバーは `Popover` で置き、中身を `children` で渡す。開くボタンは `Popover` が `Button` で作る。開いたら中の最初の入力欄へフォーカスを移し、閉じたら開いたボタンへ戻す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `label` | 文字列 | 開くボタンの名前。ポップオーバーの名前（`aria-labelledby`）にもなる |
+| `children` | 補足の文や、小さなフォーム | 中身。入力欄があれば、開いたときに最初の入力欄へフォーカスを移す |
+| `className` | 余白と幅のクラス | 外側の配置だけに使う。開くボタンに付く |
+
+```tsx
+<Popover label="絞り込む">
+  <form className="space-y-4" onSubmit={applyFilter}>
+    <Field id="owner" label="作成者"><Input /></Field>
+    <div className="flex justify-end">
+      <Button type="submit" variant="primary">適用する</Button>
+    </div>
+  </form>
+</Popover>
+```
+
 ## ダイアログ
 
 入力や編集には、フォームを持つダイアログを使う。確認のダイアログは、実行する前の確認に使う。確認のダイアログを開いた直後のフォーカスは、キャンセルのボタンに置く。
+
+確認のダイアログは、作業を止めて応答を求めるので、役割を `alertdialog` にする。実行のボタンを押したら、処理が終わるまでダイアログを開いたままにし、実行のボタンを処理中（スピナーと「削除中」のような文言）にする。処理中は、キャンセル、Escキーでも閉じない。失敗したら、閉じずにダイアログの中に理由をバナー（`danger`）で出し、もう一度実行できるようにする。
+
+実行のボタンの色は、取り消せない操作では `danger`、ゴミ箱への移動のようにあとから取り消せる操作では `primary` にする。
 
 ### ダイアログの部品
 
@@ -231,12 +499,14 @@ const tab = searchParams.get("tab") ?? "content";
 | props | 値 | 決まり |
 | --- | --- | --- |
 | `open` | `true`、`false` | 開いているか |
-| `onClose` | 関数 | Escキー、暗幕（`Dialog` だけ）、中のボタンで閉じたときに呼ばれる。`open` を `false` にする |
+| `onClose` | 関数 | Escキー、暗幕（`Dialog` だけ）、中のボタンで閉じたとき、`ConfirmDialog` の実行が終わったときに呼ばれる。`open` を `false` にする |
 | `title` | 文字列 | 見出し。ダイアログの名前（`aria-labelledby`）になる |
 | `children`（`Dialog`） | フォームとボタンなど | 中身 |
 | `description`（`ConfirmDialog`） | 文字列 | 操作の結果。元に戻せないなら、そのことを書く |
 | `confirmLabel`（`ConfirmDialog`） | 文字列 | 実行のボタンの文言（[writing.md](./writing.md) の「ボタンと確認」） |
-| `onConfirm`（`ConfirmDialog`） | 関数 | 実行のボタンを押したときに呼ばれる。呼んだ後、`onClose` も呼ぶ |
+| `onConfirm`（`ConfirmDialog`） | 関数 | 実行のボタンを押したときに呼ばれる。何も返さなければ、すぐに `onClose` を呼ぶ。Promiseを返すと、終わるまで開いたまま実行のボタンを処理中にし、解決したら `onClose` を呼ぶ。rejectしたら閉じずに、`Error` の `message` をダイアログの中に出す。`message` には、理由と次に取れる行動を書く（[writing.md](./writing.md) の「エラーと空の状態」）。`message` がないときは「実行できませんでした。時間をおいてもう一度お試しください。」を出す |
+| `pendingLabel`（`ConfirmDialog`） | 文字列 | 処理中の実行のボタンの文言（例：`削除中`）。省いたときは `処理中`。ボタンの幅は、長いほうの文言に合わせて変えない |
+| `confirmVariant`（`ConfirmDialog`） | `danger`、`primary` | 実行のボタンの色。省いたときは `danger`。取り消せない操作は `danger`、あとから取り消せる操作は `primary` にする |
 
 ```tsx
 <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する">
@@ -255,13 +525,65 @@ const tab = searchParams.get("tab") ?? "content";
   title="このドキュメントを完全に削除しますか？"
   description="完全に削除すると元に戻せません。"
   confirmLabel="完全に削除する"
+  pendingLabel="削除中"
+  // Promiseを返すと、終わるまで開いたまま処理中にする。rejectした Error の message を中に出す
   onConfirm={() => deletePermanently(id)}
 />
+
+<ConfirmDialog
+  open={trashOpen}
+  onClose={() => setTrashOpen(false)}
+  title="3件のドキュメントをゴミ箱に移動しますか？"
+  description="ゴミ箱のドキュメントは、30日後に完全に削除されます。それまではゴミ箱から元に戻せます。"
+  confirmLabel="ゴミ箱に移動する"
+  pendingLabel="移動中"
+  confirmVariant="primary"
+  onConfirm={() => moveToTrash(ids)}
+/>
+```
+
+## アバター
+
+アバターは、ヘッダーのユーザーメニューやコメントの投稿者のように、人を小さな丸い画像で示すときに使う。角の丸みは `rounded-full`（[spacing.md](./spacing.md) の「角の丸み」）にする。
+
+画像がないときと、画像を読み込めないときは、`muted` の面に名前の頭文字を出す。頭文字の面を、状態の色や人ごとの色で塗り分けない。色で人を区別すると、色の見分けにくい人に伝わらず、状態の色の意味とも混ざる。
+
+### アバターの部品
+
+アバターは `Avatar` で置く。名前を必ず渡し、画像があれば `src` に渡す。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `name` | 文字列 | 人の名前。画像の代替テキストと、頭文字の元になる |
+| `src` | 画像のURL | 省いたときと読み込めないときは、名前の頭文字を出す。`src` が変わったら、もう一度画像を読み込む |
+| `size` | `sm`、`md`、`lg` | 大きさは、`sm` が24px、`md` が32px、`lg` が40px。省いたときは `md` |
+| `decorative` | `true`、`false` | 隣に名前の文字があるときは `true` にする。画像を `alt=""` にし、頭文字も読み上げから外す。省いたときは `false` で、アバターを名前で読み上げる |
+| `className` | 余白のクラス | 外側の配置だけに使う。大きさ、色、角の丸みは上書きしない |
+
+頭文字は、名前から次のように取る。
+
+| 名前 | 取り方 | 例 |
+| --- | --- | --- |
+| 漢字、ひらがな、カタカナで始まる名前 | 先頭の1文字（姓の1文字目） | 「近藤 優太」は「近」 |
+| それ以外の名前 | 空白で分けた最初の語と最後の語の1文字目を、大文字で2文字まで | 「Yuta Kondo」は「YK」、「Plain」は「P」 |
+| 空の名前、空白だけの名前 | 頭文字の代わりに人のアイコン | 「 」は人のアイコン |
+
+日本語の名前を1文字にするのは、漢字を2文字並べると、24pxの丸に収まらないためである。
+
+```tsx
+// アバターだけで人を示す。名前で読み上げる
+<Avatar name="近藤 優太" src={user.avatarUrl} />
+
+// 隣に名前があるときは、名前を二度読み上げないように、アバターを読み上げから外す
+<div className="flex items-center gap-2">
+  <Avatar name="近藤 優太" src={user.avatarUrl} size="sm" decorative />
+  <span className="text-sm">近藤 優太</span>
+</div>
 ```
 
 ## フォーカスを動かす部品の作り方
 
-ダイアログ、タブ、メニューは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
+ダイアログ、タブ、メニュー、ポップオーバーは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
 
 どの部品も、RadixやBase UIのようなヘッドレスのライブラリを使わずに作る。ブラウザが持つ機能（`<dialog>`、Popover API）に任せられることは任せ、足りない分だけを自作する。原則の「Plain to build」に沿って標準のWeb技術だけで作り、配る部品の依存を増やさないためである。
 
@@ -272,7 +594,7 @@ const tab = searchParams.get("tab") ?? "content";
 | 分け方 | 内容 |
 | --- | --- |
 | ネイティブに任せる | 手前の層（top layer）への表示、暗幕（`::backdrop`）、ダイアログの外を操作できなくすること、Escキーで閉じること、開いた直後のフォーカス（中の最初のフォーカスできる要素へ移す） |
-| 自作する | 開閉の状態と `open` のpropsの同期（`close` イベントで閉じたことを受け取る）、閉じた後に開いたボタンへフォーカスを戻すこと。暗幕を押したときに閉じること（確認のダイアログでは閉じない）。開いている間、後ろのページのスクロールを止めること。確認のダイアログで、開いた直後のフォーカスをキャンセルのボタンへ移すこと（Reactは閉じた `<dialog>` の中に `autofocus` を書き出さないため、`autoFocus` では移らない） |
+| 自作する | 開閉の状態と `open` のpropsの同期（`close` イベントで閉じたことを受け取る）、閉じた後に開いたボタンへフォーカスを戻すこと。暗幕を押したときに閉じること（確認のダイアログでは閉じない）。開いている間、後ろのページのスクロールを止めること。確認のダイアログで、開いた直後のフォーカスをキャンセルのボタンへ移すこと（Reactは閉じた `<dialog>` の中に `autofocus` を書き出さないため、`autoFocus` では移らない）。確認のダイアログの `role="alertdialog"`。確認のダイアログの処理中に、Escキーで閉じないこと（`cancel` イベントを取り消し、続けて押されて閉じたときは開き直す） |
 | 作らない | `div` に `role="dialog"` を付けたダイアログ、フォーカスを中に閉じ込める自作の仕組み、重なり順の `z-40` |
 
 暗幕は、`backdrop:bg-overlay/50` のように `::backdrop` に `overlay` のトークンで塗る。手前の層に出て `z-index` が効かないため、`z-` のクラスは付けない（[レイアウト](./layout.md)の「地色、重なり、影」）。
@@ -282,9 +604,12 @@ const tab = searchParams.get("tab") ?? "content";
 | ダイアログ | Escキー | 取り消しのボタン | 暗幕を押す |
 | --- | --- | --- | --- |
 | 確認のダイアログ | 閉じる | 閉じる | 閉じない |
+| 確認のダイアログ（実行の処理中） | 閉じない | 閉じない（押せない） | 閉じない |
 | それ以外のダイアログ（入力や編集のフォームなど） | 閉じる | 閉じる | 閉じる |
 
 Escキーで閉じるのは、WAI-ARIA Authoring Practices（APG）のDialog (Modal) Patternのキーボード操作に沿う。確認のダイアログで暗幕を押しても閉じないのは、APGのAlert Dialog Patternが、確認のダイアログを、作業を止めて応答を求めるものとしているためである。暗幕を押しただけで閉じると、実行するのかしないのかを選ばないまま、確認が消える。それ以外のダイアログは、APGが、ダイアログの外を操作しようとしたときに閉じる作り方も挙げているため、暗幕を押すと閉じる。
+
+処理中に閉じないのは、閉じると、実行が済んだのか失敗したのかを伝える場所がなくなるためである。キャンセルも押せなくする。部品には始まった処理を止める手段がなく、押せても実行は止まらないためである。
 
 開いている間は、後ろのページのスクロールを止める。APGは、モーダルのダイアログの後ろを操作できない（inert）ものとしているが、`showModal()` で開いても、ホイールやタッチでの後ろのページのスクロールは止まらない。後ろが動くと、閉じた後に、開く前に見ていた位置を見失う。
 
@@ -319,6 +644,22 @@ Tabキーでメニューの外へ出たときは、メニューを閉じ、フ�
 サブメニューを作らないのは、[ナビゲーション](./navigation.md)と同じく、操作を深い階層に隠さないためである。操作が多いときは、メニューを分けるか、画面に直接置く。
 
 メニューは、CSSのanchor positioningで、開いたボタンの真下に、ボタンの左端に合わせて置く（`position-area: block-end span-inline-end`）。下に入りきらないときは、ボタンの上に出す（`position-try-fallbacks: flip-block`）。anchor positioningに対応していないブラウザでは、開いたときに、ボタンの位置からメニューの位置を計算して真下に置く。どちらの場合も、重なり順の `z-50` は付けない。
+
+### ポップオーバーの作り方
+
+メニューと同じく、Popover API（`popover="auto"` と `popovertarget`）で開閉し、フォーカスの移し方と戻し方を自作する。中身は操作の一覧ではないため、`role="dialog"` を付け、矢印キーでの移動は作らない。
+
+| 分け方 | 内容 |
+| --- | --- |
+| ネイティブに任せる | 手前の層への表示、外を押したときに閉じること（light dismiss）、Tabキーで中身へ進めること（中身は、開いたボタンのすぐ後ろに並ぶ） |
+| 自作する | `role="dialog"` と、開いたボタンを名前にする `aria-labelledby`。開くボタンの `aria-expanded`、`aria-controls`。開いたら中の最初の入力欄へフォーカスを移すこと（入力欄がなければ最初のフォーカスできる要素へ、それもなければボタンに残す）。Escキーで閉じること（変換中のEscキーと、中のメニューが受けたEscキーでは閉じない）。閉じたら開いたボタンへフォーカスを戻すこと |
+| 作らない | Tabキーで外へ出たときに閉じること、フォーカスを中に閉じ込める仕組み、後ろの画面の操作やスクロールを止めること |
+
+Tabキーで外へ出ても閉じない。メニューと違い、中で入力の途中のことがあり、Tabキーで外へ出ただけで閉じると、入力した内容を失うためである。閉じるのは、Escキーを押したときと、外を押したときにする。
+
+閉じたら、開いたボタンへフォーカスを戻す。ただし、外の別の入力欄やボタンを押して閉じたときと、Tabキーで外へ出てから閉じたときは、フォーカスを移った先に残す。使う人が選んだ移動先を、奪い返さないためである。
+
+置き方はメニューと同じにし、計算の処理（`lib/anchor.ts`）をメニューと共有する。anchor positioningで開いたボタンの真下・左端そろえに置き、下に入りきらないときは上に出す。対応していないブラウザでは、開いたときにボタンの位置から計算して真下に置く。重なり順の `z-` は付けない。
 
 ## 表
 
@@ -699,4 +1040,49 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
   <MenuItem>名前を変更する</MenuItem>
   <MenuItem>フォルダに移動する</MenuItem>
 </Menu>
+```
+
+### ツールチップに押せるものや大事な情報を入れない
+
+決まり：`COMPONENTS-024`、検査：`review`
+
+ツールチップの中に、リンクやボタンのような押せるものや、操作に欠かせない情報を入れない。タッチの画面ではツールチップが出ず、押すことも読むこともできない。押せるものは画面に直接置き、大事な情報は本文に書く。`content` は文字列だけを受け取る。
+
+```tsx
+// NG：ツールチップでしか、保存の期限が分からない
+<Tooltip content="下書きは30日後に消えます。">
+  <Button variant="ghost" size="icon" aria-label="下書きを保存する"><SaveIcon aria-hidden="true" className="size-4" /></Button>
+</Tooltip>
+
+// OK：大事な情報は本文に書き、ツールチップには名前だけを出す
+<p className="text-sm text-muted-foreground">下書きは30日後に消えます。</p>
+<Tooltip content="下書きを保存する">
+  <Button variant="ghost" size="icon" aria-label="下書きを保存する"><SaveIcon aria-hidden="true" className="size-4" /></Button>
+</Tooltip>
+```
+
+### 保存のボタンで反映する選択にスイッチを使わない
+
+決まり：`COMPONENTS-025`、検査：`review`
+
+フォームの中で、保存のボタンを押すまで反映しない選択に、スイッチを使わない。押した時点で反映したように見え、保存せずに画面を離れてしまう。保存のボタンで反映する選択には、チェックボックスを使う。スイッチは、押した時点で反映する設定だけに使う。
+
+```tsx
+// NG：保存のボタンを押すまで反映しないのに、スイッチで置く
+<form onSubmit={save}>
+  <Label htmlFor="share-public">リンクを知っている人に公開する</Label>
+  <Switch id="share-public" checked={draft.public} onChange={checked => setDraft({ ...draft, public: checked })} />
+  <Button type="submit" variant="primary">保存する</Button>
+</form>
+
+// OK：保存のボタンで反映する選択は、チェックボックスで置く
+<form onSubmit={save}>
+  <input id="share-public" type="checkbox" name="public" defaultChecked={draft.public} />
+  <Label htmlFor="share-public">リンクを知っている人に公開する</Label>
+  <Button type="submit" variant="primary">保存する</Button>
+</form>
+
+// OK：押した時点で反映する設定は、スイッチで置く
+<Label htmlFor="notify-email">メールで通知する</Label>
+<Switch id="notify-email" checked={notifyEmail} onChange={checked => saveSettings({ notifyEmail: checked })} />
 ```

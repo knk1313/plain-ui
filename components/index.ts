@@ -15,4 +15,5 @@ export * from "./error-state/index.js";
 export * from "./field/index.js";
 export * from "./header/index.js";
 export * from "./nav-group/index.js";
+export * from "./skip-link/index.js";
 export type { StatusVariant } from "../lib/variant.js";

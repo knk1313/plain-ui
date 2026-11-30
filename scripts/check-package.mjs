@@ -3,11 +3,12 @@
 // - @knk1313/plain-ui/icons からアイコンを読み込める
 // - @knk1313/plain-ui/components からコンポーネントを読み込んで描ける。状態を持つ部品に "use client" が付いている
 // - @knk1313/plain-ui/tokens.css を Tailwind CSS v4 で読み込み、トークンのクラスと書体、コンポーネントのクラスが生成される
+// - docs/ のドキュメントがすべて入っていて、相対リンクの先がパッケージの中にある
 // - package.json の sideEffects が ["*.css"] である（CSS だけを副作用ありとし、使わない部品を使う側のバンドラーが取り除けるようにする）
 // 依存パッケージを入れてから実行する。コンポーネントのビルドは、pnpm pack の前に prepack が行う。
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createElement } from "react";
@@ -74,7 +75,22 @@ const expect = [
 ];
 for (const [needle, label] of expect) if (!css.includes(needle)) errors.push(`生成した CSS に ${label}（${needle}）がない`);
 
-/* 4. sideEffects。外すと使わない部品が残りうる。false にすると、JS から読み込んだ tokens.css が取り除かれうる */
+/* 4. ドキュメント。使う側のAIのエージェントが node_modules の中から読む */
+const docs = readdirSync(join(root, "docs")).filter(f => f.endsWith(".md"));
+const packedDocs = new Set(existsSync(join(pkgDir, "docs")) ? readdirSync(join(pkgDir, "docs")) : []);
+for (const file of docs) {
+  if (!packedDocs.has(file)) {
+    errors.push(`パッケージに docs/${file} がない`);
+    continue;
+  }
+  // 相対リンクの先が、パッケージの中にあるか（README.md のような、files に含まれないものを指していないか）
+  const text = readFileSync(join(pkgDir, "docs", file), "utf8");
+  for (const [, href] of text.matchAll(/\]\((?!https?:|#)([^)#\s]+)/g)) {
+    if (!existsSync(join(pkgDir, "docs", href))) errors.push(`docs/${file} のリンク ${href} の先が、パッケージの中にない`);
+  }
+}
+
+/* 5. sideEffects。外すと使わない部品が残りうる。false にすると、JS から読み込んだ tokens.css が取り除かれうる */
 if (JSON.stringify(packed.sideEffects) !== JSON.stringify(["*.css"])) {
   errors.push(`package.json の sideEffects が ["*.css"] でない（${JSON.stringify(packed.sideEffects)}）`);
 }
@@ -86,4 +102,4 @@ if (errors.length) {
   for (const e of errors) console.error(`- ${e}`);
   process.exit(1);
 }
-console.log("パッケージの検査：問題なし（アイコンとコンポーネントの読み込み、tokens.css の生成、sideEffects）");
+console.log("パッケージの検査：問題なし（アイコンとコンポーネントの読み込み、tokens.css の生成、sideEffects、ドキュメント）");

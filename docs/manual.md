@@ -42,6 +42,8 @@ import { Badge, Button } from "@knk1313/plain-ui/components";
 
 見た目は、`variant` と `size` のpropsで選ぶ。`className` には、`mt-4` や `w-full` のような外側の配置だけを渡す。propsの決まりは [components.md](./components.md) に書く。
 
+使わない部品は、使う側のバンドラーが本番用のビルドで取り除く。`package.json` の `sideEffects` で、CSS のほかには読み込むだけで働くファイルがないと示している。
+
 状態を持つ部品（`Header`、`NavGroup`）には `"use client"` が付いているので、Next.jsのApp Routerでも、そのまま読み込める。
 
 ## ダークモード

@@ -4,6 +4,7 @@
 // - @knk1313/plain-ui/components からコンポーネントを読み込んで描ける。状態を持つ部品に "use client" が付いている
 // - @knk1313/plain-ui/tokens.css を Tailwind CSS v4 で読み込み、トークンのクラスと書体、コンポーネントのクラスが生成される
 // - docs/ のドキュメントがすべて入っていて、相対リンクの先がパッケージの中にある
+// - package.json の sideEffects が ["*.css"] である（CSS だけを副作用ありとし、使わない部品を使う側のバンドラーが取り除けるようにする）
 // 依存パッケージを入れてから実行する。コンポーネントのビルドは、pnpm pack の前に prepack が行う。
 
 import { execFileSync } from "node:child_process";
@@ -25,7 +26,8 @@ execFileSync("pnpm", ["pack", "--pack-destination", work], { cwd: root, stdio: "
 const tgz = readdirSync(work).find(f => f.endsWith(".tgz"));
 execFileSync("tar", ["-xzf", join(work, tgz), "-C", pkgDir, "--strip-components=1"]);
 const pkg = path => pathToFileURL(join(pkgDir, path)).href;
-const exportsOf = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8")).exports;
+const packed = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
+const exportsOf = packed.exports;
 
 /* 1. アイコン */
 const icons = await import(pkg(exportsOf["./icons"].default));
@@ -88,6 +90,11 @@ for (const file of docs) {
   }
 }
 
+/* 5. sideEffects。外すと使わない部品が残りうる。false にすると、JS から読み込んだ tokens.css が取り除かれうる */
+if (JSON.stringify(packed.sideEffects) !== JSON.stringify(["*.css"])) {
+  errors.push(`package.json の sideEffects が ["*.css"] でない（${JSON.stringify(packed.sideEffects)}）`);
+}
+
 rmSync(work, { recursive: true, force: true });
 
 if (errors.length) {
@@ -95,4 +102,4 @@ if (errors.length) {
   for (const e of errors) console.error(`- ${e}`);
   process.exit(1);
 }
-console.log("パッケージの検査：問題なし（アイコンとコンポーネントの読み込み、tokens.css の生成、ドキュメント）");
+console.log("パッケージの検査：問題なし（アイコンとコンポーネントの読み込み、tokens.css の生成、sideEffects、ドキュメント）");

@@ -8,7 +8,7 @@
 
 ボタンは操作の実行に、リンクはページの移動に使う。1つの画面やダイアログで最も重要な操作を1つ決め、主要なボタン（`bg-primary`）で示す。
 
-入力欄には、関連付けたラベルを付ける。入力のエラーは、その入力欄のすぐ下に出し、どう直せばよいかを書く。
+入力欄には、関連付けたラベルを付ける。入力のエラーは、その入力欄のすぐ下に出し、どう直せばよいかを書く。入力を確かめる時機と、エラーを消す時機は [form.md](./form.md) に書く。
 
 必須の項目は、ラベルの後ろに「必須」と書いて示す。`*` のような記号だけで示さない。すべての項目が必須のフォームでは、「すべての項目が必須です。」とフォームの先頭に書き、項目ごとには付けない。
 
@@ -20,7 +20,7 @@
 
 | props | 値 | 決まり |
 | --- | --- | --- |
-| `variant`（ボタン） | `primary`、`secondary`、`ghost`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
+| `variant`（ボタン） | `primary`、`secondary`、`ghost`、`muted`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`muted` は、表の並べ替えの見出しのような補助的な操作に使い、`ghost` と同じ面に `muted-foreground` の文字で描く。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
 | `variant`（バナー、バッジ） | `interactive`、`danger`、`success`、`warning`、`info`、`inactive`、`neutral` | 状態の色のくくりに合わせる。`neutral` は状態を示さないときに使う |
 | `size`（ボタン） | `sm`、`md`、`lg`、`icon` | 見た目の高さは、`sm` が32px、`md` が44px、`lg` が48px。どの値でも、押せる範囲を44px以上にする。`sm` は、見た目の外に押せる範囲を広げて44pxにする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける |
 | `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない |
@@ -31,6 +31,24 @@
 <Button variant="ghost" size="icon" aria-label="閉じる"><XIcon className="size-4" /></Button>
 <Banner variant="warning">容量が残りわずかです。</Banner>
 ```
+
+### 本文へ移動のリンク
+
+共通のナビゲーションを飛ばすリンク（[a11y.md](./a11y.md) の「本文へ移動」）は、`SkipLink` で置く。ふだんは見えず、フォーカスしたときだけ画面の左上に出る。文言は「本文へ移動」に固定する。
+
+置く場所と移動先は、使う側の共通レイアウトで決める。ページの先頭（`Header` より前）に置き、`href` に本文の領域（`main`）の `id` を `#` 付きで渡す。`Header` には含めない。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `href` | `#` で始まる文字列 | 移動先の `main` の `id`。`main` に同じ `id` を付ける |
+
+```tsx
+<SkipLink href="#main" />
+<Header brand="Plain Docs" nav={<Nav />} />
+<main id="main" tabIndex={-1} className="outline-none">…</main>
+```
+
+`main` には `tabIndex={-1}` を付け、移った後にフォーカスを受けられるようにする。URLの `#` の後ろで画面を切り替えるアプリでは、`#main` に移ると画面が変わる。`onClick` で移動を止め（`preventDefault`）、`main` にフォーカスを移す。
 
 ## 通知と状態
 
@@ -191,7 +209,7 @@
 
 ### 入力のエラーを入力欄から離さない
 
-入力のエラーを、画面の上やトーストだけに出さない。その入力欄のすぐ下に出し、入力欄と関連付ける。
+入力のエラーを、画面の上やトーストだけに出さない。その入力欄のすぐ下に出し、入力欄と関連付ける。`aria-invalid` と `aria-describedby` を付ける時機と外す時機は、[form.md](./form.md) に書く。
 
 ```tsx
 // NG

@@ -4,6 +4,8 @@
 // 出力の形（Tailwind CSS v4）。light と dark の2モード、light が既定の形で固定している。
 // meta.modes と meta.defaultMode がこの前提に合っているかは、check-tokens.mjs が確かめる。
 // - :root にライトの値、ダークの条件の下にダークの値を、トークン名そのままのCSS変数で置く
+// - accent の色ごとに、:root[data-accent="<色>"] の下で、meta.accent.tokens のトークンだけを palette の段の値で上書きする。
+//   属性がないとき（mono）は neutral の値のまま。段は CSS変数にもクラスにもせず、値を直接書く
 // - @theme inline で --color-<トークン名> に結び付け、bg-card や text-danger-text などのクラスを生成させる
 // - 入力欄やスクロールバーがモードに合うように、color-scheme も出力する
 // - 書体のパッケージを読み込み、@theme の --font-sans に結び付ける
@@ -23,6 +25,39 @@ const SECTIONS = ["neutral", "semantic", "external"];
 
 const entries = SECTIONS.flatMap(section =>
   Object.entries(tokens[section] ?? {}).map(([name, t]) => ({ section, name, ...t })));
+
+// 「{色.段}」を、palette の値に読み替える。形は check-tokens.mjs が先に確かめている
+const resolveRef = ref => {
+  const m = /^\{([a-z][a-z0-9-]*)\.([0-9]+)\}$/.exec(ref);
+  const value = m && tokens.palette?.[m[1]]?.[m[2]];
+  if (!value) throw new Error(`段の参照「${ref}」を palette で読めない。pnpm check:tokens で確かめる`);
+  return { value, label: `${m[1]}-${m[2]}` };
+};
+const ACCENT_TOKENS = tokens.meta.accent.tokens;
+const accentBlock = (indent, color, mode) => ACCENT_TOKENS
+  .map(name => {
+    const { value, label } = resolveRef(tokens.accent[color][name][mode]);
+    return `${indent}--${name}: ${value}; /* ${label} */`;
+  })
+  .join("\n");
+const accentCss = Object.keys(tokens.accent ?? {}).map(color => {
+  const sel = `:root[data-accent="${color}"]`;
+  return `/* アクセント：${color} */
+${sel} {
+${accentBlock("  ", color, "light")}
+}
+
+@media (prefers-color-scheme: dark) {
+  ${sel}:not([data-theme="light"]) {
+${accentBlock("    ", color, "dark")}
+  }
+}
+
+${sel}[data-theme="dark"] {
+${accentBlock("  ", color, "dark")}
+}
+`;
+}).join("\n");
 
 const block = (indent, mode) => SECTIONS
   .filter(section => entries.some(e => e.section === section))
@@ -62,6 +97,7 @@ ${block("    ", "dark")}
 ${block("  ", "dark")}
 }
 
+${accentCss}
 @layer base {
   *, ::before, ::after, ::backdrop, ::file-selector-button {
     border-color: var(--border);

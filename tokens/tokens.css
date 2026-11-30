@@ -211,6 +211,96 @@
   --inactive-icon: hsl(0 0% 46.3%);
 }
 
+/* アクセント：blue */
+:root[data-accent="blue"] {
+  --primary: hsl(225 75% 54%); /* blue-600 */
+  --ring: hsl(225 75% 54%); /* blue-600 */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="blue"]:not([data-theme="light"]) {
+    --primary: hsl(225 75% 54%); /* blue-600 */
+    --ring: hsl(225 75% 68.7%); /* blue-400 */
+  }
+}
+
+:root[data-accent="blue"][data-theme="dark"] {
+  --primary: hsl(225 75% 54%); /* blue-600 */
+  --ring: hsl(225 75% 68.7%); /* blue-400 */
+}
+
+/* アクセント：purple */
+:root[data-accent="purple"] {
+  --primary: hsl(262 60% 56%); /* purple-600 */
+  --ring: hsl(262 60% 56%); /* purple-600 */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="purple"]:not([data-theme="light"]) {
+    --primary: hsl(262 60% 56%); /* purple-600 */
+    --ring: hsl(262 60% 69.9%); /* purple-400 */
+  }
+}
+
+:root[data-accent="purple"][data-theme="dark"] {
+  --primary: hsl(262 60% 56%); /* purple-600 */
+  --ring: hsl(262 60% 69.9%); /* purple-400 */
+}
+
+/* アクセント：green */
+:root[data-accent="green"] {
+  --primary: hsl(128 50% 31.3%); /* green-600 */
+  --ring: hsl(128 50% 31.3%); /* green-600 */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="green"]:not([data-theme="light"]) {
+    --primary: hsl(128 50% 31.3%); /* green-600 */
+    --ring: hsl(128 50% 44.4%); /* green-400 */
+  }
+}
+
+:root[data-accent="green"][data-theme="dark"] {
+  --primary: hsl(128 50% 31.3%); /* green-600 */
+  --ring: hsl(128 50% 44.4%); /* green-400 */
+}
+
+/* アクセント：red */
+:root[data-accent="red"] {
+  --primary: hsl(348 72% 46.1%); /* red-600 */
+  --ring: hsl(348 72% 46.1%); /* red-600 */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="red"]:not([data-theme="light"]) {
+    --primary: hsl(348 72% 46.1%); /* red-600 */
+    --ring: hsl(348 72% 67%); /* red-400 */
+  }
+}
+
+:root[data-accent="red"][data-theme="dark"] {
+  --primary: hsl(348 72% 46.1%); /* red-600 */
+  --ring: hsl(348 72% 67%); /* red-400 */
+}
+
+/* アクセント：orange */
+:root[data-accent="orange"] {
+  --primary: hsl(24 85% 36.4%); /* orange-600 */
+  --ring: hsl(24 85% 36.4%); /* orange-600 */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="orange"]:not([data-theme="light"]) {
+    --primary: hsl(24 85% 36.4%); /* orange-600 */
+    --ring: hsl(24 85% 52.6%); /* orange-400 */
+  }
+}
+
+:root[data-accent="orange"][data-theme="dark"] {
+  --primary: hsl(24 85% 36.4%); /* orange-600 */
+  --ring: hsl(24 85% 52.6%); /* orange-400 */
+}
+
 @layer base {
   *, ::before, ::after, ::backdrop, ::file-selector-button {
     border-color: var(--border);

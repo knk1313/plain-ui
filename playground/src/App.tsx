@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BellIcon, MoonIcon, SunIcon } from "lucide-react";
-import { Button, Header, NavGroup, NavLink } from "../../components/index.js";
+import { Button, Header, NavGroup, NavLink, SkipLink } from "../../components/index.js";
 import { DocumentList } from "./DocumentList.js";
 import { DocumentDetail } from "./DocumentDetail.js";
 
@@ -44,6 +44,14 @@ export function App() {
   const detail = route.match(/^\/documents\/(\d+)$/);
   return (
     <>
+      {/* 見本は # の後ろで画面を切り替えるので、#main に移ると画面が変わる。移動を止めて、本文にフォーカスを移す */}
+      <SkipLink
+        href="#main"
+        onClick={e => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      />
       <Header brand="Plain Docs" nav={<Nav route={route} />}>
         <Button variant="ghost" size="icon" aria-label={dark ? "ライトモードにする" : "ダークモードにする"} onClick={() => setTheme(dark ? "light" : "dark")}>
           {dark ? <SunIcon aria-hidden="true" className="size-4" /> : <MoonIcon aria-hidden="true" className="size-4" />}
@@ -54,7 +62,8 @@ export function App() {
         <nav aria-label="メニュー" className="sticky top-14 hidden w-60 shrink-0 self-start p-4 md:block">
           <Nav route={route} />
         </nav>
-        <main className="@container min-w-0 flex-1 p-4 md:p-6">
+        {/* tabIndex={-1} で、本文へ移動のリンクからフォーカスを受けられるようにする。枠は、操作できる要素ではないので出さない */}
+        <main id="main" tabIndex={-1} className="@container min-w-0 flex-1 p-4 outline-none md:p-6">
           {/* 詳細どうしを移ったときに、入力欄の状態を持ち越さない */}
           {detail ? <DocumentDetail key={detail[1]} id={Number(detail[1])} /> : route.startsWith("/documents") ? <DocumentList /> : <NotReady />}
         </main>

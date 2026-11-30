@@ -184,7 +184,7 @@
 
 ### タブ
 
-タブは、`Tabs` の中に、`TabList` と `Tab`、`TabPanel` を組み合わせて置く。選択中のタブは使う側で持ち、URLから読んだ値を `value` に渡し、`onChange` でURLに書く。
+タブは、`Tabs` の中に、`TabList` と `Tab`、`TabPanel` を組み合わせて置く。選択中のタブは使う側で持ち、URLから読んだ値を `value` に渡し、`onChange` でURLに書く。URLは履歴に積まずに置き換える（`replace`）。タブを切り替えるたびに履歴が増えると、ブラウザの戻るで前のページへ戻れなくなる。
 
 | 部品 | props | 値 | 決まり |
 | --- | --- | --- | --- |
@@ -196,7 +196,8 @@
 ```tsx
 const tab = searchParams.get("tab") ?? "content";
 
-<Tabs value={tab} onChange={value => setSearchParams({ tab: value })}>
+// URLは置き換える（replace）。タブを切り替えても履歴に積まない
+<Tabs value={tab} onChange={value => setSearchParams({ tab: value }, { replace: true })}>
   <TabList aria-label="ドキュメント">
     <Tab value="content">内容</Tab>
     <Tab value="comments">コメント</Tab>
@@ -260,6 +261,10 @@ const tab = searchParams.get("tab") ?? "content";
 
 入力や編集には、フォームを持つダイアログを使う。確認のダイアログは、実行する前の確認に使う。確認のダイアログを開いた直後のフォーカスは、キャンセルのボタンに置く。
 
+確認のダイアログは、作業を止めて応答を求めるので、役割を `alertdialog` にする。実行のボタンを押したら、処理が終わるまでダイアログを開いたままにし、実行のボタンを処理中（スピナーと「削除中」のような文言）にする。処理中は、キャンセル、Escキーでも閉じない。失敗したら、閉じずにダイアログの中に理由をバナー（`danger`）で出し、もう一度実行できるようにする。
+
+実行のボタンの色は、取り消せない操作では `danger`、ゴミ箱への移動のようにあとから取り消せる操作では `primary` にする。
+
 ### ダイアログの部品
 
 入力や編集のダイアログは `Dialog` で、確認のダイアログは `ConfirmDialog` で置く。どちらも開閉の状態は使う側で持ち、`open` で開き、`onClose` で `open` を `false` にする。閉じた後は、部品が開いた要素へフォーカスを戻す。
@@ -267,12 +272,14 @@ const tab = searchParams.get("tab") ?? "content";
 | props | 値 | 決まり |
 | --- | --- | --- |
 | `open` | `true`、`false` | 開いているか |
-| `onClose` | 関数 | Escキー、暗幕（`Dialog` だけ）、中のボタンで閉じたときに呼ばれる。`open` を `false` にする |
+| `onClose` | 関数 | Escキー、暗幕（`Dialog` だけ）、中のボタンで閉じたとき、`ConfirmDialog` の実行が終わったときに呼ばれる。`open` を `false` にする |
 | `title` | 文字列 | 見出し。ダイアログの名前（`aria-labelledby`）になる |
 | `children`（`Dialog`） | フォームとボタンなど | 中身 |
 | `description`（`ConfirmDialog`） | 文字列 | 操作の結果。元に戻せないなら、そのことを書く |
 | `confirmLabel`（`ConfirmDialog`） | 文字列 | 実行のボタンの文言（[writing.md](./writing.md) の「ボタンと確認」） |
-| `onConfirm`（`ConfirmDialog`） | 関数 | 実行のボタンを押したときに呼ばれる。呼んだ後、`onClose` も呼ぶ |
+| `onConfirm`（`ConfirmDialog`） | 関数 | 実行のボタンを押したときに呼ばれる。何も返さなければ、すぐに `onClose` を呼ぶ。Promiseを返すと、終わるまで開いたまま実行のボタンを処理中にし、解決したら `onClose` を呼ぶ。rejectしたら閉じずに、`Error` の `message` をダイアログの中に出す。`message` には、理由と次に取れる行動を書く（[writing.md](./writing.md) の「エラーと空の状態」）。`message` がないときは「実行できませんでした。時間をおいてもう一度お試しください。」を出す |
+| `pendingLabel`（`ConfirmDialog`） | 文字列 | 処理中の実行のボタンの文言（例：`削除中`）。省いたときは `処理中`。ボタンの幅は、長いほうの文言に合わせて変えない |
+| `confirmVariant`（`ConfirmDialog`） | `danger`、`primary` | 実行のボタンの色。省いたときは `danger`。取り消せない操作は `danger`、あとから取り消せる操作は `primary` にする |
 
 ```tsx
 <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する">
@@ -291,7 +298,20 @@ const tab = searchParams.get("tab") ?? "content";
   title="このドキュメントを完全に削除しますか？"
   description="完全に削除すると元に戻せません。"
   confirmLabel="完全に削除する"
+  pendingLabel="削除中"
+  // Promiseを返すと、終わるまで開いたまま処理中にする。rejectした Error の message を中に出す
   onConfirm={() => deletePermanently(id)}
+/>
+
+<ConfirmDialog
+  open={trashOpen}
+  onClose={() => setTrashOpen(false)}
+  title="3件のドキュメントをゴミ箱に移動しますか？"
+  description="ゴミ箱のドキュメントは、30日後に完全に削除されます。それまではゴミ箱から元に戻せます。"
+  confirmLabel="ゴミ箱に移動する"
+  pendingLabel="移動中"
+  confirmVariant="primary"
+  onConfirm={() => moveToTrash(ids)}
 />
 ```
 
@@ -347,7 +367,7 @@ const tab = searchParams.get("tab") ?? "content";
 | 分け方 | 内容 |
 | --- | --- |
 | ネイティブに任せる | 手前の層（top layer）への表示、暗幕（`::backdrop`）、ダイアログの外を操作できなくすること、Escキーで閉じること、開いた直後のフォーカス（中の最初のフォーカスできる要素へ移す） |
-| 自作する | 開閉の状態と `open` のpropsの同期（`close` イベントで閉じたことを受け取る）、閉じた後に開いたボタンへフォーカスを戻すこと。暗幕を押したときに閉じること（確認のダイアログでは閉じない）。開いている間、後ろのページのスクロールを止めること。確認のダイアログで、開いた直後のフォーカスをキャンセルのボタンへ移すこと（Reactは閉じた `<dialog>` の中に `autofocus` を書き出さないため、`autoFocus` では移らない） |
+| 自作する | 開閉の状態と `open` のpropsの同期（`close` イベントで閉じたことを受け取る）、閉じた後に開いたボタンへフォーカスを戻すこと。暗幕を押したときに閉じること（確認のダイアログでは閉じない）。開いている間、後ろのページのスクロールを止めること。確認のダイアログで、開いた直後のフォーカスをキャンセルのボタンへ移すこと（Reactは閉じた `<dialog>` の中に `autofocus` を書き出さないため、`autoFocus` では移らない）。確認のダイアログの `role="alertdialog"`。確認のダイアログの処理中に、Escキーで閉じないこと（`cancel` イベントを取り消し、続けて押されて閉じたときは開き直す） |
 | 作らない | `div` に `role="dialog"` を付けたダイアログ、フォーカスを中に閉じ込める自作の仕組み、重なり順の `z-40` |
 
 暗幕は、`backdrop:bg-overlay/50` のように `::backdrop` に `overlay` のトークンで塗る。手前の層に出て `z-index` が効かないため、`z-` のクラスは付けない（[レイアウト](./layout.md)の「地色、重なり、影」）。
@@ -357,9 +377,12 @@ const tab = searchParams.get("tab") ?? "content";
 | ダイアログ | Escキー | 取り消しのボタン | 暗幕を押す |
 | --- | --- | --- | --- |
 | 確認のダイアログ | 閉じる | 閉じる | 閉じない |
+| 確認のダイアログ（実行の処理中） | 閉じない | 閉じない（押せない） | 閉じない |
 | それ以外のダイアログ（入力や編集のフォームなど） | 閉じる | 閉じる | 閉じる |
 
 Escキーで閉じるのは、WAI-ARIA Authoring Practices（APG）のDialog (Modal) Patternのキーボード操作に沿う。確認のダイアログで暗幕を押しても閉じないのは、APGのAlert Dialog Patternが、確認のダイアログを、作業を止めて応答を求めるものとしているためである。暗幕を押しただけで閉じると、実行するのかしないのかを選ばないまま、確認が消える。それ以外のダイアログは、APGが、ダイアログの外を操作しようとしたときに閉じる作り方も挙げているため、暗幕を押すと閉じる。
+
+処理中に閉じないのは、閉じると、実行が済んだのか失敗したのかを伝える場所がなくなるためである。キャンセルも押せなくする。部品には始まった処理を止める手段がなく、押せても実行は止まらないためである。
 
 開いている間は、後ろのページのスクロールを止める。APGは、モーダルのダイアログの後ろを操作できない（inert）ものとしているが、`showModal()` で開いても、ホイールやタッチでの後ろのページのスクロールは止まらない。後ろが動くと、閉じた後に、開く前に見ていた位置を見失う。
 

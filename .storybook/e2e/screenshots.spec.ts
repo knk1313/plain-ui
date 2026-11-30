@@ -26,6 +26,15 @@ for (const story of stories) {
       // 動きを止め、書体の読み込みを待ってから撮る
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.evaluate(() => document.fonts.ready);
+      // ストーリーの play（開く操作など）が終わるのを待つ
+      await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(300);
+      // ダイアログやメニューが開いているときは、最前面の層に出て部品の範囲の外に描かれるので、画面全体を撮る
+      const topLayerOpen = await page.evaluate(() => Boolean(document.querySelector("dialog[open], :popover-open")));
+      if (topLayerOpen) {
+        await page.screenshot({ path: `screenshots/components/${story.id}-${mode}.png`, animations: "disabled" });
+        return;
+      }
       // 部品のある範囲だけを、周りに16pxの余白を付けて切り出す（右の空いた所を撮らない）
       const box = await root.evaluate(element => {
         // 地の色も枠線もない、全幅に広がる入れ物（並べるための div など）は除き、中身の大きさで範囲を決める。
@@ -42,8 +51,8 @@ for (const story of stories) {
           .map(child => [child, child.getBoundingClientRect()] as const)
           .filter(([child, rect]) => rect.width > 0 && rect.height > 0 && !isBareWide(child, rect))
           .map(([, rect]) => rect);
-        // 要素が全幅の入れ物だけで、中が文字だけのとき（Label など）は、文字の範囲を使う
-        if (!rects.length) {
+        // 文字の範囲も足す。全幅の入れ物の中に、要素で包まない文字だけがあるとき（Label、タブのパネルなど）に、文字が切れないようにする
+        {
           const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
           for (let node = walker.nextNode(); node; node = walker.nextNode()) {
             if (!node.textContent?.trim()) continue;

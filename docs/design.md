@@ -22,6 +22,7 @@
 | [navigation.md](./navigation.md) | メニュー、パンくずリスト、ヘッダー、画面の移動 |
 | [layout.md](./layout.md) | 画面の骨格、幅、重なりと影、スクロール、押せる範囲 |
 | [components.md](./components.md) | 部品ごとの使い方、通知と状態、表の見せ方 |
+| [list.md](./list.md) | 件数が多い一覧のページ送り、一覧の状態とURL |
 | [interaction.md](./interaction.md) | 操作の前後の振る舞い、状態の見た目、動き |
 | [a11y.md](./a11y.md) | ページの構造、キーボードとフォーカス、読み上げ、利用環境、確かめ方 |
 | [icon.md](./icon.md) | アイコンの描き方、大きさ、SVGでの実装 |

@@ -1,0 +1,48 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { PlusIcon, XIcon } from "lucide-react";
+import { Button } from "./Button.js";
+import { Spinner } from "../spinner/Spinner.js";
+
+const meta = {
+  title: "操作と入力/Button",
+  component: Button,
+  args: { children: "保存する" },
+  argTypes: {
+    variant: { control: "inline-radio", options: ["primary", "secondary", "ghost", "danger"] },
+    size: { control: "inline-radio", options: ["sm", "md", "lg", "icon"] },
+  },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Primary: Story = { args: { variant: "primary" } };
+export const Secondary: Story = {};
+export const Ghost: Story = { args: { variant: "ghost" } };
+export const Danger: Story = { args: { variant: "danger", children: "削除する" } };
+
+export const WithIcon: Story = {
+  name: "アイコンと文字",
+  args: { variant: "primary", children: <><PlusIcon aria-hidden="true" className="size-4" />ドキュメントを作成する</> },
+};
+
+export const IconOnly: Story = {
+  name: "アイコンだけ",
+  args: { variant: "ghost", size: "icon", "aria-label": "閉じる", children: <XIcon aria-hidden="true" className="size-4" /> },
+};
+
+export const Saving: Story = {
+  name: "処理中",
+  args: { variant: "primary", disabled: true, "aria-busy": true, children: <><Spinner />保存中</> },
+};
+
+export const Sizes: Story = {
+  name: "大きさ",
+  render: args => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button {...args} size="sm">小さい</Button>
+      <Button {...args} size="md">ふつう</Button>
+      <Button {...args} size="lg">大きい</Button>
+    </div>
+  ),
+};

@@ -1,3 +1,6 @@
-# @parcel/watcher（@tailwindcss/cli の依存）は、ビルド済みのものを使うので、ビルドのスクリプトを動かさない
+# 次のパッケージは、ビルド済みのもの（OSごとの optionalDependencies）を使うので、ビルドのスクリプトを動かさない
+# - @parcel/watcher：@tailwindcss/cli の依存
+# - esbuild：Storybook の依存
 allowBuilds:
   "@parcel/watcher": false
+  esbuild: false

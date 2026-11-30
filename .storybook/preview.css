@@ -1,0 +1,11 @@
+/* 使う側と同じ書き方で読み込む。ビルド前の部品を直に読むので、その場所も @source に足す */
+@import "tailwindcss";
+@import "../tokens/tokens.css";
+
+@source "../components";
+
+/* ストーリーの外側まで、地色と文字の色をトークンでそろえる */
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}

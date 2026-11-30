@@ -1,0 +1,47 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { EllipsisIcon } from "lucide-react";
+import { Menu, MenuItem, MenuSeparator } from "./Menu.js";
+
+const meta = {
+  title: "まとめ方と切り替え/Menu",
+  component: Menu,
+  args: { label: "ドキュメントの操作", children: null },
+} satisfies Meta<typeof Menu>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  name: "文字のボタンで開く",
+  render: args => (
+    <Menu {...args}>
+      <MenuItem>名前を変更する</MenuItem>
+      <MenuItem>複製する</MenuItem>
+      <MenuItem>フォルダに移動する</MenuItem>
+    </Menu>
+  ),
+};
+
+export const WithDanger: Story = {
+  name: "破壊的な項目を末尾に置く",
+  render: args => (
+    <Menu {...args}>
+      <MenuItem>名前を変更する</MenuItem>
+      <MenuItem>複製する</MenuItem>
+      <MenuSeparator />
+      <MenuItem variant="danger">ゴミ箱に移動する</MenuItem>
+    </Menu>
+  ),
+};
+
+export const IconOnly: Story = {
+  name: "アイコンだけのボタンで開く（行の操作）",
+  render: args => (
+    <Menu {...args} label="その他の操作" icon={<EllipsisIcon aria-hidden="true" className="size-4" />}>
+      <MenuItem>複製する</MenuItem>
+      <MenuItem>フォルダに移動する</MenuItem>
+      <MenuSeparator />
+      <MenuItem variant="danger">ゴミ箱に移動する</MenuItem>
+    </Menu>
+  ),
+};

@@ -26,6 +26,7 @@
 | [typography.md](./typography.md) | `TYPOGRAPHY` |
 | [spacing.md](./spacing.md) | `SPACING` |
 | [writing.md](./writing.md) | `WRITING` |
+| [glossary.md](./glossary.md) | `GLOSSARY` |
 | [navigation.md](./navigation.md) | `NAVIGATION` |
 | [layout.md](./layout.md) | `LAYOUT` |
 | [components.md](./components.md) | `COMPONENTS` |

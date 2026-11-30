@@ -41,6 +41,7 @@ export * from "./toast/index.js";
 export * from "./pagination/index.js";
 export * from "./item-range/index.js";
 export * from "./progress/index.js";
+export * from "./composer-loader/index.js";
 export * from "./calendar/index.js";
 export * from "./segmented-control/index.js";
 export * from "./bar-chart/index.js";

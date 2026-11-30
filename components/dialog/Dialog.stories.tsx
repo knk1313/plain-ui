@@ -44,21 +44,50 @@ export const Form: Story = {
   },
 };
 
+// 確認のダイアログの見本。onConfirm を差し替えて、処理中と失敗の見た目を作る
+function ConfirmExample({ onConfirm }: { onConfirm: () => void | Promise<unknown> }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="danger" onClick={() => setOpen(true)}>完全に削除する</Button>
+      <ConfirmDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="このドキュメントを完全に削除しますか？"
+        description="完全に削除すると元に戻せません。"
+        confirmLabel="完全に削除する"
+        pendingLabel="削除中"
+        onConfirm={onConfirm}
+      />
+    </>
+  );
+}
+
 export const Confirm: Story = {
   name: "確認",
   args: { open: false, onClose: () => {}, title: "このドキュメントを完全に削除しますか？", children: null },
+  // 押すと1秒の処理中を経て閉じる
+  render: () => <ConfirmExample onConfirm={() => new Promise(resolve => setTimeout(resolve, 1000))} />,
+};
+
+// 取り消せる操作の確認。実行のボタンは primary にする
+export const ConfirmReversible: Story = {
+  name: "確認（取り消せる操作）",
+  args: { open: false, onClose: () => {}, title: "3件のドキュメントをゴミ箱に移動しますか？", children: null },
   render: function Render() {
     const [open, setOpen] = useState(false);
     return (
       <>
-        <Button variant="danger" onClick={() => setOpen(true)}>完全に削除する</Button>
+        <Button onClick={() => setOpen(true)}>ゴミ箱に移動する</Button>
         <ConfirmDialog
           open={open}
           onClose={() => setOpen(false)}
-          title="このドキュメントを完全に削除しますか？"
-          description="完全に削除すると元に戻せません。"
-          confirmLabel="完全に削除する"
-          onConfirm={() => {}}
+          title="3件のドキュメントをゴミ箱に移動しますか？"
+          description="ゴミ箱のドキュメントは、30日後に完全に削除されます。それまではゴミ箱から元に戻せます。"
+          confirmLabel="ゴミ箱に移動する"
+          pendingLabel="移動中"
+          confirmVariant="primary"
+          onConfirm={() => new Promise(resolve => setTimeout(resolve, 1000))}
         />
       </>
     );
@@ -103,4 +132,35 @@ export const ConfirmOpened: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "完全に削除する" }));
   },
+};
+
+export const ConfirmReversibleOpened: Story = {
+  ...ConfirmReversible,
+  name: "確認（取り消せる操作、開いた状態）",
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "ゴミ箱に移動する" }));
+  },
+};
+
+// 処理が終わらないまま止めて、処理中の見た目を見る
+export const ConfirmPending: Story = {
+  ...Confirm,
+  name: "確認（処理中）",
+  render: () => <ConfirmExample onConfirm={() => new Promise(() => {})} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "完全に削除する" }));
+    const dialog = await canvas.findByRole("alertdialog");
+    const confirm = [...dialog.querySelectorAll("button")].find(button => button.textContent?.includes("完全に削除する"))!;
+    await userEvent.click(confirm);
+  },
+};
+
+// 失敗したときに、ダイアログの中に理由を出す
+export const ConfirmFailed: Story = {
+  ...Confirm,
+  name: "確認（失敗）",
+  render: () => (
+    <ConfirmExample onConfirm={() => Promise.reject(new Error("削除できませんでした。時間をおいてもう一度削除してください。"))} />
+  ),
+  play: ConfirmPending.play,
 };

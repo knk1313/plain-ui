@@ -147,6 +147,8 @@
 
 メニューは、関連する操作が2つ以上あるときに使う。操作が1つなら、直接押せるボタンを置く。削除のような破壊的な操作は、ほかの項目と区切って末尾に置く。
 
+区切り線は、余白だけでは区画や項目の境目が分からないときに引く。余白で足りるときは、線を引かない（[余白](./spacing.md)）。
+
 ### タブ
 
 タブは、`Tabs` の中に、`TabList` と `Tab`、`TabPanel` を組み合わせて置く。選択中のタブは使う側で持ち、URLから読んだ値を `value` に渡し、`onChange` でURLに書く。
@@ -193,6 +195,32 @@ const tab = searchParams.get("tab") ?? "content";
   <MenuSeparator />
   <MenuItem variant="danger" onClick={confirmDelete}>ゴミ箱に移動する</MenuItem>
 </Menu>
+```
+
+`MenuSeparator` は、`Separator` を `decorative={false}` で描く。メニューの中の区切りは、項目のまとまりの区切りとして読み上げにも伝える。
+
+### 区切り線
+
+区切り線は `Separator` で引く。`border-t` や `border-l` を画面ごとに書かない。ネイティブの `hr` で描き、色は `border` のトークン、太さは1pxにする。
+
+既定は飾りの線にし、読み上げから外す（`aria-hidden="true"`）。見出しのない2つのまとまりの境目のように、区切りがあることを読み上げでも伝えたいときだけ、`decorative={false}` にして `role="separator"`（`hr` の暗黙の役割）として伝える。見出しやリストで区切りが伝わっているときは、飾りのままにする。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `orientation` | `horizontal`、`vertical` | 省いたときは `horizontal`。`vertical` は、横に並べた項目（`flex` の行）の間に置き、行の高さに伸ばす |
+| `decorative` | `true`、`false` | 省いたときは `true` で、読み上げから外す。`false` にすると `role="separator"` として伝え、`vertical` のときは `aria-orientation="vertical"` を付ける |
+| `className` | 余白のクラス | `my-4`、`mx-2` のような外側の配置だけに使う。色や太さは上書きしない |
+
+```tsx
+<section>…</section>
+<Separator className="my-6" />
+<section>…</section>
+
+<div className="flex items-center gap-4 text-sm text-muted-foreground">
+  <span>更新日 2026年11月30日</span>
+  <Separator orientation="vertical" />
+  <span>作成者 山田</span>
+</div>
 ```
 
 ## ダイアログ

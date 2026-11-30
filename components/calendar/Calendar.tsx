@@ -189,7 +189,8 @@ export function Calendar({ value, onChange, min, max, weekStartsOn = 0, classNam
                       }}
                       className={cn(dayBase, selected ? daySelected : dayDefault, isToday ? dayToday : dayNotToday)}
                     >
-                      {day.getDate()}
+                      {/* 数字の字の箱で中央にそろえる。行の箱のままだと、字が中央より1px下に描かれる */}
+                      <span className="text-trim">{day.getDate()}</span>
                     </button>
                   </td>
                 );

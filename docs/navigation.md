@@ -40,6 +40,8 @@
 
 ### 同じ対象への入口を複数置かない
 
+決まり：`NAVIGATION-001`、検査：`review`
+
 同じ対象に、表示の形式や操作ごとのメニュー項目を作らない。入口を1つにまとめ、表示の形式は画面の中で切り替える。
 
 ```tsx
@@ -58,6 +60,8 @@
 
 ### 操作をメニュー項目にしない
 
+決まり：`NAVIGATION-002`、検査：`review`
+
 「新規作成」「アップロード」のような操作を、メニュー項目にしない。対象の画面に、ボタンとして置く。
 
 ```tsx
@@ -73,6 +77,8 @@
 
 ### 項目名をあいまいな言葉にしない
 
+決まり：`NAVIGATION-003`、検査：`review`
+
 「ハブ」「インサイト」「スペース」のような、何があるか分からない言葉を項目名にしない。対象が分かる名詞句にする。
 
 ```tsx
@@ -87,6 +93,8 @@
 
 ### 項目に絵文字や色の違うアイコンを付けない
 
+決まり：`NAVIGATION-004`、検査：`review`
+
 メニュー項目ごとに、絵文字や色の違うアイコンを付けない。アイコンを付けるなら、すべての項目で同じ色にする。
 
 ```tsx
@@ -100,6 +108,8 @@
 ```
 
 ### メニューを画面ごとに定義しない
+
+決まり：`NAVIGATION-005`、検査：`review`
 
 メニューの項目を、画面ごとに書かない。定義を1か所に置き、権限に応じて表示を切り替える。
 
@@ -124,6 +134,8 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 
 ### 権限のない項目を表示しない
 
+決まり：`NAVIGATION-006`、検査：`review`
+
 権限のない項目を表示して、開いた後に「権限がありません」と伝えない。最初から表示しない。
 
 ```tsx
@@ -136,6 +148,8 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 ```
 
 ### 3段以上の階層にしない
+
+決まり：`NAVIGATION-007`、検査：`review`
 
 メニューを、グループ、項目、さらにその下の項目のように3段以上にしない。3段目にあたる内容は、画面の中のタブやセクションにする。
 
@@ -155,6 +169,8 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 
 ### グループの名前をリンクにしない
 
+決まり：`NAVIGATION-008`、検査：`review`
+
 子項目を持つグループの名前を、画面へのリンクにしない。グループは開閉だけに使う。
 
 ```tsx
@@ -169,6 +185,8 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 ```
 
 ### 「設定」を途中に置かない
+
+決まり：`NAVIGATION-009`、検査：`review`
 
 「設定」を、ほかの項目の間に置かない。末尾にまとめる。
 
@@ -190,6 +208,8 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 
 ### 選択状態を色だけで示さない
 
+決まり：`NAVIGATION-010`、検査：`review`
+
 メニューの選択状態を、色だけで示さない。文字の太さかマーカーも変え、`aria-current="page"` を付ける。
 
 ```tsx
@@ -201,6 +221,8 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 ```
 
 ### パンくずリストに開閉だけのグループを入れない
+
+決まり：`NAVIGATION-011`、検査：`review`
 
 パンくずリストに、開閉だけに使うグループの名前を入れない。開いた先の画面のない項目は、たどれない。
 
@@ -214,6 +236,8 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 
 ### 行き先の分からない「戻る」を置かない
 
+決まり：`NAVIGATION-012`、検査：`review`
+
 「戻る」だけのボタンや、ブラウザの履歴に頼る戻る操作を置かない。戻り先を書いたリンクにする。
 
 ```tsx
@@ -225,6 +249,8 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 ```
 
 ### 画面だけの操作をヘッダーに置かない
+
+決まり：`NAVIGATION-013`、検査：`review`
 
 新規作成や編集のような、その画面だけの操作をヘッダーに置かない。本文に置く。
 
@@ -245,6 +271,8 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 
 ### ページ名を3か所以上で繰り返さない
 
+決まり：`NAVIGATION-014`、検査：`review`
+
 メニューの選択状態とページの見出しに加えて、ヘッダーにもページ名を出さない。同じ名前が並ぶと、どこを見ればよいか分かりにくくなる。
 
 ```tsx
@@ -260,6 +288,8 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 
 ### 共有する詳細をダイアログにしない
 
+決まり：`NAVIGATION-015`、検査：`review`
+
 共有したり、あとで開き直したりする詳細を、URLのないダイアログで開かない。URLを持つページにする。
 
 ```tsx
@@ -271,6 +301,8 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission))
 ```
 
 ### 広い画面でメニューを隠さない
+
+決まり：`NAVIGATION-016`、検査：`review`
 
 画面の幅が768px以上（`md`）で、メニューをボタンの中に隠さない。常に表示する。
 

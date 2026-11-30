@@ -78,15 +78,16 @@ export function Pagination({ page, pageCount, href, renderLink = defaultLink, cl
 
   return (
     <nav aria-label="ページ送り" className={className}>
+      {/* 揃える要素は flex の子として置く。li を block のままにすると、中の inline-flex のリンクが文字のベースラインに乗り、中央からずれる（docs/layout.md の並びの揃え） */}
       <ul className="flex items-center justify-between gap-1 md:justify-start">
-        <li>{step(current - 1, "前へ", <ChevronLeftIcon aria-hidden="true" className="size-4 text-icon" />, true)}</li>
+        <li className="flex">{step(current - 1, "前へ", <ChevronLeftIcon aria-hidden="true" className="size-4 text-icon" />, true)}</li>
         {pageItems(current, pageCount).map((item, i) =>
           item === "gap" ? (
             <li key={`gap-${i}`} aria-hidden="true" className="hidden min-w-11 justify-center text-sm text-muted-foreground md:flex">
               …
             </li>
           ) : (
-            <li key={item} className="hidden md:block">
+            <li key={item} className="hidden md:flex">
               {renderLink({
                 href: href(item),
                 className: item === current ? currentClass : linkClass,
@@ -96,7 +97,7 @@ export function Pagination({ page, pageCount, href, renderLink = defaultLink, cl
             </li>
           ),
         )}
-        <li className="md:hidden">
+        <li className="flex md:hidden">
           <span aria-hidden="true" className="text-sm tabular-nums text-foreground">
             {formatNumber(current)} / {formatNumber(pageCount)}
           </span>
@@ -104,7 +105,7 @@ export function Pagination({ page, pageCount, href, renderLink = defaultLink, cl
             {formatNumber(pageCount)}ページ中 {formatNumber(current)}ページ目
           </span>
         </li>
-        <li>{step(current + 1, "次へ", <ChevronRightIcon aria-hidden="true" className="size-4 text-icon" />, false)}</li>
+        <li className="flex">{step(current + 1, "次へ", <ChevronRightIcon aria-hidden="true" className="size-4 text-icon" />, false)}</li>
       </ul>
     </nav>
   );

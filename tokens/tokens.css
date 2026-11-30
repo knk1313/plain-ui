@@ -212,6 +212,10 @@
   *, ::before, ::after, ::backdrop, ::file-selector-button {
     border-color: var(--border);
   }
+
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 @theme {

@@ -26,6 +26,8 @@ hoverでは、面の色だけを変える。主要なボタンは `hover:bg-prim
 
 押せない状態（`disabled`）は、`disabled:opacity-50 disabled:cursor-not-allowed` で示す。押せない状態にするときは、押せない理由を近くに書く。処理中は、ボタンの中の「保存中」のような文言が理由になる。理由を書けないなら、押せるままにして、押したときに足りないものを伝える。
 
+マウスのカーソルは、押せる要素で指の形（`cursor-pointer`）、押せない状態で `cursor-not-allowed`、ドラッグできる要素で `cursor-grab`（つかんでいる間は `cursor-grabbing`）にする。ボタンの指の形は `tokens.css` が既定にしているので、ボタンごとに書かなくてよい。タッチの画面にはカーソルがないので、カーソルの形だけで押せることや状態を伝えない。
+
 状態が変わっても、要素の幅と位置を変えない。文言が変わるボタンは、長いほうの文言の幅を保つ。横に並ぶタブのように、太さを変えると幅が変わる要素は、選択の状態を線と色で示し、文字の太さは変えない。
 
 ## 動き
@@ -234,4 +236,40 @@ OSで動きを減らす設定にしている利用者にも、同じ動きを見
 // OK
 <a role="tab" aria-selected="true" className="border-b-2 border-foreground font-medium text-foreground">内容</a>
 <a role="tab" aria-selected="false" className="border-b-2 border-transparent font-medium text-muted-foreground">履歴</a>
+```
+
+### 押せない要素を指の形にしない
+
+押しても何も起きない要素に、`cursor-pointer` を付けない。押せると思わせてしまう。
+
+```tsx
+// NG
+<div className="cursor-pointer rounded-lg border bg-card p-4">…</div>
+
+// OK
+<div className="rounded-lg border bg-card p-4">…</div>
+```
+
+### 処理中をカーソルだけで示さない
+
+処理中を、`cursor-wait` だけで示さない。タッチの画面では見えず、読み上げでも伝わらない。押した場所の近くで、文言とスピナーで示す。
+
+```tsx
+// NG
+<body className="cursor-wait">…</body>
+
+// OK
+<Button disabled aria-busy="true"><Spinner />…</Button>
+```
+
+### ドラッグできる要素のカーソルを、ふつうの矢印のままにしない
+
+ドラッグで並べ替えられる要素を、ふつうの矢印のカーソルのままにしない。つかめることが分からない。
+
+```tsx
+// NG
+<li draggable>…</li>
+
+// OK
+<li draggable className="cursor-grab active:cursor-grabbing">…</li>
 ```

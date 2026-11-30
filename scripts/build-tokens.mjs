@@ -9,6 +9,7 @@
 // - 書体のパッケージを読み込み、@theme の --font-sans に結び付ける
 // - 枠線の既定の色を border のトークンにする（Tailwind v4 の既定は currentColor のため）
 // - アイコンと並べる文字の箱を字の高さに切り詰める text-trim のクラスを足す（Noto Sans JP は箱の中で字が上寄りのため）
+// - ボタンのカーソルを指の形にする（Tailwind v4 の既定は矢印のため）
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -60,6 +61,10 @@ ${block("  ", "dark")}
 @layer base {
   *, ::before, ::after, ::backdrop, ::file-selector-button {
     border-color: var(--border);
+  }
+
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 

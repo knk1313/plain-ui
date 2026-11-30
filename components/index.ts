@@ -36,6 +36,7 @@ export * from "./combobox/index.js";
 export * from "./tooltip/index.js";
 export * from "./search-field/index.js";
 export * from "./switch/index.js";
+export * from "./slider/index.js";
 export * from "./radio/index.js";
 export * from "./toast/index.js";
 export * from "./pagination/index.js";

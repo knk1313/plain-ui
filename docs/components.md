@@ -46,6 +46,7 @@
 - [検索欄](./components/search-field.md)（`SearchField`）
 - [セレクト](./components/select.md)（`Select`）
 - [本文へ移動のリンク](./components/skip-link.md)（`SkipLink`）
+- [スライダー](./components/slider.md)（`Slider`）
 - [スイッチ](./components/switch.md)（`Switch`）
 - [本文の中のリンク](./components/text-link.md)（`TextLink`）
 - [複数行の入力欄](./components/textarea.md)（`Textarea`）

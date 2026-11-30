@@ -196,6 +196,17 @@ describe("Tooltip", () => {
     expect(tooltip().style.margin).toBe("0px");
   });
 
+  it("anchor positioning に対応していなければ、下に入らないときは上に出し、左右は画面の中に収める", () => {
+    vi.stubGlobal("CSS", { supports: () => false });
+    const button = renderTooltip();
+    // 画面の左下の隅に置いた対象（画面は jsdom の既定の 1024x768）
+    button.getBoundingClientRect = () => ({ top: 740, bottom: 760, left: 0, right: 20, width: 20, height: 20, x: 0, y: 740, toJSON: () => ({}) });
+    tooltip().getBoundingClientRect = () => ({ top: 0, bottom: 28, left: 0, right: 100, width: 100, height: 28, x: 0, y: 0, toJSON: () => ({}) });
+    act(() => button.focus());
+    expect(tooltip().style.top).toBe("708px");
+    expect(tooltip().style.left).toBe("8px");
+  });
+
   it("anchor positioning に対応していれば、位置を計算しない", () => {
     vi.stubGlobal("CSS", { supports: () => true });
     const button = renderTooltip();

@@ -42,6 +42,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |
 | [test/popover.ts](./test/popover.ts) | 振る舞いのテストで使う、Popover APIの最小の代わり（jsdomはPopover APIを持たないため） |
 | [test/chart.ts](./test/chart.ts) | グラフのストーリーで使う、項目の上にマウスを乗せる操作 |
+| [test/dialog.ts](./test/dialog.ts) | 振る舞いのテストで使う、`<dialog>` の `showModal()` と `close()` の最小の代わり（jsdomはこれらを持たないため） |
 
 ## コマンド
 

@@ -12,6 +12,7 @@ import {
   type ReactElement,
   type ToggleEvent,
 } from "react";
+import { placeBelowAnchor, supportsAnchorPositioning } from "../../lib/anchor.js";
 
 export interface TooltipProps {
   /** ツールチップに出す短い文字。押せるものや大事な情報は入れない（タッチの画面では見えない） */
@@ -37,11 +38,6 @@ const HIDE_DELAY = 100;
 const GAP = 4;
 // 画面の端から離す幅（代わりの計算で、画面の外へはみ出さないようにする）
 const EDGE = 8;
-
-// anchor positioning に対応しているか。対応していなければ、出すときに対象の位置から計算して置く（Menu と同じ判定）
-function supportsAnchorPositioning(): boolean {
-  return typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("position-area", "block-end");
-}
 
 // キーボードで移ったフォーカスか。マウスで押したときのフォーカスでは、すぐには出さない
 function isFocusVisible(el: HTMLElement): boolean {
@@ -87,21 +83,12 @@ export function Tooltip({ content, children }: TooltipProps) {
     if (tip && shown.current) tip.hidePopover();
   }
 
-  // 代わりの計算：対象の真下に、対象の中央に合わせて置く。下に入らなければ上に出し、左右は画面の中に収める
+  // 代わりの計算（lib/anchor.ts）：対象の真下に、対象の中央に合わせて置く。下に入らなければ上に出し、左右は画面の中に収める。
+  // ツールチップの大きさを測るので、出した後に呼ぶ
   function place(tip: HTMLElement) {
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    // my-1 の余白は anchor positioning のためのもの。ここで足すと GAP と二重になる（上に出すときは対象に重なる）ので、外す
+    // my-1 の余白は anchor positioning のためのもの。計算で置くときに残すと GAP と二重になる（上に出すときは対象に重なる）ので、外す
     tip.style.margin = "0";
-    const size = tip.getBoundingClientRect();
-    const view = tip.ownerDocument.defaultView;
-    const width = view?.innerWidth ?? Infinity;
-    const height = view?.innerHeight ?? Infinity;
-    const left = Math.min(Math.max(rect.left + rect.width / 2 - size.width / 2, EDGE), width - size.width - EDGE);
-    const below = rect.bottom + GAP;
-    const top = below + size.height > height ? rect.top - GAP - size.height : below;
-    tip.style.left = `${Math.max(left, EDGE)}px`;
-    tip.style.top = `${top}px`;
+    placeBelowAnchor(tip, triggerRef.current, { align: "center", gap: GAP, edge: EDGE });
   }
 
   function handlePointerEnter(e: PointerEvent<HTMLElement>) {

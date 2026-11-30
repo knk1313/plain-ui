@@ -22,6 +22,14 @@ describe("CloseButton", () => {
     expect(classes).not.toContain("bg-secondary");
   });
 
+  it("size=sm は見た目を32px（size-8）にし、::after で押せる範囲を44pxに広げる", () => {
+    render(<CloseButton size="sm" />);
+    const classes = screen.getByRole("button", { name: "閉じる" }).className.split(" ");
+    expect(classes).toContain("size-8");
+    expect(classes).toContain("after:-inset-1.5");
+    expect(classes).not.toContain("size-11");
+  });
+
   it("アイコンを読み上げから隠す", () => {
     render(<CloseButton />);
     const icon = screen.getByRole("button").querySelector("svg");

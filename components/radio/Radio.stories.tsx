@@ -56,3 +56,17 @@ export const DisabledOption: Story = {
     </RadioGroup>
   ),
 };
+
+// 選択肢の文が折り返しても、丸は文の1行目に揃える（docs/layout.md の並びの揃え）
+export const LongOption: Story = {
+  name: "折り返す選択肢",
+  render: args => (
+    <div className="w-64">
+      <RadioGroup {...args}>
+        <Radio value="private">自分だけ</Radio>
+        <Radio value="team">チームのメンバーと、チームに招待されている外部の協力者</Radio>
+        <Radio value="public">リンクを知っている全員（ログインしていない人も含む）</Radio>
+      </RadioGroup>
+    </div>
+  ),
+};

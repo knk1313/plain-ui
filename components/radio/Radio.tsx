@@ -90,33 +90,38 @@ export function Radio({ value, children, className, onChange, ...props }: RadioP
   return (
     <label
       className={cn(
-        "flex min-h-11 w-fit min-w-11 cursor-pointer items-center gap-2 text-sm leading-tight text-foreground has-disabled:cursor-not-allowed has-disabled:opacity-50",
+        "flex min-h-11 w-fit min-w-11 cursor-pointer items-center text-sm leading-tight text-foreground has-disabled:cursor-not-allowed has-disabled:opacity-50",
         className,
       )}
     >
-      <span className="relative flex size-5 shrink-0">
-        <input
-          type="radio"
-          name={group?.name}
-          value={value}
-          required={group?.required}
-          aria-invalid={group?.invalid || undefined}
-          checked={controlled ? group?.value === value : undefined}
-          defaultChecked={!controlled && group?.defaultValue !== undefined ? group.defaultValue === value : undefined}
-          onChange={e => {
-            group?.onChange?.(value);
-            onChange?.(e);
-          }}
-          className="peer size-5 cursor-pointer appearance-none rounded-full border border-input bg-background outline-none checked:border-primary checked:bg-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed aria-invalid:border-danger-icon"
-          {...props}
-        />
-        {/* 選択の印。primary の面の上に、primary-icon の点を描く（docs/color.md の比の組み合わせ）。input には ::before を描けないため、隣の要素で描く */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 m-auto size-2 rounded-full bg-primary-icon opacity-0 peer-checked:opacity-100"
-        />
+      {/* 選択肢の文が折り返しても、丸を文の1行目に揃える（docs/layout.md の並びの揃え）。1行のときは、44pxの行の中央に来る */}
+      <span className="flex items-start gap-2">
+        <span className="flex h-lh shrink-0 items-center">
+          <span className="relative flex size-5 shrink-0">
+            <input
+              type="radio"
+              name={group?.name}
+              value={value}
+              required={group?.required}
+              aria-invalid={group?.invalid || undefined}
+              checked={controlled ? group?.value === value : undefined}
+              defaultChecked={!controlled && group?.defaultValue !== undefined ? group.defaultValue === value : undefined}
+              onChange={e => {
+                group?.onChange?.(value);
+                onChange?.(e);
+              }}
+              className="peer size-5 cursor-pointer appearance-none rounded-full border border-input bg-background outline-none checked:border-primary checked:bg-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed aria-invalid:border-danger-icon"
+              {...props}
+            />
+            {/* 選択の印。primary の面の上に、primary-icon の点を描く（docs/color.md の比の組み合わせ）。input には ::before を描けないため、隣の要素で描く */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 m-auto size-2 rounded-full bg-primary-icon opacity-0 peer-checked:opacity-100"
+            />
+          </span>
+        </span>
+        <span>{children}</span>
       </span>
-      <span>{children}</span>
     </label>
   );
 }

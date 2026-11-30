@@ -49,7 +49,11 @@ export function SearchField({
   // 自分が知らせた語が戻ってきただけなら、その間に打った文字を消さない
   if (value !== prevValue) {
     setPrevValue(value);
-    if (value !== sentRef.current) setDraft(value);
+    if (value !== sentRef.current) {
+      setDraft(value);
+      // 外から来た値を、知らせ済みの語として覚える。前に知らせた語をもう一度探したときに、同じ語として捨てないようにする
+      sentRef.current = value;
+    }
   }
 
   // 検索欄は見える名前を置かないことが多い。名前のないまま描いたときに、1回だけ知らせる（Button と同じ形）

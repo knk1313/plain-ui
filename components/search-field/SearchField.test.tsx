@@ -126,6 +126,15 @@ describe("SearchField", () => {
     expect(input().value).toBe("戻った語");
   });
 
+  it("外から値が変わった後に、前に知らせた語をもう一度探すと、知らせる", () => {
+    const onChange = vi.fn();
+    render(<DocumentSearch searchOn="enter" initial="議事録" onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "戻る" }));
+    fireEvent.change(input(), { target: { value: "議事録" } });
+    fireEvent.keyDown(input(), { key: "Enter" });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("議事録");
+  });
+
   it("押せないときは消すボタンを出さない", () => {
     render(<SearchField aria-label="ドキュメントを検索" value="議事録" onChange={() => {}} disabled />);
     expect(input().disabled).toBe(true);

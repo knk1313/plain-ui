@@ -19,8 +19,13 @@ export function DocumentDetail({ id }: { id: number }) {
 
   const save = (e: FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return setError("タイトルを入力してください。");
-    if (title.length > 255) return setError("255文字以内で入力してください。");
+    const message = !title.trim() ? "タイトルを入力してください。" : title.length > 255 ? "255文字以内で入力してください。" : undefined;
+    if (message) {
+      setError(message);
+      // エラーのある入力欄にフォーカスを移し、読み上げでもエラーが伝わるようにする
+      document.getElementById("title")?.focus();
+      return;
+    }
     setError(undefined);
     setSaving(true);
     setTimeout(() => setSaving(false), 1500);

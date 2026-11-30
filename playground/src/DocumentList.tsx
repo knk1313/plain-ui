@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PlusIcon } from "lucide-react";
+import { CheckIcon, PlusIcon } from "lucide-react";
 import {
   Badge, Banner, Button, EmptyState, ErrorState, Skeleton, SortableHeader,
   Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, type SortDirection,
@@ -35,7 +35,9 @@ export function DocumentList() {
       <fieldset className="flex flex-wrap items-center gap-2 rounded-lg border p-4">
         <legend className="px-2 text-sm text-muted-foreground">見本の状態</legend>
         {(Object.keys(views) as View[]).map(v => (
-          <Button key={v} size="sm" variant={v === view ? "primary" : "secondary"} aria-pressed={v === view} onClick={() => setView(v)}>
+          // 主要なボタンは、ドキュメントを作成するの1つだけにする。選んでいる状態は、面の色と印で示す
+          <Button key={v} size="sm" variant={v === view ? "secondary" : "ghost"} aria-pressed={v === view} onClick={() => setView(v)}>
+            {v === view && <CheckIcon aria-hidden="true" className="size-4" />}
             {views[v]}
           </Button>
         ))}

@@ -31,17 +31,21 @@ function Nav({ route }: { route: string }) {
 
 export function App() {
   const route = useRoute();
-  // ?theme=dark で、ダークモードから開ける（見た目の確認用）
-  const [dark, setDark] = useState(() => new URLSearchParams(location.search).get("theme") === "dark");
+  // 最初はOSの設定に従う（data-theme を付けない）。?theme=dark か ?theme=light で、モードを決めて開ける
+  const [theme, setTheme] = useState<"light" | "dark" | null>(() => {
+    const t = new URLSearchParams(location.search).get("theme");
+    return t === "dark" || t === "light" ? t : null;
+  });
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-  }, [dark]);
+    if (theme) document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
 
   const detail = route.match(/^\/documents\/(\d+)$/);
   return (
     <>
       <Header brand="Plain Docs" nav={<Nav route={route} />}>
-        <Button variant="ghost" size="icon" aria-label={dark ? "ライトモードにする" : "ダークモードにする"} onClick={() => setDark(d => !d)}>
+        <Button variant="ghost" size="icon" aria-label={dark ? "ライトモードにする" : "ダークモードにする"} onClick={() => setTheme(dark ? "light" : "dark")}>
           {dark ? <SunIcon aria-hidden="true" className="size-4" /> : <MoonIcon aria-hidden="true" className="size-4" />}
         </Button>
         <Button variant="ghost" size="icon" aria-label="通知"><BellIcon aria-hidden="true" className="size-4" /></Button>
@@ -51,7 +55,8 @@ export function App() {
           <Nav route={route} />
         </nav>
         <main className="@container min-w-0 flex-1 p-4 md:p-6">
-          {detail ? <DocumentDetail id={Number(detail[1])} /> : route.startsWith("/documents") ? <DocumentList /> : <NotReady />}
+          {/* 詳細どうしを移ったときに、入力欄の状態を持ち越さない */}
+          {detail ? <DocumentDetail key={detail[1]} id={Number(detail[1])} /> : route.startsWith("/documents") ? <DocumentList /> : <NotReady />}
         </main>
       </div>
     </>

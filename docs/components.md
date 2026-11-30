@@ -47,6 +47,7 @@
 - [セレクト](./components/select.md)（`Select`）
 - [本文へ移動のリンク](./components/skip-link.md)（`SkipLink`）
 - [スイッチ](./components/switch.md)（`Switch`）
+- [タググループ](./components/tag-group.md)（`TagGroup`）
 - [本文の中のリンク](./components/text-link.md)（`TextLink`）
 - [複数行の入力欄](./components/textarea.md)（`Textarea`）
 - [ツールチップ](./components/tooltip.md)（`Tooltip`）

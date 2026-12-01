@@ -106,7 +106,22 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
       inputRef.current?.focus();
       return;
     }
-    sentRef.current = onSubmit(value) !== false;
+    // 同期して false を返したときは、送らなかったことにする。Promise を返したときは、失敗しても、
+    // 使う側が value も generating も変えないことがあるので、終わったら（失敗も含めて）送り直せるようにする
+    let result: ReturnType<typeof onSubmit>;
+    try {
+      result = onSubmit(value);
+    } catch (error) {
+      sentRef.current = false;
+      throw error;
+    }
+    sentRef.current = result !== false;
+    if (result instanceof Promise) {
+      const release = () => {
+        sentRef.current = false;
+      };
+      result.then(release, release);
+    }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {

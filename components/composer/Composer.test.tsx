@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createRef, useState } from "react";
 import { Composer, type ComposerProps } from "./Composer.js";
 
@@ -179,6 +179,19 @@ describe("Composer", () => {
     render(<Composer aria-label="メッセージ" value="質問" onChange={() => {}} onSubmit={onSubmit} />);
     const button = screen.getByRole("button", { name: "送信する" });
     fireEvent.click(button);
+    fireEvent.click(button);
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
+  it("onSubmit の Promise が失敗しても、終わったら続けて送れる", async () => {
+    // 使う側が失敗を知らせても、value も generating も変えないことがある
+    const onSubmit = vi.fn(() => Promise.reject(new Error("通信に失敗した")).catch(() => {}));
+    render(<Composer aria-label="メッセージ" value="質問" onChange={() => {}} onSubmit={onSubmit} />);
+    const button = screen.getByRole("button", { name: "送信する" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    await act(async () => {});
     fireEvent.click(button);
     expect(onSubmit).toHaveBeenCalledTimes(2);
   });

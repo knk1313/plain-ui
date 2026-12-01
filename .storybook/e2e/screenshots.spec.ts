@@ -76,11 +76,15 @@ for (const story of stories) {
         return;
       }
       const widths = (await readWidths(page)) ?? COMPONENT_WIDTHS;
+      // 今の画面の幅。最初は既定の幅で開いている
+      let current = DEFAULT_WIDTH;
       for (const width of widths) {
-        // 既定と違う幅では、その幅で開き直す。幅で出るものが変わるストーリー（768px未満のドロワーなど）の play を、その幅で動かすため
-        if (width !== DEFAULT_WIDTH) {
+        // 今と違う幅では、その幅で開き直す。幅で出るものが変わるストーリー（768px未満のドロワーなど）の play を、その幅で動かすため。
+        // [390, 1280] のように既定の幅が後に来ても、前の幅のまま撮らない
+        if (width !== current) {
           await page.setViewportSize({ width, height: 800 });
           await openStory(page, story.id, mode);
+          current = width;
         }
         const path = `screenshots/components/${story.id}-${suffixOf(width, mode)}.png`;
         // ダイアログやメニューが開いているときは、最前面の層に出て部品の範囲の外に描かれるので、画面全体を撮る

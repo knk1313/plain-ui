@@ -83,7 +83,7 @@ interface Widths {
 const sameWidths = (a: Widths | null, b: Widths) =>
   a !== null && a.available === b.available && a.more === b.more && a.tabs.length === b.tabs.length && a.tabs.every((w, i) => w === b.tabs[i]);
 
-// 何をまとめたメニューかが名前だけで分かるように、「その他のタブ」ではなく「その他のタブ」にする
+// 何をまとめたメニューかが名前だけで分かるように、「その他」ではなく「その他のタブ」にする
 const OVERFLOW_LABEL = "その他のタブ";
 
 // 左右の矢印キーで隣へ（端では反対の端へ回る）、Home・Endで最初と最後へ移り、移ったタブをすぐ選ぶ。

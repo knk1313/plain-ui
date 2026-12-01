@@ -91,6 +91,7 @@
 - [空の状態](./components/empty-state.md)（`EmptyState`）
 - [エラーの状態](./components/error-state.md)（`ErrorState`）
 - [エラーのまとめ](./components/error-summary.md)（`ErrorSummary`）
+- [画像ローダー](./components/image-loader.md)（`ImageLoader`）
 - [メーター](./components/meter.md)（`Meter`）
 - [通知](./components/notification.md)（`Notification`）
 - [プログレス](./components/progress.md)（`Progress`）
@@ -211,6 +212,9 @@
 
 部品の決まりは、次のファイルに書く。
 
+- [エージェントを作るフォーム](./components/agent-form.md)（`AgentForm`）
+- [エージェントの進み](./components/agent-steps.md)（`AgentSteps`、`AgentStep`）
+- [エージェントの考え](./components/agent-thinking.md)（`AgentThinking`）
 - [認証カード](./components/auth-card.md)（`AuthCard`、`PasswordInput`）
 - [予定のカレンダー](./components/calendar-view.md)（`CalendarView`）
 - [コンポーザー](./components/composer.md)（`Composer`）
@@ -221,6 +225,8 @@
 - [設定モーダル](./components/settings-modal.md)（`SettingsModal`、`SettingsSection`）
 - [統計カード](./components/stat-card.md)（`StatCard`）
 - [タスクリスト](./components/task-list.md)（`TaskList`、`TaskItem`）
+- [使える量の上限](./components/usage-limit.md)（`UsageLimit`）
+- [ウェブ検索の結果](./components/web-search-results.md)（`WebSearchResults`）
 
 ## 禁止事項
 

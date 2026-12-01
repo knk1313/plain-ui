@@ -21,10 +21,12 @@
 | `pnpm build:components` | コンポーネントを `dist/` にビルドする | リポジトリのルート |
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） | リポジトリのルート |
 | `pnpm storybook` | Storybookを開く。部品を変えたときは、ここで確かめる | リポジトリのルート |
-| `pnpm build:storybook` | Storybookをビルドして `storybook-static/` に出す。公開のワークフロー（`.github/workflows/storybook.yml`）も使う | リポジトリのルート |
+| `pnpm build:storybook` | Storybookをビルドして `storybook-static/` に出す。公開のワークフロー（`.github/workflows/storybook.yml`）は、同じビルドを `site/storybook/` に出す | リポジトリのルート |
 | `pnpm dev:document-manager` | 見本のページ（ドキュメントを管理するアプリ）を開く。画面を変えたときは、ここで確かめる | リポジトリのルート |
 | `pnpm dev:chat` | 見本のページ（チャットアプリ）を開く。画面を変えたときは、ここで確かめる | リポジトリのルート |
-| `pnpm screenshot` | 見本のページの画面を、幅（1280px、390px）とモードごとに `screenshots/` へ撮る。画面を変えたPRには、撮った画像を載せる。ほかの作業と並べて撮るときは、`PW_PLAYGROUND_PORT=<ポート>`（ドキュメントを管理するアプリ。既定は5174）と `PW_CHAT_PORT=<ポート>`（チャットアプリ。既定は5175）でポートを変える | リポジトリのルート |
+| `pnpm dev:landing` | 公開するサイトのランディングページを開く。画面を変えたときは、ここで確かめる | リポジトリのルート |
+| `pnpm build:landing` | ランディングページを `site/` にビルドする。公開のワークフロー（`.github/workflows/storybook.yml`）が、この後でStorybookを `site/storybook/` にビルドする | リポジトリのルート |
+| `pnpm screenshot` | 見本のページの画面を、幅（1280px、390px）とモードごとに `screenshots/` へ撮る。画面を変えたPRには、撮った画像を載せる。ほかの作業と並べて撮るときは、`PW_PLAYGROUND_PORT=<ポート>`（ドキュメントを管理するアプリ。既定は5174）、`PW_CHAT_PORT=<ポート>`（チャットアプリ。既定は5175）、`PW_LANDING_PORT=<ポート>`（ランディングページ。既定は5176）でポートを変える | リポジトリのルート |
 | `pnpm screenshot:components` | Storybookをビルドし、部品のストーリーを1つずつ、ライトとダークで `screenshots/components/` へ撮る。部品を変えたPRには、変えた部品の画像を載せる（`--grep "<部品の title>"` で絞れる）。ほかの作業と並べて撮るときは、`PW_STORYBOOK_PORT=<ポート>` でポートを変える（既定は6007）。PlaywrightのChromiumがなければ、`PW_CHROME_PATH=<Chromeのパス>` で入っているChromeを使う | リポジトリのルート |
 | `pnpm test` | コンポーネントの振る舞いのテストを実行する | リポジトリのルート |
 | `pnpm check:alignment` | Storybookをビルドし、部品のストーリーを1280pxと390pxで描いて、横に並べたアイコンの中央が、隣の文字の1行目の中央からずれていないかを測る。部品を変えたときに実行する（`--grep "<部品の title>"` で絞れる）。ポートとブラウザは、`pnpm screenshot:components` と同じ環境変数で変えられる | リポジトリのルート |

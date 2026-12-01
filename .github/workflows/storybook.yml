@@ -1,7 +1,8 @@
-name: Storybook の公開
+name: サイトの公開
 
-# main に入ったら、Storybook をビルドして GitHub Pages に公開し直す。公開するのは main の版だけで、PR ごとのプレビューは出さない（#114）。
-# 部品と見本のページの見た目に関わるファイルが変わったときだけ動かす。手で動かすこともできる
+# main に入ったら、ランディングページと Storybook をビルドして、GitHub Pages に公開し直す。公開するのは main の版だけで、PR ごとのプレビューは出さない（#114）。
+# サイトのルート（/plain-ui/）にランディングページ（playground/landing）を、/plain-ui/storybook/ に Storybook を置く（#164）。
+# 部品と見本のページの見た目に関わるファイルが変わったときだけ動かす（playground/landing も playground/** に含む）。手で動かすこともできる
 on:
   push:
     branches: [main]
@@ -15,6 +16,8 @@ on:
       - "lib/**"
       - ".storybook/**"
       - "playground/**"
+      # ランディングページ（playground/landing）。playground/** に含まれるが、公開するサイトの元なので明示する
+      - "playground/landing/**"
       - ".nvmrc"
       - ".github/workflows/storybook.yml"
   workflow_dispatch:
@@ -40,10 +43,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build:storybook
+      # ランディングページを site/ にビルドしてから、Storybook をその中の site/storybook/ にビルドする。
+      # ランディングページのビルドは site/ を空にしてから書くので、この順にする
+      - run: pnpm build:landing
+      - run: pnpm exec storybook build -o site/storybook
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: storybook-static
+          path: site
 
   deploy:
     needs: build

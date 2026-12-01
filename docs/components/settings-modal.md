@@ -68,7 +68,7 @@ const section = searchParams.get("settings") ?? "profile";
 
 項目の一覧は、縦に並ぶタブ（WAI-ARIAのTabsのパターン。`role="tablist"` に `aria-orientation="vertical"`、`role="tab"`、`role="tabpanel"`）にする。ナビゲーションのリンク（`<nav>` と `<a>`）にはしない。理由は次のとおりである。
 
-- 項目を押しても、ページは移らず、同じダイアログの中で内容が替わる。ページの移動ではないので、リンクにしない（[prohibitions.md](./prohibitions.md#ボタンとリンクを取り違えない) の COMPONENTS-001、COMPONENTS-059）
+- 項目を押しても、ページは移らず、同じダイアログの中で内容が替わる。ページの移動ではないので、リンクにしない（[prohibitions.md](./prohibitions.md#ボタンとリンクを取り違えない) の COMPONENTS-001 と、下の COMPONENTS-059）
 - タブの役割は、項目の数と位置、選んでいる項目を読み上げで伝え、選んだ項目と内容を `aria-controls` と `aria-labelledby` で結べる
 - Tabキーで止まるのは選んでいる項目だけにでき（roving tabindex）、次のTabキーで内容へ進める。項目の数だけTabキーを押さずに済む（[Tabs](./tabs.md) の COMPONENTS-022 と同じ理由で）
 - 選んでいる項目を `value` と `onChange` で使う側が持ち、URLで復元する形が、`Tabs` と同じになる

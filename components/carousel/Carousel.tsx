@@ -37,25 +37,21 @@ const getReducedMotion = () => typeof window !== "undefined" && Boolean(window.m
 
 // カルーセル。スライドを1枚ずつ見せ、前と次のボタンと、今の位置の印をいつも置く。
 // WAI-ARIA の Carousel パターンに合わせ、全体を aria-roledescription="カルーセル"、スライドを aria-roledescription="スライド" の
-// グループにする。自動で送っている間は読み上げの通知を止め（aria-live="off"）、止めている間は替わったスライドを読む（"polite"）。
+// グループにする。実際に自動で送っている間は読み上げの通知を止め（aria-live="off"）、止めている間と一時停止の間は替わったスライドを読む（"polite"）。
 // マウスを乗せている間と、中にフォーカスがある間は、自動の送りを一時的に止める（docs/components/carousel.md）
 export function Carousel({ children, autoPlay = false, interval = MIN_INTERVAL, className, ...props }: CarouselProps) {
   const slides = Children.toArray(children);
   const count = slides.length;
   const slidesId = useId();
   const [index, setIndex] = useState(0);
+  // 動きを減らす設定。ハイドレーションの間はサーバーと同じ値（false）で描き、描いた後にブラウザーの値で描き直す。
+  // 初めの描画で matchMedia を読むと、サーバーで描いた HTML と食い違う
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => false);
-  // 利用者が止めるボタンで止めたか。動きを減らす設定では、初めから止めておく
-  const [stopped, setStopped] = useState(() => getReducedMotion());
+  // 利用者が止めるボタンで決めた状態。押すまでは null で、動きを減らす設定に従う
+  const [userStopped, setUserStopped] = useState<boolean | null>(null);
+  const stopped = userStopped ?? reducedMotion;
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-
-  // 動きを減らす設定に途中で変えたときも、止める
-  const [prevReduced, setPrevReduced] = useState(reducedMotion);
-  if (reducedMotion !== prevReduced) {
-    setPrevReduced(reducedMotion);
-    if (reducedMotion) setStopped(true);
-  }
 
   const unlabeled = !props["aria-label"] && !props["aria-labelledby"];
   useEffect(() => {
@@ -89,7 +85,8 @@ export function Carousel({ children, autoPlay = false, interval = MIN_INTERVAL, 
       }}
       {...props}
     >
-      <div id={slidesId} aria-live={playing ? "off" : "polite"}>
+      {/* 実際に送っている間だけ通知を止める。マウスやフォーカスで一時停止している間は、前と次のボタンで替えたスライドを読ませる */}
+      <div id={slidesId} aria-live={moving ? "off" : "polite"}>
         {slides.map((slide, i) => (
           <div key={i} role="group" aria-roledescription="スライド" aria-label={`${count}枚中${i + 1}枚目`} hidden={i !== current}>
             {slide}
@@ -97,14 +94,15 @@ export function Carousel({ children, autoPlay = false, interval = MIN_INTERVAL, 
         ))}
       </div>
       <div className="flex items-center gap-2">
-        {autoPlay && (
+        {/* 送るスライドが2枚以上あるときだけ置く。1枚以下では、押しても何も起きないため */}
+        {autoPlay && count > 1 && (
           // 押した後も同じボタンにフォーカスを残し、名前とアイコンだけを替える（WAI-ARIA の Carousel パターン）
           <Button
             size="icon"
             variant="ghost"
             aria-label={playing ? "自動の切り替えを止める" : "自動で切り替える"}
             aria-controls={slidesId}
-            onClick={() => setStopped(playing)}
+            onClick={() => setUserStopped(playing)}
           >
             {playing ? <PauseIcon aria-hidden="true" className="size-4" /> : <PlayIcon aria-hidden="true" className="size-4" />}
           </Button>

@@ -43,10 +43,17 @@ describe("Meter", () => {
     expect(screen.getByText("注意")).toBeTruthy();
   });
 
-  it("levelLabels で範囲の文字を替え、valueText で値の文字を替える", () => {
+  it("levelLabels で範囲の文字を替え、valueText で値の文字を替える。valueText は棒の aria-valuetext にして、単位と全体の量を読ませる", () => {
     render(<Meter value={38} max={50} low={35} high={45} optimum={0} valueText="38 GB / 50 GB" levelLabels={{ fair: "残りわずか" }} aria-label="容量" />);
     expect(screen.getByText("残りわずか")).toBeTruthy();
+    // 見える文字は読み上げから外し、同じ文字を棒に持たせる（二重に読ませない）
     expect(screen.getByText("38 GB / 50 GB").getAttribute("aria-hidden")).toBe("true");
+    expect(meter("容量").getAttribute("aria-valuetext")).toBe("38 GB / 50 GB");
+  });
+
+  it("valueText を省いたときは aria-valuetext を付けず、棒の値をそのまま読ませる", () => {
+    render(<Meter value={40} aria-label="点数" />);
+    expect(meter("点数").hasAttribute("aria-valuetext")).toBe(false);
   });
 
   it("<Label htmlFor> で名前が付けば知らせず、名前がなければ1回だけ知らせる", () => {

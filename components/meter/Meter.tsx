@@ -76,8 +76,8 @@ function percentOf(value: number, min: number, max: number): number {
 
 // 決まった範囲の中の量（容量、点数、残りの量）を示す棒。ネイティブの <meter>（role="meter"）で作る。
 // 処理の進み具合を示す Progress とは分ける（docs/components/meter.md）。
-// 名前は <Label htmlFor> か aria-label、aria-labelledby で付ける。値の文字は棒と同じことを言うので読み上げから外し、
-// 範囲の文字だけを aria-describedby で棒に結ぶ
+// 名前は <Label htmlFor> か aria-label、aria-labelledby で付ける。見える値の文字は読み上げから外し、
+// valueText を渡したときは同じ文字を棒の aria-valuetext にして、単位と全体の量まで読ませる。範囲の文字は aria-describedby で棒に結ぶ
 export function Meter({
   value,
   min = 0,
@@ -114,6 +114,7 @@ export function Meter({
         low={low}
         high={high}
         optimum={optimum}
+        aria-valuetext={valueText ?? props["aria-valuetext"]}
         aria-describedby={cn(props["aria-describedby"], level && levelId) || undefined}
         className={cn(bar, FILL[level ?? "none"])}
       />

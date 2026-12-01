@@ -9,14 +9,16 @@ import {
 } from "../../../components/index.js";
 import { Dashboard } from "./Dashboard.js";
 import { accents, useAppearance, type Accent } from "./theme.js";
+import pkg from "../../../package.json";
 
 // 公開するサイトのランディングページ（#164）。名前と一言の説明、リンク、表示の切り替えを上に置き、
 // その下に、Plain UI の部品で組んだカードを格子に並べる（Dashboard.tsx）
 
+// npm のリンクは、配布してから出す。package.json が private の間は、npm に載っておらず、リンクの先が見つからないページになる
 const links = [
   { label: "Storybook", href: `${import.meta.env.BASE_URL}storybook/` },
   { label: "GitHub", href: "https://github.com/knk1313/plain-ui" },
-  { label: "npm", href: "https://www.npmjs.com/package/@knk1313/plain-ui" },
+  ...(pkg.private ? [] : [{ label: "npm", href: `https://www.npmjs.com/package/${pkg.name}` }]),
   { label: "ドキュメント", href: "https://github.com/knk1313/plain-ui/tree/main/docs" },
 ];
 
@@ -48,7 +50,7 @@ function Appearance() {
 }
 
 export function App() {
-  // 見本のカードの「今」。知らせの経過時間と、タスクの期限、カレンダーの今日の基準にする
+  // 見本のカードの「今」。知らせの経過時間と、タスクの期限の基準にし、期限のカードで始めに選んでおく日にする
   const [now] = useState(() => new Date());
   return (
     <main className="space-y-8 p-4 md:p-6">

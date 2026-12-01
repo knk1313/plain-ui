@@ -1,4 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { loadCsf } from "storybook/internal/csf-tools";
 
 // ランディングページの画面を、ライトとダークで撮る。撮った画像は screenshots/landing/<幅>/<画面>-<モード>.png に置く。
 // タスクの期限、カレンダーの今日、知らせの経過時間は開いた日から数えるので、ページの時計を決まった日時にしてから開く
@@ -49,6 +53,52 @@ test("各カードから、部品の Storybook のページへリンクする", 
   // 見本のカードは、どれも Storybook へのリンクを持つ
   const cards = page.locator("p", { hasText: "Storybookで見る：" });
   expect(await cards.count()).toBeGreaterThanOrEqual(10);
+});
+
+// Storybook に載るストーリーの id。.storybook/main.ts の stories と同じファイルを、Storybook と同じ読み方（CSF）で読む
+function storyIds(): Set<string> {
+  const root = fileURLToPath(new URL("../../../", import.meta.url));
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name.endsWith(".stories.tsx")) files.push(path);
+    }
+  };
+  walk(join(root, "components"));
+  for (const name of readdirSync(join(root, "playground"))) {
+    const dir = join(root, "playground", name, "stories");
+    try {
+      for (const file of readdirSync(dir)) if (file.endsWith(".stories.tsx")) files.push(join(dir, file));
+    } catch {
+      // stories/ を持たない見本（landing など）は飛ばす
+    }
+  }
+  const ids = new Set<string>();
+  for (const file of files) {
+    const csf = loadCsf(readFileSync(file, "utf8"), { fileName: file, makeTitle: title => title }).parse();
+    for (const story of csf.stories) ids.add(story.id);
+  }
+  return ids;
+}
+
+test("カードのリンクの先のストーリーが、Storybook にある", async ({ page }, info) => {
+  test.skip(info.project.name !== "landing-desktop", "リンクは幅で変わらないので、1つの幅だけで確かめる");
+  await open(page, "theme=light");
+  const hrefs = await page.locator('a[href*="storybook/?path=/story/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute("href")!));
+  expect(hrefs.length).toBeGreaterThanOrEqual(10);
+  const ids = storyIds();
+  // ストーリーの title や export の名前を変えて、リンクが切れたら落とす
+  const missing = hrefs.map(href => decodeURIComponent(href.replace(/^.*\?path=\/story\//, ""))).filter(id => !ids.has(id));
+  expect(missing).toEqual([]);
+});
+
+test("以前の Storybook の URL（?path=）で開いたら、今の Storybook へ送る", async ({ page }, info) => {
+  test.skip(info.project.name !== "landing-desktop", "幅で変わらないので、1つの幅だけで確かめる");
+  await page.goto("/?path=/story/表-datatable--default");
+  await page.waitForURL(url => url.pathname === "/storybook/");
+  expect(new URL(page.url()).searchParams.get("path")).toBe("/story/表-datatable--default");
 });
 
 test("390pxでは、カードを1列に並べる", async ({ page }, info) => {

@@ -13,7 +13,7 @@ import {
   DataTable,
   DatePicker,
   Field,
-  FieldError,
+  ErrorSummary,
   Input,
   NavGroup,
   NavLink,
@@ -98,28 +98,35 @@ function WeeklyChart() {
 }
 
 // Calendar は幅が356pxに決まっていて、390pxの画面ではカードの内側に収まらない。
-// カードの内側の幅（コンテナクエリ）が356px未満のときは、同じ選択を、入力欄から開く DatePicker で見せる
-function CalendarCard() {
-  const [value, setValue] = useState<Date | null>(() => new Date());
+// カードの内側の幅（コンテナクエリ）が356px未満のときは、同じ選択を、入力欄から開く DatePicker で見せる。
+// DatePicker の打ち込みのエラーは、離れたときに出し、エラーが出ている間だけ打ち込むたびに確かめ直す（docs/form/validation-timing.md）
+function CalendarCard({ now }: { now: Date }) {
+  const [value, setValue] = useState<Date | null>(() => now);
+  // 打ち込んだ文字のエラー。部品から受け取り、出す時機はここで決める
+  const [typedError, setTypedError] = useState<string>();
   const [error, setError] = useState<string>();
   return (
     <div className="space-y-4">
       <CardTitle id="due-date">期限</CardTitle>
       <div className="@container">
         <Calendar aria-labelledby="due-date" value={value} onChange={setValue} className="hidden @[22.25rem]:block" />
-        <div className="space-y-2 @[22.25rem]:hidden">
+        <Field
+          id="due-date-input"
+          label="期限の日付"
+          error={error}
+          description="2026/12/1 のように、年、月、日の順に入力します。"
+          className="@[22.25rem]:hidden"
+        >
           <DatePicker
-            aria-labelledby="due-date"
-            aria-describedby="due-date-error"
-            aria-invalid={error ? true : undefined}
             value={value}
             onChange={(date, message) => {
               setValue(date);
-              setError(message);
+              setTypedError(message);
+              if (error) setError(message);
             }}
+            onBlur={() => setError(typedError)}
           />
-          <FieldError id="due-date-error">{error}</FieldError>
-        </div>
+        </Field>
       </div>
       <p className="text-sm leading-relaxed text-muted-foreground">{value ? `期限は${formatDate(value)}です。` : "期限を選択してください。"}</p>
     </div>
@@ -179,20 +186,24 @@ function SidebarCard() {
       </NavGroup>
     </>
   );
+  // Sidebar の区画は、768px以上で幅240pxに決まっている。カードが狭い（格子の2列、3列）ときに横に並べると、
+  // 右側の中身が数文字の幅に潰れるので、カードの内側の幅（コンテナクエリ）が512px未満のときは、中身を区画の下に回す
   return (
-    <div className="flex">
-      <Sidebar label="見本のメニュー" open={open} onClose={() => setOpen(false)}>
-        {items}
-      </Sidebar>
-      <div className="min-w-0 flex-1 space-y-2 md:pl-4">
-        <div className="md:hidden">
-          <Button aria-haspopup="dialog" onClick={() => setOpen(true)}>
-            <MenuIcon aria-hidden="true" className="size-4 text-secondary-icon" />
-            メニューを開く
-          </Button>
+    <div className="@container">
+      <div className="flex flex-col @lg:flex-row">
+        <Sidebar label="見本のメニュー" open={open} onClose={() => setOpen(false)}>
+          {items}
+        </Sidebar>
+        <div className="min-w-0 flex-1 space-y-2 md:pt-4 md:@lg:pt-0 md:@lg:pl-4">
+          <div className="md:hidden">
+            <Button aria-haspopup="dialog" onClick={() => setOpen(true)}>
+              <MenuIcon aria-hidden="true" className="size-4 text-secondary-icon" />
+              メニューを開く
+            </Button>
+          </div>
+          <p className="font-medium">{current}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">選んだ項目の画面を、ここに出します。</p>
         </div>
-        <p className="font-medium">{current}</p>
-        <p className="text-sm leading-relaxed text-muted-foreground">選んだ項目の画面を、ここに出します。</p>
       </div>
     </div>
   );
@@ -237,9 +248,17 @@ function ShareCard() {
   );
 }
 
+// ログインの入力欄。画面の並びの順に置き、エラーのまとめのリンクにも使う
+const loginFields = [
+  { name: "username", id: "login-username", label: "ユーザー名" },
+  { name: "password", id: "login-password", label: "パスワード" },
+] as const;
+
 function LoginCard() {
   const [values, setValues] = useState({ username: "", password: "" });
   const [errors, setErrors] = useState<{ username?: string; password?: string }>({});
+  // 送信したときにエラーだった入力欄の名前。2つ以上のときだけ作り、入力欄から離れたときには足さない（docs/form/submit-errors.md）
+  const [summary, setSummary] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -254,8 +273,10 @@ function LoginCard() {
     if (pending) return;
     const next = { username: validate("username", values.username), password: validate("password", values.password) };
     setErrors(next);
-    if (next.username || next.password) {
-      document.getElementById(next.username ? "login-username" : "login-password")?.focus();
+    const invalid = loginFields.filter(field => next[field.name]);
+    setSummary(invalid.length >= 2 ? invalid.map(field => field.name) : []);
+    if (invalid.length > 0) {
+      document.getElementById(invalid[0].id)?.focus();
       return;
     }
     setPending(true);
@@ -277,11 +298,17 @@ function LoginCard() {
     onBlur: () => setErrors(prev => ({ ...prev, [name]: validate(name, values[name]) })),
   });
 
+  // まだ直っていないものだけを、画面の並びの順で渡す。すべて直ると空になり、まとめは消える
+  const summaryItems = loginFields
+    .filter(field => summary.includes(field.name) && errors[field.name])
+    .map(field => ({ id: field.id, label: field.label, message: errors[field.name]! }));
+
   return (
     <div className="space-y-4">
       <CardTitle>ログイン</CardTitle>
       <form noValidate onSubmit={submit} className="space-y-6">
         {done && <Banner variant="info">見本のため、ログインした後の画面はありません。</Banner>}
+        <ErrorSummary items={summaryItems} />
         <div className="space-y-4">
           <Field id="login-username" label="ユーザー名" error={errors.username}>
             <Input name="username" autoComplete="username" autoCapitalize="off" spellCheck={false} {...bind("username")} />
@@ -432,7 +459,7 @@ export function Dashboard({ now }: { now: Date }) {
           />
         </DemoCard>
         <DemoCard names={["Calendar", "DatePicker"]}>
-          <CalendarCard />
+          <CalendarCard now={now} />
         </DemoCard>
         <DemoCard names={["TaskList"]}>
           <TaskCard now={now} />

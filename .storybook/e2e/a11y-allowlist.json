@@ -1,0 +1,38 @@
+[
+  {
+    "story": "操作と入力-combobox--opened",
+    "rule": "scrollable-region-focusable",
+    "reason": "WAI-ARIA の Combobox パターンどおり、フォーカスは入力欄に残し、候補は aria-activedescendant で選ぶ（矢印キーでスクロールされる）。一覧自体をフォーカスできるようにすると、入力欄からフォーカスが外れて一覧が閉じるので、直さない",
+    "nodes": 1
+  },
+  {
+    "story": "ダイアログ-commandpalette--opened",
+    "rule": "scrollable-region-focusable",
+    "reason": "WAI-ARIA の Combobox パターンどおり、フォーカスは入力欄に残し、候補は aria-activedescendant で選ぶ（矢印キーでスクロールされる）。一覧自体をフォーカスできるようにすると、入力欄からフォーカスが外れるので、直さない",
+    "nodes": 1
+  },
+  {
+    "story": "操作と入力-slider--disabled",
+    "rule": "color-contrast",
+    "reason": "押せない状態の文字は、WCAG 2.2 の 1.4.3 がコントラスト比の対象外とする「無効な部品」にあたる。axe は、disabled を持たない span の文字を無効と見分けられない（opacity-50 で薄くしている）",
+    "nodes": 1
+  },
+  {
+    "story": "操作と入力-tokeninput--disabled",
+    "rule": "color-contrast",
+    "reason": "押せない状態の文字は、WCAG 2.2 の 1.4.3 がコントラスト比の対象外とする「無効な部品」にあたる。axe は、disabled を持たない span の文字を無効と見分けられない（opacity-50 で薄くしている）",
+    "nodes": 2
+  },
+  {
+    "story": "ダイアログ-drawer--long-content-opened",
+    "rule": "scrollable-region-focusable",
+    "reason": "このストーリーの中身は文章だけで、フォーカスできる要素がない。実際のドロワーは中にボタンや入力欄を持ち、そこから Tab キーでスクロールできる。文章だけの長い中身をキーボードで読めるようにするかは、フォローアップで決める",
+    "nodes": 1
+  },
+  {
+    "story": "ブロック-notificationcenter--many-unread",
+    "rule": "label-content-name-mismatch",
+    "reason": "見える「99+」は件数の省略表記で、読み上げの名前には正確な件数（「通知、未読100件」）を入れている（コードのコメントの意図）。名前に「99+」の文字は入れない",
+    "nodes": 1
+  }
+]

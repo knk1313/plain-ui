@@ -117,4 +117,53 @@ describe("Accordion", () => {
     expect(detailsOf("書き出し").getAttribute("name")).toBe(name);
     expect(detailsOf("保存期間").getAttribute("name")).not.toBe(name);
   });
+
+  it("項目が0個でも、落ちずに空の枠だけを描く", () => {
+    const { container } = render(<Accordion>{null}</Accordion>);
+    expect(container.querySelectorAll("details")).toHaveLength(0);
+    expect(container.firstElementChild).not.toBeNull();
+  });
+
+  it("summary を押すたびに、開閉を切り替える", () => {
+    render(
+      <Accordion>
+        <AccordionItem label="通知">中身</AccordionItem>
+      </Accordion>,
+    );
+    fireEvent.click(summaryOf("通知"));
+    expect(detailsOf("通知").open).toBe(true);
+    fireEvent.click(summaryOf("通知"));
+    expect(detailsOf("通知").open).toBe(false);
+  });
+
+  it("閉じている間も、中身を DOM に残す（ページ内の検索で開けるため）", () => {
+    render(
+      <Accordion>
+        <AccordionItem label="通知">通知の中身</AccordionItem>
+      </Accordion>,
+    );
+    expect(detailsOf("通知").open).toBe(false);
+    expect(screen.getByText("通知の中身")).toBeTruthy();
+  });
+
+  it("exclusive でないときは、複数の defaultOpen の項目を同時に開く", () => {
+    render(
+      <Accordion>
+        <AccordionItem label="通知" defaultOpen>中身</AccordionItem>
+        <AccordionItem label="書き出し" defaultOpen>中身</AccordionItem>
+      </Accordion>,
+    );
+    expect(detailsOf("通知").open).toBe(true);
+    expect(detailsOf("書き出し").open).toBe(true);
+  });
+
+  it("ひどく長い名前でも、名前をそのまま summary に入れる", () => {
+    const long = "ゴミ箱に移動したドキュメントは、何日後に完全に削除されますか".repeat(10);
+    render(
+      <Accordion>
+        <AccordionItem label={long}>中身</AccordionItem>
+      </Accordion>,
+    );
+    expect(summaryOf(long).textContent).toBe(long);
+  });
 });

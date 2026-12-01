@@ -67,7 +67,7 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ### 線の太さをアイコンごとに変えない
 
-決まり：`ICON-002`、検査：なし（lint の予定）
+決まり：`ICON-002`、検査：`lint:icons`
 
 アイコンによって、線の太さを1.5や2.5に変えない。すべて2にそろえる。
 
@@ -127,7 +127,7 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ### 色を直接書かない
 
-決まり：`ICON-006`、検査：なし（lint の予定）
+決まり：`ICON-006`、検査：`lint:icons`
 
 アイコンに、`color="#333"` や `stroke="#333"` のような色を直接書かない。トークンのクラスで色を付ける。
 
@@ -143,7 +143,7 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ### 大きさを属性で書かない
 
-決まり：`ICON-007`、検査：なし（lint の予定）
+決まり：`ICON-007`、検査：`lint:icons`
 
 アイコンの大きさを、`size={18}` や `width="24"` のような属性で書かない。`size-*` のクラスで指定する。
 
@@ -158,7 +158,7 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ### 決まった大きさの外を使わない
 
-決まり：`ICON-008`、検査：なし（lint の予定）
+決まり：`ICON-008`、検査：`lint:icons`
 
 `size-[18px]` や `size-7` のような、16px、20px、24pxのほかの大きさを使わない。
 
@@ -173,7 +173,7 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ### 同じSVGを画面ごとに書かない
 
-決まり：`ICON-009`、検査：なし（lint の予定）
+決まり：`ICON-009`、検査：`lint:icons`
 
 Lucideのアイコンや描き足したアイコンのSVGを、画面ごとに書き写さない。`@knk1313/plain-ui/icons` から読み込む。
 
@@ -201,7 +201,7 @@ Lucideのアイコンや描き足したアイコンのSVGを、画面ごとに�
 
 ### 絵文字をアイコンの代わりにしない
 
-決まり：`ICON-011`、検査：なし（lint の予定）
+決まり：`ICON-011`、検査：`lint:icons`
 
 絵文字を、アイコンの代わりに使わない。OSによって形と色が変わり、ほかのアイコンとそろわない。
 
@@ -215,7 +215,7 @@ Lucideのアイコンや描き足したアイコンのSVGを、画面ごとに�
 
 ### 複数のアイコンのセットを混ぜない
 
-決まり：`ICON-012`、検査：なし（lint の予定）
+決まり：`ICON-012`、検査：`lint:icons`
 
 Lucideのほかのアイコンのライブラリを、混ぜて使わない。線の太さや角の丸みがそろわなくなる。Lucideにないアイコンは、この決まりに沿って描き足す。
 

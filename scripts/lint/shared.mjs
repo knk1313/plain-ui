@@ -94,14 +94,15 @@ export function stripComments(text) {
 }
 
 // 文字列の値を、行の番号つきで返す（"…"、'…'、`…` の固定の部分）。コメントの中は見ない。
-// テンプレートの ${…} の中は、空白に置き換えて、前後の固定の部分だけを1つの文字列として返す
+// テンプレートの ${…} の中は、空白に置き換えて、前後の固定の部分だけを1つの文字列として返す。
+// index は、ファイルの中の開きの引用符の位置（文字の番号）。jsxTags の index と end と比べて、どの要素の中かを調べられる
 export function strings(path) {
   const text = stripComments(read(path));
   const result = [];
   const re = /"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/gs;
   for (const m of text.matchAll(re)) {
     const value = (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, " ");
-    result.push({ value, line: lineAt(text, m.index), quote: m[0][0] });
+    result.push({ value, line: lineAt(text, m.index), quote: m[0][0], index: m.index });
   }
   return result;
 }
@@ -117,12 +118,13 @@ export function classes(path) {
   return result;
 }
 
-// クラスを、条件（hover:、md: など）と本体に分ける。[&_svg]:size-4 のような角括弧の条件も1つの条件として扱う
+// クラスを、条件（hover:、md: など）と本体に分ける。[&_svg]:size-4 のような角括弧の条件も1つの条件として扱う。
+// has-[input:focus-visible]: や has-[input[aria-invalid=true]]: のような、名前の後ろの角括弧（1段の入れ子まで）も条件に含める
 export function splitClass(token) {
   const variants = [];
   let rest = token;
   for (;;) {
-    const m = rest.match(/^((?:\[[^\]]*\]|[^:[\]]+)):(.*)$/);
+    const m = rest.match(/^((?:\[(?:[^[\]]|\[[^\]]*\])*\]|[^:[\]])+):(.*)$/);
     if (!m) break;
     variants.push(m[1]);
     rest = m[2];
@@ -135,7 +137,8 @@ export function splitClass(token) {
 }
 
 // JSX の要素の開きタグを、行の番号つきで返す（<div className="…" onClick={…}> の名前と属性の文字列）。
-// 属性の中の { } は入れ子を数えて読み飛ばす。完全な構文解析ではないので、ルールは名前と属性の有無だけを見る
+// 属性の中の { } は入れ子を数えて読み飛ばす。完全な構文解析ではないので、ルールは名前と属性の有無だけを見る。
+// index は < の位置、end は閉じの > の位置（文字の番号）
 export function jsxTags(path) {
   const text = stripComments(read(path));
   const result = [];
@@ -159,7 +162,7 @@ export function jsxTags(path) {
       else if (c === "}") depth--;
       else if (c === ">" && depth === 0) break;
     }
-    result.push({ name: m[1], attrs: text.slice(m.index + m[0].length, i), line: lineAt(text, m.index) });
+    result.push({ name: m[1], attrs: text.slice(m.index + m[0].length, i), line: lineAt(text, m.index), index: m.index, end: i });
   }
   return result;
 }

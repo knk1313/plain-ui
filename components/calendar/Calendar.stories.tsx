@@ -40,7 +40,7 @@ export const WithLabel: Story = {
           公開日
         </p>
         <Calendar aria-labelledby="publish-date" value={value} onChange={setValue} />
-        <p className="text-sm text-muted-foreground">{value ? `${formatDate(value)}に公開します。` : "公開日を選んでください。"}</p>
+        <p className="text-sm text-muted-foreground">{value ? `${formatDate(value)}に公開します。` : "公開日を選択してください。"}</p>
       </div>
     );
   },

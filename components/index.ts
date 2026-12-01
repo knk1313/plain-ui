@@ -17,6 +17,7 @@ export * from "./file-upload/index.js";
 export * from "./field-error/index.js";
 export * from "./table/index.js";
 export * from "./data-table/index.js";
+export * from "./data-grid/index.js";
 export * from "./spinner/index.js";
 export * from "./banner/index.js";
 export * from "./breadcrumb/index.js";

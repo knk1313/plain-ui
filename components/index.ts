@@ -58,6 +58,7 @@ export * from "./segmented-control/index.js";
 export * from "./area-chart/index.js";
 export * from "./bar-chart/index.js";
 export * from "./bar-list/index.js";
+export * from "./heatmap-chart/index.js";
 export * from "./line-chart/index.js";
 export * from "./funnel-chart/index.js";
 export * from "./scatter-chart/index.js";

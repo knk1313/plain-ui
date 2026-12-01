@@ -17,6 +17,9 @@ export const LABEL_GAP = SPACE_S;
 /** 同じ項目の中で並べた棒どうしの間（XS） */
 export const BAR_GAP = SPACE_XS;
 
+/** ヒートマップのセルどうしの間（XS）。セルに書く値と、セルの端の間の最小も同じにする */
+export const CELL_GAP = SPACE_XS;
+
 /**
  * 隣り合う項目の棒の群どうしの間。L、M、S のうち、項目の帯の幅の1/3以下で最も大きい段にする（帯がとても狭いときも S）。
  * 群どうしの間は、いつも群の中の棒どうしの間（XS）より広くなる

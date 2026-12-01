@@ -189,6 +189,7 @@
 - [散布図](./components/scatter-chart.md)（`ScatterChart`）
 
 - [複合チャート](./components/combo-chart.md)（`ComboChart`）
+- [ヒートマップ](./components/heatmap-chart.md)（`HeatmapChart`）
 
 ## フォーカスを動かす部品の作り方
 

@@ -47,8 +47,8 @@ function spreadTicks(range: [number, number], neg: number, pos: number): number[
   return ticks;
 }
 
-// 1、2、2.5、5、10 に10の累乗を掛けた、区切りのよい間隔
-function niceStep(raw: number): number {
+// 1、2、2.5、5、10 に10の累乗を掛けた、区切りのよい間隔。raw 以上で最も小さい値を返す
+export function niceStep(raw: number): number {
   const exp = 10 ** Math.floor(Math.log10(raw));
   const f = raw / exp;
   const nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
@@ -95,7 +95,7 @@ export function truncate(text: string, maxWidth: number, fontSize = AXIS_FONT_SI
 // 項目の軸のラベルの、間引きの間隔と、1つのラベルに使える幅。
 // ラベルは斜めにしない（CHART-006）。重なるときは、間をあけて出し、それでも長いラベルは切り詰める。
 // 隣り合うラベルの間は、LABEL_GAP（S）より狭くしない
-const LABEL_MAX = 96;
+export const LABEL_MAX = 96;
 
 export function labelLayout(labels: readonly string[], band: number, fontSize = AXIS_FONT_SIZE): { step: number; maxWidth: number } {
   const longest = Math.max(0, ...labels.map(label => textWidth(label, fontSize)));

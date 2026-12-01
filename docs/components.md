@@ -257,6 +257,14 @@
 
 - [予定のカレンダー](./components/calendar-view.md)（`CalendarView`）
 
+## コンポーザー
+
+コンポーザーは、AIやチャットに送る文章の入力欄と、そのまわりの区画である。
+
+部品の決まりは、次のファイルに書く。
+
+- [コンポーザーパネル](./components/composer-panel.md)（`ComposerPanel`）
+
 ## 禁止事項
 
 ### ボタンとリンクを取り違えない

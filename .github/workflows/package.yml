@@ -76,4 +76,5 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check:alignment
       # すべてのストーリーを axe で調べ、アクセシビリティの違反がないかを確かめる（ライトとダーク、1280px と 390px）
-      - run: pnpm check:a11y
+      # 直前の check:alignment が作った storybook-static/ をそのまま使い、Storybook を2回ビルドしない（手元の pnpm check:a11y は、ビルドしてから動かす）
+      - run: pnpm exec playwright test -c playwright.storybook.config.ts a11y

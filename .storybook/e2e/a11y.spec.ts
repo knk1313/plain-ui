@@ -5,8 +5,8 @@ import { expect, test, type Page } from "@playwright/test";
 // Storybook のストーリーを実際に描き、axe-core でアクセシビリティの違反を探す。pnpm check:a11y で実行する
 // 目安は WCAG 2.2 AA（docs/a11y.md）。ライトとダークの両方、1280px と 390px の幅で調べる（色のコントラストを含む）
 // 調べる幅は、screenshots.spec.ts と同じく、ストーリーの parameters の screenshot.widths で替えられる
-// 許す違反は a11y-allowlist.json に、ストーリーのid・ルールのid・理由で書く。
-// 理由のない項目、どの違反にも当たらない項目（古くなったもの）、書いていない違反は、どれも失敗にする
+// 許す違反は a11y-allowlist.json に、ストーリーのid・ルールのid・要素の数・理由で書く。
+// 理由のない項目、どの違反にも当たらない項目（古くなったもの）、書いていない違反、要素の数が合わない項目は、どれも失敗にする
 
 interface StoryEntry {
   id: string;
@@ -18,6 +18,8 @@ interface StoryEntry {
 interface AllowEntry {
   story: string;
   rule: string;
+  // 許す要素の数（モードと幅をまたいで、同じ要素は1つと数える）。違反の要素が増えたときに、黙って許さないため、件数も合わせる
+  nodes: number;
   reason: string;
 }
 
@@ -45,17 +47,23 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // ストーリーを開き、描画と play（開く操作など）が終わるまで待つ
 async function openStory(page: Page, id: string, mode: "light" | "dark") {
+  // 動きを減らす設定は、開く前に決める（開いた後だと、出るときの動きが、設定の前に動き出す）
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${mode}`);
   await expect(page.locator("#storybook-root > *")).not.toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => {
     const phase = (window as { __STORYBOOK_PREVIEW__?: { currentRender?: { phase?: string } } }).__STORYBOOK_PREVIEW__?.currentRender?.phase;
     return phase === "finished" || phase === "errored" || phase === "aborted";
   });
-  // 出るときの動き（不透明度の変化など）が終わるのを待つ。途中の色でコントラストを測らないため
-  await page.waitForTimeout(300);
+  // 出るときの動き（不透明度の変化など）が終わるのを待つ。途中の色でコントラストを測らないため。
+  // 動いているものがなくなるまで待ち、無限に続く動き（スピナーなど）は待たない
+  await page.evaluate(async () => {
+    const finite = () => document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity);
+    await Promise.all(finite().map(a => a.finished.catch(() => undefined)));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
 }
 
 // parameters の screenshot.widths を読む（index.json には parameters が入らないので、描いたページから読む）
@@ -79,6 +87,7 @@ test("a11y-allowlist.json の項目は、理由があり、ストーリーのid�
     if (!entry.story || !entry.rule) problems.push(`story と rule は必須：${JSON.stringify(entry)}`);
     else if (!ids.has(entry.story)) problems.push(`${label}：このidのストーリーがない`);
     if (typeof entry.reason !== "string" || entry.reason.trim() === "") problems.push(`${label}：reason（許す理由）が空`);
+    if (!Number.isInteger(entry.nodes) || entry.nodes < 1) problems.push(`${label}：nodes（許す要素の数）は、1以上の整数にする`);
   }
   const keys = allowlist.map(entry => `${entry.story} / ${entry.rule}`);
   for (const key of keys) if (keys.indexOf(key) !== keys.lastIndexOf(key)) problems.push(`${key}：同じ項目が重なっている`);
@@ -87,6 +96,8 @@ test("a11y-allowlist.json の項目は、理由があり、ストーリーのid�
 
 for (const story of stories) {
   test(`${story.title} / ${story.name}`, async ({ page }) => {
+    // 1つのストーリーを、モード2つ、幅ごとに開き直して調べるので、混んだ実行環境でも足りるようにする
+    test.setTimeout(120_000);
     const found = new Map<string, Found>();
     for (const mode of MODES) {
       await page.setViewportSize({ width: DEFAULT_WIDTH, height: 800 });
@@ -124,10 +135,16 @@ for (const story of stories) {
       }
     }
 
-    const allowed = new Set(allowlist.filter(entry => entry.story === story.id).map(entry => entry.rule));
+    const entries = allowlist.filter(entry => entry.story === story.id);
+    const allowed = new Set(entries.map(entry => entry.rule));
     const foundRules = new Set([...found.values()].map(item => item.rule));
     const violations = [...found.values()].filter(item => !allowed.has(item.rule));
     const stale = [...allowed].filter(rule => !foundRules.has(rule));
+    // 許した違反の要素が、許した数と違う（増えた、または減った）
+    const countMismatch = entries
+      .filter(entry => foundRules.has(entry.rule))
+      .map(entry => ({ entry, actual: [...found.values()].filter(item => item.rule === entry.rule) }))
+      .filter(({ entry, actual }) => actual.length !== entry.nodes);
 
     const messages: string[] = [];
     for (const item of violations) {
@@ -140,6 +157,15 @@ for (const story of stories) {
           `  HTML：${item.html}`,
           `  内容：${item.summary}`,
           `  詳しく：${item.helpUrl}`,
+        ].join("\n"),
+      );
+    }
+    for (const { entry, actual } of countMismatch) {
+      messages.push(
+        [
+          `許した要素の数が合わない：${story.id} / ${entry.rule} は、${entry.nodes} 件を許しているが、${actual.length} 件ある`,
+          ...actual.map(item => `  要素：${item.target}（${[...item.where].join("、")}）`),
+          "  増えた要素は直す。減ったときは、a11y-allowlist.json の nodes を直す",
         ].join("\n"),
       );
     }

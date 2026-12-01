@@ -42,6 +42,7 @@
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
 - [入力欄](./components/input.md)（`Input`）
 - [ボタンの見た目のリンク](./components/link-button.md)（`LinkButton`）
+- [確認のコードの入力欄](./components/otp-input.md)（`OtpInput`）
 - [ラジオボタン](./components/radio.md)（`RadioGroup`、`Radio`）
 - [検索欄](./components/search-field.md)（`SearchField`）
 - [セレクト](./components/select.md)（`Select`）
@@ -49,6 +50,7 @@
 - [スイッチ](./components/switch.md)（`Switch`）
 - [本文の中のリンク](./components/text-link.md)（`TextLink`）
 - [複数行の入力欄](./components/textarea.md)（`Textarea`）
+- [時刻フィールド](./components/time-field.md)（`TimeField`）
 - [ツールチップ](./components/tooltip.md)（`Tooltip`）
 
 ### 選ぶ部品の使い分け
@@ -164,6 +166,7 @@
 部品の決まりは、次のファイルに書く。
 
 - [グラフの部品](./components/chart.md)（`BarChart`、`LineChart`）
+- [ファネルチャート](./components/funnel-chart.md)（`FunnelChart`）
 
 ## フォーカスを動かす部品の作り方
 

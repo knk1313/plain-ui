@@ -159,9 +159,94 @@ export function jsxTags(path) {
       else if (c === "}") depth--;
       else if (c === ">" && depth === 0) break;
     }
-    result.push({ name: m[1], attrs: text.slice(m.index + m[0].length, i), line: lineAt(text, m.index) });
+    // index は < の位置、end は開きタグを閉じる > の位置（コメントを空白にした文字列の上の位置。read(path) と同じ位置になる）
+    result.push({ name: m[1], attrs: text.slice(m.index + m[0].length, i), line: lineAt(text, m.index), index: m.index, end: i });
   }
   return result;
+}
+
+// 開きタグの属性の文字列（jsxTags の attrs）を、名前 -> 値の Map にする。値は、"…" と '…' なら中の文字、
+// {…} なら { } ごとの式（入れ子を数える）、値のない属性（disabled）なら true。{...props} は読み飛ばす。
+// 値が文字だけの式（{"number"}）かを知るには、jsxLiteral を使う
+export function jsxAttrs(attrs) {
+  const result = new Map();
+  let i = 0;
+  // { … } の終わりの位置を返す。中の文字列の { } は数えない
+  const skipBraces = from => {
+    let d = 0;
+    let quote = null;
+    for (let j = from; j < attrs.length; j++) {
+      const c = attrs[j];
+      if (quote) {
+        if (c === "\\") j++;
+        else if (c === quote) quote = null;
+      } else if (c === '"' || c === "'" || c === "`") quote = c;
+      else if (c === "{") d++;
+      else if (c === "}" && --d === 0) return j;
+    }
+    return attrs.length;
+  };
+  while (i < attrs.length) {
+    const c = attrs[i];
+    if (/[\s/]/.test(c)) {
+      i++;
+      continue;
+    }
+    if (c === "{") {
+      i = skipBraces(i) + 1;
+      continue;
+    }
+    const m = attrs.slice(i).match(/^[\w:.-]+/);
+    if (!m) {
+      i++;
+      continue;
+    }
+    const key = m[0];
+    i += key.length;
+    while (/\s/.test(attrs[i] ?? "")) i++;
+    if (attrs[i] !== "=") {
+      result.set(key, true);
+      continue;
+    }
+    i++;
+    while (/\s/.test(attrs[i] ?? "")) i++;
+    const q = attrs[i];
+    if (q === '"' || q === "'") {
+      const close = attrs.indexOf(q, i + 1);
+      result.set(key, attrs.slice(i + 1, close < 0 ? attrs.length : close));
+      i = close < 0 ? attrs.length : close + 1;
+    } else if (q === "{") {
+      const close = skipBraces(i);
+      result.set(key, `{${attrs.slice(i + 1, close).trim()}}`);
+      i = close + 1;
+    } else i++;
+  }
+  return result;
+}
+
+// 属性の値が文字（"…"）か、文字だけの式（{"…"}、{`…`}、{1}）なら、その文字を返す。ほかの式と値のない属性は null
+export function jsxLiteral(value) {
+  if (typeof value !== "string") return null;
+  if (!value.startsWith("{")) return value;
+  const inner = value.slice(1, -1).trim();
+  const m = inner.match(/^(["'`])((?:(?!\1)[^\\$]|\\.)*)\1$/s) ?? inner.match(/^()(-?\d+(?:\.\d+)?)$/);
+  return m ? m[2] : null;
+}
+
+// 要素の中の文言を返す（開きタグの後から、同じ名前の閉じタグまで）。中のタグは消し、{"…"} の文字列は中の文字にし、
+// ほかの {…} の式は消す。自分で閉じるタグ（<Button />）は null。入れ子の同じ名前の要素は数えない
+export function jsxChildrenText(path, tag) {
+  const text = stripComments(read(path));
+  if (text[tag.end - 1] === "/") return null;
+  const close = text.indexOf(`</${tag.name}>`, tag.end);
+  if (close < 0) return null;
+  let inner = text
+    .slice(tag.end + 1, close)
+    .replace(/\{\s*(["'`])((?:(?!\1)[^\\$]|\\.)*)\1\s*\}/g, "$2")
+    .replace(/<[^>]*>/g, " ");
+  // 入れ子の式（{open && (<p>{text}</p>)}）は、内側から消す
+  for (let prev = ""; prev !== inner; ) [prev, inner] = [inner, inner.replace(/\{[^{}]*\}/g, " ")];
+  return inner.replace(/\s+/g, " ").trim();
 }
 
 // JSX の要素の中の文言（> と < の間で、{ } の外の文字）を、行の番号つきで返す

@@ -13,6 +13,7 @@ export * from "./input/index.js";
 export * from "./otp-input/index.js";
 export * from "./textarea/index.js";
 export * from "./time-field/index.js";
+export * from "./file-upload/index.js";
 export * from "./field-error/index.js";
 export * from "./table/index.js";
 export * from "./spinner/index.js";

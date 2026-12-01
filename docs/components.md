@@ -40,6 +40,7 @@
 - [閉じるボタン](./components/close-button.md)（`CloseButton`）
 - [コンボボックス](./components/combobox.md)（`Combobox`）
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
+- [ファイルアップロード](./components/file-upload.md)（`FileUpload`）
 - [入力欄](./components/input.md)（`Input`）
 - [ボタンの見た目のリンク](./components/link-button.md)（`LinkButton`）
 - [確認のコードの入力欄](./components/otp-input.md)（`OtpInput`）

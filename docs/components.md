@@ -12,6 +12,8 @@
 
 部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書き、この索引の「ナビゲーション」から指す。
 
+部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書く。部品のファイルのあるナビゲーションの部品は、この索引の「ナビゲーション」に挙げる。
+
 ### 部品のドキュメントを足すとき
 
 1. `docs/components/<部品のディレクトリ名>.md` を作る。`# <部品の名前>` の見出しから始め、使い方、props の表、例、作り方（`## <部品の名前>の作り方`）、`## 禁止事項` の順に書く。ない節は省く
@@ -157,6 +159,14 @@
 - [コマンドパレット](./components/command-palette.md)（`CommandPalette`）
 - [ダイアログ](./components/dialog.md)（`Dialog`、`ConfirmDialog`）
 - [ドロワー](./components/drawer.md)（`Drawer`）
+
+## ナビゲーション
+
+メニュー、パンくずリスト、ヘッダー、画面の移動の決まりは [navigation.md](./navigation.md) に書く。
+
+部品の決まりは、次のファイルに書く。
+
+- [サイドバー](./components/sidebar.md)（`Sidebar`）
 
 ## 表示
 

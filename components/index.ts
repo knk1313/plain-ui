@@ -26,6 +26,7 @@ export * from "./form-section/index.js";
 export * from "./form-steps/index.js";
 export * from "./header/index.js";
 export * from "./nav-group/index.js";
+export * from "./sidebar/index.js";
 export * from "./skip-link/index.js";
 export * from "./dialog/index.js";
 export * from "./drawer/index.js";

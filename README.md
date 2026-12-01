@@ -23,6 +23,10 @@ import { Button } from "@knk1313/plain-ui/components";
 
 `tokens.css` で色と書体が、`icons` でアイコン（Lucide）が、`components` でコンポーネントが使えるようになる。アイコンとコンポーネントにはReactが要る。詳しくは [docs/manual.md](./docs/manual.md) に書く。
 
+## Storybook
+
+部品と見本のページは、公開したStorybook（https://knk1313.github.io/plain-ui/）で、ブラウザから操作して確かめられる。mainに入ったら、ワークフロー（`.github/workflows/storybook.yml`）でビルドし直して公開する。公開するのはmainの版だけで、PRごとのプレビューは出さない。
+
 ## 中身
 
 | 場所 | 内容 |

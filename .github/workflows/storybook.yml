@@ -1,0 +1,60 @@
+name: Storybook の公開
+
+# main に入ったら、Storybook をビルドして GitHub Pages に公開し直す。公開するのは main の版だけで、PR ごとのプレビューは出さない（#114）。
+# 部品と見本のページの見た目に関わるファイルが変わったときだけ動かす。手で動かすこともできる
+on:
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tokens/tokens.css"
+      - "icons/**"
+      - "components/**"
+      - "lib/**"
+      - ".storybook/**"
+      - "playground/**"
+      - ".nvmrc"
+      - ".github/workflows/storybook.yml"
+  workflow_dispatch:
+
+# ワークフローの権限は、コードを読むことだけにする。公開に要る権限は、公開のジョブだけに付ける
+permissions:
+  contents: read
+
+# 公開は1つずつ行う。途中の公開は止めずに最後まで終え、後から入った版で公開し直す
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # pnpm の版は、package.json の packageManager に合わせる
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:storybook
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: storybook-static
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # GitHub Pages に置くための権限。id-token は、公開の先が置き主を確かめるのに使う
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

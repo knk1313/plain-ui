@@ -8,7 +8,7 @@ import {
   TextLink,
 } from "../../../components/index.js";
 import { Dashboard } from "./Dashboard.js";
-import { screenStories, storyHref } from "./data.js";
+import { screenHref, screens } from "./data.js";
 import { accents, useAppearance, type Accent } from "./theme.js";
 import pkg from "../../../package.json";
 
@@ -87,10 +87,10 @@ export function App() {
           </p>
           <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
             部品で組んだ画面の見本：
-            {screenStories.map((item, i) => (
-              <span key={item.id}>
+            {screens.map((item, i) => (
+              <span key={item.hash}>
                 {i > 0 && "、"}
-                <TextLink href={storyHref(item.id)}>{item.name}</TextLink>
+                <TextLink href={screenHref(item.hash)}>{item.name}</TextLink>
               </span>
             ))}
           </p>

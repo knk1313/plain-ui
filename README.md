@@ -25,7 +25,7 @@ import { Button } from "@knk1313/plain-ui/components";
 
 ## 公開したサイトとStorybook
 
-[公開したサイト](https://knk1313.github.io/plain-ui/)のルートには、Plain UIの部品で組んだランディングページ（`playground/landing/`）を置く。部品と見本のページは、[公開したStorybook](https://knk1313.github.io/plain-ui/storybook/)で、ブラウザから操作して確かめられる。mainに入ったら、ワークフロー（`.github/workflows/storybook.yml`）で両方をビルドし直し、1つのサイトにまとめて公開する。公開するのはmainの版だけで、PRごとのプレビューは出さない。
+[公開したサイト](https://knk1313.github.io/plain-ui/)のルートには、Plain UIの部品で組んだランディングページ（`playground/landing/`）を置く。部品と見本のページは、[公開したStorybook](https://knk1313.github.io/plain-ui/storybook/)で、ブラウザから操作して確かめられる。部品で組んだ画面の見本（`playground/screens/`）は、[単独のアプリ](https://knk1313.github.io/plain-ui/screens/)としても開ける。mainに入ったら、ワークフロー（`.github/workflows/storybook.yml`）でこれらをビルドし直し、1つのサイトにまとめて公開する。公開するのはmainの版だけで、PRごとのプレビューは出さない。
 
 ## 中身
 
@@ -42,7 +42,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | [components/](./components/) | コンポーネントの本体（1部品1ディレクトリ） |
 | [lib/](./lib/) | 部品で共通に使う小さな関数と型 |
 | [.storybook/](./.storybook/) | 部品を1つずつ確かめるStorybookの設定。ストーリーは各部品のディレクトリに置く。ストーリーの `title` の分類は、その部品の決まりを書いたドキュメントの見出しにそろえる。`docs/components/` の部品は、索引の `docs/components.md` の分類の見出しにそろえる（例：`操作と入力/Button`、`ナビゲーション/Header`）。見本のページの画面は、`見本のページ/` の分類に載せる |
-| [playground/](./playground/) | 見た目を確かめる見本のページ。見本ごとに1ディレクトリで、今は `document-manager/`（ドキュメントを管理するアプリ）、`chat/`（チャットアプリ）、`landing/`（公開するサイトのランディングページ）、`screens/`（ダッシュボード、プロジェクトのボード、プロフィール、チャットの始めの画面、複数のエージェントとのチャット、画像の生成の見本。Storybookだけで開く）がある。`document-manager/`、`chat/`、`screens/` の `stories/` に、画面を状態ごとにStorybookへ載せるストーリーを置く（`見本のページ/ドキュメント管理/一覧`、`見本のページ/チャット/会話`、`見本のページ/ダッシュボード` など） |
+| [playground/](./playground/) | 見た目を確かめる見本のページ。見本ごとに1ディレクトリで、今は `document-manager/`（ドキュメントを管理するアプリ）、`chat/`（チャットアプリ）、`landing/`（公開するサイトのランディングページ）、`screens/`（ダッシュボード、プロジェクトのボード、プロフィール、チャットの始めの画面、複数のエージェントとのチャット、画像の生成の見本）がある。`document-manager/`、`chat/`、`screens/` の `stories/` に、画面を状態ごとにStorybookへ載せるストーリーを置く（`見本のページ/ドキュメント管理/一覧`、`見本のページ/チャット/会話`、`見本のページ/ダッシュボード` など） |
 | [scripts/](./scripts/) | トークン、ドキュメント、パッケージの検査と、`tokens.css` の生成のスクリプト |
 | [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |
 | [test/popover.ts](./test/popover.ts) | 振る舞いのテストで使う、Popover APIの最小の代わり（jsdomはPopover APIを持たないため） |
@@ -62,15 +62,16 @@ import { Button } from "@knk1313/plain-ui/components";
 | `pnpm dev:document-manager` | 見本のページ（ドキュメントを管理するアプリ）を開く |
 | `pnpm dev:chat` | 見本のページ（チャットアプリ）を開く |
 | `pnpm dev:landing` | 公開するサイトのランディングページを開く |
-| `pnpm build:landing` | ランディングページを、公開するパス（`/plain-ui/`）に合わせて `site/` にビルドする。公開のワークフローは、この後でStorybookを `site/storybook/` にビルドする |
+| `pnpm build:landing` | ランディングページを、公開するパス（`/plain-ui/`）に合わせて `site/` にビルドする。公開のワークフローは、この後で画面の見本を `site/screens/` に、Storybookを `site/storybook/` にビルドする |
+| `pnpm dev:screens` | 見本のページ（ダッシュボード、プロジェクトのボード、プロフィール、AIの画面）を開く。画面は、URLの `#` の後ろ（`#/board` など）とメニューで切り替える |
+| `pnpm build:screens` | 画面の見本を、公開するパス（`/plain-ui/screens/`）に合わせて `site/screens/` にビルドする。`pnpm build:landing` の後で実行する（ランディングページのビルドは `site/` を空にする） |
 | `pnpm screenshot:components` | Storybookをビルドし、部品のストーリーを1つずつ、ライトとダークで `screenshots/components/` に撮る。`--grep "Tabs"` のように title で絞れる。見本のページのストーリー（`見本のページ/`）は、1280pxと390pxの幅でページ全体を撮る。撮る幅は、ストーリーの `parameters: { screenshot: { widths: [390] } }` で替えられる（768px未満でだけ開くドロワーのように、決まった幅でしか意味のない状態に使う）。1280pxのほかの幅の画像は、ファイル名の末尾に幅を付ける（`<ストーリーのid>-390-<モード>.png`）。並べて動かすときは `PW_STORYBOOK_PORT=6201` のようにポートを変える（既定は6007）。入っているChromeを使うときは `PW_CHROME_PATH=/usr/bin/google-chrome` を付ける（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
 | `pnpm check:visual` | 基準のブランチ（既定は `origin/main`）と、このツリーで、見本のページと部品の画像を撮って比べ、変わった画像を `visual-report/` に前・後・差分で出す（`--only playground|components`、`--grep`、`--base <ref>`。`--no-fail` で、違いがあっても終了コード0）。CI の「見た目の差分」が、PR で同じ検査を動かす。PR は止めない |
-| `pnpm screenshot` | 見本のページの画面を、Playwrightで `screenshots/` に撮る。並べて動かすときは `PW_PLAYGROUND_PORT=5201`（ドキュメントを管理するアプリ。既定は5174）、`PW_CHAT_PORT=5202`（チャットアプリ。既定は5175）、`PW_LANDING_PORT=5203`（ランディングページ。既定は5176）のようにポートを変える。入っているChromeを使うときは `PW_CHROME_PATH` を付ける（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
+| `pnpm screenshot` | 見本のページの画面を、Playwrightで `screenshots/` に撮る。並べて動かすときは `PW_PLAYGROUND_PORT=5201`（ドキュメントを管理するアプリ。既定は5174）、`PW_CHAT_PORT=5202`（チャットアプリ。既定は5175）、`PW_LANDING_PORT=5203`（ランディングページ。既定は5176）、`PW_SCREENS_PORT=5204`（画面の見本。既定は5177）のようにポートを変える。入っているChromeを使うときは `PW_CHROME_PATH` を付ける（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） |
 | `pnpm check:alignment` | Storybookをビルドし、横に並べたアイコンと文字が縦にずれていないかを測る。ポートとブラウザは `pnpm screenshot:components` と同じ環境変数で変えられる（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
-| `pnpm test` | コンポーネントの振る舞いのテストと、`lib/` の関数のテスト、部品の構成がそろっているかのテスト（`components/structure.test.tsx`）、見本のページの振る舞いのテスト（`playground/*/src/*.test.tsx`）を実行する |
+| `pnpm test` | コンポーネントの振る舞いのテスト、`lib/` の関数のテスト、部品の構成がそろっているかのテスト（`components/structure.test.tsx`）、見本のページの振る舞いのテスト（`playground/*/src/**/*.test.tsx`）を実行する |
 | `pnpm check:a11y` | Storybookをビルドし、すべてのストーリーを、ライトとダーク、1280pxと390pxで描いて、axe（WCAG 2.2 AA）で検査する。直せない違反は、`.storybook/e2e/a11y-allowlist.json` に理由つきで載せる |
-| `pnpm test` | コンポーネントの振る舞いのテストと、`lib/` の関数のテストを実行する |
 | `pnpm lint` | 部品と見本のページのコードが、`docs/` の決まりを守っているかを調べる（`pnpm lint:colors` のように分野を選べる）。例外は、理由を付けた `// lint-ignore <決まりの名前> <理由>` で書く |
 | `pnpm check:docs` | `docs/` の禁止事項の名前の行、名前の重複、`docs/` のサブフォルダを含むリンク切れと、見出しや決まりの名前を挙げた参照が本文のあるファイルを指しているか（部品と見本のページのコメントも含む）を調べる |
 | `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかを確かめる |

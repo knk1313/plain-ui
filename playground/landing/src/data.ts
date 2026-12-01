@@ -36,14 +36,19 @@ export const stories = {
 
 export type StoryName = keyof typeof stories;
 
-/** 部品で組んだ画面の見本（#165）。Storybook の「見本のページ」の、画面ごとの最初のストーリーの id */
-export const screenStories = [
-  { name: "ダッシュボード", id: "見本のページ-ダッシュボード--home" },
-  { name: "プロジェクトのボード", id: "見本のページ-プロジェクトのボード--default" },
-  { name: "プロフィール", id: "見本のページ-プロフィール--person" },
-  { name: "チャットの始めの画面", id: "見本のページ-チャットの始めの画面--default" },
-  { name: "複数のエージェントとのチャット", id: "見本のページ-複数のエージェントとのチャット--default" },
-  { name: "画像の生成", id: "見本のページ-画像の生成--default" },
+/** 画面の見本（playground/screens）へのリンク。公開するサイトの screens/ に置く（.github/workflows/storybook.yml）。画面は # の後ろで開く */
+export function screenHref(hash: string): string {
+  return `${import.meta.env.BASE_URL}screens/#${hash}`;
+}
+
+/** 部品で組んだ画面の見本（#165）。画面の見本のアプリで、画面ごとに開く URL の # の後ろ（playground/screens/src/App.tsx） */
+export const screens = [
+  { name: "ダッシュボード", hash: "/dashboard/home" },
+  { name: "プロジェクトのボード", hash: "/board" },
+  { name: "プロフィール", hash: "/profile/person" },
+  { name: "チャットの始めの画面", hash: "/chat" },
+  { name: "複数のエージェントとのチャット", hash: "/agents" },
+  { name: "画像の生成", hash: "/image" },
 ];
 
 /** 曜日ごとの問い合わせ（今週） */

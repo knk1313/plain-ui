@@ -55,6 +55,17 @@ test("各カードから、部品の Storybook のページへリンクする", 
   expect(await cards.count()).toBeGreaterThanOrEqual(10);
 });
 
+test("画面の見本へのリンクは、単独で開く画面の見本のアプリ（screens/）の各画面を指す", async ({ page }, info) => {
+  test.skip(info.project.name !== "landing-desktop", "リンクは幅で変わらないので、1つの幅だけで確かめる");
+  await open(page, "theme=light");
+  const hrefs = await page.locator('a[href^="/screens/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute("href")!));
+  expect(hrefs).toHaveLength(6);
+  // 画面の見本の App（playground/screens/src/App.tsx）が開ける画面の # の後ろ。画面の名前を変えて、リンクが切れたら落とす
+  for (const href of hrefs) {
+    expect(href).toMatch(/^\/screens\/#\/(dashboard\/(home|money|marketing|people)|board|chat|agents|image|profile\/(person|ai))$/);
+  }
+});
+
 // Storybook に載るストーリーの id。.storybook/main.ts の stories と同じファイルを、Storybook と同じ読み方（CSF）で読む
 function storyIds(): Set<string> {
   const root = fileURLToPath(new URL("../../../", import.meta.url));

@@ -49,6 +49,8 @@
     "dev:chat": "vite --config playground/chat/vite.config.ts",
     "dev:landing": "vite --config playground/landing/vite.config.ts",
     "build:landing": "vite build --config playground/landing/vite.config.ts",
+    "dev:screens": "vite --config playground/screens/vite.config.ts",
+    "build:screens": "vite build --config playground/screens/vite.config.ts",
     "screenshot": "playwright test",
     "screenshot:components": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts screenshots",
     "check:visual": "node scripts/check-visual.mjs",

@@ -102,8 +102,8 @@ function DialogWithToast() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>名前を変更する</Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する">
+      <Button onClick={() => setOpen(true)}>タイトルを変更する</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="タイトルを変更する">
         <div className="flex justify-end gap-2">
           {/* モーダルのダイアログを開いている間は、押さなくてよいトーストだけを出す */}
           <Button onClick={() => toast("下書きを保存しました。")}>下書きを保存する</Button>
@@ -119,7 +119,7 @@ export const OverDialog: Story = {
   name: "ダイアログを開いている間に出した状態",
   render: () => <DialogWithToast />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "名前を変更する" }));
+    await userEvent.click(canvas.getByRole("button", { name: "タイトルを変更する" }));
     await userEvent.click(await canvas.findByRole("button", { name: "下書きを保存する" }));
   },
 };

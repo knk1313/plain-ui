@@ -5,6 +5,6 @@
 ```tsx
 <div role="status" className="flex items-start gap-2 rounded-md bg-warning-surface p-4 text-warning-surface-foreground">
   <span className="flex h-lh items-center"><TriangleAlertIcon className="size-4 text-warning-surface-icon" /></span>
-  <p>容量が残りわずかです。不要なファイルをゴミ箱に移動してください。</p>
+  <p>容量が残りわずかです。不要なドキュメントをゴミ箱に移動してください。</p>
 </div>
 ```

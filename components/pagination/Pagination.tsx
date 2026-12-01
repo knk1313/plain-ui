@@ -84,7 +84,7 @@ export function Pagination({ page, pageCount, href, renderLink = defaultLink, cl
   return (
     <nav aria-label="ページ送り" className={className}>
       {/* 揃える要素は flex の子として置く。li を block のままにすると、中の inline-flex のリンクが文字のベースラインに乗り、中央からずれる（docs/layout/alignment.md の並びの揃え） */}
-      <ul className="flex items-center justify-between gap-1 @3xl:justify-start">
+      <ul className="flex items-center justify-between gap-2 @3xl:justify-start">
         <li className="flex">{step(current - 1, "前へ", "前のページ", <ChevronLeftIcon aria-hidden="true" className="size-4 text-icon" />, true)}</li>
         {pageItems(current, pageCount).map((item, i) =>
           item === "gap" ? (

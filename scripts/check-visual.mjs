@@ -1,5 +1,5 @@
 // PR で見た目がどこ変わったかを、前（基準の ref）と後（今の作業ツリー）の画像を撮って比べて調べる。
-// pnpm check:visual [--base <ref>] [--only playground|components] [--grep "<title>|<title>"] [--out <ディレクトリ>] [--keep]
+// pnpm check:visual [--base <ref>] [--only playground|components] [--grep "<title>|<title>"] [--out <ディレクトリ>] [--keep] [--no-fail]
 //
 // - 前の画像は、基準の ref（既定は origin/main、なければ main）の git worktree を一時ディレクトリに作り、
 //   そこで pnpm screenshot / pnpm screenshot:components を動かして撮る。画像はリポジトリに置かない
@@ -7,7 +7,8 @@
 // - 後の画像は、今のリポジトリで同じコマンドを動かして撮る（screenshots/ に書き出す。pnpm screenshot と同じ）
 // - 比べた結果は visual-report/（--out で変えられる）に、変わった画像だけの前・後・差分と、summary.md、index.html で書く。
 //   GITHUB_STEP_SUMMARY があれば、summary.md の中身をそこにも足す
-// - 違いがあれば終了コード 1、なければ 0。CI では continue-on-error で動かし、PR は止めない
+// - 違いがあれば終了コード 1、なければ 0、撮れなかったときは 2。--no-fail を付けると、違いがあっても 0 にする（CI は、これで動かして PR を止めない）
+// - --out は、空か、まだないか、この検査が作った（印のファイル .check-visual がある）ディレクトリだけを消して作り直す
 // - --grep は部品のストーリーの title で絞る。--only を付けないときは、部品にだけ効かせる（見本のページには効かせない）
 // - 環境変数 PW_PLAYGROUND_PORT / PW_CHAT_PORT / PW_STORYBOOK_PORT / PW_CHROME_PATH は、pnpm screenshot と同じく後の側に効く。
 //   前の側は、続けて動かすので同じポートでも足りるが、取り残しを避けて各ポートに 10 を足す
@@ -35,7 +36,7 @@ const LIST_LIMIT = 60;
 // ---------- 引数 ----------
 
 function parseArgs(argv) {
-  const options = { base: undefined, only: undefined, grep: undefined, out: join(root, "visual-report"), keep: false };
+  const options = { base: undefined, only: undefined, grep: undefined, out: join(root, "visual-report"), keep: false, noFail: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const value = () => {
@@ -48,6 +49,8 @@ function parseArgs(argv) {
     else if (arg === "--grep") options.grep = value();
     else if (arg === "--out") options.out = resolve(value());
     else if (arg === "--keep") options.keep = true;
+    // 違いがあっても、終了コードを0にする（CI で、違いは知らせるだけにし、撮れなかったときだけ失敗にするため）
+    else if (arg === "--no-fail") options.noFail = true;
     else fail(`知らない引数：${arg}`);
   }
   if (options.only !== undefined && options.only !== "playground" && options.only !== "components") {
@@ -308,6 +311,8 @@ function summarize(results, meta) {
     }
     let shown = 0;
     for (const [name, group] of groups) {
+      // 上限まで載せたら、残りの見出しは出さない（空の見出しだけが並ばないように）
+      if (shown >= LIST_LIMIT) break;
       lines.push(`- **${name}**（${group.length} 枚）`);
       for (const item of group) {
         if (shown >= LIST_LIMIT) break;
@@ -363,6 +368,26 @@ ${block("減った画像", results.removed, ["before"])}
 
 const options = parseArgs(process.argv.slice(2));
 
+// 出力先を空にする。この検査が作ったディレクトリ（印のファイルがある）か、空か、ないときだけ消す。
+// --out に . や .. や screenshots を渡して、リポジトリや撮った画像を消さないため
+const OUT_MARKER = ".check-visual";
+// 撮り始める前に、出力先を調べる（遅い処理の後で止めないため）
+function checkOut(out) {
+  if (!existsSync(out)) return;
+  if (!statSync(out).isDirectory()) fail(`--out ${out} はディレクトリでない`);
+  if (readdirSync(out).length > 0 && !existsSync(join(out, OUT_MARKER))) {
+    fail(`--out ${out} は、中身があり、この検査が作ったディレクトリでもないので、消さない（空のディレクトリか、まだないパスを渡す）`);
+  }
+}
+function prepareOut(out) {
+  checkOut(out);
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, OUT_MARKER), "pnpm check:visual が作った。次の実行で消して、作り直す\n");
+}
+
+checkOut(options.out);
+
 const baseRef = options.base ?? (git(["rev-parse", "--verify", "--quiet", "origin/main^{commit}"]) ? "origin/main" : "main");
 const baseSha = git(["rev-parse", "--verify", `${baseRef}^{commit}`]);
 if (!baseSha) fail(`基準の ref ${baseRef} が見つからない（CI では fetch-depth: 0 で取る。--base <ref> で変えられる）`);
@@ -381,6 +406,8 @@ function cleanup() {
   if (!options.keep) rmSync(work, { recursive: true, force: true });
   else console.log(`作業ディレクトリを残した：${work}`);
 }
+// 長い処理は spawnSync で動かすので、この処理は、子の処理が終わるまで走らない。
+// Ctrl-C は、子にも届くので片づくが、kill <pid> でこの処理だけに送ると、子が終わるまで片づかない
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => {
     cleanup();
@@ -405,8 +432,7 @@ try {
   console.log("比べる");
   const before = collect(join(baseTree, "screenshots"));
   const after = collect(join(root, "screenshots"), since);
-  rmSync(options.out, { recursive: true, force: true });
-  mkdirSync(options.out, { recursive: true });
+  prepareOut(options.out);
   const put = (kind, path, source) => {
     const target = join(options.out, kind, ...path.split("/"));
     mkdirSync(dirname(target), { recursive: true });
@@ -457,4 +483,4 @@ try {
   process.exit(2);
 }
 cleanup();
-process.exit(results.changed.length + results.added.length + results.removed.length > 0 ? 1 : 0);
+process.exit(!options.noFail && results.changed.length + results.added.length + results.removed.length > 0 ? 1 : 0);

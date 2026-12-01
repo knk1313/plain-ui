@@ -7,6 +7,9 @@ on:
     paths:
       - "package.json"
       - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - "tsconfig.build.json"
       - "tokens/**"
       - "icons/**"
       - "components/**"
@@ -44,9 +47,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      # 違いがあると終了コード 1 になる。PR は止めないので、失敗にしない。要約は GITHUB_STEP_SUMMARY に書かれる
-      - run: pnpm check:visual
-        continue-on-error: true
+      # 違いがあっても終了コード 0（--no-fail）。PR は止めない。撮れなかったとき（終了コード 2）だけ、ジョブを失敗にする。
+      # 要約は GITHUB_STEP_SUMMARY に書かれる
+      - run: pnpm check:visual --no-fail
       # 変わった画像だけの前・後・差分と、見て回れる index.html
       - uses: actions/upload-artifact@v7
         if: always()

@@ -10,7 +10,7 @@
 
 ## ドキュメント
 
-デザインの決まりは、次のドキュメントに分けて書く。導入のしかたは [manual.md](./manual.md) に、変更の記録のしかたは [log.md](./log.md) に、禁止事項に付ける決まりの名前と検査の種類は [rules.md](./rules.md) に書く。部品の見た目と使い方は、[公開したStorybook](https://knk1313.github.io/plain-ui/)で操作して確かめられる。
+デザインの決まりは、次のドキュメントに分けて書く。導入のしかたは [manual.md](./manual.md) に、変更の記録のしかたは [log.md](./log.md) に、禁止事項に付ける決まりの名前と検査の種類は [rules.md](./rules.md) に書く。部品の見た目と使い方は、[公開したStorybook](https://knk1313.github.io/plain-ui/storybook/)で操作して確かめられる。
 
 | ドキュメント | 決めること |
 | --- | --- |

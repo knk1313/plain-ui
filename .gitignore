@@ -4,6 +4,7 @@ node_modules/
 dist/
 test/fixture/.pack/
 storybook-static/
+site/
 screenshots/
 test-results/
 playwright-report/

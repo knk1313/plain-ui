@@ -17,7 +17,7 @@
 | `aria-label`、`aria-labelledby` | 文字列 | 何の日付を選ぶかの名前（「期限」など）。見える見出しがあれば `aria-labelledby` で結ぶ。渡すと、カレンダーの全体を `role="group"` にする |
 | `className` | 余白のクラス | 外側の配置だけに使う |
 
-幅は、44pxの日を8pxずつ離した7列で、356pxになる。390pxの画面でも、外周の16pxの余白の内側に収まる。
+幅は、44pxの日を8pxずつ離した7列で、356pxになる。390pxの画面でも、外周の16pxの余白の内側に収まる。ただし、余白を持つカード（`Card`）の中に置くと、390pxの画面では収まらない。狭い置き場所では、入力欄から開く `DatePicker`（[日付ピッカー](./date-picker.md)）を使う。
 
 ```tsx
 const [dueDate, setDueDate] = useState<Date | null>(document.dueDate);

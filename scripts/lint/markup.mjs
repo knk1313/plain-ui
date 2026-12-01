@@ -5,7 +5,7 @@
 
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { classes, jsxAttrs, jsxLiteral, jsxTags, lineAt, read, root, sets, splitClass, strings, stripComments } from "./shared.mjs";
+import { classes, jsxAttrs, jsxChildrenText, jsxLiteral, jsxTags, lineAt, read, root, sets, splitClass, strings, stripComments } from "./shared.mjs";
 
 // 属性の値が文字か文字だけの式なら、その文字にする（"number"、{"number"}、{1}）
 const literal = jsxLiteral;
@@ -86,6 +86,31 @@ const rotateClass = value =>
   });
 
 export const rules = [
+  {
+    // アイコンだけのボタンに、読み上げの名前（aria-label か aria-labelledby）がある。
+    // アイコンだけのボタンは、次の2つの形で見つける。
+    //   a. Button と LinkButton の size が "icon" か "icon-sm"（docs/components.md：アイコンだけのボタンは size="icon"）
+    //   b. button、Button、LinkButton、a の中身が、アイコン（〜Icon か svg）の要素だけで、文字も式もない
+    // 名前のないボタンでも、{...props} を広げているものは、名前が呼ぶ側から渡るので除く。
+    // 中に、見えない文字（sr-only）で名前を書いたものも、読み上げの名前があるので除く
+    id: "A11Y-007",
+    check: () =>
+      eachTag(sets.code, (tag, attrs, file) => {
+        if (!["button", "Button", "LinkButton"].includes(tag.name)) return null;
+        if (attrs.has("aria-label") || attrs.has("aria-labelledby")) return null;
+        if (/\{\s*\.\.\./.test(tag.attrs)) return null;
+        const size = literal(attrs.get("size"));
+        const byAttr = tag.name !== "button" && (size === "icon" || size === "icon-sm");
+        const text = read(file);
+        const close = text.indexOf(`</${tag.name}>`, tag.end);
+        const inner = close < 0 || text[tag.end - 1] === "/" ? "" : stripComments(text).slice(tag.end + 1, close);
+        if (/sr-only/.test(inner)) return null;
+        const byContent = inner.trim() !== "" && /^(?:\s*(?:<[A-Z]\w*Icon\b[^<>]*\/>|<svg\b[\s\S]*?<\/svg>))+\s*$/.test(inner);
+        if (!byAttr && !byContent) return null;
+        const hasText = byAttr && (jsxChildrenText(file, tag) ?? "") !== "";
+        return hasText ? null : `<${tag.name}${size ? ` size="${size}"` : ""}>：アイコンだけのボタンに、aria-label で名前を付ける`;
+      }),
+  },
   {
     // tabIndex={2}、tabIndex="1"、cond ? 1 : -1 の正の数。要素の .tabIndex = 1 と setAttribute("tabindex", "1") も見る
     id: "A11Y-004",

@@ -4,6 +4,8 @@
 
 並べ替えのできる列は、見出しをボタンにし、並べ替えの向きを矢印のアイコンと `aria-sort` で示す。
 
+`Table`、`TableHead`、`TableBody`、`TableRow`、`TableHeaderCell`、`TableCell` は、`ref` をそれぞれの要素（`table`、`thead`、`tbody`、`tr`、`th`、`td`）に渡す。React 18 でも受け取れるように、`forwardRef` で包んである。
+
 ## 禁止事項
 
 ### 表に縞模様を付けない

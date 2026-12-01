@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
 import { ComposerPanel, type ComposerPanelOption } from "./ComposerPanel.js";
+import { Composer } from "../composer/Composer.js";
 import { Popover } from "../popover/Popover.js";
 import { Radio, RadioGroup } from "../radio/Radio.js";
 
@@ -16,7 +17,7 @@ function commandQuery(text: string): string | null {
   return text.startsWith("/") && !/\s/.test(text) ? text.slice(1) : null;
 }
 
-// Composer（#66）ができるまでは、ネイティブの textarea で入力欄を置く。見た目は Textarea とそろえる
+// Composer の ref（入力欄の textarea）を、パネルの anchor に渡す
 function CommandDemo() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState("");
@@ -26,14 +27,7 @@ function CommandDemo() {
   const options = query === null ? [] : commands.filter(command => command.value.startsWith(query.toLowerCase()));
   return (
     <>
-      <textarea
-        ref={inputRef}
-        aria-label="メッセージ"
-        rows={3}
-        value={text}
-        onChange={e => setText(e.target.value)}
-        className="block min-h-24 max-h-60 w-full resize-y field-sizing-content rounded-md border border-input bg-background px-4 py-2 text-base leading-relaxed text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      />
+      <Composer ref={inputRef} aria-label="メッセージ" value={text} onChange={setText} onSubmit={() => setText("")} />
       <ComposerPanel
         anchor={inputRef}
         open={query !== null && closedAt !== text}

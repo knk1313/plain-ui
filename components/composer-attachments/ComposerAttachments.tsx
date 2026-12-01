@@ -4,6 +4,7 @@ import { Chip } from "../chip/Chip.js";
 import { Progress } from "../progress/Progress.js";
 import { Spinner } from "../spinner/Spinner.js";
 import { cn } from "../../lib/cn.js";
+import { IconMessage } from "../../lib/icon-message.js";
 
 /** コンポーザーに添付したファイルの1件 */
 export interface ComposerAttachment {
@@ -99,16 +100,12 @@ export function ComposerAttachments({ items, onRemove, emptyFocusRef, className,
 function AttachmentStatus({ item }: { item: ComposerAttachment }) {
   if (item.error) {
     return (
-      <p className="mt-1 flex items-start gap-1 text-sm leading-relaxed text-danger-text">
-        <span className="flex h-lh shrink-0 items-center">
-          <CircleAlertIcon aria-hidden="true" className="size-4 text-danger-icon" />
-        </span>
+      // アイコンと文の並べ方は、FieldError と同じ形にそろえる（lib/icon-message.tsx）
+      <IconMessage icon={CircleAlertIcon} iconClassName="text-danger-icon" className="mt-1 text-danger-text">
         {/* 読み上げでは、どの添付のエラーかが分かるように、名前を先に読む */}
-        <span>
-          <span className="sr-only">「{item.name}」：</span>
-          {item.error}
-        </span>
-      </p>
+        <span className="sr-only">「{item.name}」：</span>
+        {item.error}
+      </IconMessage>
     );
   }
   if (!item.uploading) return null;

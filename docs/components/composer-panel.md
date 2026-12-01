@@ -8,7 +8,7 @@
 
 | props | 値 | 決まり |
 | --- | --- | --- |
-| `anchor` | 入力欄の `ref`（`RefObject<HTMLTextAreaElement \| HTMLInputElement \| null>`） | パネルを結ぶ入力欄。パネルは、この入力欄に `aria-autocomplete="list"`、`aria-controls`、`aria-activedescendant` と `anchor-name` を付け、キーボードの処理を足す。外したときに、付けた属性を外す |
+| `anchor` | 入力欄の `ref`（`RefObject<HTMLTextAreaElement \| HTMLInputElement \| null>`） | パネルを結ぶ入力欄。パネルは、この入力欄に `aria-autocomplete="list"`、`aria-controls`、`aria-activedescendant` と `anchor-name` を付け、キーボードの処理を足す。外したときに、付けた属性を外す。`Composer` に渡した `ref`（入力欄の `textarea`）をそのまま渡す |
 | `open` | `true`、`false` | 開いているか。入力欄の文字から、使う側で決める |
 | `label` | 文字列 | 候補の一覧の名前。読み上げで、何の候補かを伝える（「コマンド」） |
 | `options` | `{ value: string; label: string; description?: string }` の配列 | 候補。使う側が、入力した語で絞ってから渡す。並べた順に出し、開いたときと候補が変わったときは先頭を指す。`description` は名前の下に小さく出す |
@@ -26,7 +26,7 @@ const [closedAt, setClosedAt] = useState<string | null>(null);
 // 「/」で始まり、空白を含まない間だけ開く
 const query = text.startsWith("/") && !/\s/.test(text) ? text.slice(1) : null;
 
-<textarea ref={inputRef} aria-label="メッセージ" value={text} onChange={e => setText(e.target.value)} />
+<Composer ref={inputRef} aria-label="メッセージ" value={text} onChange={setText} onSubmit={send} />
 <ComposerPanel
   anchor={inputRef}
   open={query !== null && closedAt !== text}

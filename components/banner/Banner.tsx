@@ -1,6 +1,7 @@
 import type { HTMLAttributes } from "react";
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, type LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.js";
+import { IconMessage } from "../../lib/icon-message.js";
 import type { StatusVariant } from "../../lib/variant.js";
 
 export interface BannerProps extends HTMLAttributes<HTMLDivElement> {
@@ -42,18 +43,18 @@ const icons: Record<StatusVariant, LucideIcon> = {
 
 // 画面や区画に関わる注意、エラー、お知らせを、その文脈の中で伝える。色だけでなくアイコンでも示す
 export function Banner({ variant = "info", className, children, ...props }: BannerProps) {
-  const Icon = icons[variant];
+  // アイコンと文の並べ方は、FieldError と同じ形にそろえる（lib/icon-message.tsx）。アイコンは複数行の文章の1行目に揃える
   return (
-    <div
+    <IconMessage
+      as="div"
       role={variant === "danger" ? "alert" : "status"}
-      className={cn("flex items-start gap-2 rounded-md p-4 text-sm leading-relaxed", surfaces[variant], className)}
+      icon={icons[variant]}
+      iconClassName={iconColors[variant]}
+      contentClassName="space-y-4"
+      className={cn("rounded-md p-4", surfaces[variant], className)}
       {...props}
     >
-      {/* 複数行の文章の1行目に揃える（docs/layout/alignment.md の並びの揃え） */}
-      <span className="flex h-lh items-center">
-        <Icon aria-hidden="true" className={cn("size-4", iconColors[variant])} />
-      </span>
-      <div className="space-y-4">{children}</div>
-    </div>
+      {children}
+    </IconMessage>
   );
 }

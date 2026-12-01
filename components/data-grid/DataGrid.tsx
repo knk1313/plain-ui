@@ -34,7 +34,7 @@ interface DataGridBaseProps {
   onChange: (rowId: string, columnKey: string, value: string) => void;
   /** 操作のしかたを書いた補足の説明と結ぶ */
   "aria-describedby"?: string;
-  /** 外側の配置（余白と幅）だけに使う */
+  /** 外側の配置（余白、幅、最大の高さ）だけに使う。max-h-96 などを渡すと、枠の中で縦にスクロールし、見出しの行を上端に固定する */
   className?: string;
 }
 
@@ -60,13 +60,18 @@ const cellClass = "align-middle font-normal text-foreground outline-none focus:r
 // 余白は片方だけを付ける（cn はクラスの競合を解かない）
 const cellViewClass = "h-11 px-4 py-2 leading-tight";
 const cellEditClass = "p-0";
+// 見出しの行は、枠の中で縦にスクロールしても上端に残す。固定した見出しのセルは、下の行が透けないように見出しの面（bg-muted）を塗る。
+// border-collapse の線は固定したセルと一緒に動かないため、行の区切りの線は ::after で見出しのセルの下端に描く
+const stickyHeaderClass = "sticky top-0 bg-muted after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border";
 
 // 表計算のようにセルを編集する表（WAI-ARIA APG の Data Grid パターン）。
 // ネイティブの表に role="grid" を付け、セルの移動は roving tabindex で受け持つ。
 // 値は使う側が rows と onChange で持つ。今のセルと、編集中の値だけを部品の中に持つ
 export function DataGrid({ columns, rows, onChange, className, ...props }: DataGridProps) {
   const baseId = useId();
-  const gridRef = useRef<HTMLDivElement>(null);
+  // 今のセルと、編集中の入力欄。どちらも同時に1つだけなので、描いた要素を ref で受け取る
+  const currentCellRef = useRef<HTMLTableCellElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [active, setActive] = useState<Position>({ row: 0, col: 0 });
   const [editing, setEditing] = useState<Editing | null>(null);
   // blur と Enter が続けて起きても、1回だけ確定する。state は描き直すまで古い値のままなので、ref でも持つ
@@ -84,14 +89,14 @@ export function DataGrid({ columns, rows, onChange, className, ...props }: DataG
   useEffect(() => {
     if (!focusCell.current) return;
     focusCell.current = false;
-    gridRef.current?.querySelector<HTMLElement>(`[data-cell="${cellKey(current)}"]`)?.focus();
+    currentCellRef.current?.focus();
   });
 
   // 編集を始めたら、入力欄へフォーカスを移し、文字の末尾に入力の位置を置く（値を消さない）
   const editingKey = editing ? cellKey(editing) : null;
   useEffect(() => {
     if (!editingKey) return;
-    const input = gridRef.current?.querySelector<HTMLInputElement>(`[data-cell="${editingKey}"] input`);
+    const input = inputRef.current;
     if (!input) return;
     input.focus();
     input.setSelectionRange(input.value.length, input.value.length);
@@ -170,13 +175,15 @@ export function DataGrid({ columns, rows, onChange, className, ...props }: DataG
 
   return (
     // 幅が足りないときは、枠の中だけを横にスクロールする。セルへ移るとブラウザがセルを見える位置へ送るので、
-    // 枠にフォーカスを付けなくてもキーボードでスクロールできる（docs/layout/mobile.md の LAYOUT-017）
-    <div ref={gridRef} className={cn("w-full overflow-x-auto", className)}>
+    // 枠にフォーカスを付けなくてもキーボードでスクロールできる（docs/layout/mobile.md の LAYOUT-017）。
+    // 使う側が className で高さ（max-h-96 など）を決めたときは、縦も枠の中でスクロールし、見出しの行を枠の上端に固定する。
+    // scroll-pt-9 は、上へ移ったセルが固定した見出しの行（約34px）の下に隠れないように、見える位置へ送るときの上の余白にする
+    <div className={cn("w-full overflow-auto scroll-pt-9", className)}>
       <Table role="grid" {...props}>
         <TableHead>
           <TableRow>
             {columns.map((column, col) => (
-              <TableHeaderCell key={column.key} id={colHeaderId(col)} className={column.className}>
+              <TableHeaderCell key={column.key} id={colHeaderId(col)} className={cn(stickyHeaderClass, column.className)}>
                 {column.label}
               </TableHeaderCell>
             ))}
@@ -196,7 +203,7 @@ export function DataGrid({ columns, rows, onChange, className, ...props }: DataG
                     key={column.key}
                     id={col === 0 ? rowHeaderId(rowIndex) : undefined}
                     scope={col === 0 ? "row" : undefined}
-                    data-cell={cellKey(position)}
+                    ref={isCurrent ? currentCellRef : undefined}
                     // roving tabindex：Tabキーで止まるのは今のセルだけ。編集中は入力欄に止まり、セルには止まらない
                     tabIndex={isCurrent && !isEditing ? 0 : -1}
                     aria-readonly={column.readOnly || undefined}
@@ -211,6 +218,7 @@ export function DataGrid({ columns, rows, onChange, className, ...props }: DataG
                   >
                     {isEditing ? (
                       <Input
+                        ref={inputRef}
                         value={editing.draft}
                         inputMode={column.inputMode}
                         // 入力欄の既定の幅（20文字分）で列を広げない。幅はセルに合わせる

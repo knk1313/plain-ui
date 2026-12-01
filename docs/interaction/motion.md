@@ -10,7 +10,7 @@
 
 ### 長く派手な動きを付けない
 
-決まり：`INTERACTION-011`、検査：なし（lint の予定）
+決まり：`INTERACTION-011`、検査：`lint:interaction`
 
 `transition-all duration-500` のような長い動きや、`animate-bounce` のような目を引く動き、ページを開いたときのフェードインを付けない。150〜200msで、不透明度か位置だけを動かす。
 
@@ -25,7 +25,7 @@
 
 ### 動きを減らす設定を無視しない
 
-決まり：`INTERACTION-012`、検査：なし（lint の予定）
+決まり：`INTERACTION-012`、検査：`lint:interaction`
 
 OSで動きを減らす設定にしている利用者にも、同じ動きを見せない。`motion-reduce:` で動きを止める。
 

@@ -55,7 +55,7 @@ hoverしたときだけ現れるボタンを作らない。タッチの画面で
 
 ### hoverで大きくしたり浮かせたりしない
 
-決まり：`INTERACTION-010`、検査：なし（lint の予定）
+決まり：`INTERACTION-010`、検査：`lint:interaction`
 
 hoverしたときに、`hover:scale-105` や `hover:-translate-y-1` で要素を大きくしたり浮かせたりしない。周りの配置がずれて見え、押す位置も変わる。
 
@@ -69,7 +69,7 @@ hoverしたときに、`hover:scale-105` や `hover:-translate-y-1` で要素を
 
 ### フォーカスの表示を消さない
 
-決まり：`INTERACTION-013`、検査：なし（lint の予定）
+決まり：`INTERACTION-013`、検査：`lint:interaction`
 
 `outline-none` だけを書いて、フォーカスの表示を消さない。消すなら、`ring` で代わりの表示を付ける。
 

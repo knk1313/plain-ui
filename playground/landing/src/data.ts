@@ -36,6 +36,16 @@ export const stories = {
 
 export type StoryName = keyof typeof stories;
 
+/** 部品で組んだ画面の見本（#165）。Storybook の「見本のページ」の、画面ごとの最初のストーリーの id */
+export const screenStories = [
+  { name: "ダッシュボード", id: "見本のページ-ダッシュボード--home" },
+  { name: "プロジェクトのボード", id: "見本のページ-プロジェクトのボード--default" },
+  { name: "プロフィール", id: "見本のページ-プロフィール--person" },
+  { name: "チャットの始めの画面", id: "見本のページ-チャットの始めの画面--default" },
+  { name: "複数のエージェントとのチャット", id: "見本のページ-複数のエージェントとのチャット--default" },
+  { name: "画像の生成", id: "見本のページ-画像の生成--default" },
+];
+
 /** 曜日ごとの問い合わせ（今週） */
 export const weekdays = ["月", "火", "水", "木", "金", "土", "日"];
 export const inquiries = [182, 214, 196, 238, 205, 64, 41];

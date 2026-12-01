@@ -1,0 +1,8 @@
+{
+  // 画面の見本の型の検査。Storybook（Vite）で描くので、モジュールの解決は bundler にする。
+  // 振る舞いのテスト（src/*.test.tsx）は vitest の globals を使う
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "module": "ESNext", "moduleResolution": "bundler", "types": ["vite/client", "vitest/globals"] },
+  "include": ["src", "stories", "../../components", "../../lib", "../../test/popover.ts"],
+  "exclude": ["../../components/**/*.test.tsx", "../../lib/**/*.test.ts"]
+}

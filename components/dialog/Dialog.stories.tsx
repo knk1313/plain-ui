@@ -15,35 +15,48 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // フォームのダイアログの見本。save を差し替えて、送信中の見た目を作る。
-// 送信している間は Dialog の pending で閉じなくし、送信のボタンを Button の pending で処理中にする
+// 送信している間は Dialog の pending で閉じなくし、送信のボタンを Button の pending で処理中にする。
+// 開いたときの値と違う間は dirty にし、閉じる前に確認を出す。キャンセルのボタンには、children の関数が受け取る close を渡す
+const savedTitle = "週次の定例の議事録";
+
 function FormExample({ save }: { save: () => Promise<unknown> }) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
+  const [value, setValue] = useState(savedTitle);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>名前を変更する</Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する" pending={pending}>
-        <form
-          className="space-y-6"
-          onSubmit={async event => {
-            event.preventDefault();
-            setPending(true);
-            try {
-              await save();
-              setOpen(false);
-            } finally {
-              setPending(false);
-            }
-          }}
-        >
-          <Field id="dialog-title" label="タイトル" required>
-            <Input defaultValue="週次の定例の議事録" />
-          </Field>
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button onClick={() => setOpen(false)} disabled={pending}>キャンセル</Button>
-            <Button type="submit" variant="primary" pending={pending} pendingLabel="保存中">保存する</Button>
-          </div>
-        </form>
+      <Button
+        onClick={() => {
+          setValue(savedTitle);
+          setOpen(true);
+        }}
+      >
+        タイトルを変更する
+      </Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="タイトルを変更する" pending={pending} dirty={value !== savedTitle}>
+        {close => (
+          <form
+            className="space-y-6"
+            onSubmit={async event => {
+              event.preventDefault();
+              setPending(true);
+              try {
+                await save();
+                setOpen(false);
+              } finally {
+                setPending(false);
+              }
+            }}
+          >
+            <Field id="dialog-title" label="タイトル" required>
+              <Input value={value} onChange={event => setValue(event.target.value)} />
+            </Field>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button onClick={close} disabled={pending}>キャンセル</Button>
+              <Button type="submit" variant="primary" pending={pending} pendingLabel="保存中">保存する</Button>
+            </div>
+          </form>
+        )}
       </Dialog>
     </>
   );
@@ -51,7 +64,7 @@ function FormExample({ save }: { save: () => Promise<unknown> }) {
 
 export const Form: Story = {
   name: "フォーム",
-  args: { open: false, onClose: () => {}, title: "名前を変更する", children: null },
+  args: { open: false, onClose: () => {}, title: "タイトルを変更する", children: null },
   // 保存すると1秒の送信中を経て閉じる
   render: () => <FormExample save={() => new Promise(resolve => setTimeout(resolve, 1000))} />,
 };
@@ -133,7 +146,7 @@ export const FormOpened: Story = {
   ...Form,
   name: "フォーム（開いた状態）",
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "名前を変更する" }));
+    await userEvent.click(canvas.getByRole("button", { name: "タイトルを変更する" }));
   },
 };
 
@@ -143,10 +156,25 @@ export const FormPending: Story = {
   name: "フォーム（送信中）",
   render: () => <FormExample save={() => new Promise(() => {})} />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "名前を変更する" }));
+    await userEvent.click(canvas.getByRole("button", { name: "タイトルを変更する" }));
     const dialog = await canvas.findByRole("dialog");
     const submit = [...dialog.querySelectorAll("button")].find(button => button.textContent?.includes("保存する"))!;
     await userEvent.click(submit);
+  },
+};
+
+// 保存していない変更があるまま閉じようとしたときに、変更を破棄するかの確認を重ねて出す
+export const FormDirtyClosing: Story = {
+  ...Form,
+  name: "フォーム（閉じる前の確認）",
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "名前を変更する" }));
+    const dialog = await canvas.findByRole("dialog");
+    const input = dialog.querySelector("input")!;
+    await userEvent.type(input, "（改）");
+    // Escキー、暗幕、キャンセルでも同じ確認を出す。ここでは閉じるボタン（×）で閉じようとする
+    await userEvent.click(canvas.getByRole("button", { name: "閉じる" }));
+    await canvas.findByRole("alertdialog");
   },
 };
 

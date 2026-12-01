@@ -4,7 +4,7 @@ import { Radio, RadioGroup, type RadioGroupProps } from "./index.js";
 
 function Visibility(props: Partial<RadioGroupProps>) {
   return (
-    <RadioGroup legend="公開範囲" name="visibility" {...props}>
+    <RadioGroup legend="共有の範囲" name="visibility" {...props}>
       <Radio value="private">自分だけ</Radio>
       <Radio value="team">チームのメンバー</Radio>
     </RadioGroup>
@@ -16,7 +16,7 @@ const radio = (name: string) => screen.getByRole("radio", { name }) as HTMLInput
 describe("RadioGroup と Radio", () => {
   it("fieldset と legend でグループに名前を付け、name を子に配る", () => {
     render(<Visibility />);
-    expect(screen.getByRole("group", { name: "公開範囲" }).tagName).toBe("FIELDSET");
+    expect(screen.getByRole("group", { name: "共有の範囲" }).tagName).toBe("FIELDSET");
     expect(radio("自分だけ").name).toBe("visibility");
     expect(radio("チームのメンバー").name).toBe("visibility");
     expect(radio("自分だけ").type).toBe("radio");
@@ -59,22 +59,22 @@ describe("RadioGroup と Radio", () => {
 
   it("required で、legend に「必須」と書き、Radio に required を付ける", () => {
     render(<Visibility required />);
-    expect(screen.getByRole("group", { name: "公開範囲（必須）" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "共有の範囲（必須）" })).toBeTruthy();
     expect(radio("自分だけ").required).toBe(true);
   });
 
   it("error を渡している間だけ、グループからエラーを指し、Radio に aria-invalid を付ける", () => {
-    const { rerender } = render(<Visibility error="公開範囲を選んでください。" />);
-    const group = screen.getByRole("group", { name: "公開範囲" });
+    const { rerender } = render(<Visibility error="共有の範囲を選択してください。" />);
+    const group = screen.getByRole("group", { name: "共有の範囲" });
     const errorId = group.getAttribute("aria-describedby");
     expect(errorId).toBeTruthy();
-    expect(document.getElementById(errorId!)?.textContent).toBe("公開範囲を選んでください。");
+    expect(document.getElementById(errorId!)?.textContent).toBe("共有の範囲を選択してください。");
     expect(radio("自分だけ").getAttribute("aria-invalid")).toBe("true");
 
     rerender(<Visibility />);
     expect(group.hasAttribute("aria-describedby")).toBe(false);
     expect(radio("自分だけ").hasAttribute("aria-invalid")).toBe(false);
-    expect(screen.queryByText("公開範囲を選んでください。")).toBeNull();
+    expect(screen.queryByText("共有の範囲を選択してください。")).toBeNull();
   });
 
   it("disabled のグループでは、すべての Radio を押せなくする", () => {

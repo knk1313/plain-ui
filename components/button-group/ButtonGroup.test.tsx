@@ -16,7 +16,7 @@ function renderGroup() {
       <Button>共有する</Button>
       <Button>複製する</Button>
       <Menu label="その他">
-        <MenuItem>名前を変更する</MenuItem>
+        <MenuItem>タイトルを変更する</MenuItem>
         <MenuItem>フォルダに移動する</MenuItem>
       </Menu>
     </ButtonGroup>,
@@ -114,7 +114,7 @@ describe("ButtonGroup", () => {
     });
     const menu = document.querySelector<HTMLElement>('[role="menu"]');
     expect(isPopoverOpen(menu)).toBe(true);
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "名前を変更する" }));
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "タイトルを変更する" }));
     act(() => {
       fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     });

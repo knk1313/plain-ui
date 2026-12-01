@@ -19,8 +19,11 @@ export interface ChartFrameProps extends ChartProps {
   extraColumns?: readonly { name: string; cells: readonly string[] }[];
   /** 値の軸を持つか。値を図の中に文字で書くグラフ（FunnelChart）は false にし、図の左上に値の軸の名前を出さない。省いたときは true */
   valueAxis?: boolean;
-  /** 図の中身。置いた場所の幅と、図の高さを受け取って svg を描く */
-  children: (size: { width: number; height: number }) => ReactNode;
+  /**
+   * 図の中身。関数を渡すと、置いた場所の幅と図の高さを受け取って svg を描く。
+   * 要素を渡すと、値の軸を持たず、高さが中身で決まる図（棒リスト）として、幅を測らず、高さを決めず、凡例と値の軸の名前も出さずにそのまま描く（系列は1つにする）
+   */
+  children: ((size: { width: number; height: number }) => ReactNode) | ReactNode;
 }
 
 // 置いた場所の幅を測る。幅が変わったら測り直す。描く前（サーバーでの描画）は0を返し、図を描かない
@@ -126,6 +129,8 @@ export function ChartFrame({
             </TableBody>
           </Table>
         </div>
+      ) : typeof children !== "function" ? (
+        children
       ) : (
         <div className="space-y-4">
           {series.length > 1 && <Legend items={series.map((s, i) => ({ name: s.name, swatch: swatch(i) }))} />}

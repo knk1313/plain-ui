@@ -48,6 +48,7 @@ export * from "./progress/index.js";
 export * from "./calendar/index.js";
 export * from "./segmented-control/index.js";
 export * from "./bar-chart/index.js";
+export * from "./bar-list/index.js";
 export * from "./line-chart/index.js";
 export * from "./funnel-chart/index.js";
 export type { ChartSeries } from "./chart/index.js";

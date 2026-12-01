@@ -15,6 +15,8 @@
 
 原則の「Plain to build」に沿い、配る部品の依存を増やさないため、自作を選んだ（[#67](https://github.com/knk1313/plain-ui/issues/67)）。作るのは、目盛りの計算、軸、凡例、ツールチップ、枠のような共通の部品と、グラフの種類ごとの描き方だけである。
 
+項目の名前と値を文字で読ませる棒リスト（`BarList`）だけは、SVGではなくHTMLの要素で描く。理由は [components/bar-list.md](./components/bar-list.md) の「棒リストの作り方」に書く。
+
 共通の部品は、`components/chart/` に置き、グラフの部品の中だけで使う。使う側には書き出さない。新しい種類のグラフは、共通の部品を組み合わせて作る。
 
 | 共通の部品 | 受け持つこと |
@@ -269,6 +271,34 @@ const OFFSET = 12;
 import { BAR_GAP, LABEL_GAP, TOOLTIP_OFFSET } from "./spacing.js";
 <text x={plot.left - LABEL_GAP} y={y}>{tick}</text>
 <li className="flex items-center gap-4">…</li>
+```
+
+### 棒リストの項目を、値の大きい順のほかに並べない
+
+決まり：`CHART-012`、検査：`review`
+
+棒リスト（`BarList`）の項目を、名前の順や登録した順のように、値の大きさと関係のない順に並べない。棒の長さが上下でばらつき、どの項目が多いかを順位で読み取れない。値の大きい順に並べて渡し、「その他」のようなまとめた項目だけは、値によらず末尾に置く。部品は並べ替えないので、使う側で並べる。
+
+```tsx
+// NG：名前の順に並べる
+<BarList label="フォルダごとのドキュメント" description="…" items={folders.sort((a, b) => a.name.localeCompare(b.name))} />
+
+// OK：値の大きい順に並べ、「その他」は末尾に置く
+<BarList label="フォルダごとのドキュメント" description="…" items={[...topFolders.sort((a, b) => (b.value ?? 0) - (a.value ?? 0)), others]} />
+```
+
+### 時間に沿った推移を、棒リストで示さない
+
+決まり：`CHART-013`、検査：`review`
+
+月ごとの問い合わせのような、時間に沿った推移を、棒リスト（`BarList`）で縦に並べて示さない。時間は左から右へ読むので、上から下に並べると増えたか減ったかを読み取りにくく、値の大きい順に並べる決まり（CHART-012）とも合わない。推移は `LineChart` か `BarChart` で示す。
+
+```tsx
+// NG
+<BarList label="月ごとの問い合わせ" description="…" items={[{ name: "4月", value: 120 }, { name: "5月", value: 186 }]} />
+
+// OK
+<LineChart label="月ごとの問い合わせ" description="…" labels={["4月", "5月"]} series={[{ name: "問い合わせ", values: [120, 186] }]} />
 ```
 
 ### ファネルを台形や漏斗の形で描かない

@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | `pnpm install` | 依存パッケージを入れる | リポジトリのルート |
 | `pnpm build:tokens` | `tokens/tokens.json` を検査してから、`tokens/tokens.css` を生成する | リポジトリのルート |
-| `pnpm check:tokens` | `tokens/tokens.json` の形、コントラスト比、`docs/color.md` とのずれを検査し、`tokens/tokens.css` が最新かを確かめる | リポジトリのルート |
+| `pnpm check:tokens` | `tokens/tokens.json` の形、コントラスト比、`docs/color.md` と `docs/color/` とのずれを検査し、`tokens/tokens.css` が最新かを確かめる | リポジトリのルート |
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） | リポジトリのルート |
 | `pnpm storybook` | Storybookを開く。部品を変えたときは、ここで確かめる | リポジトリのルート |
 | `pnpm dev:document-manager` | 見本のページ（ドキュメントを管理するアプリ）を開く。画面を変えたときは、ここで確かめる | リポジトリのルート |

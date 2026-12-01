@@ -64,36 +64,11 @@
 
 ### 選ぶ部品の使い分け
 
-選択肢から1つ選ぶ部品は、選択肢の数と選び方で決める。
-
-| 選択肢 | 部品 |
-| --- | --- |
-| 5個までで、見比べて選ぶ | ラジオボタン |
-| 6〜15個 | `Select` |
-| 16個以上か、名前で探して選ぶ | コンボボックス |
-
-オンとオフを切り替える部品は、反映する時機で決める。押したらすぐに反映するものはスイッチにし、保存のボタンを押してから反映するものはチェックボックスにする。
+選択肢の数や反映する時機で部品を選ぶ決まりは、[部品の使い分け](./components/choosing.md)に書く。
 
 ### props
 
-見た目は、propsで選ぶ。propsは、どのコンポーネントでも同じ名前と値にし、増やしすぎない。`disabled`、`type`、`aria-*` のような標準の属性は、そのまま受け取る。
-
-| props | 値 | 決まり |
-| --- | --- | --- |
-| `variant`（ボタン） | `primary`、`secondary`、`ghost`、`muted`、`danger` | 省いたときは `secondary`。`primary` は1つの画面やダイアログに1つだけ。`muted` は、表の並べ替えの見出しのような補助的な操作に使い、`ghost` と同じ面に `muted-foreground` の文字で描く。`danger` は、画面に置くときも確認ダイアログの中でも、`secondary` の面に `danger-text` の文字で描く |
-| `variant`（バナー、バッジ） | `interactive`、`danger`、`success`、`warning`、`info`、`inactive`、`neutral` | 状態の色のくくりに合わせる。`neutral` は状態を示さないときに使う |
-| `size`（ボタン） | `sm`、`md`、`lg`、`icon`、`icon-sm` | 見た目の高さは、`sm` が32px、`md` が44px、`lg` が48px。どの値でも、押せる範囲を44px以上にする。`sm` は、見た目の外に押せる範囲を広げて44pxにする。`icon` はアイコンだけのボタンに使い、`aria-label` を必ず付ける。`icon-sm` は、入力欄の中のように44pxの見た目が収まらない場所に置くアイコンだけのボタンに使う。見た目は32px四方にし、押せる範囲は見えない領域で44×44pxに広げる |
-| `disabled`（ボタン） | `true`、`false` | 押せなくする。`disabled` の属性ではなく `aria-disabled` で描き、フォーカスは止めたまま、押しても送信しても何もしない。押せない理由を近くに書き、`aria-describedby` で結ぶ（[interaction/states.md](./interaction/states.md) の押せない状態） |
-| `pending`（ボタン） | `true`、`false` | 押した後の処理中を示す。`true` の間は、スピナーと `pendingLabel` を出し、`aria-busy` を付け、押しても送信しても何もしない。`disabled` にはせず `aria-disabled` にし、押したボタンからフォーカスを外さない。処理を持つボタンには、処理していない間も `false` を渡す。渡すと、2つの文言の長いほうで幅を保つ（[interaction/states.md](./interaction/states.md) の INTERACTION-014） |
-| `pendingLabel`（ボタン） | 文字列 | 処理中の文言。「保存中」のように、何をしているかを書く。省いたときは「処理中」 |
-| `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない。ただし、`Skeleton` の大きさ（`h-4 w-48` のような高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は、`className` で渡してよい。部品どうしを組み合わせるときの表示の切り替え（`DataTable` が内側の `Select` に渡す `hidden @3xl:block` など、幅で出し分けるクラス）も、外側の配置の範囲として認める。部品の見た目は変えず、置く場所の幅で、出すかどうかだけを決めるためである。どちらも使う場所ごとに変わり、propsにすると数が増えすぎるためである |
-
-```tsx
-<Button variant="primary">保存する</Button>
-<Button variant="danger">ゴミ箱に移動する</Button>
-<Button variant="ghost" size="icon" aria-label="共有する"><ShareIcon aria-hidden="true" className="size-4" /></Button>
-<Banner variant="warning">容量が残りわずかです。</Banner>
-```
+見た目を選ぶ props の決まりは、[共通のprops](./components/props.md)に書く。
 
 ## 通知と状態
 
@@ -115,16 +90,7 @@
 
 ### 処理中の示し方の使い分け
 
-処理中の示し方は、処理の長さが分かるかと、何を待っているかで決める。
-
-| 処理 | 示し方 |
-| --- | --- |
-| 全体の量と済んだ量が分かり、数秒より長くかかる（アップロード、書き出し、まとめての取り込み） | `Progress` に値を渡す |
-| 上の処理で、全体の量がまだ分からない間（準備中） | `Progress` の値なし。量が分かったら、同じ棒に値を渡す |
-| 長さが分からない短い処理（保存、送信、1件の削除） | `Spinner`。ボタンを押した後の処理中なら、`Button` の `pending` |
-| 内容の読み込み | `Skeleton`（COMPONENTS-010） |
-
-長さが分からない処理に、値なしの `Progress` を使い続けない。いつ終わるかの手がかりがないまま棒を見せると、止まっているのか進んでいるのかが分からない。終わるまで量の分からない処理は、`Spinner` と、「書き出し中」のような何をしているかの文言で示す。
+処理中の示し方の決まりは、[部品の使い分け](./components/choosing.md)に書く。
 
 ## まとめ方と切り替え
 
@@ -200,28 +166,7 @@
 
 ## フォーカスを動かす部品の作り方
 
-次の部品は、フォーカスの移動、閉じた後や項目を消した後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
-
-どの部品も、RadixやBase UIのようなヘッドレスのライブラリを使わずに作る。ブラウザが持つ機能（`<dialog>`、Popover API）に任せられることは任せ、足りない分だけを自作する。原則の「Plain to build」に沿って標準のWeb技術だけで作り、配る部品の依存を増やさないためである。
-
-各部品の作り方は、部品のファイルの「〜の作り方」の節に書く。
-
-- [ダイアログの作り方](./components/dialog.md#ダイアログの作り方)（ドロワーも同じ作り方）
-- [タブの作り方](./components/tabs.md#タブの作り方)
-- [メニューの作り方](./components/menu.md#メニューの作り方)
-- [ポップオーバーの作り方](./components/popover.md#ポップオーバーの作り方)
-- [日付カレンダーの作り方](./components/calendar.md#日付カレンダーの作り方)
-- [日付ピッカーの作り方](./components/date-picker.md#日付ピッカーの作り方)
-- [タググループの作り方](./components/tag-group.md#タググループの作り方)
-- [トークン入力の作り方](./components/token-input.md#トークン入力の作り方)
-- [数値フィールドの作り方](./components/number-field.md#数値フィールドの作り方)
-- [コマンドパレットの作り方](./components/command-palette.md#コマンドパレットの作り方)
-- [設定モーダルの作り方](./components/settings-modal.md#設定モーダルの作り方)
-- [通知センターの作り方](./components/notification-center.md#通知センターの作り方)
-- [データテーブルの作り方](./components/data-table.md#データテーブルの作り方)
-- [データグリッドの作り方](./components/data-grid.md#データグリッドの作り方)
-- [予定のカレンダーの作り方](./components/calendar-view.md#予定のカレンダーの作り方)
-- [コンポーザーパネルの作り方](./components/composer-panel.md#コンポーザーパネルの作り方)
+フォーカスを動かす部品の一覧と作り方は、[フォーカスを動かす部品の作り方](./components/focus.md)に書く。
 
 ## 一覧の操作
 
@@ -263,57 +208,4 @@
 
 ## 禁止事項
 
-### ボタンとリンクを取り違えない
-
-決まり：`COMPONENTS-001`、検査：`review`
-
-ページの移動にボタンを、操作の実行にリンクを使わない。
-
-```tsx
-// NG
-<button onClick={() => router.push("/trash")}>ゴミ箱</button>
-<Button variant="primary" onClick={() => router.push("/documents/new")}>ドキュメントを作成する</Button>
-<a href="#" onClick={share}>ドキュメントを共有する</a>
-
-// OK
-<a href="/trash">ゴミ箱</a>
-<button onClick={share}>ドキュメントを共有する</button>
-
-// OK：ボタンの見た目でページへ移動するときは、LinkButton で置く
-<LinkButton href="/documents/new" variant="primary">ドキュメントを作成する</LinkButton>
-```
-
-### 取得の失敗を空の状態として見せない
-
-決まり：`COMPONENTS-011`、検査：`review`
-
-取得に失敗したときに、「まだドキュメントがありません。」のような空の状態を見せない。エラーの状態として、もう一度読み込む手段を示す。
-
-```tsx
-// NG
-{error || documents.length === 0 ? <p>まだドキュメントがありません。</p> : <DocumentList />}
-
-// OK
-{error ? (
-  <ErrorState onRetry={retry} />
-) : documents.length === 0 ? (
-  <EmptyState message="まだドキュメントがありません。" actionLabel="ドキュメントを作成する" onAction={create} />
-) : (
-  <DocumentList />
-)}
-```
-
-### フォーカスの管理のためにヘッドレスのライブラリを入れない
-
-決まり：`COMPONENTS-021`、検査：なし（lint の予定）
-
-ダイアログ、タブ、メニューのフォーカスの管理とキーボードの操作のために、RadixやBase UIのようなヘッドレスのライブラリを入れない。配る部品の依存が増える。ネイティブの機能に、足りない分の自作を足す。
-
-```tsx
-// NG
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-
-// OK
-<button type="button" popoverTarget="document-menu" aria-haspopup="menu">…</button>
-<div id="document-menu" popover="auto" role="menu">…</div>
-```
+部品をまたぐ禁止事項は、[部品をまたぐ禁止事項](./components/prohibitions.md)に書く。

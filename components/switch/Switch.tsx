@@ -12,7 +12,7 @@ export interface SwitchProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 
 // WAI-ARIA の Switch パターン。押した時点で反映する設定に使い、フォームで送る入力にはしない。
 // 見た目は aria-checked から決める（aria-checked: と group-aria-checked: のクラス）。
-// 溝は 44×24px。押せる範囲は、見えない ::after を上下に広げて 44×44px にする（docs/layout.md の押せる範囲）。
+// 溝は 44×24px。押せる範囲は、見えない ::after を上下に広げて 44×44px にする（docs/layout/hit-area.md の押せる範囲）。
 // 溝の色だけでなく、つまみの位置と色でもオンとオフを示す
 export function Switch({ checked, onChange, type = "button", className, onClick, ...props }: SwitchProps) {
   const ref = useRef<HTMLButtonElement>(null);

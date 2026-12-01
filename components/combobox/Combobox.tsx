@@ -58,7 +58,7 @@ const includesFilter: ComboboxFilter = (option, query) => normalize(option.label
 
 // 入力して候補を絞り、1つを選ぶ入力欄。WAI-ARIA の Combobox パターン（リストの自動補完、選ぶのは利用者）で作る。
 // フォーカスは入力欄に置いたまま、選んでいる候補を aria-activedescendant で伝える。
-// 候補の一覧は popover="manual" で最前面の層に出し、入力欄から離れたときに閉じる（docs/components.md の「コンボボックス」）
+// 候補の一覧は popover="manual" で最前面の層に出し、入力欄から離れたときに閉じる（docs/components/combobox.md の「コンボボックス」）
 export function Combobox({
   options,
   value,

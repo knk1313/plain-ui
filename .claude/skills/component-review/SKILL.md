@@ -14,7 +14,7 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 レビューを始める前に、次を読む。
 
 - 対象の差分：指定がなければ `git diff` と `git diff --staged`。差分がなければ、指定された部品のディレクトリ全体
-- 差分が触れる部品の決まり：`docs/design.md` のドキュメントの一覧から選ぶ。どの部品でも `docs/components.md` は読む。入力欄とエラーなら `docs/form.md`、一覧とページ送りなら `docs/list.md` も読む
+- 差分が触れる部品の決まり：`docs/design.md` のドキュメントの一覧から選ぶ。どの部品でも、索引の `docs/components.md`（共通の props と、部品をまたぐ禁止事項）と、差分が触れる部品の `docs/components/<部品>.md` は読む。入力欄とエラーなら `docs/form.md` の索引から辿る `docs/form/` のファイル、一覧とページ送りなら `docs/list.md` も読む
 - `docs/rules.md`：禁止事項に付いた決まりの名前（`COLOR-003`）と検査の種類の読み方
 - `package.json`：`exports`、`files`、`dependencies`、`peerDependencies`
 - `components/index.ts`、`lib/variant.ts`、`lib/cn.ts`
@@ -37,13 +37,13 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 - 色を、トークンのクラス（`bg-primary`、`text-danger-text` など、`tokens/tokens.json` にある名前）以外で書いていないか。`#3B82F6`、`text-blue-500`、`bg-[...]` は指摘する
 - 余白が5段階（`docs/spacing.md`：数字の1、2、4、6、8）の中か。`px-3`、`py-3`、`gap-5` は指摘する。セーフエリアの任意値だけは許す
 - 角の丸みが、`docs/spacing.md` の部品ごとの表のとおりか（ボタンと入力欄は `rounded-md`、カードは `rounded-lg`、バッジは `rounded-sm`）
-- 重なり順が、`docs/layout.md` の表の値（`z-10`、`z-40`、`z-50`、`z-60`）か
+- 重なり順が、`docs/layout/surface.md` の表の値（`z-10`、`z-40`、`z-50`、`z-60`）か
 
 ### 2.3 責務の分離：1つの部品が1つの仕事をしているか
 
 - 部品が、データの取得、送信、入力値の検証、ルーティングまで持っていないか
 - 状態を部品の中に閉じ込めて、使う側から制御できなくなっていないか。並べ替えの向き（`SortableHeader` の `direction` と `onSort`）のように、次の状態は使う側で決める形になっているか
-- 中身を、`children` か props で受け取れるか。`docs/components.md` の使い方の例と同じ渡し方か
+- 中身を、`children` か props で受け取れるか。`docs/components/<部品>.md` の使い方の例と同じ渡し方か
 
 ### 2.4 結合：部品どうし、部品と外のライブラリが強くつながりすぎていないか
 
@@ -67,13 +67,14 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 
 - 部品名、props 名、variant 名が、既存の部品と同じ規則か。リポジトリの既存の書き方を正とし、一般論（「`isOpen` より `isModalOpen`」など）で書き換えを求めない
 - バナーとバッジの `variant` が、`lib/variant.ts` の `StatusVariant` を使っているか。同じ意味の型を部品ごとに書き直していないか
-- 目的に届いていない状態（下書きなど）を、目的に届いた状態と同じ色で塗っていないか。`inactive` を使う（`docs/components.md` の禁止事項）
+- 目的に届いていない状態（下書きなど）を、目的に届いた状態と同じ色で塗っていないか。`inactive` を使う（`docs/components/badge.md` の `COMPONENTS-007`）
 
 ### 2.8 規約：ファイルの置き方と書き出し方が揃っているか
 
 - `components/<部品名のケバブケース>/` の中に、本体（`<Name>.tsx`）、`index.ts`、ストーリー（`<Name>.stories.tsx`）、テスト（`<Name>.test.tsx`）が揃っているか
 - `index.ts` が `export * from "./<Name>.js";` の形か。相対の `import` に `.js` が付いているか（付いていないと、ビルドした `dist/` を使う側で読み込めない）
 - 新しい部品を `components/index.ts` に足しているか
+- 新しい部品の決まりを `docs/components/<部品のディレクトリ名>.md` に書き、索引の `docs/components.md` の一覧に1行足しているか（足し方は索引の「部品のドキュメントを足すとき」）
 - ストーリーの `title` が `<分類>/<Name>` の形で、分類が、その部品の決まりを書いたドキュメントの見出しと同じか（`README.md` の `.storybook/` の行）。`docs/components.md` の見出し（`操作と入力`、`通知と状態`、`まとめ方と切り替え`、`表` など）か、`docs/navigation.md` の部品なら `ナビゲーション` にする。状態ごとのストーリーに日本語の `name` を付けているか
 - コードのコメントとドキュメント文字列が日本語か。props の説明を `/** */` で書いているか
 
@@ -93,7 +94,7 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 
 ### 2.11 入力の扱い：ありうる値の組み合わせで壊れないか
 
-- 空の文字列、0件の配列、長い文字列、省いた任意の props で、落ちたり崩れたりしないか。長い文字列では、表の見出し、バッジ、ボタンの文言を折り返さない決まり（`docs/layout.md`）を守れているか
+- 空の文字列、0件の配列、長い文字列、省いた任意の props で、落ちたり崩れたりしないか。長い文字列では、表の見出し、バッジ、ボタンの文言を折り返さない決まり（`docs/layout/mobile.md`、`docs/layout/alignment.md`）を守れているか
 - `disabled` と処理中（`aria-busy`）、選択中と無効、のような組み合わせで、押せてしまう、見た目が矛盾する、などが起きないか
 - 型で防げる誤用は型で防いでいるか。型で防げない誤用（アイコンだけのボタンに名前がない、など）は、開発時の `console.warn` で、描くたびではなく1回だけ知らせているか（`Button` の形）
 
@@ -104,14 +105,14 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 
 ### 2.13 アクセシビリティと操作：キーボードと支援技術で使えるか
 
-参照先は `docs/a11y.md`、`docs/interaction.md`、`docs/layout.md` の押せる範囲。
+参照先は `docs/a11y.md`、`docs/interaction/` のファイル（索引は `docs/interaction.md`）、`docs/layout/hit-area.md`（押せる範囲）。
 
 - 押せる要素が `button` か `a` か。`div` に `onClick` を付けていないか。操作はボタン、ページの移動はリンクか
 - `type` を省いた `button` が、フォームの送信にならないか（`Button` は既定で `type="button"`）
 - 押せる範囲が44×44px以上か。見た目が小さい場合、見えない領域で広げているか
 - フォーカスの表示を消していないか。正の `tabIndex` を使っていないか
 - 状態（並べ替えの向き、開閉、現在のページ、エラー）を、`aria-sort`、`aria-expanded`、`aria-current`、`aria-invalid` と `aria-describedby` で伝えているか。ARIAを付けすぎていないか
-- エラーの `aria-invalid` と `aria-describedby` を、`docs/form.md` の時機（確かめる時機、消す時機）どおりに付け外ししているか
+- エラーの `aria-invalid` と `aria-describedby` を、`docs/form/validation-timing.md`、`docs/form/clearing-errors.md`、`docs/form/error-announcement.md` の時機（確かめる時機、消す時機）どおりに付け外ししているか
 - 一覧のページの移動が、ボタンではなくリンクか（`docs/list.md`）
 - ラベルと同じ意味のアイコンに `aria-hidden="true"` が付いているか。アイコンの色と大きさをクラスで指定しているか（`docs/icon.md`）
 - 動きに `motion-reduce:` の配慮があるか

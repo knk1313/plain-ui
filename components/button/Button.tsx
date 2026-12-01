@@ -12,7 +12,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   /**
    * 押せなくする。disabled の属性ではなく aria-disabled にし、フォーカスは止まるが、押しても送信しても何もしない。
-   * 押せない理由を近くに書き、aria-describedby で結ぶ（docs/interaction.md の押せない状態）
+   * 押せない理由を近くに書き、aria-describedby で結ぶ（docs/interaction/states.md の押せない状態）
    */
   disabled?: boolean;
   /**
@@ -42,7 +42,7 @@ export function Button({
 
   // 押せないときと処理中は、disabled の属性ではなく aria-disabled にする。disabled の属性にすると、
   // フォーカスが止まらず、押したボタンからはフォーカスが外れ、aria-describedby で結んだ押せない理由も読まれない
-  // （docs/interaction.md の押せない状態）。押す操作と送信だけを止める
+  // （docs/interaction/states.md の押せない状態）。押す操作と送信だけを止める
   const inactive = Boolean(disabled || pending);
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (inactive) {
@@ -67,7 +67,7 @@ export function Button({
 
   return (
     <button {...common} aria-busy={pending || undefined}>
-      {/* 文言が変わっても幅を変えないように、2つの文言を重ね、使わないほうを見えなくする（docs/interaction.md の INTERACTION-014） */}
+      {/* 文言が変わっても幅を変えないように、2つの文言を重ね、使わないほうを見えなくする（docs/interaction/states.md の INTERACTION-014） */}
       <span className="grid">
         <span
           className={cn("col-start-1 row-start-1 flex items-center justify-center gap-2", pending && "invisible")}

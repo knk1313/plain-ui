@@ -3,7 +3,7 @@ import { ChevronDownIcon } from "lucide-react";
 import { cn } from "../../lib/cn.js";
 
 // アコーディオン。ネイティブの <details> と <summary> で作り、開閉、キーボード（Enter・Space）、
-// 開閉の状態の読み上げ、ページ内の検索で閉じた中身を開くことは、ブラウザーに任せる（docs/components.md の「アコーディオン」）。
+// 開閉の状態の読み上げ、ページ内の検索で閉じた中身を開くことは、ブラウザーに任せる（docs/components/accordion.md の「アコーディオン」）。
 // 同時に1つだけ開く形は、<details> の name 属性で作る。対応しないブラウザーでは、複数を同時に開ける形になるだけで壊れない
 
 // 同じグループの AccordionItem に配る name。exclusive でないときは undefined
@@ -55,11 +55,11 @@ export function AccordionItem({ label, children, defaultOpen = false, className,
     <details name={name} open={defaultOpen || undefined} className={cn("group", className)} {...props}>
       {/* 押せる範囲は、行の全体で高さ44px以上。ブラウザーの三角の印（list-item の印と ::-webkit-details-marker）は消し、右端のアイコンで示す */}
       <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-4 rounded-md px-4 text-sm leading-tight font-medium text-foreground outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        {/* 名前の1行目を44pxの行の中央に置き、アイコンと揃える（docs/layout.md の並びの揃え） */}
+        {/* 名前の1行目を44pxの行の中央に置き、アイコンと揃える（docs/layout/alignment.md の並びの揃え） */}
         <span className="flex min-h-11 items-center">
           <span className="text-trim">{label}</span>
         </span>
-        {/* 開いているときは上向きにする。動きは向きの変化だけで、動きを減らす設定では止める（docs/interaction.md の「動き」） */}
+        {/* 開いているときは上向きにする。動きは向きの変化だけで、動きを減らす設定では止める（docs/interaction/motion.md の「動き」） */}
         <span className="flex h-11 shrink-0 items-center">
           <ChevronDownIcon
             aria-hidden="true"

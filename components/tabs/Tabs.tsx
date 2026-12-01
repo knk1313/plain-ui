@@ -19,7 +19,7 @@ import { Menu, MenuItem } from "../menu/Menu.js";
 import { cn } from "../../lib/cn.js";
 import { fitTabs } from "./fitTabs.js";
 
-// タブ。WAI-ARIAのTabsのパターンに合わせて自作する（docs/components.md の「タブの作り方」）。
+// タブ。WAI-ARIAのTabsのパターンに合わせて自作する（docs/components/tabs.md の「タブの作り方」）。
 // 選択は使う側が value と onChange で持ち、URLから読めるようにする（部品の中に状態を持たない）
 
 interface TabsContextValue {
@@ -225,7 +225,7 @@ const tabClassName =
   // 下の線は ::after で描き、rounded-md の角で線が曲がらないようにする
   "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5";
 
-// 選択は、下の線と文字の色で示す。文字の太さは変えない（docs/interaction.md の「横に並ぶ要素の太さを、選択で変えない」）
+// 選択は、下の線と文字の色で示す。文字の太さは変えない（docs/interaction/states.md の「横に並ぶ要素の太さを、選択で変えない」）
 export function Tab({ value, children }: TabProps) {
   const tabs = useTabs("Tab");
   const overflowed = useContext(OverflowContext);

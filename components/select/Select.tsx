@@ -16,11 +16,11 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
 // 決まった選択肢から1つを選ぶ入力欄。ネイティブの <select> のまま使い、キーボードと読み上げはブラウザーに任せる。
 // 閉じた状態の見た目（枠線、高さ、角の丸み、フォーカス、エラー）は Input とそろえ、右端の矢印はアイコンで描く。
 // appearance: base-select に対応するブラウザーでだけ、開いたリストの見た目も変える。対応しないブラウザーでは、
-// 開いたリストはOSの既定のまま（docs/components.md の「セレクト」）
+// 開いたリストはOSの既定のまま（docs/components/select.md の「セレクト」）
 //
 // placeholder を渡すと、先頭に <option value="" disabled> を置く。required のときは、この空の選択肢が選ばれたままだと
 // ブラウザーの検査で未入力になる（placeholder label option）。disabled なので、一度選んだ後に空へ戻すことはできない。
-// 選ばないことを許す項目は、placeholder ではなく「指定しない」のような選べる選択肢を置く（docs/components.md の「セレクト」）
+// 選ばないことを許す項目は、placeholder ではなく「指定しない」のような選べる選択肢を置く（docs/components/select.md の「セレクト」）
 export function Select({ className, children, placeholder, ...props }: SelectProps) {
   // ブラウザーは、選ばれた選択肢がないと、先頭の押せる選択肢を選ぶ。空の選択肢は disabled なので、
   // 値の指定がないときは defaultValue に "" を渡し、空の選択肢を選んだ状態で始める

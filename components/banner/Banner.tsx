@@ -49,7 +49,7 @@ export function Banner({ variant = "info", className, children, ...props }: Bann
       className={cn("flex items-start gap-2 rounded-md p-4 text-sm leading-relaxed", surfaces[variant], className)}
       {...props}
     >
-      {/* 複数行の文章の1行目に揃える（docs/layout.md の並びの揃え） */}
+      {/* 複数行の文章の1行目に揃える（docs/layout/alignment.md の並びの揃え） */}
       <span className="flex h-lh items-center">
         <Icon aria-hidden="true" className={cn("size-4", iconColors[variant])} />
       </span>

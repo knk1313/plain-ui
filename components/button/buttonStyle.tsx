@@ -19,7 +19,7 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 // 見た目の高さ：sm 32px、md 44px、lg 48px。sm も押せる範囲は44pxにするため、
-// 見えない ::after を上下に6pxずつ広げる（docs/layout.md の押せる範囲）。
+// 見えない ::after を上下に6pxずつ広げる（docs/layout/hit-area.md の押せる範囲）。
 // icon-sm は、入力欄の中のような44pxの見た目が収まらない場所に置くアイコンだけのボタン。
 // 見た目を32px四方にし、::after を上下左右に6pxずつ広げて44×44pxにする
 const sizes: Record<ButtonSize, string> = {
@@ -41,7 +41,7 @@ export function buttonClassName(variant: ButtonVariant, size: ButtonSize, classN
   );
 }
 
-// アイコンと並べる文字の箱を字の高さに切り詰める（docs/layout.md の並びの揃え）
+// アイコンと並べる文字の箱を字の高さに切り詰める（docs/layout/alignment.md の並びの揃え）
 export function trimText(children: ReactNode): ReactNode {
   return Children.map(children, child =>
     typeof child === "string" || typeof child === "number" ? <span className="text-trim">{child}</span> : child,

@@ -53,7 +53,7 @@ export function RadioGroup({
   return (
     <fieldset
       className={cn("min-w-0", className)}
-      // エラーを出している間だけ、グループからエラーを指す（docs/form.md）
+      // エラーを出している間だけ、グループからエラーを指す（docs/form/error-announcement.md）
       aria-describedby={cn(describedBy, error && errorId) || undefined}
       {...props}
     >
@@ -94,7 +94,7 @@ export function Radio({ value, children, className, onChange, ...props }: RadioP
         className,
       )}
     >
-      {/* 選択肢の文が折り返しても、丸を文の1行目に揃える（docs/layout.md の並びの揃え）。1行のときは、44pxの行の中央に来る */}
+      {/* 選択肢の文が折り返しても、丸を文の1行目に揃える（docs/layout/alignment.md の並びの揃え）。1行のときは、44pxの行の中央に来る */}
       <span className="flex items-start gap-2">
         <span className="flex h-lh shrink-0 items-center">
           <span className="relative flex size-5 shrink-0">

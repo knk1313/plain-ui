@@ -238,7 +238,7 @@ function ToastItem({ toast, paused, onDismiss }: ToastItemProps) {
 
   return (
     // 出るときだけ、不透明度を150msで変える。動きを減らす設定では動かさない
-    // 文が折り返しても、ボタン（44px）を文の1行目に揃える。文の上下に (44px - 1行) / 2 の余白を足し、1行目の中央をボタンの中央に合わせる（docs/layout.md の並びの揃え）
+    // 文が折り返しても、ボタン（44px）を文の1行目に揃える。文の上下に (44px - 1行) / 2 の余白を足し、1行目の中央をボタンの中央に合わせる（docs/layout/alignment.md の並びの揃え）
     <div
       data-toast-id={id}
       className="pointer-events-auto flex items-start gap-2 rounded-lg border bg-popover py-2 pl-4 pr-2 text-popover-foreground shadow-md transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none"

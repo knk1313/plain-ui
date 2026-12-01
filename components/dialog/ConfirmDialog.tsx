@@ -32,7 +32,7 @@ export interface ConfirmDialogProps {
 const fallbackError = "実行できませんでした。時間をおいてもう一度お試しください。";
 
 // 実行する前の確認。暗幕を押しても閉じない（Escキーとキャンセルでは閉じる）。閉じるボタン（×）は置かない。
-// 開いた直後のフォーカスはキャンセルに置き、実行のボタンには置かない（docs/components.md の禁止事項）
+// 開いた直後のフォーカスはキャンセルに置き、実行のボタンには置かない（docs/components/dialog.md の禁止事項）
 export function ConfirmDialog({
   open,
   onClose,

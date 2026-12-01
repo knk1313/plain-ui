@@ -17,7 +17,7 @@ const RESOLVED_MS = 3000;
 // 外側は、エラーがないときも置いておく aria-live の領域にする。領域が後から DOM に入ると、読み上げられないことがあるためである。
 // 入力欄から離れたときや入力中に出た・変わった・消えたエラーは、polite で控えめに読み上げる。
 // 送信したときに出たエラーは読ませない。送信したときは、エラーのまとめ（role="alert"）と、
-// 最初のエラーの入力欄へ移したフォーカス（aria-describedby）で伝わるため、二重にしない（docs/form.md）
+// 最初のエラーの入力欄へ移したフォーカス（aria-describedby）で伝わるため、二重にしない（docs/form/error-announcement.md）
 export function FieldError({ id, className, children, ...props }: FieldErrorProps) {
   const regionRef = useRef<HTMLDivElement>(null);
   // 送信してから、次にフォームのどこかで入力するまでの間は、読み上げを止める

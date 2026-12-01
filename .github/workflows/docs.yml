@@ -1,0 +1,43 @@
+name: ドキュメントの検査
+
+# ドキュメントと、その検査が変わったときだけ動かす
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "AGENTS.md"
+      - "scripts/check-docs.mjs"
+      - "package.json"
+      - ".nvmrc"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "AGENTS.md"
+      - "scripts/check-docs.mjs"
+      - "package.json"
+      - ".nvmrc"
+      - ".github/workflows/docs.yml"
+
+# ワークフローの権限は、コードを読むことだけにする（リポジトリの既定が変わっても広がらないように）
+permissions:
+  contents: read
+
+# PR に続けて push したときは、前の実行を止める。main への push は止めずに最後まで確かめる
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # 禁止事項の名前の行、名前の重複、docs/ のサブフォルダを含むリンク切れ。Node だけで動くので、依存パッケージは入れない
+      - run: node scripts/check-docs.mjs

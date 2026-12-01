@@ -36,7 +36,7 @@ export const Saving: Story = {
   args: { variant: "primary", pending: true, pendingLabel: "保存中", children: "保存する" },
 };
 
-// 押せないボタンにもフォーカスは止まる。押せない理由を近くに書き、aria-describedby で結ぶ（docs/interaction.md の押せない状態）
+// 押せないボタンにもフォーカスは止まる。押せない理由を近くに書き、aria-describedby で結ぶ（docs/interaction/states.md の押せない状態）
 export const DisabledWithReason: Story = {
   name: "押せない理由を結ぶ",
   render: args => (

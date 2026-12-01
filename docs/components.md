@@ -166,13 +166,15 @@
 
 グラフは、数値の推移や比較を見せるときに使う。描き方、色、軸、凡例、読み上げ、ツールチップの決まりは [chart.md](./chart.md) に書く。どのグラフも、名前と要点の説明を図の上に出し、「表で見る」で値の表に切り替えられる。
 
-量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）を使う。
+量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）、2つの値の関係を見せるときは散布図（`ScatterChart`）を使う。
 
 部品の決まりは、次のファイルに書く。
 
 - [棒リスト](./components/bar-list.md)（`BarList`）
 - [グラフの部品](./components/chart.md)（`BarChart`、`LineChart`）
 - [ファネルチャート](./components/funnel-chart.md)（`FunnelChart`）
+
+- [散布図](./components/scatter-chart.md)（`ScatterChart`）
 
 ## フォーカスを動かす部品の作り方
 

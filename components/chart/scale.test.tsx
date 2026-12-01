@@ -1,6 +1,7 @@
 import { formatValue, axisTitle } from "./format.js";
 import { hasValues, labelLayout, niceTicks, textWidth, truncate, valueRange } from "./scale.js";
-import { BAR_GAP, groupGap } from "./spacing.js";
+import { BAR_GAP, LABEL_GAP, groupGap } from "./spacing.js";
+import { layoutScatterPlot } from "./Axis.js";
 
 describe("niceTicks", () => {
   it("0 を含め、区切りのよい間隔で分ける", () => {
@@ -75,5 +76,20 @@ describe("棒の群どうしの間", () => {
 
   it("群の中の棒どうしの間より、いつも広い", () => {
     for (const band of [10, 30, 60, 120, 300]) expect(groupGap(band)).toBeGreaterThan(BAR_GAP);
+  });
+});
+
+describe("横の値の軸（散布図）", () => {
+  it("0 から始め、目盛りの値が重ならないように、狭い幅では目盛りを減らす", () => {
+    const wide = layoutScatterPlot([450, 1200], [800, 3400], 600, 240);
+    expect(wide.xScale.ticks[0]).toBe(0);
+    const narrow = layoutScatterPlot([450, 120000], [800, 3400], 160, 240);
+    const step = narrow.plot.width / (narrow.xScale.ticks.length - 1);
+    expect(step).toBeGreaterThanOrEqual(textWidth("120,000") + LABEL_GAP);
+  });
+  it("両端の目盛りの値が、svg の外へはみ出さない", () => {
+    const { plot, xScale } = layoutScatterPlot([0, 120000], [0, 10], 400, 240);
+    const last = xScale.ticks[xScale.ticks.length - 1];
+    expect(plot.left + plot.width + textWidth(last.toLocaleString("en-US")) / 2).toBeLessThanOrEqual(400);
   });
 });

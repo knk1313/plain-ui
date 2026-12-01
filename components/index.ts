@@ -54,5 +54,6 @@ export * from "./bar-chart/index.js";
 export * from "./bar-list/index.js";
 export * from "./line-chart/index.js";
 export * from "./funnel-chart/index.js";
+export * from "./scatter-chart/index.js";
 export type { ChartSeries } from "./chart/index.js";
 export type { StatusVariant } from "../lib/variant.js";

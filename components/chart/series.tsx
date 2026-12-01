@@ -17,6 +17,13 @@ const SERIES_MARKER: readonly MarkerShape[] = ["circle", "square", "triangle", "
 type BarPattern = "solid" | "diagonal" | "dots" | "horizontal" | "crosshatch";
 const SERIES_PATTERN: readonly BarPattern[] = ["solid", "diagonal", "dots", "horizontal", "crosshatch"];
 
+// 折れ線とエリアで、項目の帯がこれより広ければ、すべての点に印を描く。狭ければ、マウスを乗せた項目の点にだけ描く
+export const MARKER_MIN_BAND = 16;
+
+// エリアの面の不透明度。面は、重なった後ろの系列と、目盛りの線が透けて見える薄さにする。
+// 系列の見分けと背景との3:1は、面ではなく、上の縁の線（線の種類）と印で受け持つ（docs/chart.md の「色」）
+export const AREA_OPACITY = 0.2;
+
 // 6つ目からは、同じ描き分けに戻る（6つ以上の系列は CHART-008 で禁止している。開発時に Chart が知らせる）
 export const seriesIndex = (i: number) => i % MAX_SERIES;
 
@@ -123,6 +130,18 @@ export function LineSwatch({ index }: { index: number }) {
   const i = seriesIndex(index);
   return (
     <svg aria-hidden="true" viewBox="0 0 24 16" className="h-4 w-6 shrink-0">
+      <line x1="0" y1="8" x2="24" y2="8" strokeWidth="2" strokeDasharray={SERIES_DASH[i]} className={SERIES_STROKE[i]} />
+      <SeriesMarker index={index} x={12} y={8} size={7} />
+    </svg>
+  );
+}
+
+// 凡例とツールチップに出す、エリアの見本。薄い面の上に、線の種類と印の形を見せる
+export function AreaSwatch({ index }: { index: number }) {
+  const i = seriesIndex(index);
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 16" className="h-4 w-6 shrink-0">
+      <rect x="0" y="8" width="24" height="8" fillOpacity={AREA_OPACITY} className={SERIES_FILL[i]} />
       <line x1="0" y1="8" x2="24" y2="8" strokeWidth="2" strokeDasharray={SERIES_DASH[i]} className={SERIES_STROKE[i]} />
       <SeriesMarker index={index} x={12} y={8} size={7} />
     </svg>

@@ -55,6 +55,7 @@ export * from "./progress/index.js";
 export * from "./calendar/index.js";
 export * from "./date-picker/index.js";
 export * from "./segmented-control/index.js";
+export * from "./area-chart/index.js";
 export * from "./bar-chart/index.js";
 export * from "./bar-list/index.js";
 export * from "./line-chart/index.js";

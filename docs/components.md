@@ -177,6 +177,12 @@
 部品の決まりは、次のファイルに書く。
 
 - [棒リスト](./components/bar-list.md)（`BarList`）
+
+量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）、推移とあわせて量や内訳の合計を見せるときはエリアチャート（`AreaChart`）を使う。
+
+部品の決まりは、次のファイルに書く。
+
+- [エリアチャート](./components/area-chart.md)（`AreaChart`）
 - [グラフの部品](./components/chart.md)（`BarChart`、`LineChart`）
 - [ファネルチャート](./components/funnel-chart.md)（`FunnelChart`）
 

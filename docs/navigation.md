@@ -45,7 +45,7 @@
 
 画面の幅が768px以上（`md`）では、メニューを常に表示する。項目は畳まずに名前つきで出し、アイコンだけの細い帯にはしない。768px未満では、メニューをボタンで開く形にしてよい。ボタンで開くメニューを、左から出すドロワーで作る例は、[コンポーネント](./components/drawer.md)の「ドロワー」に書く。
 
-画面の左に置くメニューの区画は、[サイドバー](./components/sidebar.md)（`Sidebar`）で作る。768px未満のメニューを `Header` の `nav`（ヘッダーの下に開く）と `Sidebar` のドロワー（左から出す）のどちらで開くかは、サイドバーのドキュメントの「Header との使い分け」に書く。
+画面の左に置くメニューの区画は、[サイドバー](./components/sidebar.md)（`Sidebar`）で作る。768px未満のメニューは、`Header` のボタンからでも、`Sidebar` のボタンからでも、左から出すドロワーで開く。開くボタンを `Header` と `Sidebar` のどちらに持たせるかは、サイドバーのドキュメントの「Header との使い分け」に書く。
 
 ## 禁止事項
 
@@ -111,11 +111,11 @@
 ```tsx
 // NG
 <a href="/documents">📄 ドキュメント</a>
-<a href="/trash"><TrashIcon className="text-danger-icon" />ゴミ箱</a>
+<a href="/trash"><TrashIcon aria-hidden="true" className="text-danger-icon" />ゴミ箱</a>
 
 // OK
-<a href="/documents"><FileIcon className="text-icon" />ドキュメント</a>
-<a href="/trash"><TrashIcon className="text-icon" />ゴミ箱</a>
+<a href="/documents"><FileIcon aria-hidden="true" className="text-icon" />ドキュメント</a>
+<a href="/trash"><TrashIcon aria-hidden="true" className="text-icon" />ゴミ箱</a>
 ```
 
 ### メニューを画面ごとに定義しない
@@ -298,7 +298,7 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission) || item.howToG
 
 // OK
 <header>
-  <Button variant="ghost" size="icon" aria-label="通知"><BellIcon className="size-4" /></Button>
+  <Button variant="ghost" size="icon" aria-label="通知"><BellIcon aria-hidden="true" className="size-4" /></Button>
 </header>
 <main>
   <Button variant="primary">ドキュメントを作成する</Button>
@@ -344,12 +344,12 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission) || item.howToG
 
 ```tsx
 // NG：どの幅でも、メニューをボタンで開く
-<Button variant="ghost" size="icon" aria-label="メニューを開く"><MenuIcon className="size-4" /></Button>
+<Button variant="ghost" size="icon" aria-label="メニューを開く"><MenuIcon aria-hidden="true" className="size-4" /></Button>
 
 // OK：768px以上では常に表示する
 <nav className="hidden md:block">…</nav>
 <div className="md:hidden">
-  <Button variant="ghost" size="icon" aria-label="メニューを開く"><MenuIcon className="size-4" /></Button>
+  <Button variant="ghost" size="icon" aria-label="メニューを開く"><MenuIcon aria-hidden="true" className="size-4" /></Button>
 </div>
 ```
 
@@ -362,7 +362,7 @@ NAV_ITEMS.filter(item => !item.permission || can(item.permission) || item.howToG
 ```tsx
 // NG：アイコンだけの帯に畳み、名前はツールチップで出す
 <nav aria-label="メニュー" className={collapsed ? "w-14" : "w-60"}>
-  <Tooltip content="ドキュメント"><a href="/documents" aria-label="ドキュメント"><FileIcon className="size-4" /></a></Tooltip>
+  <Tooltip content="ドキュメント"><a href="/documents" aria-label="ドキュメント"><FileIcon aria-hidden="true" className="size-4" /></a></Tooltip>
 </nav>
 <Button variant="ghost" size="icon" aria-label="メニューを畳む" onClick={toggle}>…</Button>
 

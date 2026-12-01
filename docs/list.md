@@ -90,21 +90,14 @@
 ページ送りは、一覧の下に置く。前のページと次のページへの移動と、ページの番号を並べ、今のページを示す。前後への移動は、見せる文字を「前へ」「次へ」にし、読み上げでは「前のページ」「次のページ」と補う（[components/pagination.md](./components/pagination.md) の「ページ送り」）。今のページは、色に加えて `aria-current="page"` でも示す。ページの移動はURLを変えるため、ボタンではなくリンクにする。全体が1ページに収まるときは、ページ送りを置かない。
 
 ```tsx
-<p className="text-sm text-muted-foreground">1,234件中 51〜100件</p>
-<ul>…</ul>
-<nav aria-label="ページ送り">
-  <a href="/documents">
-    <span aria-hidden="true">前へ</span>
-    <span className="sr-only">前のページ</span>
-  </a>
-  <a href="/documents">1</a>
-  <a href="/documents?page=2" aria-current="page">2</a>
-  <a href="/documents?page=3">3</a>
-  <a href="/documents?page=3">
-    <span aria-hidden="true">次へ</span>
-    <span className="sr-only">次のページ</span>
-  </a>
-</nav>
+// ページ送りは Pagination で置く。<nav aria-label="ページ送り">、前後のリンクの読み上げ、aria-current="page" は部品が付ける
+const href = (p: number) => (p === 1 ? "/documents" : `/documents?page=${p}`);
+
+<main className="@container">
+  <ItemRange total={1234} page={2} pageSize={50} />
+  <ul>…</ul>
+  <Pagination page={2} pageCount={25} href={href} />
+</main>
 ```
 
 1ページの件数の選択は、ページ送りの隣に置く。全体が1ページに収まるときも、件数が25件を超えるなら置く。件数を変えたときは、1ページ目に戻す。

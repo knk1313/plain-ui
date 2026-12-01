@@ -123,7 +123,7 @@ const FOCUSABLE = "input:not(:disabled), select:not(:disabled), button:not(:disa
 const toDirection = (sort: DataTableSort, key: string) =>
   sort.key !== key ? "none" : sort.order === "asc" ? "ascending" : "descending";
 
-// 押した直後に消える要素（チップの外すボタン、選択を解除）から、フォーカスを移す先
+// 押した直後に消える要素（チップの外すボタン、選択を解除する）から、フォーカスを移す先
 type PendingFocus = { target: "toolbar" | { chip: number }; waitFor?: string };
 
 // 読んで比べる・行ごとに操作する表。Table に、検索、絞り込み、並べ替え、複数選択とまとめての操作、件数と範囲、ページ送りを組み合わせる（docs/list.md）。
@@ -244,7 +244,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
               </Button>
             )}
             <Button variant="muted" size="sm" onClick={clearSelection}>
-              選択を解除
+              選択を解除する
             </Button>
           </>
         ) : (

@@ -19,18 +19,28 @@
 
 ## Header との使い分け
 
-768px未満のメニューを開く形は、`Header` の `nav`（ヘッダーの下に開く）と、`Sidebar` のドロワー（左から出す）の2つがある。1つの画面では、どちらか1つだけを使う（COMPONENTS-051）。どちらの形でも、768px以上では `Sidebar` の区画でメニューをいつも出す。
+768px未満のメニューを開くボタンは、`Header` に持たせるか、`Sidebar` を使う側で本文の上に置くかの2つがある。どちらも、左から出すドロワー（[ドロワー](./drawer.md)）でメニューを開く。1つの画面では、どちらか1つだけを使う（COMPONENTS-051）。どちらの形でも、768px以上では `Sidebar` の区画でメニューをいつも出す。
 
 | 画面 | 768px未満のメニュー | `Sidebar` に渡すもの |
 | --- | --- | --- |
-| 上に `Header` を置き、通知やユーザーメニューのような共通の機能をそこに置く | `Header` の `nav`。ヘッダーのボタンで、ヘッダーの下に開く | `belowHeader`。`open` と `onClose` は渡さない |
+| 上に `Header` を置き、通知やユーザーメニューのような共通の機能をそこに置く | `Header` の `nav`。ヘッダーのボタンで、`Header` が持つドロワーを開く | `belowHeader`。`open` と `onClose` は渡さない |
 | `Header` を置かない（アプリの名前や共通の機能を、本文の上やサイドバーの中に置く） | `Sidebar` のドロワー。開くボタンは、使う側が本文の上端に768px未満だけ（`md:hidden`）置く | `open` と `onClose` |
 
 `Header` の `nav` は、768px以上では出ない。`Header` を置く画面で、768px以上のメニューを出すために `Sidebar` を置く。メニューの定義は1か所に置き、`Header` の `nav` と `Sidebar` に同じものを渡す（NAVIGATION-005）。
 
+`Header` のドロワーは、`Sidebar` のドロワーと同じ形にする。見出しと、中の `<nav>` の `aria-label` は `navLabel`（省いたときは「メニュー」）にする。`nav` には `NavLink` と `NavGroup` をそのまま渡し、`<nav>` や `<div>` で包まない。項目を選んだら閉じ、押せない項目（`disabled` の `NavLink`）を押しても閉じない。開いたまま画面が768px以上に広がったら閉じる。開くボタンは「メニューを開く」とし、閉じるのはドロワーの閉じるボタン、Escキー、暗幕に任せる。
+
+| `Header` の props | 値 | 決まり |
+| --- | --- | --- |
+| `brand` | 文字列、ロゴ | 左端に置く、アプリの名前やロゴ。ページ名は置かない |
+| `nav` | `NavLink`、`NavGroup` | 768px未満で、メニューのボタンから左のドロワーで開くメニューの項目。`Sidebar` の `children` と同じものを渡す |
+| `navLabel` | 文字列 | メニューの名前。ドロワーの見出しと、中の `<nav>` の `aria-label` になる。省いたときは「メニュー」。`Sidebar` の `label` とそろえる |
+| `children` | ボタンなど | 通知やユーザーメニューのような、どの画面にも共通の機能。その画面だけの操作は置かない |
+| `className` | 余白のクラス | 外側の配置だけに使う |
+
 ```tsx
 // Header と組む
-<Header brand="Plain Docs" nav={<div className="space-y-1"><NavItems route={route} /></div>}>
+<Header brand="Plain Docs" nav={<NavItems route={route} />}>
   <Button variant="ghost" size="icon" aria-label="通知"><BellIcon aria-hidden="true" className="size-4" /></Button>
 </Header>
 <div className="flex">
@@ -74,7 +84,7 @@ export function NavItems({ route }: { route: string }) {
 }
 ```
 
-768px以上の区画とドロワーには、同じ `children` を2回描く。`NavGroup` の開閉は、それぞれで別に持つ。今いる画面の項目を含むグループは、`defaultOpen` で開いておく。
+768px以上の区画とドロワー（`Header` と組むときは `Header` のドロワー）には、同じ項目を2回描く。`NavGroup` の開閉は、それぞれで別に持つ。今いる画面の項目を含むグループは、`defaultOpen` で開いておく。
 
 ## 禁止事項
 
@@ -117,4 +127,18 @@ export function NavItems({ route }: { route: string }) {
 <Sidebar label="メニュー">
   <NavItems route={route} />
 </Sidebar>
+```
+
+### Header の nav を nav や div で包まない
+
+決まり：`COMPONENTS-095`、検査：`review`
+
+`Header` の `nav` に、`<nav>` や `<div>` で包んだ項目を渡さない。`Header` は、ドロワーの中に名前つきの `<nav>` を描き、項目の間隔（`space-y-1`）も付ける。`<nav>` で包むと、読み上げのランドマークの一覧に、同じメニューが入れ子で2つ並ぶ。`<div>` で包むと、`Sidebar` に渡す項目と形がずれ、メニューの定義を1か所にまとめにくくなる。名前を変えたいときは `navLabel` を渡す。
+
+```tsx
+// NG
+<Header brand="Plain Docs" nav={<nav aria-label="メニュー"><NavItems route={route} /></nav>} />
+
+// OK
+<Header brand="Plain Docs" nav={<NavItems route={route} />} navLabel="メニュー" />
 ```

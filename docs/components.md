@@ -246,6 +246,14 @@
 - [データグリッド](./components/data-grid.md)（`DataGrid`）
 - [表](./components/table.md)（`Table`）
 
+## ブロック
+
+この見出しには、部品を組み合わせた、画面の区画になる部品（ブロック）をまとめる（[#66](https://github.com/knk1313/plain-ui/issues/66)）。並べ方、余白、状態の出し方を、画面ごとに組み立てずにそろえる。
+
+部品の決まりは、次のファイルに書く。
+
+- [予定のカレンダー](./components/calendar-view.md)（`CalendarView`）
+
 ## 禁止事項
 
 ### ボタンとリンクを取り違えない

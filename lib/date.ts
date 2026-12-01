@@ -1,4 +1,4 @@
-// 日付の計算と書き方の小さな関数（Calendar、DatePicker、Notification で使う）。
+// 日付の計算と書き方の小さな関数（Calendar、CalendarView、DatePicker、Notification で使う）。
 // 日付のライブラリは入れず、Date と Intl.DateTimeFormat だけで書く（#65。Temporal は主なブラウザの対応がそろってから移る）。
 // 日付を計算する関数は、端末の時差の日付（年・月・日）だけを見て、時刻は 0:00 にそろえた新しい Date を返す。渡された Date は書き換えない
 
@@ -12,6 +12,10 @@ const monthFormatter = new Intl.DateTimeFormat("ja-JP", { year: "numeric", month
 // 曜日を「月」と「月曜日」で書く
 const narrowWeekdayFormatter = new Intl.DateTimeFormat("ja-JP", { weekday: "narrow" });
 const longWeekdayFormatter = new Intl.DateTimeFormat("ja-JP", { weekday: "long" });
+// 年を省いた日付を「12月6日」と書く（期間の終わりの日）
+const monthDayFormatter = new Intl.DateTimeFormat("ja-JP", { month: "long", day: "numeric" });
+// 時刻を「9:05」「14:05」のように24時間で書く（docs/writing.md の「日付、数値、単位」）
+const timeFormatter = new Intl.DateTimeFormat("ja-JP", { hour: "numeric", minute: "2-digit", hourCycle: "h23" });
 
 /** その日の 0:00 */
 export function startOfDay(date: Date): Date {
@@ -113,6 +117,20 @@ export function formatMonth(date: Date): string {
 /** 曜日の1文字（「月」）と、略さない形（「月曜日」） */
 export function formatWeekday(date: Date): { narrow: string; long: string } {
   return { narrow: narrowWeekdayFormatter.format(date), long: longWeekdayFormatter.format(date) };
+}
+
+/**
+ * 期間を「2026年11月30日〜12月6日」と書く。終わりの日が始まりと同じ年なら、終わりの年を省く。
+ * Intl.DateTimeFormat#formatRange は、実行する環境によって「2026/11/30～2026/12/06」の形になるため使わない
+ */
+export function formatDateRange(start: Date, end: Date): string {
+  const last = start.getFullYear() === end.getFullYear() ? monthDayFormatter.format(end) : formatDate(end);
+  return `${formatDate(start)}〜${last}`;
+}
+
+/** 「9:05」「14:05」 */
+export function formatTime(date: Date): string {
+  return timeFormatter.format(date);
 }
 
 /** parseDate の結果。読めたら date、形が違えば format、その月にない日（2月30日など）なら day と、その月の1日 */

@@ -34,6 +34,7 @@ export * from "./dialog/index.js";
 export * from "./drawer/index.js";
 export * from "./unsaved-changes/index.js";
 export * from "./command-palette/index.js";
+export * from "./settings-modal/index.js";
 export * from "./tabs/index.js";
 export * from "./accordion/index.js";
 export * from "./menu/index.js";

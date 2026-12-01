@@ -159,6 +159,7 @@
 - [コマンドパレット](./components/command-palette.md)（`CommandPalette`）
 - [ダイアログ](./components/dialog.md)（`Dialog`、`ConfirmDialog`）
 - [ドロワー](./components/drawer.md)（`Drawer`）
+- [設定モーダル](./components/settings-modal.md)（`SettingsModal`、`SettingsSection`）
 
 ## ナビゲーション
 

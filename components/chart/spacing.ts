@@ -17,6 +17,9 @@ export const LABEL_GAP = SPACE_S;
 /** 同じ項目の中で並べた棒どうしの間（XS） */
 export const BAR_GAP = SPACE_XS;
 
+/** ヒートマップのセルどうしの間（XS）。セルに書く値と、セルの端の間の最小も同じにする */
+export const CELL_GAP = SPACE_XS;
+
 /**
  * 隣り合う項目の棒の群どうしの間。L、M、S のうち、項目の帯の幅の1/3以下で最も大きい段にする（帯がとても狭いときも S）。
  * 群どうしの間は、いつも群の中の棒どうしの間（XS）より広くなる
@@ -24,6 +27,9 @@ export const BAR_GAP = SPACE_XS;
 export function groupGap(band: number): number {
   return [SPACE_L, SPACE_M].find(gap => gap * 3 <= band) ?? SPACE_S;
 }
+
+/** ファネルの段階どうしの間と、段階の割合と値の間（M）。段階の名前と棒の間は LABEL_GAP（S）にし、段階の中を近づける */
+export const STAGE_GAP = SPACE_M;
 
 /** ツールチップと、マウスの位置の間（M）。マウスの矢印にツールチップが重ならない幅にする */
 export const TOOLTIP_OFFSET = SPACE_M;

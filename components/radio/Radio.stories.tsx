@@ -5,7 +5,7 @@ import { Radio, RadioGroup } from "./Radio.js";
 const meta = {
   title: "操作と入力/Radio",
   component: RadioGroup,
-  args: { legend: "公開範囲", name: "visibility", defaultValue: "private", children: null },
+  args: { legend: "共有の範囲", name: "visibility", defaultValue: "private", children: null },
   render: args => (
     <RadioGroup {...args}>
       <Radio value="private">自分だけ</Radio>
@@ -39,7 +39,7 @@ export const Required: Story = { name: "必須", args: { required: true, default
 
 export const Invalid: Story = {
   name: "エラー",
-  args: { required: true, defaultValue: undefined, error: "公開範囲を選んでください。" },
+  args: { required: true, defaultValue: undefined, error: "共有の範囲を選択してください。" },
 };
 
 export const Disabled: Story = { name: "押せない", args: { disabled: true } };

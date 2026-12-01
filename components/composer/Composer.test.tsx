@@ -1,0 +1,150 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { Composer, type ComposerProps } from "./Composer.js";
+
+// 文章を状態で持ち、送ったら空にする使い方
+function Chat(props: Partial<ComposerProps> & { onSend?: (value: string) => void; initial?: string }) {
+  const { onSend, initial = "", ...rest } = props;
+  const [value, setValue] = useState(initial);
+  return (
+    <Composer
+      aria-label="メッセージ"
+      value={value}
+      onChange={setValue}
+      onSubmit={next => {
+        onSend?.(next);
+        setValue("");
+      }}
+      {...rest}
+    />
+  );
+}
+
+const textbox = () => screen.getByRole("textbox", { name: "メッセージ" });
+
+describe("Composer", () => {
+  it("Enter で送り、入力欄に改行を入れない", () => {
+    const onSend = vi.fn();
+    render(<Chat onSend={onSend} initial="議事録を要約して" />);
+    const enter = fireEvent.keyDown(textbox(), { key: "Enter" });
+    expect(onSend).toHaveBeenCalledWith("議事録を要約して");
+    // preventDefault したときは false が返る
+    expect(enter).toBe(false);
+    expect(textbox()).toHaveProperty("value", "");
+  });
+
+  it("Shift+Enter では送らず、改行のままにする", () => {
+    const onSend = vi.fn();
+    render(<Chat onSend={onSend} initial="1行目" />);
+    const enter = fireEvent.keyDown(textbox(), { key: "Enter", shiftKey: true });
+    expect(onSend).not.toHaveBeenCalled();
+    expect(enter).toBe(true);
+  });
+
+  it("かな漢字の変換中の Enter（isComposing と keyCode 229）では送らない", () => {
+    const onSend = vi.fn();
+    render(<Chat onSend={onSend} initial="ぎじろく" />);
+    fireEvent.keyDown(textbox(), { key: "Enter", isComposing: true });
+    fireEvent.keyDown(textbox(), { key: "Enter", keyCode: 229 });
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it("送信のボタンで送る", () => {
+    const onSend = vi.fn();
+    render(<Chat onSend={onSend} initial="こんにちは" />);
+    fireEvent.click(screen.getByRole("button", { name: "送信する" }));
+    expect(onSend).toHaveBeenCalledWith("こんにちは");
+  });
+
+  it("空白だけのときは送らず、ボタンを押すと入力欄へフォーカスを移す", () => {
+    const onSend = vi.fn();
+    render(<Chat onSend={onSend} initial={"  \n "} />);
+    fireEvent.keyDown(textbox(), { key: "Enter" });
+    const button = screen.getByRole("button", { name: "送信する" });
+    button.focus();
+    fireEvent.click(button);
+    expect(onSend).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(textbox());
+  });
+
+  it("生成中は「生成を止める」のボタンに替え、押すと onStop を呼び、Enter でも送らない", () => {
+    const onSend = vi.fn();
+    const onStop = vi.fn();
+    render(<Chat onSend={onSend} onStop={onStop} generating initial="次の質問" />);
+    expect(screen.queryByRole("button", { name: "送信する" })).toBeNull();
+    const stop = screen.getByRole("button", { name: "生成を止める" });
+    expect(stop.getAttribute("type")).toBe("button");
+    fireEvent.click(stop);
+    expect(onStop).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(textbox(), { key: "Enter" });
+    expect(onSend).not.toHaveBeenCalled();
+    // 生成中も、次の文章は書ける
+    expect(textbox()).toHaveProperty("disabled", false);
+  });
+
+  it("送信と生成を止めるは同じボタンで、替わってもフォーカスを外さない", () => {
+    const { rerender } = render(<Composer aria-label="メッセージ" value="質問" onChange={() => {}} onSubmit={() => {}} />);
+    const button = screen.getByRole("button", { name: "送信する" });
+    button.focus();
+    rerender(<Composer aria-label="メッセージ" value="" onChange={() => {}} onSubmit={() => {}} generating onStop={() => {}} />);
+    expect(screen.getByRole("button", { name: "生成を止める" })).toBe(button);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("押せないときは、入力も送信もできない", () => {
+    const onSubmit = vi.fn();
+    render(<Composer aria-label="メッセージ" value="質問" onChange={() => {}} onSubmit={onSubmit} disabled />);
+    expect(textbox()).toHaveProperty("disabled", true);
+    const button = screen.getByRole("button", { name: "送信する" });
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(button);
+    fireEvent.keyDown(textbox(), { key: "Enter" });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("行の数に合わせて rows を増やし、3行から8行の間に収める", () => {
+    const { rerender } = render(<Composer aria-label="メッセージ" value="" onChange={() => {}} onSubmit={() => {}} />);
+    expect(textbox().getAttribute("rows")).toBe("3");
+    rerender(<Composer aria-label="メッセージ" value={"1\n2\n3\n4\n5"} onChange={() => {}} onSubmit={() => {}} />);
+    expect(textbox().getAttribute("rows")).toBe("5");
+    rerender(<Composer aria-label="メッセージ" value={Array.from({ length: 20 }, (_, i) => i).join("\n")} onChange={() => {}} onSubmit={() => {}} />);
+    expect(textbox().getAttribute("rows")).toBe("8");
+  });
+
+  it("above を入力欄の上に、beside を入力欄と送信のボタンの間に置く", () => {
+    render(
+      <Composer
+        aria-label="メッセージ"
+        value=""
+        onChange={() => {}}
+        onSubmit={() => {}}
+        above={<p>添付したファイル</p>}
+        beside={<button type="button">ファイルを添付する</button>}
+      />,
+    );
+    const above = screen.getByText("添付したファイル");
+    const attach = screen.getByRole("button", { name: "ファイルを添付する" });
+    const send = screen.getByRole("button", { name: "送信する" });
+    const follows = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(above, textbox())).toBe(true);
+    expect(follows(textbox(), attach)).toBe(true);
+    expect(follows(attach, send)).toBe(true);
+  });
+
+  it("渡した onKeyDown で preventDefault したときは送らない", () => {
+    const onSubmit = vi.fn();
+    render(
+      <Composer aria-label="メッセージ" value="質問" onChange={() => {}} onSubmit={onSubmit} onKeyDown={event => event.preventDefault()} />,
+    );
+    fireEvent.keyDown(textbox(), { key: "Enter" });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("名前がないときは、開発時に1回だけ知らせる", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { rerender } = render(<Composer value="" onChange={() => {}} onSubmit={() => {}} />);
+    rerender(<Composer value="a" onChange={() => {}} onSubmit={() => {}} />);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+});

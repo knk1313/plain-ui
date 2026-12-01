@@ -39,7 +39,7 @@ export function DocumentDetail({ id }: { id: number }) {
           <h1 className="text-2xl font-semibold leading-normal">{item.title}</h1>
           <Badge variant={statusVariant[item.status]}>{statusLabel[item.status]}</Badge>
         </div>
-        <p className="text-xs text-muted-foreground">最終更新：{formatDate(item.updatedAt)}</p>
+        <p className="text-xs text-muted-foreground">更新日：{formatDate(item.updatedAt)}</p>
       </section>
 
       <section className="space-y-2">
@@ -53,7 +53,7 @@ export function DocumentDetail({ id }: { id: number }) {
       </Card>
 
       <form onSubmit={save} noValidate className="space-y-4">
-        <h2 className="text-xl font-semibold leading-normal">タイトルを変える</h2>
+        <h2 className="text-xl font-semibold leading-normal">タイトル</h2>
         <Field id="title" label="タイトル" required error={error}>
           <Input value={title} onChange={e => setTitle(e.target.value)} />
         </Field>

@@ -31,3 +31,14 @@ export function hoverRadarAxis(canvasElement: HTMLElement, n: number, count: num
   const clientY = rect.top + rect.height / 2 + (rect.height / 4) * Math.sin(angle);
   target.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX, clientY, pointerType: "mouse" }));
 }
+
+// 項目の帯で決めないグラフ（円形の進み、サンキー図、段階の横棒、貢献の記録）で使う。
+// 図に重ねた透明な受け皿（rect）の、左上から幅の fx、高さの fy の割合の位置に、マウスを動かす
+export function hoverChartAt(canvasElement: HTMLElement, fx: number, fy: number): void {
+  const target = canvasElement.querySelector<SVGRectElement>('svg rect[fill="transparent"]');
+  if (!target) return;
+  const rect = target.getBoundingClientRect();
+  const clientX = rect.left + rect.width * fx;
+  const clientY = rect.top + rect.height * fy;
+  target.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX, clientY, pointerType: "mouse" }));
+}

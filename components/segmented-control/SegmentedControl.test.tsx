@@ -135,4 +135,33 @@ describe("SegmentedControl と Segment", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Segment value="table">表</Segment>)).toThrow("SegmentedControl の中に置く");
   });
+
+  it("value がどの選択肢とも合わないときは、どれも選ばない", () => {
+    render(
+      <SegmentedControl aria-label="表示の形式" value="none" onChange={() => {}}>
+        <Segment value="table">表</Segment>
+        <Segment value="list">一覧</Segment>
+      </SegmentedControl>,
+    );
+    expect(segment("表").checked).toBe(false);
+    expect(segment("一覧").checked).toBe(false);
+  });
+
+  it("選択中の選択肢を押し直しても、onChange を呼ばない", () => {
+    const onChange = vi.fn();
+    render(<ViewSwitch onChange={onChange} />);
+    fireEvent.click(segment("表"));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("ひどく長い文言でも、名前をそのまま持つ", () => {
+    const long = "ドキュメントを更新日の新しい順に、表で並べる".repeat(5);
+    render(
+      <SegmentedControl aria-label="表示の形式" value="table" onChange={() => {}}>
+        <Segment value="table">{long}</Segment>
+        <Segment value="list">一覧</Segment>
+      </SegmentedControl>,
+    );
+    expect(segment(long)).toBeTruthy();
+  });
 });

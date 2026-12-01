@@ -7,7 +7,7 @@ import { TextLink } from "../text-link/TextLink.js";
 import { useUnsavedChanges } from "./useUnsavedChanges.js";
 
 const meta = {
-  title: "フォーム/useUnsavedChanges",
+  title: "操作と入力/useUnsavedChanges",
 } satisfies Meta;
 
 export default meta;

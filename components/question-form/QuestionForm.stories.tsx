@@ -47,7 +47,7 @@ const allRequired: QuestionSection[] = sections.map(section => ({
 }));
 
 const meta = {
-  title: "操作と入力/QuestionForm",
+  title: "ブロック/QuestionForm",
   component: QuestionForm,
   args: {
     sections,

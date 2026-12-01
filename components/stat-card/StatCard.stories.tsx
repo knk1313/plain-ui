@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StatCard } from "./StatCard.js";
 
 const meta = {
-  title: "グラフ/StatCard",
+  title: "ブロック/StatCard",
   component: StatCard,
   args: {
     label: "今月の問い合わせ",

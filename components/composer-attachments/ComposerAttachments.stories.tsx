@@ -25,7 +25,7 @@ function Frame({ initial }: { initial: ComposerAttachment[] }) {
 }
 
 const meta = {
-  title: "操作と入力/ComposerAttachments",
+  title: "ブロック/ComposerAttachments",
   component: ComposerAttachments,
   args: { items: [], onRemove: () => {}, emptyFocusRef: { current: null } },
 } satisfies Meta<typeof ComposerAttachments>;

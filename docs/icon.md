@@ -59,10 +59,10 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ```tsx
 // NG
-<p className="flex items-center gap-1 text-xs"><AlertCircleIcon className="size-4" />期限切れ</p>
+<p className="flex items-center gap-1 text-xs"><AlertCircleIcon aria-hidden="true" className="size-4" />期限切れ</p>
 
 // OK
-<p className="flex items-center gap-1 text-sm"><AlertCircleIcon className="size-4" />期限切れ</p>
+<p className="flex items-center gap-1 text-sm"><AlertCircleIcon aria-hidden="true" className="size-4" />期限切れ</p>
 ```
 
 ### 線の太さをアイコンごとに変えない
@@ -103,12 +103,12 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 
 ```tsx
 // NG：画面によって、ゴミ箱に移動するアイコンが違う
-<button><TrashIcon />ゴミ箱に移動する</button>
-<button><XIcon />ゴミ箱に移動する</button>
+<button><TrashIcon aria-hidden="true" />ゴミ箱に移動する</button>
+<button><XIcon aria-hidden="true" />ゴミ箱に移動する</button>
 
 // OK
-<button><TrashIcon />ゴミ箱に移動する</button>
-<button><TrashIcon />ゴミ箱に移動する</button>
+<button><TrashIcon aria-hidden="true" />ゴミ箱に移動する</button>
+<button><TrashIcon aria-hidden="true" />ゴミ箱に移動する</button>
 ```
 
 ### 選択の状態で別の形に差し替えない
@@ -210,7 +210,7 @@ Lucideのアイコンや描き足したアイコンのSVGを、画面ごとに�
 <span>📁 マイフォルダ</span>
 
 // OK
-<span className="inline-flex items-center gap-2"><FolderIcon className="size-4" />マイフォルダ</span>
+<span className="inline-flex items-center gap-2"><FolderIcon aria-hidden="true" className="size-4" />マイフォルダ</span>
 ```
 
 ### 複数のアイコンのセットを混ぜない

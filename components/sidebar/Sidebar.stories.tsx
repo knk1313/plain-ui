@@ -108,7 +108,7 @@ export const DisabledWithReason: Story = {
 export const WithDrawerOpened: Story = {
   ...WithDrawer,
   name: "ドロワー（開いた状態、768px未満）",
-  parameters: { viewport: { defaultViewport: "mobile1" } },
+  parameters: { viewport: { defaultViewport: "mobile1" }, screenshot: { widths: [390] } },
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.queryByRole("button", { name: "メニューを開く" });
     if (trigger) await userEvent.click(trigger);

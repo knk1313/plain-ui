@@ -10,9 +10,7 @@
 
 決まりの名前（`COMPONENTS-012` など）は、部品のファイルに移した後も変えていない。名前で探すときは、`docs/components.md` と `docs/components/` の中を探す。
 
-部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書き、この索引の「ナビゲーション」から指す。
-
-部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書く。部品のファイルのあるナビゲーションの部品は、この索引の「ナビゲーション」に挙げる。
+部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書く。ナビゲーションの部品は、部品のファイルのあるもの（`NavGroup`、`Sidebar`）も含めて、この索引の「ナビゲーション」に挙げる。
 
 ### 部品のドキュメントを足すとき
 
@@ -42,19 +40,14 @@
 - [閉じるボタン](./components/close-button.md)（`CloseButton`）
 - [コンボボックス](./components/combobox.md)（`Combobox`）
 - [日付ピッカー](./components/date-picker.md)（`DatePicker`）
-
-- [コンポーザー](./components/composer.md)（`Composer`）
-- [コンポーザーの添付ファイル](./components/composer-attachments.md)（`ComposerAttachments`）
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
 - [ファイルアップロード](./components/file-upload.md)（`FileUpload`）
 - [フォームのまとまり](./components/form-section.md)（`FormSection`）
 - [手順の表示](./components/form-steps.md)（`FormSteps`）
 - [入力欄](./components/input.md)（`Input`）
 - [ボタンの見た目のリンク](./components/link-button.md)（`LinkButton`）
-- [確認のコードの入力欄](./components/otp-input.md)（`OtpInput`）
-
 - [数値フィールド](./components/number-field.md)（`NumberField`）
-- [質問フォーム](./components/question-form.md)（`QuestionForm`）
+- [確認のコードの入力欄](./components/otp-input.md)（`OtpInput`）
 - [ラジオボタン](./components/radio.md)（`RadioGroup`、`Radio`）
 - [検索欄](./components/search-field.md)（`SearchField`）
 - [セレクト](./components/select.md)（`Select`）
@@ -67,6 +60,7 @@
 - [時刻フィールド](./components/time-field.md)（`TimeField`）
 - [トークン入力](./components/token-input.md)（`TokenInput`）
 - [ツールチップ](./components/tooltip.md)（`Tooltip`）
+- [保存していない変更の確認](./form/unsaved-changes.md)（`useUnsavedChanges`）。部品ではなくフックだが、`components/` から配るので、ここに挙げる
 
 ### 選ぶ部品の使い分け
 
@@ -109,12 +103,12 @@
 
 - [バッジ](./components/badge.md)（`Badge`）
 - [バナー](./components/banner.md)（`Banner`）
-- [返答ローダー](./components/reply-loader.md)（`ReplyLoader`）
 - [空の状態](./components/empty-state.md)（`EmptyState`）
 - [エラーの状態](./components/error-state.md)（`ErrorState`）
-- [通知センター](./components/notification-center.md)（`NotificationCenter`）
+- [エラーのまとめ](./components/error-summary.md)（`ErrorSummary`）
 - [通知](./components/notification.md)（`Notification`）
 - [プログレス](./components/progress.md)（`Progress`）
+- [返答ローダー](./components/reply-loader.md)（`ReplyLoader`）
 - [スケルトン](./components/skeleton.md)（`Skeleton`）
 - [スピナー](./components/spinner.md)（`Spinner`）
 - [トースト](./components/toast.md)（`Toast`）
@@ -147,6 +141,7 @@
 ボタングループは、「縮小する」と「拡大する」のような、同じ対象に対する関係の深い操作を、くっつけて1つのまとまりに見せるときに使う。押すたびに操作を実行するボタンの並びであり、選んだ状態を残さない。選んだ1つを残して見せ方を切り替えるなら、ボタングループではなくセグメントコントロールを使う。関係の薄い操作は、くっつけずに `gap-2` で離して並べる（[余白](./spacing.md)の「並べたボタンの間」）。
 
 区切り線は、余白だけでは区画や項目の境目が分からないときに引く。余白で足りるときは、線を引かない（[余白](./spacing.md)）。
+
 ポップオーバーは、絞り込みの条件や共有の設定のような、操作の一覧ではない補足の内容や小さなフォームを、開いたボタンの近くに出すときに使う。操作を並べるだけならメニューを、後ろの画面を止めて入力させるならダイアログを使う。
 
 部品の決まりは、次のファイルに書く。
@@ -166,14 +161,16 @@
 - [コマンドパレット](./components/command-palette.md)（`CommandPalette`）
 - [ダイアログ](./components/dialog.md)（`Dialog`、`ConfirmDialog`）
 - [ドロワー](./components/drawer.md)（`Drawer`）
-- [設定モーダル](./components/settings-modal.md)（`SettingsModal`、`SettingsSection`）
 
 ## ナビゲーション
 
 メニュー、パンくずリスト、ヘッダー、画面の移動の決まりは [navigation.md](./navigation.md) に書く。
 
-部品の決まりは、次のファイルに書く。
+部品の決まりは、次の場所に書く。
 
+- [パンくずリスト](./navigation.md#現在地と戻り先)（`Breadcrumb`）
+- [ヘッダー](./navigation.md#ヘッダーと画面の移動)（`Header`）
+- [メニューの項目とグループ](./components/nav-group.md)（`NavGroup`、`NavLink`）
 - [サイドバー](./components/sidebar.md)（`Sidebar`）
 
 ## 表示
@@ -188,32 +185,22 @@
 
 グラフは、数値の推移や比較を見せるときに使う。描き方、色、軸、凡例、読み上げ、ツールチップの決まりは [chart.md](./chart.md) に書く。どのグラフも、名前と要点の説明を図の上に出し、「表で見る」で値の表に切り替えられる。
 
-量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）、2つの値の関係を見せるときは散布図（`ScatterChart`）を使う。
-
-量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）を使う。量と、それに関わる別の値の推移を1つの図で見比べるときは、複合チャート（`ComboChart`）を使う。
-
-部品の決まりは、次のファイルに書く。
-
-- [棒リスト](./components/bar-list.md)（`BarList`）
-
-量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）、推移とあわせて量や内訳の合計を見せるときはエリアチャート（`AreaChart`）を使う。
+量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）、推移とあわせて量や内訳の合計を見せるときはエリアチャート（`AreaChart`）、2つの値の関係を見せるときは散布図（`ScatterChart`）を使う。量と、それに関わる別の値の推移を1つの図で見比べるときは、複合チャート（`ComboChart`）を使う。
 
 部品の決まりは、次のファイルに書く。
 
 - [エリアチャート](./components/area-chart.md)（`AreaChart`）
+- [棒リスト](./components/bar-list.md)（`BarList`）
 - [グラフの部品](./components/chart.md)（`BarChart`、`LineChart`）
-- [ファネルチャート](./components/funnel-chart.md)（`FunnelChart`）
-
-- [散布図](./components/scatter-chart.md)（`ScatterChart`）
-
 - [複合チャート](./components/combo-chart.md)（`ComboChart`）
+- [ファネルチャート](./components/funnel-chart.md)（`FunnelChart`）
 - [ヒートマップ](./components/heatmap-chart.md)（`HeatmapChart`）
 - [レーダーチャート](./components/radar-chart.md)（`RadarChart`）
-- [統計カード](./components/stat-card.md)（`StatCard`）
+- [散布図](./components/scatter-chart.md)（`ScatterChart`）
 
 ## フォーカスを動かす部品の作り方
 
-ダイアログ、タブ、メニュー、ポップオーバー、日付カレンダー、日付ピッカーは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
+次の部品は、フォーカスの移動、閉じた後や項目を消した後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
 
 どの部品も、RadixやBase UIのようなヘッドレスのライブラリを使わずに作る。ブラウザが持つ機能（`<dialog>`、Popover API）に任せられることは任せ、足りない分だけを自作する。原則の「Plain to build」に沿って標準のWeb技術だけで作り、配る部品の依存を増やさないためである。
 
@@ -225,16 +212,16 @@
 - [ポップオーバーの作り方](./components/popover.md#ポップオーバーの作り方)
 - [日付カレンダーの作り方](./components/calendar.md#日付カレンダーの作り方)
 - [日付ピッカーの作り方](./components/date-picker.md#日付ピッカーの作り方)
-
-## ナビゲーション
-
-メニュー、パンくずリスト、ヘッダーの決まりは [navigation.md](./navigation.md) に書く。
-
-部品の決まりは、次の場所に書く。
-
-- [パンくずリスト](./navigation.md#現在地と戻り先)（`Breadcrumb`）
-- [ヘッダー](./navigation.md#ヘッダーと画面の移動)（`Header`）
-- [メニューの項目とグループ](./components/nav-group.md)（`NavGroup`、`NavLink`）
+- [タググループの作り方](./components/tag-group.md#タググループの作り方)
+- [トークン入力の作り方](./components/token-input.md#トークン入力の作り方)
+- [数値フィールドの作り方](./components/number-field.md#数値フィールドの作り方)
+- [コマンドパレットの作り方](./components/command-palette.md#コマンドパレットの作り方)
+- [設定モーダルの作り方](./components/settings-modal.md#設定モーダルの作り方)
+- [通知センターの作り方](./components/notification-center.md#通知センターの作り方)
+- [データテーブルの作り方](./components/data-table.md#データテーブルの作り方)
+- [データグリッドの作り方](./components/data-grid.md#データグリッドの作り方)
+- [予定のカレンダーの作り方](./components/calendar-view.md#予定のカレンダーの作り方)
+- [コンポーザーパネルの作り方](./components/composer-panel.md#コンポーザーパネルの作り方)
 
 ## 一覧の操作
 
@@ -244,7 +231,6 @@
 
 - [件数と範囲](./components/item-range.md)（`ItemRange`）
 - [ページ送り](./components/pagination.md)（`Pagination`）
-- [タスクリスト](./components/task-list.md)（`TaskList`、`TaskItem`）
 
 ## 表
 
@@ -256,25 +242,24 @@
 
 ## ブロック
 
-この見出しには、部品を組み合わせた、画面の区画になる部品（ブロック）をまとめる（[#66](https://github.com/knk1313/plain-ui/issues/66)）。並べ方、余白、状態の出し方を、画面ごとに組み立てずにそろえる。
+この見出しには、部品を組み合わせた、画面の区画になる部品（ブロック）をまとめる（[#66](https://github.com/knk1313/plain-ui/issues/66)）。並べ方、余白、状態の出し方を、画面ごとに組み立てずにそろえる。ブロックも、部品と同じく `components/` から配る。
 
-部品の決まりは、次のファイルに書く。
+ブロックのうち、サイドバー（`Sidebar`）は「ナビゲーション」に、データテーブル（`DataTable`）とデータグリッド（`DataGrid`）は「表」に挙げる。役割の見出しのほうが探しやすく、同じ見出しのほかの部品と使い分けを比べるためである。
 
-- [予定のカレンダー](./components/calendar-view.md)（`CalendarView`）
-
-## コンポーザー
-
-コンポーザーは、AIやチャットに送る文章の入力欄と、そのまわりの区画である。
-
-部品の決まりは、次のファイルに書く。
-
-- [コンポーザーパネル](./components/composer-panel.md)（`ComposerPanel`）
-
-ブロックは、部品を組み合わせた、画面の大きな区画である。部品と同じく `components/` から配る。
+コンポーザー（`Composer`、`ComposerAttachments`、`ComposerPanel`）は、AIやチャットに送る文章の入力欄と、そのまわりの区画である。チャットのメッセージの並べ方と書き方は、[チャットのメッセージ](./components/chat-message.md)に書く。
 
 部品の決まりは、次のファイルに書く。
 
 - [認証カード](./components/auth-card.md)（`AuthCard`、`PasswordInput`）
+- [予定のカレンダー](./components/calendar-view.md)（`CalendarView`）
+- [コンポーザー](./components/composer.md)（`Composer`）
+- [コンポーザーの添付ファイル](./components/composer-attachments.md)（`ComposerAttachments`）
+- [コンポーザーパネル](./components/composer-panel.md)（`ComposerPanel`）
+- [通知センター](./components/notification-center.md)（`NotificationCenter`）
+- [質問フォーム](./components/question-form.md)（`QuestionForm`）
+- [設定モーダル](./components/settings-modal.md)（`SettingsModal`、`SettingsSection`）
+- [統計カード](./components/stat-card.md)（`StatCard`）
+- [タスクリスト](./components/task-list.md)（`TaskList`、`TaskItem`）
 
 ## 禁止事項
 

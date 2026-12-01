@@ -95,9 +95,9 @@ export const Narrow: Story = {
 export const Empty: Story = {
   name: "値が0件",
   args: {
-    description: "ファイルを保存すると、月ごとの容量をここに表示します。",
+    description: "ドキュメントを保存すると、月ごとの容量をここに表示します。",
     series: [{ name: "容量", values: Array(8).fill(null) }],
-    emptyMessage: "まだファイルが保存されていません。",
+    emptyMessage: "まだドキュメントがありません。",
   },
 };
 

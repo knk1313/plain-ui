@@ -66,14 +66,14 @@ interface Graph {
   /** 描く流れ（量が0より大きく、元へ戻らないもの）。source と target は nodes の添え字 */
   links: { source: number; target: number; value: number; index: number }[];
   columns: number;
-  /** 元へ戻る流れがあり、描かなかったか */
-  cyclic: boolean;
+  /** 元へ戻る流れ（同じ項目への流れを含む）として、描かなかった流れの、links の添え字 */
+  cyclic: number[];
 }
 
 const isPositive = (v: number) => Number.isFinite(v) && v > 0;
 
 // 流れから、項目、段、量を決める。段は、最初の元（入る流れのない項目）から数えた、いちばん長い流れの数にする。
-// 元へ戻る流れ（循環）は、段を決められないので描かない
+// 元へ戻る流れ（循環）は、段を決められないので描かない。描かないのは戻る流れだけにし、その先の流れは描く
 function buildGraph(links: readonly SankeyLink[]): Graph {
   const names: string[] = [];
   const indexOf = new Map<string, number>();
@@ -86,24 +86,38 @@ function buildGraph(links: readonly SankeyLink[]): Graph {
   };
   const edges = links
     .map((link, index) => ({ source: nodeOf(link.source), target: nodeOf(link.target), value: link.value, index }))
-    .filter(edge => isPositive(edge.value) && edge.source !== edge.target);
+    .filter(edge => isPositive(edge.value));
 
-  // 入る流れのない項目から順に、段を決める（Kahn の方法）。最後まで残った項目は、循環の中にある
+  // 戻る流れを見つける。入る流れのない項目から順に、流れを渡した順に深さ優先でたどり、たどっている途中の項目へ戻る流れ（後退辺）を戻る流れとする。
+  // 同じ項目への流れも、たどっている途中の項目へ戻るので、ここで見つかる。入る流れのない項目からたどれない循環は、名前が先に出た項目からたどる
+  const state = names.map(() => 0); // 0：まだ、1：たどっている途中、2：たどり終えた
+  const back = new Set<number>();
+  const visit = (node: number) => {
+    state[node] = 1;
+    for (const edge of edges) {
+      if (edge.source !== node) continue;
+      if (state[edge.target] === 1) back.add(edge.index);
+      else if (state[edge.target] === 0) visit(edge.target);
+    }
+    state[node] = 2;
+  };
+  const roots = names.map((_, i) => i).filter(i => !edges.some(edge => edge.target === i));
+  for (const node of [...roots, ...names.map((_, i) => i)]) if (state[node] === 0) visit(node);
+  const drawn = edges.filter(edge => !back.has(edge.index));
+
+  // 残りの流れには循環がないので、入る流れのない項目から順に、段を決める（Kahn の方法）
   const depth = names.map(() => 0);
-  const incoming = names.map((_, i) => edges.filter(edge => edge.target === i).length);
+  const incoming = names.map((_, i) => drawn.filter(edge => edge.target === i).length);
   const queue = names.map((_, i) => i).filter(i => incoming[i] === 0);
-  const done = new Set<number>();
   while (queue.length > 0) {
     const node = queue.shift() as number;
-    done.add(node);
-    for (const edge of edges) {
+    for (const edge of drawn) {
       if (edge.source !== node) continue;
       depth[edge.target] = Math.max(depth[edge.target] ?? 0, (depth[node] ?? 0) + 1);
       incoming[edge.target] = (incoming[edge.target] ?? 0) - 1;
       if (incoming[edge.target] === 0) queue.push(edge.target);
     }
   }
-  const drawn = edges.filter(edge => done.has(edge.source) && done.has(edge.target));
   const used = new Set(drawn.flatMap(edge => [edge.source, edge.target]));
   const columns = Math.max(0, ...[...used].map(i => (depth[i] ?? 0) + 1));
   const counts = Array.from({ length: columns }, () => 0);
@@ -113,7 +127,7 @@ function buildGraph(links: readonly SankeyLink[]): Graph {
     const order = used.has(i) ? (counts[column] = (counts[column] ?? 0) + 1) - 1 : -1;
     return { name, column, order, value: Math.max(sum("source"), sum("target")) };
   });
-  return { nodes, links: drawn, columns, cyclic: drawn.length < edges.length };
+  return { nodes, links: drawn, columns, cyclic: [...back].sort((a, b) => a - b) };
 }
 
 // 開発時の知らせ。1つの段に6つ以上の項目があるとき（CHART-029）、元へ戻る流れがあるとき（CHART-028）、負の量を渡したとき
@@ -123,9 +137,10 @@ function useSankeyWarning(graph: Graph, links: readonly SankeyLink[]) {
   useEffect(() => {
     if (crowded) console.warn(`SankeyChart: 1つの段の項目は${MAX_SERIES}つまでにする。小さい項目は「その他」にまとめる（docs/chart/color.md の CHART-029）`);
   }, [crowded]);
+  const cyclic = graph.cyclic.length > 0;
   useEffect(() => {
-    if (graph.cyclic) console.warn("SankeyChart: 元の項目へ戻る流れは描けない。戻る流れは、別の項目の名前にするか、表で示す（docs/chart/drawing.md の CHART-028）");
-  }, [graph.cyclic]);
+    if (cyclic) console.warn("SankeyChart: 元の項目へ戻る流れ（同じ項目への流れを含む）は描けない。戻る流れは、別の項目の名前にするか、表で示す（docs/chart/drawing.md の CHART-028）");
+  }, [cyclic]);
   useEffect(() => {
     if (negative) console.warn("SankeyChart: 流れの量は0以上にする。負の量の流れは描かない");
   }, [negative]);
@@ -153,27 +168,35 @@ export function SankeyChart({ links, unit, valueLabel = "量", sourceLabel = "�
       empty={graph.links.length === 0}
       swatch={() => null}
       table={
-        <Table>
-          <caption className="sr-only">{props.label}</caption>
-          <TableHead>
-            <TableRow>
-              <TableHeaderCell>{sourceLabel}</TableHeaderCell>
-              <TableHeaderCell>{targetLabel}</TableHeaderCell>
-              <TableHeaderCell className="text-right">{valueLabel}</TableHeaderCell>
-              <TableHeaderCell className="text-right">{RATIO_LABEL}</TableHeaderCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {links.map((link, i) => (
-              <TableRow key={i}>
-                <TableHeaderCell scope="row">{link.source}</TableHeaderCell>
-                <TableCell>{link.target}</TableCell>
-                <TableCell className="whitespace-nowrap text-right tabular-nums">{formatValue(link.value, unit)}</TableCell>
-                <TableCell className="whitespace-nowrap text-right tabular-nums">{formatValue(ratioOf(graph, link), "%")}</TableCell>
+        <>
+          <Table>
+            <caption className="sr-only">{props.label}</caption>
+            <TableHead>
+              <TableRow>
+                <TableHeaderCell>{sourceLabel}</TableHeaderCell>
+                <TableHeaderCell>{targetLabel}</TableHeaderCell>
+                <TableHeaderCell className="text-right">{valueLabel}</TableHeaderCell>
+                <TableHeaderCell className="text-right">{RATIO_LABEL}</TableHeaderCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHead>
+            <TableBody>
+              {links.map((link, i) => (
+                <TableRow key={i}>
+                  <TableHeaderCell scope="row">{link.source}</TableHeaderCell>
+                  <TableCell>{link.target}</TableCell>
+                  <TableCell className="whitespace-nowrap text-right tabular-nums">{formatValue(link.value, unit)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-right tabular-nums">{formatValue(ratioOf(graph, link), "%")}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {/* 図に描かなかった戻る流れを、表の下に書く。表には、すべての流れを載せている */}
+          {graph.cyclic.length > 0 && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              元の項目へ戻る流れ（{graph.cyclic.map(i => `${links[i]?.source}から${links[i]?.target}`).join("、")}）は、図に描いていません。
+            </p>
+          )}
+        </>
       }
     >
       {size => <SankeyPlot graph={graph} links={links} unit={unit} valueLabel={valueLabel} {...size} />}

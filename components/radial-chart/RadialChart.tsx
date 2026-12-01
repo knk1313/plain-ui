@@ -119,7 +119,7 @@ export function RadialChart({
       {...props}
       component="RadialChart"
       seriesNames={rings.map(item => item.name)}
-      empty={!rings.some(item => isValue(item.value))}
+      empty={!items.some(item => isValue(item.value))}
       height={height ?? (shape === "half" ? 160 : 240)}
       swatch={i => <RingSwatch index={i} count={rings.length} shape={shape} />}
       legend={legend}
@@ -136,7 +136,8 @@ export function RadialChart({
             </TableRow>
           </TableHead>
           <TableBody>
-            {rings.map((item, i) => (
+            {/* 値の表には、描かない4つ目からのリングも含めて、すべてを出す（docs/chart/drawing.md の CHART-024） */}
+            {items.map((item, i) => (
               <TableRow key={i}>
                 <TableHeaderCell scope="row">{item.name}</TableHeaderCell>
                 <TableCell className="whitespace-nowrap text-right tabular-nums">{formatValue(item.value, unitOf(item))}</TableCell>

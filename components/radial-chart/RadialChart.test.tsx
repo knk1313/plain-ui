@@ -90,6 +90,23 @@ describe("RadialChart", () => {
     ]);
   });
 
+  it("リングが4つ以上のときは、3つまでを描き、値の表にはすべてのリングを出す", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<RadialChart {...props} items={[...props.items, { name: "歩いた距離", value: 4, max: 5, unit: "km" }]} />);
+    expect(arcs()).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "表で見る" }));
+    const { rows } = tableRows("今日の活動");
+    expect(rows).toHaveLength(4);
+    expect(rows[3]).toEqual(["歩いた距離", "4 km", "5 km", "80%"]);
+  });
+
+  it("描く3つのリングに値がなくても、4つ目からに値があれば、値の表に切り替えられる", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const empty = [{ name: "a", value: null }, { name: "b", value: null }, { name: "c", value: null }];
+    render(<RadialChart {...props} items={[...empty, { name: "d", value: 1 }]} />);
+    expect(screen.getByRole("button", { name: "表で見る" })).not.toBeNull();
+  });
+
   it("マウスを乗せたリングの名前と値をツールチップに出し、Esc キーで消す", () => {
     render(<RadialChart {...props} />);
     // 高さ240pxの円の中心は (300, 120)、半径は120。いちばん外のリングは中心から104〜120px

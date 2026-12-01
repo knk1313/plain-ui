@@ -47,9 +47,11 @@ const RATIO_LABEL = "全体に対する割合";
 
 const isValue = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
 
-// 全体（値のある段階の和）に対する割合（%）。小数第1位まで。値がないか、全体が0のときは null
-function ratioOf(value: number | null, total: number): number | null {
-  return isValue(value) && total > 0 ? Math.round((value / total) * 1000) / 10 : null;
+// 全体（値のある段階の和）に対する割合の文字（%）。小数第1位まで。
+// 値のない段階は「値なし」、値はあるが全体が0で割合を考えられないときは「—」にする（docs/chart/reading.md の「値の書き方」）
+function ratioText(value: number | null, total: number): string {
+  if (!isValue(value)) return formatValue(null);
+  return total > 0 ? formatValue(Math.round((value / total) * 1000) / 10, "%") : "—";
 }
 
 // 開発時の知らせ。段階が多すぎるとき（CHART-031）と、負の値を渡したとき（CHART-030）
@@ -86,7 +88,7 @@ export function StackedBar({ items, unit, valueLabel = "値", categoryLabel = "�
         <Legend
           items={items.map((item, i) => ({
             name: item.name,
-            value: formatValue(ratioOf(item.value, total), "%"),
+            value: ratioText(item.value, total),
             swatch: <BarSwatch id={`${id}-legend-${i}`} index={i} />,
           }))}
         />
@@ -106,7 +108,7 @@ export function StackedBar({ items, unit, valueLabel = "値", categoryLabel = "�
               <TableRow key={i}>
                 <TableHeaderCell scope="row">{item.name}</TableHeaderCell>
                 <TableCell className="whitespace-nowrap text-right tabular-nums">{formatValue(item.value, unit)}</TableCell>
-                <TableCell className="whitespace-nowrap text-right tabular-nums">{formatValue(ratioOf(item.value, total), "%")}</TableCell>
+                <TableCell className="whitespace-nowrap text-right tabular-nums">{ratioText(item.value, total)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -181,7 +183,7 @@ function StackedPlot({ id, items, total, unit, valueLabel, width }: StackedPlotP
             label={active.name}
             rows={[
               { name: valueLabel, swatch: <BarSwatch id={`${id}-tooltip`} index={hover.index} />, value: formatValue(active.value, unit) },
-              { name: RATIO_LABEL, value: formatValue(ratioOf(active.value, total), "%") },
+              { name: RATIO_LABEL, value: ratioText(active.value, total) },
             ]}
           />
         )}

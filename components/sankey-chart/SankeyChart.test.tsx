@@ -116,10 +116,38 @@ describe("SankeyChart", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("元へ戻る流れは描かず、開発時に知らせる", () => {
+  it("元へ戻る流れだけを描かず、ほかの流れは描き、開発時に知らせる", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     render(<SankeyChart {...props} links={[...props.links, { source: "離脱", target: "料金", value: 5 }]} />);
     expect(warn).toHaveBeenCalledTimes(1);
+    // 戻る流れの先の流れ（検索・広告 → 料金 → 申し込み・離脱）は、そのまま描く
+    expect(document.querySelectorAll("svg[width] path[fill-opacity]")).toHaveLength(4);
+    const texts = [...document.querySelectorAll("svg text")].map(text => text.textContent);
+    expect(texts.sort()).toEqual(["検索60人", "広告40人", "料金100人", "申し込み30人", "離脱70人"].sort());
+  });
+
+  it("描かなかった戻る流れも値の表に載せ、図に描いていないことを表の下に書く", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<SankeyChart {...props} links={[...props.links, { source: "離脱", target: "料金", value: 5 }]} />);
+    fireEvent.click(screen.getByRole("button", { name: "表で見る" }));
+    const { rows } = tableRows("申し込みまでの経路");
+    expect(rows[4]).toEqual(["離脱", "料金", "5人", "7.1%"]);
+    expect(screen.getByText("元の項目へ戻る流れ（離脱から料金）は、図に描いていません。")).not.toBeNull();
+  });
+
+  it("同じ項目への流れも描かず、開発時に知らせる", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<SankeyChart {...props} links={[...props.links, { source: "料金", target: "料金", value: 10 }]} />);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(document.querySelectorAll("svg[width] path[fill-opacity]")).toHaveLength(4);
+    fireEvent.click(screen.getByRole("button", { name: "表で見る" }));
+    expect(screen.getByText("元の項目へ戻る流れ（料金から料金）は、図に描いていません。")).not.toBeNull();
+  });
+
+  it("戻る流れがないときは、表の下に何も書かない", () => {
+    render(<SankeyChart {...props} />);
+    fireEvent.click(screen.getByRole("button", { name: "表で見る" }));
+    expect(screen.queryByText(/図に描いていません/)).toBeNull();
   });
 
   it("1つの段に6つ以上の項目があるときは、開発時に知らせる", () => {

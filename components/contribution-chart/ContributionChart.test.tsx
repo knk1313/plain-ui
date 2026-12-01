@@ -97,6 +97,14 @@ describe("ContributionChart", () => {
     expect(texts).not.toContain("日");
   });
 
+  it("図の右端からはみ出す月の名前は書かない", () => {
+    // 2027年1月1日は最後の列（x = 20 + 35 × 16 = 580）にあり、「2027年1月」を書くと幅600pxをはみ出す
+    render(<ContributionChart {...props} start={new Date(2026, 2, 1)} values={Array.from({ length: 308 }, () => 1)} />);
+    const texts = [...document.querySelectorAll("svg text")].map(text => text.textContent);
+    expect(texts).toContain("12月");
+    expect(texts).not.toContain("2027年1月");
+  });
+
   it("値の表は、週を行、曜日を列にし、範囲の外の日は「—」、記録していない日は「値なし」と書く", () => {
     render(<ContributionChart {...props} />);
     fireEvent.click(screen.getByRole("button", { name: "表で見る" }));

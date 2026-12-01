@@ -84,6 +84,23 @@ describe("StackedBar", () => {
     ]);
   });
 
+  it("すべての段階が0のときは、割合を「—」と書き、値のない段階は「値なし」のままにする", () => {
+    const items = [
+      { name: "対応済み", value: 0 },
+      { name: "対応中", value: 0 },
+      { name: "保留", value: null },
+    ];
+    render(<StackedBar {...props} items={items} unit="件" />);
+    const legend = screen.getByRole("list", { name: "凡例" });
+    expect(within(legend).getAllByRole("listitem").map(item => item.textContent)).toEqual(["対応済み—", "対応中—", "保留値なし"]);
+    fireEvent.click(screen.getByRole("button", { name: "表で見る" }));
+    expect(tableRows("使っている容量の内訳").rows).toEqual([
+      ["対応済み", "0件", "—"],
+      ["対応中", "0件", "—"],
+      ["保留", "値なし", "値なし"],
+    ]);
+  });
+
   it("マウスを乗せた段階の名前、値、割合をツールチップに出し、Esc キーで消す", () => {
     render(<StackedBar {...props} />);
     hover(400, 12);
@@ -100,6 +117,13 @@ describe("StackedBar", () => {
     render(<StackedBar {...props} items={[]} emptyMessage="まだファイルがありません。" />);
     expect(screen.getByText("まだファイルがありません。")).not.toBeNull();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("値がないときの文の枠は、文が折り返しても収まるように、最小の高さだけを決める", () => {
+    render(<StackedBar {...props} items={[]} emptyMessage="この期間に、対応した問い合わせはありません。" />);
+    const box = screen.getByText("この期間に、対応した問い合わせはありません。").parentElement!;
+    expect(box.style.minHeight).toBe("24px");
+    expect(box.style.height).toBe("");
   });
 
   it("段階が6つ以上のときと、負の値のときは、開発時に知らせる", () => {

@@ -182,7 +182,7 @@ function ContributionPlot({ start, values, unit, valueLabel, layout, stepSize, d
   const dateOf = (day: number) => addDays(startOfDay(start), day);
 
   // 月の名前は、その月の1日を含む週の列の左端にそろえて書く。最初の列には、その列の最初の日の月を書く。
-  // 前の名前と S より近づくときは書かない（最初の列の名前とだけ重なるときは、最初の列の名前を消す）。1月だけは年を付けて、年の変わり目を示す
+  // 前の名前と S より近づくときと、図の右端からはみ出すときは書かない（最初の列の名前とだけ重なるときは、最初の列の名前を消す）。1月だけは年を付けて、年の変わり目を示す
   const months: { x: number; text: string }[] = [];
   let lastEnd = -Infinity;
   for (let col = 0; col < shown; col++) {
@@ -196,6 +196,8 @@ function ContributionPlot({ start, values, unit, valueLabel, layout, stepSize, d
       if (date.getDate() !== 1 && !isFirst) continue;
       const text = date.getMonth() === 0 ? `${date.getFullYear()}年1月` : `${date.getMonth() + 1}月`;
       const x = cellX(col);
+      // 図の右端からはみ出す名前は書かない（その月は、表示している期間と値の表で読める。docs/chart/size-and-spacing.md の「間隔」）
+      if (x + textWidth(text) > width) continue;
       // 最初の列の名前とだけ重なるときは、最初の列の名前を消し、月の1日の名前を残す
       if (x < lastEnd + LABEL_GAP && !(months.length === 1 && months[0]?.x === cellX(0) && !isFirst)) continue;
       if (x < lastEnd + LABEL_GAP) months.pop();

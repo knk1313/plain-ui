@@ -211,8 +211,8 @@ export function App({ initial = initialConversations }: AppProps) {
         </main>
       </div>
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="会話の一覧" side="left">
-        {/* 会話を選んだら閉じる */}
-        <nav aria-label="会話の一覧" onClick={event => (event.target as Element).closest("a") && setDrawerOpen(false)}>
+        {/* 会話を選んだら閉じる。押せない項目（href のない a）では閉じない */}
+        <nav aria-label="会話の一覧" onClick={event => (event.target as Element).closest("a[href]") && setDrawerOpen(false)}>
           <ConversationNav conversations={conversations} currentId={current.id} onNew={startNew} />
         </nav>
       </Drawer>

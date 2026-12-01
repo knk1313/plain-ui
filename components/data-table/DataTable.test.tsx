@@ -57,7 +57,7 @@ function Harness({
   const selection = selectable
     ? {
         rowLabel: (d: Doc) => d.title,
-        bulkActions: (s: { count: number; all: boolean }) => <Button>{s.all ? "すべてを削除する" : `${s.count}件を削除する`}</Button>,
+        bulkActions: (s: { count: number; all: boolean }) => <Button>{s.all ? "すべてをゴミ箱に移動する" : `${s.count}件をゴミ箱に移動する`}</Button>,
       }
     : {};
   return (
@@ -191,7 +191,7 @@ describe("DataTable", () => {
     fireEvent.click(within(table()).getByRole("checkbox", { name: "「議事録 1」を選ぶ" }));
     expect(status.textContent).toBe("1件を選択中");
     expect(screen.queryByRole("searchbox")).toBeNull();
-    expect(screen.getByRole("button", { name: "1件を削除する" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "1件をゴミ箱に移動する" })).toBeTruthy();
     const all = within(table()).getByRole("checkbox", { name: "このページのすべてを選ぶ" });
     expect(all).toHaveProperty("indeterminate", true);
   });
@@ -202,8 +202,8 @@ describe("DataTable", () => {
     expect(screen.getByRole("status").textContent).toBe("50件を選択中");
     fireEvent.click(screen.getByRole("button", { name: "すべての60件を選ぶ" }));
     expect(screen.getByRole("status").textContent).toBe("60件を選択中");
-    expect(screen.getByRole("button", { name: "すべてを削除する" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "選択を解除" }));
+    expect(screen.getByRole("button", { name: "すべてをゴミ箱に移動する" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "選択を解除する" }));
     expect(screen.getByRole("status").textContent).toBe("");
     expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "ドキュメントを検索" }));
   });

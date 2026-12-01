@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { BellIcon, MoonIcon, SunIcon } from "lucide-react";
-import { Button, Header, NavGroup, NavLink, SkipLink } from "../../../components/index.js";
+import { Button, Header, NavGroup, NavLink, Sidebar, SkipLink } from "../../../components/index.js";
 import { DocumentList } from "./DocumentList.js";
 import { DocumentDetail } from "./DocumentDetail.js";
 import { DocumentForm } from "./DocumentForm.js";
@@ -8,17 +8,19 @@ import { Trash } from "./Trash.js";
 import { useRoute, type Route } from "./router.js";
 import { useTheme } from "./theme.js";
 
-function Nav({ route }: { route: string }) {
+// メニューの定義は1か所に置き、Header の nav（768px未満のドロワー）と Sidebar（768px以上の区画）に同じものを渡す（NAVIGATION-005）
+function NavItems({ route }: { route: string }) {
   return (
-    <div className="space-y-1">
+    <>
       {/* 詳細の画面でも、所属する項目を選択状態にする */}
       <NavLink href="#/documents" current={route.startsWith("/documents")}>ドキュメント</NavLink>
       <NavLink href="#/trash" current={route === "/trash"}>ゴミ箱</NavLink>
-      <NavGroup label="設定">
+      {/* 今いる画面の項目を含むグループは、開いておく */}
+      <NavGroup label="設定" defaultOpen={route.startsWith("/settings")}>
         <NavLink href="#/settings/workspace" current={route === "/settings/workspace"}>ワークスペース</NavLink>
         <NavLink href="#/settings/account" current={route === "/settings/account"}>アカウント</NavLink>
       </NavGroup>
-    </div>
+    </>
   );
 }
 
@@ -36,16 +38,17 @@ export function App() {
           document.getElementById("main")?.focus();
         }}
       />
-      <Header brand="Plain Docs" nav={<Nav route={path} />}>
+      <Header brand="Plain Docs" nav={<NavItems route={path} />}>
         <Button variant="ghost" size="icon" aria-label={dark ? "ライトモードにする" : "ダークモードにする"} onClick={toggleTheme}>
           {dark ? <SunIcon aria-hidden="true" className="size-4" /> : <MoonIcon aria-hidden="true" className="size-4" />}
         </Button>
         <Button variant="ghost" size="icon" aria-label="通知"><BellIcon aria-hidden="true" className="size-4" /></Button>
       </Header>
       <div className="flex">
-        <nav aria-label="メニュー" className="sticky top-14 hidden w-60 shrink-0 self-start p-4 md:block">
-          <Nav route={path} />
-        </nav>
+        {/* 768px未満のメニューは Header のドロワーに任せるので、open と onClose は渡さない（COMPONENTS-051） */}
+        <Sidebar belowHeader>
+          <NavItems route={path} />
+        </Sidebar>
         {/* tabIndex={-1} で、本文へ移動のリンクからフォーカスを受けられるようにする。枠は、操作できる要素ではないので出さない */}
         <main id="main" tabIndex={-1} className="@container min-w-0 flex-1 p-4 outline-none md:p-6">
           {screen({ path, params })}

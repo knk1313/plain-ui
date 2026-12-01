@@ -11,8 +11,10 @@ async function open(page: Page, hash: string, theme: (typeof themes)[number]) {
   await expect(page.locator("main")).toBeVisible();
 }
 
-async function shot(page: Page, name: string, project: string) {
-  await page.screenshot({ path: `screenshots/document-manager/${project}/${name}.png`, fullPage: true });
+// ドロワーの出る動き（200ms）の途中で撮らないように、動きを終えた状態で撮る。
+// ドロワーやダイアログは画面の高さに収まるので、開いた状態は fullPage を false にして、見えている範囲だけを撮る
+async function shot(page: Page, name: string, project: string, { fullPage = true }: { fullPage?: boolean } = {}) {
+  await page.screenshot({ path: `screenshots/document-manager/${project}/${name}.png`, fullPage, animations: "disabled" });
 }
 
 for (const theme of themes) {
@@ -58,7 +60,9 @@ test("一覧の状態（読み込み中、0件、取得の失敗）", async ({ p
 test("一覧の状態を URL に持つ（検索、絞り込み、ページ）", async ({ page }, info) => {
   // URL から開くと、同じ一覧になる
   await open(page, "/documents?status=draft&per_page=25&page=2", "light");
-  await expect(page.getByLabel("状態", { exact: true })).toHaveValue("draft");
+  // 絞り込みの選択は、検索の隣（768px以上）と「絞り込み」のポップオーバー（768px未満）の2か所にあり、どちらも同じ値を読む
+  for (const select of await page.getByLabel("状態", { exact: true }).all()) await expect(select).toHaveValue("draft");
+  await expect(page.getByRole("list", { name: "かけている絞り込み" }).getByText("状態：下書き")).toBeVisible();
   await expect(page.getByText("41件中 26〜41件")).toBeVisible();
   await shot(page, "list-filtered-light", info.project.name);
   // 絞り込みを外すと、1ページ目に戻る（page をクエリから外す）
@@ -146,16 +150,38 @@ for (const theme of themes) {
     await expect(page.getByText("使わなくなったリリースの手順")).toHaveCount(0);
     await expect(status).toHaveText("");
   });
+
+  test(`ゴミ箱を空にする（${theme}）`, async ({ page }, info) => {
+    await open(page, "/trash", theme);
+    // 選んでいなくても、全件への操作で、ゴミ箱のすべてを片付けられる
+    await page.getByRole("button", { name: "ゴミ箱を空にする" }).click();
+    const dialog = page.getByRole("alertdialog", { name: "ゴミ箱の6件のドキュメントをすべて完全に削除しますか？" });
+    await expect(dialog).toBeVisible();
+    // 開いた直後のフォーカスは、キャンセルに置く
+    await expect(dialog.getByRole("button", { name: "キャンセル" })).toBeFocused();
+    await shot(page, `trash-empty-confirm-${theme}`, info.project.name);
+    await dialog.getByRole("button", { name: "ゴミ箱を空にする" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("6件のドキュメントを完全に削除しました。")).toBeVisible();
+    await expect(page.getByText("ゴミ箱は空です。")).toBeVisible();
+    // 空になったら、することがないので、ゴミ箱を空にするボタンは置かない
+    await expect(page.getByRole("button", { name: "ゴミ箱を空にする" })).toHaveCount(0);
+    await shot(page, `trash-emptied-${theme}`, info.project.name);
+  });
 }
 
 test("メニューを開いた状態（768px未満）", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "メニューのボタンは768px未満だけに出る");
   await open(page, "/documents", "light");
   await page.getByRole("button", { name: "メニューを開く" }).click();
-  await shot(page, "menu-open-light", info.project.name);
-  // 項目を選んだら閉じる
-  await page.getByRole("banner").getByRole("link", { name: "ゴミ箱" }).click();
-  await expect(page.getByRole("button", { name: "メニューを開く" })).toHaveAttribute("aria-expanded", "false");
+  // メニューは、左から出すドロワーで開く
+  const drawer = page.getByRole("dialog", { name: "メニュー" });
+  await expect(drawer).toBeVisible();
+  await shot(page, "menu-open-light", info.project.name, { fullPage: false });
+  // 項目を選んだら閉じて、選んだ画面に移る
+  await drawer.getByRole("link", { name: "ゴミ箱" }).click();
+  await expect(drawer).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1, name: "ゴミ箱" })).toBeVisible();
 });
 
 test("本文へ移動のリンク", async ({ page }, info) => {

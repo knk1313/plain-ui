@@ -63,12 +63,12 @@ export const WithDrawer: Story = {
   },
 };
 
-// Header と組む画面。768px未満のメニューは Header の nav（ヘッダーの下に開く）に任せ、Sidebar には open を渡さない
+// Header と組む画面。768px未満のメニューは Header の nav（ヘッダーのボタンから左のドロワーで開く）に任せ、Sidebar には open を渡さない
 export const WithHeader: Story = {
   name: "Header と組む",
   render: () => (
     <>
-      <Header brand="Plain Docs" nav={<div className="space-y-1"><Items /></div>}>
+      <Header brand="Plain Docs" nav={<Items />}>
         <Button variant="ghost" size="icon" aria-label="通知"><BellIcon aria-hidden="true" className="size-4" /></Button>
       </Header>
       <div className="flex">

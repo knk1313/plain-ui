@@ -6,7 +6,7 @@
 // - 書体（font）の形と、docs/typography.md、package.json とのずれ
 // 問題があれば一覧を出して終了コード1で終わる。
 
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -58,7 +58,11 @@ else if (!existsSync(join(root, docPath))) err(`meta.docs.color の「${docPath}
 
 if (errors.length) stop("meta を直してから、もう一度検査する");
 for (const m of MODES) FIELDS.add(m);
-const colorDoc = readFileSync(join(root, docPath), "utf8");
+// 索引（docs/color.md）と、話題ごとに分けたファイル（docs/color/*.md）をつなげて、1つの文書として読む
+const colorDocDir = join(root, docPath.replace(/\.md$/, ""));
+const colorDoc = [readFileSync(join(root, docPath), "utf8"),
+  ...(existsSync(colorDocDir) ? readdirSync(colorDocDir).filter(f => f.endsWith(".md")).sort().map(f => readFileSync(join(colorDocDir, f), "utf8")) : [])
+].join("\n");
 
 /* 色の計算 */
 function parseHSL(value) {
@@ -244,10 +248,10 @@ for (const mode of MODES) {
 // 見出し「### ニュートラル」「### 操作と状態」の節ごとに、表の行を読む
 const plain = s => s.replaceAll("`", "").trim();
 function section(title) {
-  const start = colorDoc.indexOf(`\n### ${title}\n`);
+  const start = colorDoc.search(new RegExp(`\\n#{1,3} ${title}\\n`));
   if (start < 0) { err(`color.md に「### ${title}」の節がない`); return ""; }
   const rest = colorDoc.slice(start + 1);
-  const end = rest.slice(1).search(/\n#{2,3} /);
+  const end = rest.slice(1).search(/\n#{1,3} /);
   return end < 0 ? rest : rest.slice(0, end + 1);
 }
 const rowsOf = text => [...text.matchAll(/^\| `([^`]+)` \|(.*)\|$/gm)]

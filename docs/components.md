@@ -86,7 +86,7 @@
 | `disabled`（ボタン） | `true`、`false` | 押せなくする。`disabled` の属性ではなく `aria-disabled` で描き、フォーカスは止めたまま、押しても送信しても何もしない。押せない理由を近くに書き、`aria-describedby` で結ぶ（[interaction/states.md](./interaction/states.md) の押せない状態） |
 | `pending`（ボタン） | `true`、`false` | 押した後の処理中を示す。`true` の間は、スピナーと `pendingLabel` を出し、`aria-busy` を付け、押しても送信しても何もしない。`disabled` にはせず `aria-disabled` にし、押したボタンからフォーカスを外さない。処理を持つボタンには、処理していない間も `false` を渡す。渡すと、2つの文言の長いほうで幅を保つ（[interaction/states.md](./interaction/states.md) の INTERACTION-014） |
 | `pendingLabel`（ボタン） | 文字列 | 処理中の文言。「保存中」のように、何をしているかを書く。省いたときは「処理中」 |
-| `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない。ただし、`Skeleton` の大きさ（`h-4 w-48` のような高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は、`className` で渡してよい。どちらも使う場所ごとに変わり、propsにすると数が増えすぎるためである |
+| `className` | 余白と幅のクラス | `mt-4`、`w-full` のような外側の配置だけに使う。色や角の丸みのような、部品の見た目は上書きしない。ただし、`Skeleton` の大きさ（`h-4 w-48` のような高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は、`className` で渡してよい。部品どうしを組み合わせるときの表示の切り替え（`DataTable` が内側の `Select` に渡す `hidden @3xl:block` など、幅で出し分けるクラス）も、外側の配置の範囲として認める。部品の見た目は変えず、置く場所の幅で、出すかどうかだけを決めるためである。どちらも使う場所ごとに変わり、propsにすると数が増えすぎるためである |
 
 ```tsx
 <Button variant="primary">保存する</Button>
@@ -169,7 +169,7 @@
 部品の決まりは、次の場所に書く。
 
 - [パンくずリスト](./navigation.md#現在地と戻り先)（`Breadcrumb`）
-- [ヘッダー](./navigation.md#ヘッダーと画面の移動)（`Header`）
+- [ヘッダー](./components/sidebar.md#header-との使い分け)（`Header`）
 - [メニューの項目とグループ](./components/nav-group.md)（`NavGroup`、`NavLink`）
 - [サイドバー](./components/sidebar.md)（`Sidebar`）
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type InputHTMLAttributes, type KeyboardEve
 import { SearchIcon } from "lucide-react";
 import { CloseButton } from "../close-button/CloseButton.js";
 import { cn } from "../../lib/cn.js";
+import { inputFieldClassName, inputFrameClassName } from "../input/inputStyle.js";
 
 export type SearchFieldSearchOn = "input" | "enter";
 
@@ -103,12 +104,15 @@ export function SearchField({
 
   return (
     <div
-      className={cn(
-        "flex min-h-11 w-full items-center gap-2 rounded-md border border-input bg-background pl-4 text-foreground has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50",
-        // 消すボタンがないときは、Input と同じく右にもMの余白を取る。
-        // あるときは、ボタンの見た目（32px）を枠の内側（42px）の上下と同じくらいの隙間で右端に置く
-        showClear ? "pr-1" : "pr-4",
-        className,
+      // 枠線とフォーカスの輪は、中の入力欄ではなく枠に描く（inputStyle.ts の inputFrameClassName）
+      className={inputFrameClassName(
+        cn(
+          "pl-4",
+          // 消すボタンがないときは、Input と同じく右にもMの余白を取る。
+          // あるときは、ボタンの見た目（32px）を枠の内側（42px）の上下と同じくらいの隙間で右端に置く
+          showClear ? "pr-1" : "pr-4",
+          className,
+        ),
       )}
     >
       <SearchIcon aria-hidden="true" className="size-4 shrink-0 text-icon" />
@@ -135,7 +139,9 @@ export function SearchField({
           onCompositionEnd?.(event);
         }}
         // ブラウザーの既定の消すボタンと飾りは隠し、部品の消すボタンだけを出す
-        className="min-w-0 flex-1 self-stretch appearance-none bg-transparent py-2 text-base outline-none disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
+        className={inputFieldClassName(
+          "appearance-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
+        )}
         {...props}
       />
       {showClear && (

@@ -2,7 +2,7 @@
 
 このドキュメントでは、一覧の検索、絞り込み、並べ替え、ページ送り、複数選択とまとめての操作の作り方と、一覧の状態をURLに持つ決まりを書く。どの画面に検索、絞り込み、並べ替えを置くかは、[scenario.md](./scenario.md) から決める。ここには、置くと決めたときの作り方を書く。
 
-表の見た目は [components/table.md](./components/table.md) の「表」に、表と縦並びの一覧の切り替えは [layout/mobile.md](./layout/mobile.md) の「モバイルのレイアウト」に書く。
+これらを組み合わせた表は、データテーブル（[components/data-table.md](./components/data-table.md)）で置ける。表の見た目は [components/table.md](./components/table.md) の「表」に、表と縦並びの一覧の切り替えは [layout/mobile.md](./layout/mobile.md) の「モバイルのレイアウト」に書く。
 
 ## 一覧の上の並び
 
@@ -323,4 +323,18 @@ router.replace(`/documents?q=${encodeURIComponent(q)}`);
 <option value="25">25件</option>
 <option value="50">50件</option>
 <option value="100">100件</option>
+```
+
+### ページや条件を変えた後に、選択を残さない
+
+決まり：`LIST-010`、検査：`review`
+
+ページを移ったときや、検索、絞り込み、並べ替え、1ページの件数を変えたときに、前の選択を残さない。見えていない項目を選んだまま、まとめての操作をしてしまう。選択はURLに持たず、ページと条件が変わったら外す。
+
+```tsx
+// NG：ページを移っても、前のページで選んだ行を残す
+const [selected, setSelected] = useState<string[]>([]);
+
+// OK：選んだときの条件と今の条件が違えば、選んでいないとして読む
+const current = selection.key === queryKey ? selection.ids : [];
 ```

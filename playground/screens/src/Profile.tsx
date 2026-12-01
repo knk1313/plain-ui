@@ -4,9 +4,7 @@ import {
   Badge,
   Card,
   ContributionChart,
-  Label,
   LinkButton,
-  Meter,
   Tab,
   TabList,
   TabPanel,
@@ -14,6 +12,7 @@ import {
   TaskItem,
   TaskList,
   TextLink,
+  UsageLimit,
 } from "../../../components/index.js";
 import { formatDate } from "../../../lib/date.js";
 import { formatNumber } from "../../../lib/number.js";
@@ -164,20 +163,13 @@ export function AssistantProfile() {
           <p className="max-w-prose leading-relaxed">{assistant.instructions}</p>
         </Card>
         <Card className="@container space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="usage">今月の使える量</Label>
-            <Meter
-              id="usage"
-              value={used}
-              max={limit}
-              low={limit * 0.7}
-              high={limit * 0.9}
-              optimum={0}
-              valueText={`${formatNumber(used)}回 / ${formatNumber(limit)}回`}
-              levelLabels={{ good: "余裕あり", fair: "残りわずか", poor: "上限に近い" }}
-            />
-            <p className="text-sm leading-relaxed text-muted-foreground">使える量は、毎月1日に戻ります。</p>
-          </div>
+          <UsageLimit
+            title="今月の使える量"
+            remaining={limit - used}
+            max={limit}
+            valueText={`残り ${formatNumber(limit - used)}回 / ${formatNumber(limit)}回`}
+            resetsAt={assistant.usage.resetsAt}
+          />
           <Details
             items={[
               { term: "作った人", value: assistant.owner },

@@ -23,6 +23,26 @@ AIやチャットのやり取りで、送ったメッセージと返答を並べ
 
 メッセージの並びは、`<ol aria-label="メッセージ">` にし、1件ずつ `li` に入れる。会話の名前は、並びの上の `h1` に書く。
 
+## 複数のエージェントとの会話
+
+1つの会話に複数のAIのエージェントが加わるときは、返答の見出しを見えるようにし、アバター（`Avatar` の `size="sm"`、`decorative`）とエージェントの名前を書く（`text-sm font-medium`）。返答はどれも左に寄るので、位置と色ではどのエージェントの返答かを見分けられないためである（COMPONENTS-127）。自分の送ったメッセージは、見えない見出しの「あなた」のままにし、吹き出しの下に送った相手（「ライターへ」）を `text-xs text-muted-foreground` で書く。
+
+会話の名前（`h1`）の下に、加わっているエージェントの名前と役割を並べる。送る相手は、入力欄の上の `Select`（「送る相手」）で選ぶ。
+
+返答の中では、考えた過程（[エージェントの考え](./agent-thinking.md)）、ウェブ検索の結果（[ウェブ検索の結果](./web-search-results.md)）、作業の手順（[エージェントの進み](./agent-steps.md)）を、この順で本文の吹き出しの上に置く。手順の一覧の名前には、エージェントの名前を入れる（「リサーチの作業の手順」）。生成が終わった返答の読み上げでは、全文の前にエージェントの名前を付ける（「ライター：…」）。見本は、`playground/screens/src/AgentChat.tsx`（Storybookの `見本のページ/複数のエージェントとのチャット`）にある。
+
+```tsx
+<li className="flex max-w-prose flex-col items-start gap-2 pr-8">
+  <h2 className="flex items-center gap-2 text-sm font-medium leading-tight">
+    <Avatar name="リサーチ" size="sm" decorative />
+    リサーチ
+  </h2>
+  <AgentThinking thinking={false} seconds={9}>{thought}</AgentThinking>
+  <WebSearchResults queries={queries} results={results} />
+  <div className="rounded-lg border bg-card px-4 py-2">…</div>
+</li>
+```
+
 ## 読み上げ
 
 メッセージの並びを、`role="log"` や `aria-live` の領域にしない（COMPONENTS-105、[reply-loader.md](./reply-loader.md#生成の途中の文を読み上げさせない) の COMPONENTS-067）。返答の生成中は文が少しずつ増えるので、増えるたびに読み上げが割り込み、入力も操作もできなくなる。読み上げは、次のように分ける。
@@ -152,5 +172,28 @@ const submit = (value: string) => {
 <li className="ml-auto">
   <h2 className="sr-only">あなた</h2>
   <div className="bg-secondary">{text}</div>
+</li>
+```
+
+### 複数のエージェントの返答を、送った人の名前なしで並べない
+
+決まり：`COMPONENTS-127`、検査：`review`
+
+1つの会話に複数のエージェントがいるのに、返答の見出しを見えない「返答」だけにしない。どのエージェントの返答かが、目で見ても読み上げでも分からない。返答ごとに、アバターとエージェントの名前の見える見出しを置く。
+
+```tsx
+// NG
+<li>
+  <h2 className="sr-only">返答</h2>
+  <div className="bg-card">{text}</div>
+</li>
+
+// OK
+<li>
+  <h2 className="flex items-center gap-2 text-sm font-medium leading-tight">
+    <Avatar name="ライター" size="sm" decorative />
+    ライター
+  </h2>
+  <div className="bg-card">{text}</div>
 </li>
 ```

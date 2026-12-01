@@ -42,7 +42,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | [components/](./components/) | コンポーネントの本体（1部品1ディレクトリ） |
 | [lib/](./lib/) | 部品で共通に使う小さな関数と型 |
 | [.storybook/](./.storybook/) | 部品を1つずつ確かめるStorybookの設定。ストーリーは各部品のディレクトリに置く。ストーリーの `title` の分類は、その部品の決まりを書いたドキュメントの見出しにそろえる。`docs/components/` の部品は、索引の `docs/components.md` の分類の見出しにそろえる（例：`操作と入力/Button`、`ナビゲーション/Header`）。見本のページの画面は、`見本のページ/` の分類に載せる |
-| [playground/](./playground/) | 見た目を確かめる見本のページ。見本ごとに1ディレクトリで、今は `document-manager/`（ドキュメントを管理するアプリ）、`chat/`（チャットアプリ）、`landing/`（公開するサイトのランディングページ）、`screens/`（ダッシュボード、プロジェクトのボード、プロフィール、チャットの始めの画面の見本。Storybookだけで開く）がある。`document-manager/`、`chat/`、`screens/` の `stories/` に、画面を状態ごとにStorybookへ載せるストーリーを置く（`見本のページ/ドキュメント管理/一覧`、`見本のページ/チャット/会話`、`見本のページ/ダッシュボード` など） |
+| [playground/](./playground/) | 見た目を確かめる見本のページ。見本ごとに1ディレクトリで、今は `document-manager/`（ドキュメントを管理するアプリ）、`chat/`（チャットアプリ）、`landing/`（公開するサイトのランディングページ）、`screens/`（ダッシュボード、プロジェクトのボード、プロフィール、チャットの始めの画面、複数のエージェントとのチャット、画像の生成の見本。Storybookだけで開く）がある。`document-manager/`、`chat/`、`screens/` の `stories/` に、画面を状態ごとにStorybookへ載せるストーリーを置く（`見本のページ/ドキュメント管理/一覧`、`見本のページ/チャット/会話`、`見本のページ/ダッシュボード` など） |
 | [scripts/](./scripts/) | トークン、ドキュメント、パッケージの検査と、`tokens.css` の生成のスクリプト |
 | [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |
 | [test/popover.ts](./test/popover.ts) | 振る舞いのテストで使う、Popover APIの最小の代わり（jsdomはPopover APIを持たないため） |

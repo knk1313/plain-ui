@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
 import { Header, NavGroup, NavLink, Sidebar, SkipLink } from "../../../components/index.js";
+import { AgentChat } from "./AgentChat.js";
 import { Board } from "./Board.js";
 import { ChatStart } from "./ChatStart.js";
 import { Dashboard, dashboardNames, type DashboardKind } from "./Dashboard.js";
+import { ImageGeneration, type ImageGenerationProps } from "./ImageGeneration.js";
 import { AssistantProfile, MemberProfile } from "./Profile.js";
+import type { AgentChatMessage } from "./data.js";
 import { useRoute, type Route } from "./router.js";
 
 // 画面の見本（#165）。架空のワークスペース「Plain Works」の画面を、今ある部品だけで組む。
-// 画面は URL の # の後ろで切り替える（#/dashboard/money、#/board、#/profile/person、#/profile/ai、#/chat）。
+// 画面は URL の # の後ろで切り替える（#/dashboard/money、#/board、#/profile/person、#/profile/ai、#/chat、#/agents、#/image）。
 // Storybook の見本のページ（stories/）が、parameters の hash で開く画面を決める
 
 const dashboards = Object.keys(dashboardNames) as DashboardKind[];
@@ -27,9 +30,17 @@ function NavItems({ path }: { path: string }) {
       <NavLink href="#/board" current={path === "/board"}>
         プロジェクトのボード
       </NavLink>
-      <NavLink href="#/chat" current={path === "/chat"}>
-        チャット
-      </NavLink>
+      <NavGroup label="AI" defaultOpen={["/chat", "/agents", "/image"].includes(path)}>
+        <NavLink href="#/chat" current={path === "/chat"}>
+          チャット
+        </NavLink>
+        <NavLink href="#/agents" current={path === "/agents"}>
+          エージェントとの会話
+        </NavLink>
+        <NavLink href="#/image" current={path === "/image"}>
+          画像の生成
+        </NavLink>
+      </NavGroup>
       <NavGroup label="プロフィール" defaultOpen={path.startsWith("/profile")}>
         <NavLink href="#/profile/person" current={path === "/profile/person"}>
           青木 遥
@@ -42,11 +53,13 @@ function NavItems({ path }: { path: string }) {
   );
 }
 
-function screen({ path, params }: Route): ReactNode {
+function screen({ path, params }: Route, initial: AppProps): ReactNode {
   const dashboard = path.match(/^\/dashboard\/(home|money|marketing|people)$/);
   if (dashboard) return <Dashboard kind={dashboard[1] as DashboardKind} />;
   if (path === "/board") return <Board />;
   if (path === "/chat") return <ChatStart />;
+  if (path === "/agents") return <AgentChat initial={initial.agentMessages} />;
+  if (path === "/image") return <ImageGeneration initialJobs={initial.imageJobs} />;
   if (path === "/profile/person") return <MemberProfile params={params} />;
   if (path === "/profile/ai") return <AssistantProfile />;
   return (
@@ -57,7 +70,14 @@ function screen({ path, params }: Route): ReactNode {
   );
 }
 
-export function App() {
+export interface AppProps {
+  /** エージェントとの会話の、最初のメッセージ。Storybook の「作業中」のストーリーで渡す。省くと見本のデータを使う */
+  agentMessages?: AgentChatMessage[];
+  /** 画像の生成の、最初から生成中の画像。Storybook の「生成中」のストーリーで、進みを止めた画面にするために渡す */
+  imageJobs?: ImageGenerationProps["initialJobs"];
+}
+
+export function App(initial: AppProps) {
   const route = useRoute();
   return (
     <>
@@ -78,7 +98,7 @@ export function App() {
         {/* tabIndex={-1} で、本文へ移動のリンクからフォーカスを受けられるようにする。枠は、操作できる要素ではないので出さない */}
         <main id="main" tabIndex={-1} className="@container min-w-0 flex-1 p-4 outline-none md:p-6">
           {/* 画面を移ったときに、前の画面の状態（ボードで移したカード、入力中の文）を持ち越さない */}
-          <div key={route.path}>{screen(route)}</div>
+          <div key={route.path}>{screen(route, initial)}</div>
         </main>
       </div>
     </>

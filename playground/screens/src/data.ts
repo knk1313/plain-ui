@@ -167,8 +167,8 @@ export const assistant = {
     { name: "タスクを作る", description: "頼まれたときだけ、プロジェクトのボードにタスクを足します。" },
     { name: "ウェブを検索する", description: "公開されているページを検索し、出典を添えて答えます。" },
   ],
-  /** 今月の使った量と上限（回） */
-  usage: { used: 31200, limit: 50000 },
+  /** 今月の使った量と上限（回）と、使える量が戻る日時 */
+  usage: { used: 31200, limit: 50000, resetsAt: new Date(2027, 0, 1, 0, 0) },
 };
 
 // ---- チャットの始めの画面 ----
@@ -180,3 +180,136 @@ export const suggestions = [
   "新しいメンバーへの案内を書く",
   "問い合わせの返信の下書きを作る",
 ];
+
+// ---- 複数のエージェントとのチャット ----
+
+export type AgentId = "research" | "writer" | "review";
+
+/** 会話に加わっているエージェント。名前は見出しに出し、どのエージェントの返答かを示す */
+export const agents: { id: AgentId; name: string; role: string }[] = [
+  { id: "research", name: "リサーチ", role: "ウェブとワークスペースを調べて、根拠を集めます。" },
+  { id: "writer", name: "ライター", role: "集めた内容から、文書の下書きを作ります。" },
+  { id: "review", name: "レビュー", role: "下書きを読み、決まりに合っているかを確かめます。" },
+];
+
+export type StepStatus = "done" | "running" | "pending" | "failed";
+
+export interface UserMessage {
+  id: string;
+  role: "user";
+  text: string;
+  /** 送った相手のエージェント */
+  to: AgentId;
+  status: "sending" | "sent";
+}
+
+export interface AgentMessage {
+  id: string;
+  role: "agent";
+  agent: AgentId;
+  /** 返答の本文（小さな範囲の Markdown。playground/chat/src/Markdown.tsx で描く） */
+  text: string;
+  /** done は生成が終わった返答、working は作業中、stopped は生成を止めた返答 */
+  status: "done" | "working" | "stopped";
+  thinking?: { seconds: number; text: string };
+  search?: { queries: string[]; results: { title: string; url: string; site: string }[] };
+  steps?: { title: string; status: StepStatus; detail?: string }[];
+}
+
+export type AgentChatMessage = UserMessage | AgentMessage;
+
+const searchResults = [
+  { title: "季節のキャンペーンの案内メールの書き方", url: "https://example.com/mail/season", site: "メールの書き方の手引き" },
+  { title: "件名の長さと開封の割合", url: "https://example.org/report/subject", site: "架空のマーケティング研究所" },
+  { title: "冬のキャンペーンの事例集", url: "https://example.net/cases/winter", site: "事例のまとめ" },
+];
+
+export const initialAgentMessages: AgentChatMessage[] = [
+  {
+    id: "a1",
+    role: "user",
+    to: "research",
+    status: "sent",
+    text: "冬のキャンペーンの案内のメールを作りたいです。去年の反応と、ほかの会社の例を調べてください。",
+  },
+  {
+    id: "a2",
+    role: "agent",
+    agent: "research",
+    status: "done",
+    thinking: {
+      seconds: 9,
+      text: "去年のキャンペーンの数値は、ワークスペースの「冬のキャンペーンの振り返り」にある。\nほかの会社の例は、ウェブで件名と本文の長さを中心に調べる。",
+    },
+    search: { queries: ["冬 キャンペーン 案内メール 例", "メール 件名 長さ 開封"], results: searchResults },
+    text: "去年と、ほかの会社の例をまとめます。\n\n- 去年の案内のメールは、開いた人が**28%**で、登録は**420件**でした\n- 件名は、20字以内のほうが開かれやすいという調べがあります\n- 事例では、期限と特典を件名の前半に書く形が多く見られました",
+  },
+  {
+    id: "a3",
+    role: "user",
+    to: "writer",
+    status: "sent",
+    text: "調べた内容をもとに、案内のメールの下書きを作ってください。",
+  },
+  {
+    id: "a4",
+    role: "agent",
+    agent: "writer",
+    status: "done",
+    steps: [
+      { title: "リサーチの結果を読む", status: "done" },
+      { title: "件名の案を3つ作る", status: "done", detail: "どれも20字以内にした" },
+      { title: "本文を書く", status: "done" },
+      { title: "社内の決まりに合っているかを確かめる", status: "done" },
+    ],
+    text: "下書きを作りました。\n\n**件名**：12月20日まで、年間のプランが2か月分お得です\n\nいつも Plain Works を使っていただき、ありがとうございます。12月20日までに年間のプランへ切り替えると、2か月分の料金が無料になります。切り替えは、設定の画面の「プラン」から行えます。",
+  },
+];
+
+/** 作業中の会話（Storybook の「作業中」のストーリー）。最後の返答は、考えている途中で、検索と手順が進んでいる */
+export const workingAgentMessages: AgentChatMessage[] = [
+  ...initialAgentMessages,
+  { id: "a5", role: "user", to: "review", status: "sent", text: "下書きを、社内の決まりに合っているか確かめてください。" },
+  {
+    id: "a6",
+    role: "agent",
+    agent: "review",
+    status: "working",
+    thinking: { seconds: 6, text: "件名の長さ、日付の書き方、宣伝の言葉を順に確かめる。" },
+    search: { queries: ["Plain Works 文章の決まり"], results: [searchResults[0]] },
+    steps: [
+      { title: "下書きを読む", status: "done" },
+      { title: "件名の長さを確かめる", status: "done", detail: "20字以内" },
+      { title: "日付と数値の書き方を確かめる", status: "running" },
+      { title: "直す所をまとめる", status: "pending" },
+    ],
+    text: "",
+  },
+];
+
+/** 送ったメッセージへの、見本の返答（決まった文） */
+export function dummyAgentReply(text: string): string {
+  return `「${text.slice(0, 30)}」について答えます。\n\nこの見本の返答はダミーです。送る相手に選んだエージェントの名前を、返答の見出しに出します。`;
+}
+
+// ---- AI の画像の生成 ----
+
+export interface GeneratedImage {
+  id: string;
+  prompt: string;
+  /** 画像の代替テキスト。何が描いてあるかを書く */
+  alt: string;
+  /** 図形の色と形を決める番号。実在の写真は使わず、図形の SVG を描く */
+  seed: number;
+  createdAt: Date;
+}
+
+export const initialImages: GeneratedImage[] = [
+  { id: "g1", prompt: "冬の朝の、静かな湖", alt: "淡い青の地に、白い円と、斜めの青い帯を描いた抽象的な図", seed: 1, createdAt: new Date(2026, 10, 30, 14, 5) },
+  { id: "g2", prompt: "冬の朝の、静かな湖", alt: "灰色の地に、白い四角と、青い円を描いた抽象的な図", seed: 2, createdAt: new Date(2026, 10, 30, 14, 5) },
+  { id: "g3", prompt: "キャンペーンのバナーの、温かい色の背景", alt: "橙色の地に、黄色い円と、斜めの赤い帯を描いた抽象的な図", seed: 3, createdAt: new Date(2026, 10, 28, 10, 40) },
+  { id: "g4", prompt: "キャンペーンのバナーの、温かい色の背景", alt: "赤みのある地に、白い四角と、橙色の円を重ねた抽象的な図", seed: 4, createdAt: new Date(2026, 10, 28, 10, 40) },
+];
+
+/** 今月の画像の生成の、使える残りと上限（枚）と、戻る日時 */
+export const imageUsage = { remaining: 120, max: 500, resetsAt: new Date(2027, 0, 1, 0, 0) };

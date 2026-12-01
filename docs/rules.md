@@ -67,7 +67,7 @@
 | `なし` | まだ検査がない。機械で確かめられる見込みはあるが、lint では検出できず（`git` の履歴と比べるなど）、検査を作る予定もまだない |
 | `review` | 機械では検出できない。人か、AIのエージェントのレビューで確かめる |
 
-コマンド名は、`package.json` の `scripts` にあり、その決まりを本当に検査しているときだけに書く。今あるのは、`check:tokens`（`scripts/check-tokens.mjs`）、`check:package`（`scripts/check-package.mjs`）、`check:docs`（`scripts/check-docs.mjs`）、`check:alignment`（`.storybook/e2e/alignment.spec.ts`）である。`check:alignment` は、Storybookのストーリーに描いた、横に並べたアイコンと隣の文字の1行目の組だけを測る。ストーリーのない組や、アイコンのない並びは測らないので、並びの揃えの決まりの検査には書かない（`review` にする）。決まりの一部だけを検査しているときは、コマンド名を書かない。残りを確かめる書き方（`なし（lint の予定）` か `review`）にする。
+コマンド名は、`package.json` の `scripts` にあり、その決まりを本当に検査しているときだけに書く。今あるのは、`check:tokens`（`scripts/check-tokens.mjs`）、`check:package`（`scripts/check-package.mjs`）、`check:docs`（`scripts/check-docs.mjs`）、`check:alignment`（`.storybook/e2e/alignment.spec.ts`）と、分野ごとの `lint:<分野>`（`scripts/lint.mjs` と `scripts/lint/<分野>.mjs`）である。`pnpm check:docs` は、ここに書いたコマンドが `package.json` の `scripts` にあるかを確かめる。`check:alignment` は、Storybookのストーリーに描いた、横に並べたアイコンと隣の文字の1行目の組だけを測る。ストーリーのない組や、アイコンのない並びは測らないので、並びの揃えの決まりの検査には書かない（`review` にする）。決まりの一部だけを検査しているときは、コマンド名を書かない。残りを確かめる書き方（`なし（lint の予定）` か `review`）にする。
 
 検査が `なし` の決まりも、今は `review` と同じく、人やエージェントが確かめる。検査がないことが一目で分かるように、コマンド名と `review` だけはバッククォートで囲み、`なし` は囲まない。
 
@@ -85,13 +85,22 @@
 
 `lint` の検査は、ESLintの自作ルールではなく、`scripts/check-tokens.mjs` と同じ形の自作のスクリプトで作る。Node.jsに入っているモジュールだけでファイルを読み、問題があれば一覧を出して、終了コード1で終える。依存パッケージを増やさないためである。
 
-準備中の `pnpm lint:colors` も、この形で作る。`docs/color.md` は、`COLOR-001`（生のカラーパレットを使わない）を `pnpm lint:colors` で検出すると書いている。
+`pnpm lint`（`scripts/lint.mjs`）が、分野ごとのルール（`scripts/lint/<分野>.mjs`）をまとめて走らせる。`pnpm lint:<分野>` で、1つの分野だけを走らせる。エラーには、決まりの名前、題、ドキュメントの場所を出す（「COLOR-001 生のカラーパレットを使わない（docs/color/foundation.md）」）。名前と題と場所は、`docs/` から引く。
 
-lint を作ったら、次の順で決まりの1行を書き換える。
+決まりの例外は、その行か、すぐ上の行に、理由を付けて書く。理由のない例外と、何も止めていない例外は、`pnpm lint` が落とす。
 
-1. スクリプトを `scripts/` に置き、`package.json` の `scripts` に `lint:<対象>` の名前で足す（`lint:colors`）
-2. そのスクリプトが全体を検出する決まりの `なし（lint の予定）` を、コマンド名に書き換える（`` 検査：`lint:colors` ``）
-3. 一部だけを検出する決まりは、`なし（lint の予定）` のままにするか、残りを確かめる `review` にする
+```tsx
+// lint-ignore COLOR-001 グラフの系列の色は、tokens.json の chart の段から引く（docs/color/data-viz.md）
+{/* lint-ignore COMPONENTS-002 理由 */}
+```
+
+ファイル全体の例外は、先頭の20行のどこかに `// lint-ignore-file <決まりの名前> <理由>` で書く。
+
+lint のルールを足すときは、次の順で決まりの1行を書き換える。
+
+1. `scripts/lint/<分野>.mjs` の `rules` に、決まりの名前（`id`）と、外れた所を返す `check` を足す。新しい分野なら、`package.json` の `scripts` に `lint:<分野>` を足す
+2. そのルールが全体を検出する決まりの `なし（lint の予定）` を、コマンド名に書き換える（`` 検査：`lint:colors` ``）。`pnpm lint` は、ルールに登録した決まりと、`docs/` の検査の行が食い違うと落とす
+3. 一部だけを検出する決まりは、ルールに登録せず、`なし（lint の予定）` のままにするか、残りを確かめる `review` にする
 
 ```md
 <!-- lint:colors を作る前 -->
@@ -207,7 +216,7 @@ node scripts/<検査のスクリプト>.mjs
 
 ### 検査がないのに、ないことを隠さない
 
-決まり：`RULES-006`、検査：なし（lint の予定）
+決まり：`RULES-006`、検査：`check:docs`
 
 まだ動いていない検査を、コマンド名や `lint` だけで書かない。検査で守られていると思い、確かめなくなる。検査がないときは `なし` と書く。
 

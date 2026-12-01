@@ -25,7 +25,7 @@
 
 ### 決まった段階の外の角の丸みを使わない
 
-決まり：`SPACING-004`、検査：なし（lint の予定）
+決まり：`SPACING-004`、検査：`lint:spacing`
 
 `rounded-[10px]`、`rounded-[6px]` のような任意値や、`rounded-xl`、`rounded-2xl`、`rounded` のような3段階と `rounded-full` のほかの角の丸みを使わない。部品の表から選ぶ。
 

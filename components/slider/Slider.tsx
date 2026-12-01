@@ -84,6 +84,7 @@ export function Slider({ value, onChange, min = 0, max = 100, step = 1, unit, cl
           value={value}
           aria-valuetext={text}
           onChange={handleChange}
+          // lint-ignore INTERACTION-013 輪は thumb のクラスで、つまみに outline で描く（docs/components/slider.md の「スライダーの作り方」）
           className={cn("relative m-0 h-11 w-full cursor-pointer appearance-none bg-transparent outline-none disabled:cursor-not-allowed", track, thumb)}
         />
       </div>

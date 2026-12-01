@@ -94,6 +94,7 @@ export function NotificationCenter({ notifications, now, onOpen, onMarkAllAsRead
           ) : (
             // Popover の内側の余白（p-4）を打ち消し、区切り線をパネルの端から端まで引く。
             // 通知が多いときは、ここだけを縦にスクロールし、見出しと「すべて既読にする」を残す
+            // lint-ignore SPACING-003 ずれの補正ではなく、一覧と区切り線を Popover の内側の余白の外（パネルの端）まで広げる（docs/spacing/scale.md の例外）
             <ul className="-mx-4 -mb-4 mt-2 max-h-96 divide-y overflow-y-auto border-t">
               {notifications.map(notification => (
                 <li key={notification.id}>

@@ -141,7 +141,7 @@ const rows = sortAndFilter(documents, sort, filter);
 
 ### 画面の高さに `h-screen` を使わない
 
-決まり：`LAYOUT-027`、検査：なし（lint の予定）
+決まり：`LAYOUT-027`、検査：`lint:layout`
 
 画面の高さいっぱいの要素に、`h-screen`（`100vh`）を使わない。スマートフォンでは、アドレスバーの分だけはみ出す。`h-dvh` か `min-h-dvh` を使う。
 

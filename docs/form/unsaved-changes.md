@@ -128,7 +128,7 @@ const { confirmLeave, confirmDialog } = useUnsavedChanges(dirty);
 
 ### アプリの中の移動の確認に、`window.confirm` を使わない
 
-決まり：`FORM-014`、検査：なし（lint の予定）
+決まり：`FORM-014`、検査：`lint:markup`
 
 保存していない変更があるまま移るときの確認を、`window.confirm` で出さない。文言とボタンを決まりどおりにできず、ボタンが「OK」になって、押すと何が起きるかが分からない（[writing/label-and-button.md](../writing/label-and-button.md#ボタンと確認) の「ボタンと確認」）。見た目もほかの確認のダイアログとそろわない。`confirmLeave` で確認のダイアログを出す。
 

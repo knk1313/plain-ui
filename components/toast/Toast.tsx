@@ -253,6 +253,7 @@ function ToastItem({ toast, paused, onDismiss }: ToastItemProps) {
       data-toast-id={id}
       className="pointer-events-auto flex items-start gap-2 rounded-lg border bg-popover py-2 pl-4 pr-2 text-popover-foreground shadow-md transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none"
     >
+      {/* lint-ignore SPACING-001 余白の量ではなく、文の1行目の中央を44pxのボタンの中央に合わせる計算（docs/layout/alignment.md の並びの揃え。docs/spacing/scale.md の例外） */}
       <p className="flex-1 py-[calc((2.75rem-1lh)/2)] text-sm">{message}</p>
       {action && (
         <Button

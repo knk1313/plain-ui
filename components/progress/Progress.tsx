@@ -21,6 +21,7 @@ const bar =
 // 値なしの見た目。済んだ量の色を、端の消えたぼかしで溝の全体に描き、明滅させる。
 // 端に区切りがないので、決まった量まで進んだ棒には見えない。動きを減らす設定では明滅させず、ぼかしだけを残す
 const indeterminate =
+  // lint-ignore COLOR-009 値なしの棒は端の消えたぼかしで描くと docs/components/progress.md で決めている（docs/color/neutral.md の COLOR-009 の例外）
   "indeterminate:bg-linear-to-r indeterminate:from-muted indeterminate:via-primary indeterminate:to-muted indeterminate:animate-pulse motion-reduce:animate-none indeterminate:[&::-webkit-progress-bar]:bg-transparent indeterminate:[&::-moz-progress-bar]:bg-transparent";
 
 // 済んだ割合（0〜100の整数）。範囲の外の値は、ネイティブの <progress> と同じく端に寄せる

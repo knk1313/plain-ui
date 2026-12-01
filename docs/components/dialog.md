@@ -133,7 +133,7 @@ deleteButtonRef.current?.focus();
 
 ### `div` でダイアログを作らない
 
-決まり：`COMPONENTS-020`、検査：なし（lint の予定）
+決まり：`COMPONENTS-020`、検査：`lint:markup`
 
 `div` に `role="dialog"` を付け、暗幕と重なり順を自分で組んだダイアログを作らない。ダイアログの外を操作できなくすることや、Escキーで閉じることを、すべて自作することになる。ネイティブの `<dialog>` を `showModal()` で開く。
 

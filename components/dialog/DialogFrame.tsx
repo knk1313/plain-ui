@@ -64,6 +64,7 @@ export function DialogFrame({
         {closeButton && (
           // 見出しの1行の高さ（h-lh）の中で中央に揃え、44pxの押せる範囲は上下にはみ出させる。
           // 右は、アイコンを見出しの左の余白と近い位置に寄せる
+          // lint-ignore SPACING-003 44pxの押せる範囲の内側の空きの分だけ、見えるアイコンを右の端へ寄せる（押せる範囲は外へはみ出してよい。docs/spacing/scale.md の例外）
           <div className="col-start-2 row-start-1 -mr-2 flex h-lh items-center text-xl leading-normal">
             {/* 閉じられない間は、disabled ではなく aria-disabled にし、押しても何もしない。
                 disabled にすると、× にあったフォーカスが外れ、画面の先頭に飛ぶ（Button の pending と同じ作り） */}

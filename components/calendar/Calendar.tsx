@@ -151,6 +151,7 @@ export function Calendar({ value, onChange, min, max, weekStartsOn = 0, classNam
       </div>
       {/* ネイティブの表に role="grid" を付ける。日どうしは border-spacing で8px離す（docs/layout/hit-area.md の LAYOUT-031）。
           表の外側にも付く8pxは、上は月の行との間に使い、左右と下は負の余白で打ち消す */}
+      {/* lint-ignore SPACING-003 ずれの補正ではなく、border-spacing が表の外側にも付ける8pxを打ち消す（LAYOUT-031 の日どうしの間隔を保つため。docs/spacing/scale.md の例外） */}
       <table ref={gridRef} role="grid" aria-labelledby={labelId} onKeyDown={onKeyDown} className="-mx-2 -mb-2 border-separate border-spacing-2">
         <thead>
           <tr>

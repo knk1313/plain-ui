@@ -57,9 +57,11 @@
 
 ### グラデーションを使わない
 
-決まり：`COLOR-009`、検査：なし（lint の予定）
+決まり：`COLOR-009`、検査：`lint:colors`
 
 背景と文字のどちらにも、グラデーションを使わない。単色のトークンで塗る。
+
+例外は、値のない `Progress` の棒だけである。済んだ量の色を端の消えたぼかしで描き、明滅させて、量がまだ分からないことを示す（[components/progress.md](../components/progress.md)）。例外のコードには、`lint-ignore COLOR-009` に理由を書く。
 
 ```tsx
 // NG

@@ -83,6 +83,9 @@ function MessageItem({ message, onRetry }: { message: Message; onRetry: (id: str
 }
 
 export function Chat({ conversation, generating, onSend, onStop, onRetry }: ChatProps) {
+  const last = conversation.messages.at(-1);
+  // 返答の生成を始めていて、文がまだ出ていない間
+  const waitingForReply = generating && last?.role === "assistant" && last.text === "";
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState<ComposerAttachment[]>([]);
   // 添付が送れる状態でないときの知らせ。置いたままの読み上げの領域に入れる
@@ -224,6 +227,9 @@ export function Chat({ conversation, generating, onSend, onStop, onRetry }: Chat
                 {conversation.messages.map(message => <MessageItem key={message.id} message={message} onRetry={onRetry} />)}
               </ol>
             )}
+            {/* 返答を待っている間は、返答が出る場所（並びの末尾）に示す。入力欄のそばには置かない（COMPONENTS-083）。
+                返答の文が出始めたら、その文が生成中を示すので消す。置いたままにし、pending だけを切り替える（COMPONENTS-068） */}
+            <ComposerLoader pending={waitingForReply} />
           </div>
         </div>
         {!following && (
@@ -246,8 +252,6 @@ export function Chat({ conversation, generating, onSend, onStop, onRetry }: Chat
       </div>
       <div className="shrink-0 border-t px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6">
         <div ref={composerRef} className="mx-auto max-w-3xl space-y-2">
-          {/* 生成していない間も置いたままにし、pending だけを切り替える（COMPONENTS-068） */}
-          <ComposerLoader pending={generating} />
           <Composer
             aria-label="メッセージ"
             placeholder="メッセージを入力"
@@ -260,20 +264,20 @@ export function Chat({ conversation, generating, onSend, onStop, onRetry }: Chat
             onSubmit={submit}
             generating={generating}
             onStop={onStop}
-            above={
-              <>
-                <ComposerAttachments items={attachments} onRemove={removeAttachment} emptyFocusRef={inputRef} />
-                <div aria-live="polite">
-                  {notice && (
-                    <p className="flex items-start gap-2 text-sm leading-relaxed text-danger-text">
-                      <span className="flex h-lh items-center">
-                        <CircleAlertIcon aria-hidden="true" className="size-4 text-danger-icon" />
-                      </span>
-                      {notice}
-                    </p>
-                  )}
-                </div>
-              </>
+            above={<ComposerAttachments items={attachments} onRemove={removeAttachment} emptyFocusRef={inputRef} />}
+            // 送れない理由は、添付ごとの状態とは別に、送信の操作の下へ置く（COMPONENTS-081）
+            below={
+              // 知らせがないときも、読み上げの領域は置いたままにする。フォームの gap-2 を打ち消し、知らせの側で上の間を空ける
+              <div aria-live="polite" className="-mt-2">
+                {notice && (
+                  <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-danger-text">
+                    <span className="flex h-lh items-center">
+                      <CircleAlertIcon aria-hidden="true" className="size-4 text-danger-icon" />
+                    </span>
+                    {notice}
+                  </p>
+                )}
+              </div>
             }
             beside={
               <>

@@ -147,4 +147,20 @@ describe("Composer", () => {
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
   });
+
+  it("below の内容を、入力欄と送信のボタンの下に描く", () => {
+    render(<Chat below={<p>アップロードが終わってから送信してください。</p>} />);
+    const note = screen.getByText("アップロードが終わってから送信してください。");
+    expect(textbox().compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("狭い画面では文言を見えなくし（読み上げには残す）、アイコンを出す", () => {
+    const { rerender } = render(<Chat />);
+    const send = screen.getByRole("button", { name: "送信する" });
+    expect(screen.getByText("送信する").className).toContain("max-sm:sr-only");
+    expect(send.querySelector("svg")?.getAttribute("class")).toContain("sm:hidden");
+    rerender(<Chat generating onStop={() => {}} />);
+    expect(screen.getByRole("button", { name: "生成を止める" })).toBeTruthy();
+    expect(screen.getByText("生成を止める").className).toContain("max-sm:sr-only");
+  });
 });

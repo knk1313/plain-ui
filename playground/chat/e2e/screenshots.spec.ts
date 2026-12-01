@@ -44,16 +44,35 @@ for (const theme of themes) {
 
   test(`送信中と生成中（${theme}）`, async ({ page }, info) => {
     await open(page, "1", theme);
+    // 時計を止めて、進める時間だけで、撮る瞬間を決める（止めないと、撮っている間に返答が進む）
+    await page.clock.pauseAt(Date.now() + 1000);
     await message(page).fill("週次の定例の議事録を、読みやすくするこつを教えてください。");
     await message(page).press("Enter");
     await expect(page.getByText("送信中")).toBeVisible();
-    await expect(page.getByRole("status").filter({ hasText: "返答を生成しています" })).toBeVisible();
     await expect(page.getByRole("button", { name: "生成を止める" })).toBeVisible();
     await shot(page, `sending-${theme}`, info);
 
+    // 送信中が終わって返答が始まり、文がまだ出ていない間は、メッセージの並びの末尾に「返答を生成しています」を出す。入力欄のそばには出さない
+    await page.clock.runFor(600);
+    const loader = page.getByRole("status").filter({ hasText: "返答を生成しています" });
+    await expect(loader).toBeVisible();
+    await expect(page.locator("form").getByText("返答を生成しています")).toBeHidden();
+    // メッセージの並びより後ろ、入力欄より前（DOM の順）にある
+    const order = await page.evaluate(() => {
+      const list = document.querySelector("ol[aria-label=メッセージ]")!;
+      const status = [...document.querySelectorAll("[role=status]")].find(el => el.textContent?.includes("返答を生成しています"))!;
+      const form = document.querySelector("form")!;
+      return [list.compareDocumentPosition(status), status.compareDocumentPosition(form)];
+    });
+    expect(order[0] & 4).toBeTruthy();
+    expect(order[1] & 4).toBeTruthy();
+    await shot(page, `waiting-${theme}`, info);
+
     // 送信中の後、返答を少しずつ足す。途中の文は、読み上げの領域に入れない
-    await page.clock.runFor(600 + 40 * 30);
+    await page.clock.runFor(40 * 30);
     await expect(page.getByText("送信中")).toBeHidden();
+    // 返答の文が出始めたら、生成中の表示は消す
+    await expect(loader).toBeHidden();
     await expect(page.locator("main [aria-live=polite].sr-only")).toHaveText("");
     await shot(page, `generating-${theme}`, info);
 

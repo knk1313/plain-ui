@@ -1,4 +1,5 @@
 import { useEffect, useRef, type FormEvent, type KeyboardEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { ArrowUpIcon, SquareIcon } from "lucide-react";
 import { Button } from "../button/Button.js";
 import { Textarea } from "../textarea/Textarea.js";
 import { cn } from "../../lib/cn.js";
@@ -21,8 +22,10 @@ export interface ComposerProps extends NativeTextareaProps {
   onStop?: () => void;
   /** 入力欄の上に置く内容（添付したファイルのチップなど） */
   above?: ReactNode;
-  /** 入力欄と送信のボタンの間に置く内容（添付するボタン、進行中の表示、パネルを開くボタンなど） */
+  /** 入力欄の横、送信のボタンの前に置く内容（添付するボタン、パネルを開くボタンなど）。狭い画面では、送信のボタンの上に縦に並ぶ。アイコンだけの44pxのボタンを置く */
   beside?: ReactNode;
+  /** 入力欄と送信のボタンの下に置く内容（送信できない理由など、送信の操作全体への知らせ）。添付ごとの状態は above に置く */
+  below?: ReactNode;
   /** 外側の配置（余白と幅）だけに使う */
   className?: string;
 }
@@ -42,6 +45,7 @@ export function Composer({
   onStop,
   above,
   beside,
+  below,
   className,
   disabled,
   onKeyDown,
@@ -103,26 +107,34 @@ export function Composer({
           className="min-w-0 flex-1"
           {...props}
         />
-        {beside}
-        {/* 送信と生成を止めるは、同じボタンの文言と働きを替える。押したボタンからフォーカスを外さないためである。
-            文言が替わっても幅を変えないように、2つの文言を重ね、使わないほうを見えなくする（INTERACTION-014 と同じ形） */}
-        <Button
-          type={generating ? "button" : "submit"}
-          variant="primary"
-          disabled={disabled}
-          onClick={generating ? onStop : undefined}
-          className="shrink-0"
-        >
-          <span className="grid justify-items-center">
-            <span className={cn("col-start-1 row-start-1 text-trim", generating && "invisible")} aria-hidden={generating || undefined}>
-              送信する
+        {/* 狭い画面（640px未満）では、入力欄の右に、添付などのボタンの下へ送信のボタンを縦に並べる。
+            どのボタンもアイコンだけにして、同じ44px四方にそろえる。広い画面では、横に並べて送信は文字で示す */}
+        <div className="flex shrink-0 flex-col items-center justify-end gap-2 sm:flex-row">
+          {beside}
+          {/* 送信と生成を止めるは、同じボタンの文言と働きを替える。押したボタンからフォーカスを外さないためである。
+              文言が替わっても幅を変えないように、2つの文言を重ね、使わないほうを見えなくする（INTERACTION-014 と同じ形）。
+              狭い画面では文言を見えなくして（読み上げには残す）、アイコンで示す */}
+          <Button
+            type={generating ? "button" : "submit"}
+            variant="primary"
+            disabled={disabled}
+            onClick={generating ? onStop : undefined}
+            className="max-sm:size-11 max-sm:p-0"
+          >
+            <span className="grid justify-items-center">
+              <span className={cn("col-start-1 row-start-1 flex items-center", generating && "invisible")} aria-hidden={generating || undefined}>
+                <ArrowUpIcon aria-hidden="true" className="size-4 text-primary-icon sm:hidden" />
+                <span className="text-trim max-sm:sr-only">送信する</span>
+              </span>
+              <span className={cn("col-start-1 row-start-1 flex items-center", !generating && "invisible")} aria-hidden={!generating || undefined}>
+                <SquareIcon aria-hidden="true" className="size-4 fill-current text-primary-icon sm:hidden" />
+                <span className="text-trim max-sm:sr-only">生成を止める</span>
+              </span>
             </span>
-            <span className={cn("col-start-1 row-start-1 text-trim", !generating && "invisible")} aria-hidden={!generating || undefined}>
-              生成を止める
-            </span>
-          </span>
-        </Button>
+          </Button>
+        </div>
       </div>
+      {below}
     </form>
   );
 }

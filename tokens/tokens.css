@@ -263,93 +263,126 @@
 }
 
 /* アクセント：blue */
-:root[data-accent="blue"] {
+:root[data-accent="blue"],
+:root [data-accent="blue"] {
   --primary: hsl(225 75% 54%); /* blue-600 */
   --ring: hsl(225 75% 54%); /* blue-600 */
 }
 
 @media (prefers-color-scheme: dark) {
-  :root[data-accent="blue"]:not([data-theme="light"]) {
+  :root[data-accent="blue"]:not([data-theme="light"]),
+  :root:not([data-theme="light"]) [data-accent="blue"] {
     --primary: hsl(225 75% 54%); /* blue-600 */
     --ring: hsl(225 75% 68.7%); /* blue-400 */
   }
 }
 
-:root[data-accent="blue"][data-theme="dark"] {
+:root[data-accent="blue"][data-theme="dark"],
+:root[data-theme="dark"] [data-accent="blue"] {
   --primary: hsl(225 75% 54%); /* blue-600 */
   --ring: hsl(225 75% 68.7%); /* blue-400 */
 }
 
 /* アクセント：purple */
-:root[data-accent="purple"] {
+:root[data-accent="purple"],
+:root [data-accent="purple"] {
   --primary: hsl(262 60% 56%); /* purple-600 */
   --ring: hsl(262 60% 56%); /* purple-600 */
 }
 
 @media (prefers-color-scheme: dark) {
-  :root[data-accent="purple"]:not([data-theme="light"]) {
+  :root[data-accent="purple"]:not([data-theme="light"]),
+  :root:not([data-theme="light"]) [data-accent="purple"] {
     --primary: hsl(262 60% 56%); /* purple-600 */
     --ring: hsl(262 60% 69.9%); /* purple-400 */
   }
 }
 
-:root[data-accent="purple"][data-theme="dark"] {
+:root[data-accent="purple"][data-theme="dark"],
+:root[data-theme="dark"] [data-accent="purple"] {
   --primary: hsl(262 60% 56%); /* purple-600 */
   --ring: hsl(262 60% 69.9%); /* purple-400 */
 }
 
 /* アクセント：green */
-:root[data-accent="green"] {
+:root[data-accent="green"],
+:root [data-accent="green"] {
   --primary: hsl(128 50% 31.3%); /* green-600 */
   --ring: hsl(128 50% 31.3%); /* green-600 */
 }
 
 @media (prefers-color-scheme: dark) {
-  :root[data-accent="green"]:not([data-theme="light"]) {
+  :root[data-accent="green"]:not([data-theme="light"]),
+  :root:not([data-theme="light"]) [data-accent="green"] {
     --primary: hsl(128 50% 31.3%); /* green-600 */
     --ring: hsl(128 50% 44.4%); /* green-400 */
   }
 }
 
-:root[data-accent="green"][data-theme="dark"] {
+:root[data-accent="green"][data-theme="dark"],
+:root[data-theme="dark"] [data-accent="green"] {
   --primary: hsl(128 50% 31.3%); /* green-600 */
   --ring: hsl(128 50% 44.4%); /* green-400 */
 }
 
 /* アクセント：red */
-:root[data-accent="red"] {
+:root[data-accent="red"],
+:root [data-accent="red"] {
   --primary: hsl(348 72% 46.1%); /* red-600 */
   --ring: hsl(348 72% 46.1%); /* red-600 */
 }
 
 @media (prefers-color-scheme: dark) {
-  :root[data-accent="red"]:not([data-theme="light"]) {
+  :root[data-accent="red"]:not([data-theme="light"]),
+  :root:not([data-theme="light"]) [data-accent="red"] {
     --primary: hsl(348 72% 46.1%); /* red-600 */
     --ring: hsl(348 72% 67%); /* red-400 */
   }
 }
 
-:root[data-accent="red"][data-theme="dark"] {
+:root[data-accent="red"][data-theme="dark"],
+:root[data-theme="dark"] [data-accent="red"] {
   --primary: hsl(348 72% 46.1%); /* red-600 */
   --ring: hsl(348 72% 67%); /* red-400 */
 }
 
 /* アクセント：orange */
-:root[data-accent="orange"] {
+:root[data-accent="orange"],
+:root [data-accent="orange"] {
   --primary: hsl(24 85% 36.4%); /* orange-600 */
   --ring: hsl(24 85% 36.4%); /* orange-600 */
 }
 
 @media (prefers-color-scheme: dark) {
-  :root[data-accent="orange"]:not([data-theme="light"]) {
+  :root[data-accent="orange"]:not([data-theme="light"]),
+  :root:not([data-theme="light"]) [data-accent="orange"] {
     --primary: hsl(24 85% 36.4%); /* orange-600 */
     --ring: hsl(24 85% 52.6%); /* orange-400 */
   }
 }
 
-:root[data-accent="orange"][data-theme="dark"] {
+:root[data-accent="orange"][data-theme="dark"],
+:root[data-theme="dark"] [data-accent="orange"] {
   --primary: hsl(24 85% 36.4%); /* orange-600 */
   --ring: hsl(24 85% 52.6%); /* orange-400 */
+}
+
+/* アクセント：mono */
+:root [data-accent="mono"] {
+  --primary: hsl(0 0% 10%);
+  --ring: hsl(0 0% 10%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-accent="mono"] {
+    --primary: hsl(0 0% 40%);
+    --ring: hsl(0 0% 96%);
+  }
+}
+
+:root[data-theme="dark"] [data-accent="mono"] {
+  --primary: hsl(0 0% 40%);
+  --ring: hsl(0 0% 96%);
 }
 
 @layer base {

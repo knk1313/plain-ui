@@ -46,6 +46,7 @@
 - [チェックボックス](./components/checkbox.md)（`Checkbox`）
 - [チップ](./components/chip.md)（`Chip`）
 - [閉じるボタン](./components/close-button.md)（`CloseButton`）
+- [カラーピッカー](./components/color-picker.md)（`ColorPicker`）
 - [コンボボックス](./components/combobox.md)（`Combobox`）
 - [日付ピッカー](./components/date-picker.md)（`DatePicker`）
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
@@ -68,6 +69,7 @@
 - [時刻フィールド](./components/time-field.md)（`TimeField`）
 - [トークン入力](./components/token-input.md)（`TokenInput`）
 - [ツールチップ](./components/tooltip.md)（`Tooltip`）
+- [ツリービュー](./components/tree-view.md)（`TreeView`）
 - [保存していない変更の確認](./form/unsaved-changes.md)（`useUnsavedChanges`）。部品ではなくフックだが、`components/` から配るので、ここに挙げる
 
 ### 選ぶ部品の使い分け
@@ -89,6 +91,7 @@
 - [空の状態](./components/empty-state.md)（`EmptyState`）
 - [エラーの状態](./components/error-state.md)（`ErrorState`）
 - [エラーのまとめ](./components/error-summary.md)（`ErrorSummary`）
+- [メーター](./components/meter.md)（`Meter`）
 - [通知](./components/notification.md)（`Notification`）
 - [プログレス](./components/progress.md)（`Progress`）
 - [返答ローダー](./components/reply-loader.md)（`ReplyLoader`）
@@ -122,6 +125,7 @@
 
 - [アコーディオン](./components/accordion.md)（`Accordion`）
 - [ボタングループ](./components/button-group.md)（`ButtonGroup`）
+- [カルーセル](./components/carousel.md)（`Carousel`）
 - [メニュー](./components/menu.md)（`Menu`）
 - [ポップオーバー](./components/popover.md)（`Popover`）
 - [セグメントコントロール](./components/segmented-control.md)（`SegmentedControl`）

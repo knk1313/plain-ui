@@ -166,3 +166,24 @@ describe("NumberField", () => {
     warn.mockRestore();
   });
 });
+
+describe("NumberField のカウンター（buttons=\"sides\"）", () => {
+  it("減らすボタンを入力欄の前、増やすボタンを後ろに置き、1つずつ動かす", () => {
+    const onChange = vi.fn();
+    render(<NumberField aria-label="人数" buttons="sides" min={1} max={3} defaultValue={2} onChange={onChange} />);
+    const input = screen.getByRole("spinbutton", { name: "人数" });
+    const decrease = screen.getByRole("button", { name: "減らす" });
+    const increase = screen.getByRole("button", { name: "増やす" });
+    expect(decrease.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(input.compareDocumentPosition(increase) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(increase);
+    expect(onChange).toHaveBeenLastCalledWith(3);
+    expect((increase as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(decrease);
+    fireEvent.click(decrease);
+    expect(onChange).toHaveBeenLastCalledWith(1);
+    expect((decrease as HTMLButtonElement).disabled).toBe(true);
+    // ボタンは Spinbutton パターンのとおり Tab の順に入れない
+    expect(decrease.tabIndex).toBe(-1);
+  });
+});

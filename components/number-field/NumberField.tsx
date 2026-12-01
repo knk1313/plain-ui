@@ -24,6 +24,12 @@ export interface NumberFieldProps extends NativeInputProps {
   step?: number;
   /** 値の後ろに出す単位（「円」「%」「MB」）。読み上げでは値に続けて読む */
   unit?: string;
+  /**
+   * 増やす・減らすボタンの置き場所。省いたときは "end" で、入力欄の右に2つ並べる。
+   * "sides" にすると、減らすボタンを左、増やすボタンを右に置き、値を真ん中に寄せる（カウンター）。
+   * 人数や個数のように、小さな数をボタンで1つずつ動かすことが多い欄に使う
+   */
+  buttons?: "end" | "sides";
   /** 外側の配置（余白と幅）だけに使う。入力欄ではなく、増減のボタンを含む外側の要素に付く */
   className?: string;
 }
@@ -71,6 +77,7 @@ export function NumberField({
   max,
   step = 1,
   unit,
+  buttons = "end",
   className,
   name,
   disabled,
@@ -171,15 +178,53 @@ export function NumberField({
   // 増減のボタンは、枠の内側の高さ（42px）に合わせ、見えない ::after を上下に枠線の1pxずつ広げて44×44pxにする。
   // 入力欄との境目には、ButtonGroup と同じく線を1本だけ引く。押せないときは、アイコンだけを薄くする
   const buttonClass =
-    "relative flex w-11 shrink-0 items-center justify-center border-s border-input outline-none enabled:hover:bg-secondary disabled:cursor-not-allowed disabled:*:opacity-50 after:absolute after:inset-x-0 after:-inset-y-px";
+    "relative flex w-11 shrink-0 items-center justify-center border-input outline-none enabled:hover:bg-secondary disabled:cursor-not-allowed disabled:*:opacity-50 after:absolute after:inset-x-0 after:-inset-y-px";
+
+  const sides = buttons === "sides";
+
+  // 増減のボタン。WAI-ARIA の Spinbutton パターンのとおり Tab の順に入れない。キーボードでは矢印キーで動かす。
+  // 押しても入力欄からフォーカスを奪わず、スマートフォンでキーボードを開かない
+  const decrease = (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label="減らす"
+      aria-controls={id}
+      disabled={!canDecrease}
+      onPointerDown={event => event.preventDefault()}
+      onClick={() => stepBy(-1)}
+      // 左端に置くとき（sides）は、境目の線を右に引き、hover の面を外側の角に合わせて丸める
+      className={cn(buttonClass, sides ? "rounded-s-md border-e" : "border-s")}
+    >
+      <MinusIcon aria-hidden="true" className="size-4 text-icon" />
+    </button>
+  );
+  const increase = (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label="増やす"
+      aria-controls={id}
+      disabled={!canIncrease}
+      onPointerDown={event => event.preventDefault()}
+      onClick={() => stepBy(1)}
+      // 右端のボタンは、hover の面が枠の角からはみ出さないよう、外側の角に合わせて丸める
+      className={cn(buttonClass, "rounded-e-md border-s")}
+    >
+      <PlusIcon aria-hidden="true" className="size-4 text-icon" />
+    </button>
+  );
 
   return (
     <div
       className={cn(
-        "flex min-h-11 w-full items-stretch rounded-md border border-input bg-background text-foreground has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50 has-[input[aria-invalid=true]]:border-danger-icon",
+        "flex min-h-11 items-stretch rounded-md border border-input bg-background text-foreground has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50 has-[input[aria-invalid=true]]:border-danger-icon",
+        // カウンターは、値の幅だけの小さな欄にする。広げたいときは className で幅を渡す
+        sides ? "w-fit" : "w-full",
         className,
       )}
     >
+      {sides && decrease}
       <input
         ref={inputRef}
         id={id}
@@ -200,42 +245,24 @@ export function NumberField({
           onBlur?.(event);
         }}
         onKeyDown={handleKeyDown}
-        className="min-w-0 flex-1 bg-transparent px-4 py-2 text-base tabular-nums outline-none disabled:cursor-not-allowed"
+        // カウンターは値を真ん中に寄せる。単位があるときは、値を単位のすぐ前に寄せ、値と単位の組を真ん中に置く
+        className={
+          !sides
+            ? "min-w-0 flex-1 bg-transparent px-4 py-2 text-base tabular-nums outline-none disabled:cursor-not-allowed"
+            : unit
+              ? "w-12 min-w-0 flex-1 bg-transparent py-2 ps-2 pe-1 text-end text-base tabular-nums outline-none disabled:cursor-not-allowed"
+              : "w-16 min-w-0 flex-1 bg-transparent px-2 py-2 text-center text-base tabular-nums outline-none disabled:cursor-not-allowed"
+        }
         {...props}
       />
       {/* 単位は見た目だけに出し、読み上げは aria-valuetext で値に続けて読む */}
       {unit && (
-        <span aria-hidden="true" className="flex shrink-0 items-center pr-4 text-base text-muted-foreground">
+        <span aria-hidden="true" className={cn("flex shrink-0 items-center text-base text-muted-foreground", sides ? "pr-2" : "pr-4")}>
           {unit}
         </span>
       )}
-      {/* 増減のボタンは、WAI-ARIA の Spinbutton パターンのとおり Tab の順に入れない。キーボードでは矢印キーで動かす。
-          押しても入力欄からフォーカスを奪わず、スマートフォンでキーボードを開かない */}
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="減らす"
-        aria-controls={id}
-        disabled={!canDecrease}
-        onPointerDown={event => event.preventDefault()}
-        onClick={() => stepBy(-1)}
-        className={buttonClass}
-      >
-        <MinusIcon aria-hidden="true" className="size-4 text-icon" />
-      </button>
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="増やす"
-        aria-controls={id}
-        disabled={!canIncrease}
-        onPointerDown={event => event.preventDefault()}
-        onClick={() => stepBy(1)}
-        // 右端のボタンは、hover の面が枠の角からはみ出さないよう、外側の角に合わせて丸める
-        className={cn(buttonClass, "rounded-e-md")}
-      >
-        <PlusIcon aria-hidden="true" className="size-4 text-icon" />
-      </button>
+      {!sides && decrease}
+      {increase}
       {/* フォームでは、区切りと単位を付けない数値を送る */}
       {name && <input type="hidden" name={name} value={current ?? ""} disabled={disabled} />}
     </div>

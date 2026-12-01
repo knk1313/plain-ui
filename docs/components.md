@@ -40,15 +40,22 @@
 - [閉じるボタン](./components/close-button.md)（`CloseButton`）
 - [コンボボックス](./components/combobox.md)（`Combobox`）
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
+- [ファイルアップロード](./components/file-upload.md)（`FileUpload`）
 - [入力欄](./components/input.md)（`Input`）
 - [ボタンの見た目のリンク](./components/link-button.md)（`LinkButton`）
+- [確認のコードの入力欄](./components/otp-input.md)（`OtpInput`）
+
+- [数値フィールド](./components/number-field.md)（`NumberField`）
 - [ラジオボタン](./components/radio.md)（`RadioGroup`、`Radio`）
 - [検索欄](./components/search-field.md)（`SearchField`）
 - [セレクト](./components/select.md)（`Select`）
 - [本文へ移動のリンク](./components/skip-link.md)（`SkipLink`）
+- [スライダー](./components/slider.md)（`Slider`）
 - [スイッチ](./components/switch.md)（`Switch`）
+- [タググループ](./components/tag-group.md)（`TagGroup`）
 - [本文の中のリンク](./components/text-link.md)（`TextLink`）
 - [複数行の入力欄](./components/textarea.md)（`Textarea`）
+- [時刻フィールド](./components/time-field.md)（`TimeField`）
 - [ツールチップ](./components/tooltip.md)（`Tooltip`）
 
 ### 選ぶ部品の使い分け
@@ -94,6 +101,7 @@
 - [バナー](./components/banner.md)（`Banner`）
 - [空の状態](./components/empty-state.md)（`EmptyState`）
 - [エラーの状態](./components/error-state.md)（`ErrorState`）
+- [通知](./components/notification.md)（`Notification`）
 - [プログレス](./components/progress.md)（`Progress`）
 - [スケルトン](./components/skeleton.md)（`Skeleton`）
 - [スピナー](./components/spinner.md)（`Spinner`）
@@ -158,11 +166,19 @@
 
 グラフは、数値の推移や比較を見せるときに使う。描き方、色、軸、凡例、読み上げ、ツールチップの決まりは [chart.md](./chart.md) に書く。どのグラフも、名前と要点の説明を図の上に出し、「表で見る」で値の表に切り替えられる。
 
-量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）を使う。
+量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）、2つの値の関係を見せるときは散布図（`ScatterChart`）を使う。
+
+量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）を使う。量と、それに関わる別の値の推移を1つの図で見比べるときは、複合チャート（`ComboChart`）を使う。
 
 部品の決まりは、次のファイルに書く。
 
+- [棒リスト](./components/bar-list.md)（`BarList`）
 - [グラフの部品](./components/chart.md)（`BarChart`、`LineChart`）
+- [ファネルチャート](./components/funnel-chart.md)（`FunnelChart`）
+
+- [散布図](./components/scatter-chart.md)（`ScatterChart`）
+
+- [複合チャート](./components/combo-chart.md)（`ComboChart`）
 
 ## フォーカスを動かす部品の作り方
 

@@ -41,18 +41,19 @@
 
 かけている絞り込みは、一覧の上にチップで示す。チップには、項目と値を書き（「状態：共有中」）、そこから1つずつ外せるようにする。2つ以上かけているときは、チップの後に「すべて解除」を置く。ポップオーバーにまとめたときも、閉じた後に何で絞っているかが一覧の上で分かるようにするためである。
 
-チップは `Chip` で置く（[components/chip.md](./components/chip.md) の「チップ」）。外すボタンには、何を外すかが分かる名前（`removeLabel`）を付ける。押せる範囲は、[layout/hit-area.md](./layout/hit-area.md) の「押せる範囲」に従い、部品が44×44pxに広げる。
+チップは `TagGroup` で並べる（[components/tag-group.md](./components/tag-group.md) の「タググループ」）。チップ1つの見た目は `Chip` の決まり（[components/chip.md](./components/chip.md) の「チップ」）に従う。外すボタンには、何を外すかが分かる名前（`removeLabel`）を付ける。押せる範囲は、[layout/hit-area.md](./layout/hit-area.md) の「押せる範囲」に従い、部品が44×44pxに広げる。
 
 ```tsx
-<ul className="flex flex-wrap items-center gap-2" aria-label="かけている絞り込み">
-  <li>
-    <Chip onRemove={() => removeFilter("status")} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip>
-  </li>
-  <li>
-    <Chip onRemove={() => removeFilter("folder")} removeLabel="「フォルダ：自分のドキュメント」の絞り込みを外す">フォルダ：自分のドキュメント</Chip>
-  </li>
-  <li><Button variant="muted" size="sm" onClick={clearFilters}>すべて解除</Button></li>
-</ul>
+<div className="flex flex-wrap items-center gap-2">
+  <TagGroup
+    aria-label="かけている絞り込み"
+    items={filters}
+    onRemove={removeFilter}
+    removeLabel={item => `「${item.label}」の絞り込みを外す`}
+    onEmpty={focusFilterButton}
+  />
+  <Button variant="muted" size="sm" onClick={clearFilters}>すべて解除</Button>
+</div>
 ```
 
 ## 並べ替え
@@ -268,9 +269,13 @@ router.replace(`/documents?q=${encodeURIComponent(q)}`);
 
 // OK
 <Button>絞り込み</Button>
-<ul aria-label="かけている絞り込み">
-  <li><Chip onRemove={() => removeFilter("status")} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip></li>
-</ul>
+<TagGroup
+  aria-label="かけている絞り込み"
+  items={filters}
+  onRemove={removeFilter}
+  removeLabel={item => `「${item.label}」の絞り込みを外す`}
+  onEmpty={focusFilterButton}
+/>
 <ul>…</ul>
 ```
 

@@ -1,6 +1,6 @@
 # 一覧の操作
 
-このドキュメントでは、一覧の検索、絞り込み、並べ替え、ページ送り、複数選択とまとめての操作の作り方と、一覧の状態をURLに持つ決まりを書く。どの画面に検索、絞り込み、並べ替えを置くかは、[scenario.md](./scenario.md) から決める。ここには、置くと決めたときの作り方を書く。
+このドキュメントでは、一覧の検索、絞り込み、並べ替え、ページ送り、複数選択とまとめての操作の作り方と、一覧の状態をURLに持つ決まり、かんばんのボードでカードを列から列へ移す決まりを書く。どの画面に検索、絞り込み、並べ替えを置くかは、[scenario.md](./scenario.md) から決める。ここには、置くと決めたときの作り方を書く。
 
 これらを組み合わせた表は、データテーブル（[components/data-table.md](./components/data-table.md)）で置ける。表の見た目は [components/table.md](./components/table.md) の「表」に、表と縦並びの一覧の切り替えは [layout/mobile.md](./layout/mobile.md) の「モバイルのレイアウト」に書く。
 
@@ -33,3 +33,7 @@
 ## 一覧の状態とURL
 
 [list/paging.md](./list/paging.md) に書く。
+
+## かんばんのボード
+
+[list/board.md](./list/board.md) に書く。

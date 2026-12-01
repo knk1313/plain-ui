@@ -42,7 +42,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | [components/](./components/) | コンポーネントの本体（1部品1ディレクトリ） |
 | [lib/](./lib/) | 部品で共通に使う小さな関数と型 |
 | [.storybook/](./.storybook/) | 部品を1つずつ確かめるStorybookの設定。ストーリーは各部品のディレクトリに置く。ストーリーの `title` の分類は、その部品の決まりを書いたドキュメントの見出しにそろえる。`docs/components/` の部品は、索引の `docs/components.md` の分類の見出しにそろえる（例：`操作と入力/Button`、`ナビゲーション/Header`）。見本のページの画面は、`見本のページ/` の分類に載せる |
-| [playground/](./playground/) | 見た目を確かめる見本のページ。見本ごとに1ディレクトリで、今は `document-manager/`（ドキュメントを管理するアプリ）、`chat/`（チャットアプリ）、`landing/`（公開するサイトのランディングページ）がある。`document-manager/` と `chat/` の `stories/` に、画面を状態ごとにStorybookへ載せるストーリーを置く（`見本のページ/ドキュメント管理/一覧`、`見本のページ/チャット/会話` など） |
+| [playground/](./playground/) | 見た目を確かめる見本のページ。見本ごとに1ディレクトリで、今は `document-manager/`（ドキュメントを管理するアプリ）、`chat/`（チャットアプリ）、`landing/`（公開するサイトのランディングページ）、`screens/`（ダッシュボード、プロジェクトのボード、プロフィール、チャットの始めの画面の見本。Storybookだけで開く）がある。`document-manager/`、`chat/`、`screens/` の `stories/` に、画面を状態ごとにStorybookへ載せるストーリーを置く（`見本のページ/ドキュメント管理/一覧`、`見本のページ/チャット/会話`、`見本のページ/ダッシュボード` など） |
 | [scripts/](./scripts/) | トークン、ドキュメント、パッケージの検査と、`tokens.css` の生成のスクリプト |
 | [test/fixture/](./test/fixture/) | パッケージの検査に使う、使う側の見本 |
 | [test/popover.ts](./test/popover.ts) | 振る舞いのテストで使う、Popover APIの最小の代わり（jsdomはPopover APIを持たないため） |
@@ -68,7 +68,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | `pnpm screenshot` | 見本のページの画面を、Playwrightで `screenshots/` に撮る。並べて動かすときは `PW_PLAYGROUND_PORT=5201`（ドキュメントを管理するアプリ。既定は5174）、`PW_CHAT_PORT=5202`（チャットアプリ。既定は5175）、`PW_LANDING_PORT=5203`（ランディングページ。既定は5176）のようにポートを変える。入っているChromeを使うときは `PW_CHROME_PATH` を付ける（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） |
 | `pnpm check:alignment` | Storybookをビルドし、横に並べたアイコンと文字が縦にずれていないかを測る。ポートとブラウザは `pnpm screenshot:components` と同じ環境変数で変えられる（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
-| `pnpm test` | コンポーネントの振る舞いのテストと、`lib/` の関数のテスト、部品の構成がそろっているかのテスト（`components/structure.test.tsx`）を実行する |
+| `pnpm test` | コンポーネントの振る舞いのテストと、`lib/` の関数のテスト、部品の構成がそろっているかのテスト（`components/structure.test.tsx`）、見本のページの振る舞いのテスト（`playground/*/src/*.test.tsx`）を実行する |
 | `pnpm check:a11y` | Storybookをビルドし、すべてのストーリーを、ライトとダーク、1280pxと390pxで描いて、axe（WCAG 2.2 AA）で検査する。直せない違反は、`.storybook/e2e/a11y-allowlist.json` に理由つきで載せる |
 | `pnpm test` | コンポーネントの振る舞いのテストと、`lib/` の関数のテストを実行する |
 | `pnpm lint` | 部品と見本のページのコードが、`docs/` の決まりを守っているかを調べる（`pnpm lint:colors` のように分野を選べる）。例外は、理由を付けた `// lint-ignore <決まりの名前> <理由>` で書く |

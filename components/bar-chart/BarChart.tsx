@@ -73,7 +73,7 @@ function BarPlot({ id, labels, series, unit, width, height }: BarChartProps & { 
           });
         })}
         <CategoryAxis plot={plot} labels={labels} />
-        {/* マウスの位置を受け取る、透明な受け皿 */}
+        {/* マウスの位置と、タッチで押した位置を受け取る、透明な受け皿 */}
         <rect x={plot.left} y={plot.top} width={plot.width} height={plot.height} fill="transparent" {...hover.handlers} />
       </svg>
       <ChartTooltip position={hover.position} onDismiss={hover.dismiss}>

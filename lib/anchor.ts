@@ -1,4 +1,4 @@
-// 開いたボタンや対象の近くに popover を置く処理（Menu、Popover、Tooltip で共有する）。
+// 開いたボタンや対象の近くに popover を置く処理（Menu、Popover、Tooltip、Combobox、ComposerPanel で共有する）。
 // 位置は CSS の anchor positioning（position-area）で決め、対応しないブラウザでだけ、ここで計算して置く。
 // position-area のクラスは、Tailwind が読み取れるように、使う部品の側にそのまま書く（lib/ は @source の外にあるため）
 
@@ -45,4 +45,26 @@ export function placeBelowAnchor(popover: HTMLElement, anchor: HTMLElement | nul
 
   popover.style.top = `${top}px`;
   popover.style.left = `${left}px`;
+}
+
+export interface PlaceAboveAnchorOptions {
+  /** 対象との間の隙間（px）。既定は0 */
+  gap?: number;
+  /** 上に入りきらないときに対象の下に出すかを決めるときの、画面の端から離す幅（px）。既定は0 */
+  edge?: number;
+}
+
+// 対応しないブラウザで呼ぶ。対象の真上に、対象の左端に合わせて置く（popover は position: fixed）。対応していれば何もしない。
+// 上に入りきらないときは、対象の真下に出す。入力欄の上に開くパネル（ComposerPanel）に使う。
+// popover の高さを測るので、出した後（showPopover の後）に呼ぶ
+export function placeAboveAnchor(popover: HTMLElement, anchor: HTMLElement | null, options: PlaceAboveAnchorOptions = {}): void {
+  if (supportsAnchorPositioning()) return;
+  const rect = anchor?.getBoundingClientRect();
+  if (!rect) return;
+  const { gap = 0, edge = 0 } = options;
+  const height = popover.getBoundingClientRect().height;
+  let top = rect.top - gap - height;
+  if (top < edge) top = rect.bottom + gap;
+  popover.style.top = `${top}px`;
+  popover.style.left = `${rect.left}px`;
 }

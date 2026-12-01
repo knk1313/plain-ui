@@ -124,10 +124,12 @@ describe("Slider", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it("単位を省いたときは、値だけを aria-valuetext にし、小数の刻みも桁を保つ", () => {
-    render(<Slider value={0.5} onChange={() => {}} min={0} max={1} step={0.1} aria-label="不透明度" />);
+  it("単位を省いたときは、値だけを aria-valuetext と値の表示にし、小数の刻みも、その値のまま見せる", () => {
+    const { container } = render(<Slider value={0.5} onChange={() => {}} min={0} max={1} step={0.1} aria-label="不透明度" />);
     expect(slider("不透明度").getAttribute("aria-valuetext")).toBe("0.5");
     expect(slider("不透明度").getAttribute("step")).toBe("0.1");
+    // 値の表示にも、同じ値が出る
+    expect(container.textContent).toContain("0.5");
   });
 
   it("負の値を含む範囲でも、値を数値にして onChange へ渡す", () => {
@@ -138,7 +140,10 @@ describe("Slider", () => {
   });
 
   it("disabled のとき、値の表示は残し、aria-valuetext で今の値を伝える", () => {
-    render(<Slider value={40} onChange={() => {}} disabled unit="%" aria-label="音量" />);
+    const { container } = render(<Slider value={40} onChange={() => {}} disabled unit="%" aria-label="音量" />);
     expect(slider("音量").getAttribute("aria-valuetext")).toBe("40%");
+    expect((slider("音量") as HTMLInputElement).disabled || slider("音量").getAttribute("aria-disabled") === "true").toBe(true);
+    // 値の表示（40%）が、押せない間も消えない
+    expect(container.textContent).toContain("40%");
   });
 });

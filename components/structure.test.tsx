@@ -1,12 +1,16 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // 部品のディレクトリ（components/<部品>/）の構成を確かめる。
 // 部品を足したのに、書き出し、ストーリー、テスト、ドキュメントのどれかが抜けているときに、
-// どの部品の何が足りないかを日本語で出す。pnpm test の位置（リポジトリのルート）から読む
+// どの部品の何が足りないかを日本語で出す。このファイルの位置から、リポジトリのルートを決めて読む
+// （どこからテストを動かしても、同じように読めるように）
 
-const components = "components";
-const docs = "docs";
+// このファイル（components/structure.test.tsx）から、2つ上がリポジトリのルート
+const root = join(fileURLToPath(import.meta.url), "..", "..");
+const components = join(root, "components");
+const docs = join(root, "docs");
 
 const names = readdirSync(components, { withFileTypes: true })
   .filter(entry => entry.isDirectory())
@@ -89,10 +93,17 @@ describe("部品の構成", () => {
   });
 
   it("どの部品も、components/index.ts から書き出している", () => {
-    const index = readFileSync(join(components, "index.ts"), "utf8");
+    // コメントにした書き出しや、読むだけの import は数えない。「export … from "./<部品>/index.js"」の行だけを見る
+    const exported = new Set(
+      readFileSync(join(components, "index.ts"), "utf8")
+        .split("\n")
+        .filter(line => !line.trimStart().startsWith("//"))
+        .map(line => line.match(/^\s*export\s.*from\s+"\.\/([^/"]+)\/index\.js"/)?.[1])
+        .filter((name): name is string => name !== undefined),
+    );
     const problems: string[] = [];
     for (const name of names) {
-      if (!index.includes(`from "./${name}/index.js"`)) problems.push(`${name}：components/index.ts に ./${name}/index.js の書き出しがない`);
+      if (!exported.has(name)) problems.push(`${name}：components/index.ts に ./${name}/index.js の書き出しがない`);
     }
     expectNoProblems(problems, "components/index.ts から書き出していない部品がある。使う側が @knk1313/plain-ui/components から読めない");
   });
@@ -101,7 +112,7 @@ describe("部品の構成", () => {
     const stale = [...Object.keys(mainFiles), ...Object.keys(withoutStories), ...Object.keys(docsElsewhere)].filter(name => !names.includes(name));
     expectNoProblems(
       stale.map(name => `${name}：components/ にない`),
-      "components/structure.test.ts の例外の一覧に、なくなった部品が残っている。一覧から外す",
+      "components/structure.test.tsx の例外の一覧に、なくなった部品が残っている。一覧から外す",
     );
   });
 });
@@ -113,7 +124,15 @@ describe("部品のドキュメント", () => {
     const problems: string[] = [];
     for (const name of names) {
       const path = docsElsewhere[name] ?? `components/${name}.md`;
-      if (!existsSync(join(docs, path))) problems.push(`${name}：docs/${path} がない`);
+      if (!existsSync(join(docs, path))) {
+        problems.push(`${name}：docs/${path} がない`);
+        continue;
+      }
+      // 別のドキュメントに決まりを書いている部品は、そのドキュメントが、docs/components.md の索引から結ばれている
+      // （card と label は、索引の本文に書いているので、結びは要らない）。どの名前で結ぶかは、部品ごとに違うので、結びだけを見る
+      if (name in docsElsewhere && path !== "components.md" && !index.includes(`(./${path})`)) {
+        problems.push(`${name}：docs/components.md の索引に、./${path} へのリンクがない`);
+      }
     }
     expectNoProblems(problems, "ドキュメントのない部品がある。docs/components/<部品>.md を足す（docs/components.md の「部品のドキュメントを足すとき」）");
   });

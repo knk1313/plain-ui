@@ -110,6 +110,8 @@ describe("Drawer", () => {
   it("閉じた後にもう一度開け、開いている間だけ後ろのスクロールを止める", () => {
     render(<DrawerExample />);
     open();
+    // 開いている間は止め、閉じたら戻し、開き直したらまた止める
+    expect(document.documentElement.style.overflow).toBe("hidden");
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(document.documentElement.style.overflow).toBe("");
     open();

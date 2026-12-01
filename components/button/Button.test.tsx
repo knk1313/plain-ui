@@ -127,16 +127,20 @@ describe("Button", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("すべての見た目と大きさの組み合わせを、役割で見つけ、押せる", () => {
-    const variants = ["primary", "secondary", "ghost", "muted", "danger"] as const;
-    const sizes = ["sm", "md", "lg", "icon", "icon-sm"] as const;
-    for (const variant of variants) {
-      for (const size of sizes) {
+  it("すべての見た目と大きさの組み合わせを、役割で見つけ、押せて、その見た目と大きさのクラスが付く", () => {
+    // 見た目ごとの、ほかの見た目と見分けるクラス、大きさごとの、高さを決めるクラス
+    const variants = { primary: "bg-primary", secondary: "bg-secondary", ghost: "hover:bg-secondary", muted: "text-muted-foreground", danger: "text-danger-text" } as const;
+    const sizes = { sm: "h-8", md: "min-h-11", lg: "min-h-12", icon: "size-11", "icon-sm": "size-8" } as const;
+    for (const variant of Object.keys(variants) as (keyof typeof variants)[]) {
+      for (const size of Object.keys(sizes) as (keyof typeof sizes)[]) {
         const onClick = vi.fn();
         const name = `${variant}-${size}`;
         const { unmount } = render(<Button variant={variant} size={size} aria-label={name} onClick={onClick}>操作</Button>);
-        fireEvent.click(screen.getByRole("button", { name }));
+        const button = screen.getByRole("button", { name });
+        fireEvent.click(button);
         expect(onClick).toHaveBeenCalledOnce();
+        expect(button.className).toContain(variants[variant]);
+        expect(button.className).toContain(sizes[size]);
         unmount();
       }
     }

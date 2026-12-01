@@ -5,7 +5,7 @@
 
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { classes, jsxAttrs, jsxChildrenText, jsxLiteral, jsxTags, lineAt, read, root, sets, splitClass, strings, stripComments } from "./shared.mjs";
+import { classes, consumer, jsxAttrs, jsxChildrenText, jsxLiteral, jsxTags, lineAt, read, root, sets, splitClass, strings, stripComments } from "./shared.mjs";
 
 // 属性の値が文字か文字だけの式なら、その文字にする（"number"、{"number"}、{1}）
 const literal = jsxLiteral;
@@ -65,13 +65,15 @@ function handlerBody(text, expr) {
   return null;
 }
 
-// 見本のページと Storybook の HTML（viewport の設定を書く所）。テストの fixture は入れない
-const htmlFiles = [
-  ...readdirSync(join(root, "playground"), { withFileTypes: true })
-    .filter(e => e.isDirectory())
-    .map(e => join(root, "playground", e.name, "index.html")),
-  ...(existsSync(join(root, ".storybook")) ? readdirSync(join(root, ".storybook")).filter(n => n.endsWith(".html")).map(n => join(root, ".storybook", n)) : []),
-].filter(existsSync);
+// 見本のページと Storybook の HTML（viewport の設定を書く所）。テストの fixture は入れない。使う側では、調べるフォルダの中の HTML
+const htmlFiles = consumer
+  ? sets.html
+  : [
+      ...readdirSync(join(root, "playground"), { withFileTypes: true })
+        .filter(e => e.isDirectory())
+        .map(e => join(root, "playground", e.name, "index.html")),
+      ...(existsSync(join(root, ".storybook")) ? readdirSync(join(root, ".storybook")).filter(n => n.endsWith(".html")).map(n => join(root, ".storybook", n)) : []),
+    ].filter(existsSync);
 
 // グラフの部品のファイル（components/chart/ と components/<名前>-chart/）
 const chartFiles = sets.components.filter(p => /\/components\/(chart|[\w-]+-chart)\//.test(p));

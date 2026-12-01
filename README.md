@@ -23,6 +23,12 @@ import { Button } from "@knk1313/plain-ui/components";
 
 `tokens.css` で色と書体が、`icons` でアイコン（Lucide）が、`components` でコンポーネントが使えるようになる。アイコンとコンポーネントにはReactが要る。詳しくは [docs/manual.md](./docs/manual.md) に書く。
 
+使う側のコードが決まりを守っているかは、パッケージに入っているリントで調べる。
+
+```bash
+pnpm exec plain-ui-lint src
+```
+
 ## npmへの公開
 
 パッケージは、GitHubでリリースを公開すると、ワークフロー（`.github/workflows/publish.yml`）が検査してからnpmに公開する。npmの認証は、トークンではなくtrusted publishing（GitHub ActionsのOIDC）で行うので、Secretsにトークンを置かない。
@@ -92,6 +98,6 @@ trusted publishingは、npmにあるパッケージに設定するので、初�
 | `pnpm check:alignment` | Storybookをビルドし、横に並べたアイコンと文字が縦にずれていないかを測る。ポートとブラウザは `pnpm screenshot:components` と同じ環境変数で変えられる（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
 | `pnpm test` | コンポーネントの振る舞いのテスト、`lib/` の関数のテスト、部品の構成がそろっているかのテスト（`components/structure.test.tsx`）、見本のページの振る舞いのテスト（`playground/*/src/**/*.test.tsx`）を実行する |
 | `pnpm check:a11y` | Storybookをビルドし、すべてのストーリーを、ライトとダーク、1280pxと390pxで描いて、axe（WCAG 2.2 AA）で検査する。直せない違反は、`.storybook/e2e/a11y-allowlist.json` に理由つきで載せる |
-| `pnpm lint` | 部品と見本のページのコードが、`docs/` の決まりを守っているかを調べる（`pnpm lint:colors` のように分野を選べる）。例外は、理由を付けた `// lint-ignore <決まりの名前> <理由>` で書く |
+| `pnpm lint` | 部品と見本のページのコードが、`docs/` の決まりを守っているかを調べる（`pnpm lint:colors` のように分野を選べる）。例外は、理由を付けた `// lint-ignore <決まりの名前> <理由>` で書く。同じルールを、使う側では、パッケージの `plain-ui-lint` で走らせる（`scripts/plain-ui-lint.mjs`） |
 | `pnpm check:docs` | `docs/` の禁止事項の名前の行、名前の重複、`docs/` のサブフォルダを含むリンク切れと、見出しや決まりの名前を挙げた参照が本文のあるファイルを指しているか（部品と見本のページのコメントも含む）を調べる |
-| `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかと、npmに公開できる設定（`private` がない、`publishConfig.access` が `public`、`LICENSE` がある）かを確かめる |
+| `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかと、npmに公開できる設定（`private` がない、`publishConfig.access` が `public`、`LICENSE` がある）かと、使う側のフォルダで `plain-ui-lint` が動くかを確かめる |

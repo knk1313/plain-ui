@@ -35,6 +35,9 @@
       "default": "./dist/components/index.js"
     }
   },
+  "bin": {
+    "plain-ui-lint": "./scripts/plain-ui-lint.mjs"
+  },
   "sideEffects": [
     "*.css"
   ],
@@ -42,7 +45,10 @@
     "tokens/tokens.css",
     "icons",
     "dist",
-    "docs"
+    "docs",
+    "scripts/lint.mjs",
+    "scripts/lint",
+    "scripts/plain-ui-lint.mjs"
   ],
   "publishConfig": {
     "access": "public"

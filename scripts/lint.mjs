@@ -12,14 +12,18 @@
 // ファイル全体の例外は、先頭の20行のどこかに書く：// lint-ignore-file COLOR-001 理由
 // 理由のない lint-ignore と、何も止めていない lint-ignore も落とす。
 // 依存パッケージを使わず、Node.js に入っているモジュールだけで読む（RULES-004）。
+//
+// 使う側のプロジェクトでは、scripts/plain-ui-lint.mjs（npx plain-ui-lint）から、調べるフォルダを決めて走らせる。
+// 決まりと tokens.css はパッケージの中から読み、コードと package.json は使う側から読む。
+// plain-ui の中の作り方だけの決まり（internal: true のルール）は、使う側では走らせない。
 
 import { readFileSync, readdirSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { read, rel, root, sets } from "./lint/shared.mjs";
+import { consumer, packageRoot, read, rel, root, sets } from "./lint/shared.mjs";
 
-const docsDir = join(root, "docs");
-const lintDir = join(root, "scripts", "lint");
+const docsDir = join(packageRoot, "docs");
+const lintDir = join(packageRoot, "scripts", "lint");
 const errors = [];
 
 /* 1. docs/ の決まり：名前 -> 題、場所、検査 */
@@ -50,7 +54,7 @@ for (const path of listMarkdown(docsDir)) {
     if (line.startsWith("```")) fence = !fence;
     if (fence) return;
     const m = line.match(/^決まり：`(RULES-\d{3})`、検査：(.*)$/);
-    if (m) docRules.set(m[1], { title: lines[i - 2].replace(/^### /, ""), file: "docs/rules.md", check: m[2] });
+    if (m) docRules.set(m[1], { title: lines[i - 2].replace(/^### /, ""), file: relative(root, join(docsDir, "rules.md")), check: m[2] });
   });
 }
 
@@ -73,6 +77,7 @@ for (const area of areas) {
     if (!doc) errors.push(`${rule.id}：docs/ に、この名前の決まりがない（scripts/lint/${area}.mjs）`);
     else if (doc.check !== `\`lint:${area}\``) errors.push(`${rule.id}：docs の検査の行が ${doc.check} で、\`lint:${area}\` ではない（${doc.file}）`);
     registered.set(rule.id, area);
+    if (consumer && rule.internal) continue;
     runs.push({ area, rule });
   }
 }
@@ -142,10 +147,13 @@ for (const [path, list] of ignores) {
   }
 }
 
+// 使う側で、調べるファイルが1つもないときは、フォルダの指定の誤りとして落とす（何も調べずに「問題なし」と出さない）
+if (consumer && sets.code.length + sets.css.length + (sets.html?.length ?? 0) === 0) errors.push("調べるファイル（.tsx、.ts、.jsx、.js、.css、.html）が、指定したフォルダの中にない");
+
 const total = [...found.values()].reduce((n, l) => n + l.length, 0) + errors.length;
-const label = asked.length ? `リント（${areas.join("、")}）` : "リント";
+const label = consumer ? "Plain UI のリント" : asked.length ? `リント（${areas.join("、")}）` : "リント";
 if (total === 0) {
-  console.log(`${label}：問題なし（決まり${runs.length}個、分野${areas.length}つ）`);
+  console.log(`${label}：問題なし（決まり${runs.length}個、分野${areas.length}つ${consumer ? `、ファイル${new Set([...sets.code, ...sets.css, ...sets.html]).size}個` : ""}）`);
   process.exit(0);
 }
 console.error(`${label}：${total}件の問題`);

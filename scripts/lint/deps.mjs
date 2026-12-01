@@ -16,8 +16,8 @@ const banned = (id, patterns, why) => ({
 });
 
 export const rules = [
-  // ESLint の本体、パーサー、プラグイン、設定の集まり
-  banned("RULES-004", ["eslint", /^@eslint\//, /^@typescript-eslint\//, /^eslint-(plugin|config)-/, /^@[^/]+\/eslint-(plugin|config)(-|$)/], "リントは scripts/ のスクリプトで作る"),
+  // ESLint の本体、パーサー、プラグイン、設定の集まり。plain-ui の中のリントの作り方の決まりなので、使う側では調べない（internal）
+  { ...banned("RULES-004", ["eslint", /^@eslint\//, /^@typescript-eslint\//, /^eslint-(plugin|config)-/, /^@[^/]+\/eslint-(plugin|config)(-|$)/], "リントは scripts/ のスクリプトで作る"), internal: true },
   // グラフを描くライブラリ
   banned(
     "CHART-001",

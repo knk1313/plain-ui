@@ -7,8 +7,8 @@ import { CategoryAxis, type PlotArea } from "../chart/Axis.js";
 import { ChartFrame } from "../chart/ChartFrame.js";
 import { ChartTooltip } from "../chart/ChartTooltip.js";
 import { formatValue } from "../chart/format.js";
-import { Legend } from "../chart/Legend.js";
-import { AXIS_FONT_SIZE, LABEL_MAX, niceStep, textWidth, truncate, valueRange } from "../chart/scale.js";
+import { HeatmapLegend, HeatmapSwatch, STEP_FILL, STEP_TEXT, heatmapStepOf, heatmapStepSize, isValue } from "../chart/heatmap.js";
+import { AXIS_FONT_SIZE, LABEL_MAX, textWidth, truncate, valueRange } from "../chart/scale.js";
 import { CELL_GAP, LABEL_GAP } from "../chart/spacing.js";
 import type { ChartProps, ChartSeries } from "../chart/types.js";
 import { ChartTooltipContent, useChartHover } from "../chart/useChartHover.js";
@@ -20,55 +20,6 @@ export interface HeatmapChartProps extends Omit<ChartProps, "categoryLabel"> {
   series: readonly ChartSeries[];
   /** 縦の軸の名前（「曜日」）。値の表の1列目の見出しにする。省いたときは「項目」 */
   seriesLabel?: string;
-}
-
-// 段の数。docs/color/data-viz.md の「ヒートマップの段」のトークン（heatmap-1〜heatmap-5）と同じ数にする
-const HEATMAP_STEPS = 5;
-
-// 段ごとのセルの面と、セルに書く値の色。クラス名は組み立てず、段の順にそのまま書く（docs/color/foundation.md の COLOR-002）
-const STEP_FILL = ["fill-heatmap-1", "fill-heatmap-2", "fill-heatmap-3", "fill-heatmap-4", "fill-heatmap-5"] as const;
-const STEP_TEXT = [
-  "fill-heatmap-1-foreground",
-  "fill-heatmap-2-foreground",
-  "fill-heatmap-3-foreground",
-  "fill-heatmap-4-foreground",
-  "fill-heatmap-5-foreground",
-] as const;
-
-const isValue = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
-
-/**
- * 値の範囲を、0 から始まる5つの同じ幅の段に分けたときの、1段の幅。
- * 幅は、1、2、2.5、5 に10の累乗を掛けた区切りのよい値にし、5段で最大の値まで届くようにする
- */
-function heatmapStepSize(max: number): number {
-  return max > 0 ? niceStep(max / HEATMAP_STEPS) : 1;
-}
-
-/** 値が入る段の番号（0〜4）。段は下の値を含み、上の値を含まない。最後の段だけは上の値も含む */
-function heatmapStepOf(value: number, size: number): number {
-  // 小数の誤差（0.3 / 0.1 = 2.999…）で、1つ下の段に入らないようにする
-  return Math.min(HEATMAP_STEPS - 1, Math.max(0, Math.floor(value / size + 1e-9)));
-}
-
-// 段の範囲の文字（「0〜50」）。単位は値の名前の側（「問い合わせの数（件）」）に書くので、ここには付けない
-function stepRange(step: number, size: number): string {
-  const lo = Number((step * size).toPrecision(12));
-  const hi = Number(((step + 1) * size).toPrecision(12));
-  return `${formatNumber(lo)}〜${formatNumber(hi)}`;
-}
-
-// 凡例とツールチップに出す、セルの見本。値のないセルは、面を塗らずに枠だけを描く
-function HeatmapSwatch({ step }: { step: number | null }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
-      {step === null ? (
-        <rect x="1.5" y="1.5" width="13" height="13" fill="none" strokeWidth="1" className="stroke-muted-foreground" />
-      ) : (
-        <rect x="1" y="1" width="14" height="14" className={STEP_FILL[step]} />
-      )}
-    </svg>
-  );
 }
 
 // 正と負のある値は、薄い〜濃いの1方向の段では読み違えるので、開発時に知らせる（docs/chart/drawing.md の CHART-021）
@@ -85,14 +36,7 @@ export function HeatmapChart({ seriesLabel, ...props }: HeatmapChartProps) {
   useNegativeWarning(props.series);
   const size = heatmapStepSize(Math.max(0, valueRange(props.series)[1]));
   const hasNull = props.series.some(s => props.labels.some((_, i) => !isValue(s.values[i])));
-  const legend = (
-    <Legend
-      items={[
-        ...Array.from({ length: HEATMAP_STEPS }, (_, step) => ({ name: stepRange(step, size), swatch: <HeatmapSwatch step={step} /> })),
-        ...(hasNull ? [{ name: "値なし", swatch: <HeatmapSwatch step={null} /> }] : []),
-      ]}
-    />
-  );
+  const legend = <HeatmapLegend stepSize={size} hasNull={hasNull} />;
   return (
     <ChartFrame
       {...props}

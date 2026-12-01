@@ -35,3 +35,13 @@ export const WithField: Story = {
   ),
 };
 export const Disabled: Story = { name: "押せない", args: { ...copies, disabled: true } };
+
+// カウンター：減らすボタンを左、増やすボタンを右に置き、値を真ん中に寄せる
+export const Counter: Story = {
+  name: "カウンター（ボタンを両側に置く）",
+  args: { "aria-label": "人数", defaultValue: 2, min: 1, max: 10, unit: "人", buttons: "sides" },
+};
+export const CounterAtMin: Story = {
+  name: "カウンターの最小の値",
+  args: { "aria-label": "個数", defaultValue: 1, min: 1, max: 10, buttons: "sides" },
+};

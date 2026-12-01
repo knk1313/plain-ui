@@ -36,3 +36,9 @@ export const TOOLTIP_OFFSET = SPACE_M;
 
 /** ツールチップを、画面の端から離す幅（S） */
 export const TOOLTIP_EDGE = SPACE_S;
+
+/** 円形の進みのリングどうしの間（XS）。マウスを乗せたリングの外側の線は、この間に描く */
+export const RING_GAP = SPACE_XS;
+
+/** サンキー図の、同じ段に並べた項目どうしの間（M）。項目の名前（文字の高さ12px）が上下で重ならない間にする */
+export const NODE_GAP = SPACE_M;

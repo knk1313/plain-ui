@@ -24,6 +24,10 @@
 
 ヒートマップは、系列を描き分けず、1つの量の大小をセルの濃さで示す。濃さは、[color/data-viz.md](../color/data-viz.md#ヒートマップの段) の「ヒートマップの段」のトークン（`heatmap-1`〜`heatmap-5`）で塗る。段の差は3:1に届かないので、セルに値を書き、値の表とツールチップでも読めるようにする（[components/heatmap-chart.md](../components/heatmap-chart.md)）。
 
+円形の進み（`RadialChart`）のリングは、外側から系列の色で塗る。リングの弧は線の種類や模様で描き分けられないので、凡例とツールチップの見本に、何番目のリングかを同心の弧の形で示す。段階の横棒（`StackedBar`）は、棒グラフと同じ模様で描き分ける。サンキー図（`SankeyChart`）は、項目の棒を段の中の順に系列の色で塗り、流れの帯を元の項目の色で薄く塗って、縁を元の色の線で描く。項目は名前を直接書き、流れは両端の項目とのつながりで見分けるので、色だけで区別させない。
+
+貢献の記録（`ContributionChart`）は、ヒートマップと同じ段で、日ごとの量をマスの濃さで示す。マスが小さく値を書けないので、ツールチップと値の表で読めるようにする。
+
 目盛りの線は `border`、0 の線と縦の案内の線と省略の印は `muted-foreground`、軸の文字は `muted-foreground` で描く。目盛りの線は3:1に届かないので、値は4.5:1以上の文字で、線のすぐ左に書く。
 
 ## 禁止事項
@@ -85,4 +89,32 @@
 
 // OK
 <HeatmapChart label="曜日と時間帯ごとの問い合わせ" description="…" labels={hours} series={days} unit="件" valueLabel="問い合わせの数" />
+```
+
+### サンキー図の1つの段に、6つ以上の項目を並べない
+
+決まり：`CHART-029`、検査：`review`
+
+サンキー図（`SankeyChart`）の1つの段に、6つ以上の項目を並べない。項目の棒は段の中の順に系列の色で塗るので、6つ目で色が一巡し、同じ段に同じ色の棒と帯が2つになって、帯の元を色でたどれない。段の高さに項目どうしの間（M）が増え、細い帯は線にしか見えなくなる。小さい項目は「その他」にまとめ、すべての流れは表で示す。`SankeyChart` は、1つの段に6つ以上の項目があると、開発時に知らせる。
+
+```tsx
+// NG：流入元を8つ並べる
+<SankeyChart label="申し込みまでの経路" description="…" links={eightSources} />
+
+// OK：上位の4つと「その他」にまとめる
+<SankeyChart label="申し込みまでの経路" description="…" links={topFourSourcesAndOthers} />
+```
+
+### 段階の横棒に、6つ以上の段階を並べない
+
+決まり：`CHART-031`、検査：`review`
+
+段階の横棒（`StackedBar`）に、6つ以上の段階を並べない。系列の色と模様は5つで一巡するので、6つ目が1つ目と同じ見た目になり、見分けられない。小さい段階は幅が細くなり、模様も読めない。小さい段階は「その他」にまとめて末尾に置き、すべての段階は表で示す。`StackedBar` は、6つ以上の段階を渡すと、開発時に知らせる。
+
+```tsx
+// NG：ファイルの種類を8つ並べる
+<StackedBar label="使っている容量の内訳" description="…" items={eightFileTypes} unit="GB" />
+
+// OK：上位の4つと「その他」にまとめる
+<StackedBar label="使っている容量の内訳" description="…" items={[...topFourFileTypes, others]} unit="GB" />
 ```

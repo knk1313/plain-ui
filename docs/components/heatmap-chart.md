@@ -49,7 +49,7 @@
 共通の部品（[chart/drawing.md](../chart/drawing.md) の「描き方」）を、次のように組み合わせる。
 
 - 枠は `ChartFrame` に任せる。系列の凡例の代わりに段の凡例（`legend`）を渡し、行は系列の上限（5つ）で数えず（`maxSeries`）、値の表は行を系列にする（`seriesAsRows`）
-- 凡例は `Legend` に、段の見本と値の範囲を渡す
+- 段の色、段の幅の計算、段の凡例（`HeatmapLegend`）と見本は、`ContributionChart` と共通の `components/chart/heatmap.tsx` を使う
 - 列の名前は `CategoryAxis` で描く。セルを、隣との間の半分ずつ外へ広げた帯で等分し、帯の中央をセルの中央にそろえる
 - マウスの位置は `useChartHover` に行の数も渡し、行と列で判定する。乗せたセルは、セルの間（XS）に外側の線を引いて示す
 - 行の名前は、描く領域の左に右そろえで書く。幅はいちばん長い名前に合わせ、96px を超える名前は「…」で切り詰める。上下の名前が S より近づくときは間引く

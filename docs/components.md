@@ -46,6 +46,7 @@
 - [チェックボックス](./components/checkbox.md)（`Checkbox`）
 - [チップ](./components/chip.md)（`Chip`）
 - [閉じるボタン](./components/close-button.md)（`CloseButton`）
+- [カラーピッカー](./components/color-picker.md)（`ColorPicker`）
 - [コンボボックス](./components/combobox.md)（`Combobox`）
 - [日付ピッカー](./components/date-picker.md)（`DatePicker`）
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
@@ -68,6 +69,7 @@
 - [時刻フィールド](./components/time-field.md)（`TimeField`）
 - [トークン入力](./components/token-input.md)（`TokenInput`）
 - [ツールチップ](./components/tooltip.md)（`Tooltip`）
+- [ツリービュー](./components/tree-view.md)（`TreeView`）
 - [保存していない変更の確認](./form/unsaved-changes.md)（`useUnsavedChanges`）。部品ではなくフックだが、`components/` から配るので、ここに挙げる
 
 ### 選ぶ部品の使い分け
@@ -89,6 +91,7 @@
 - [空の状態](./components/empty-state.md)（`EmptyState`）
 - [エラーの状態](./components/error-state.md)（`ErrorState`）
 - [エラーのまとめ](./components/error-summary.md)（`ErrorSummary`）
+- [メーター](./components/meter.md)（`Meter`）
 - [通知](./components/notification.md)（`Notification`）
 - [プログレス](./components/progress.md)（`Progress`）
 - [返答ローダー](./components/reply-loader.md)（`ReplyLoader`）
@@ -122,6 +125,7 @@
 
 - [アコーディオン](./components/accordion.md)（`Accordion`）
 - [ボタングループ](./components/button-group.md)（`ButtonGroup`）
+- [カルーセル](./components/carousel.md)（`Carousel`）
 - [メニュー](./components/menu.md)（`Menu`）
 - [ポップオーバー](./components/popover.md)（`Popover`）
 - [セグメントコントロール](./components/segmented-control.md)（`SegmentedControl`）
@@ -159,7 +163,7 @@
 
 グラフは、数値の推移や比較を見せるときに使う。描き方、色、軸、凡例、読み上げ、ツールチップの決まりは [chart.md](./chart.md) に書く。どのグラフも、名前と要点の説明を図の上に出し、「表で見る」で値の表に切り替えられる。
 
-量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）、推移とあわせて量や内訳の合計を見せるときはエリアチャート（`AreaChart`）、2つの値の関係を見せるときは散布図（`ScatterChart`）を使う。量と、それに関わる別の値の推移を1つの図で見比べるときは、複合チャート（`ComboChart`）を使う。
+量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）、推移とあわせて量や内訳の合計を見せるときはエリアチャート（`AreaChart`）、2つの値の関係を見せるときは散布図（`ScatterChart`）を使う。量と、それに関わる別の値の推移を1つの図で見比べるときは、複合チャート（`ComboChart`）を使う。目標に対する割合や範囲の中の今の値は円形の進み（`RadialChart`。半円でゲージ）、1つの全体の中の割合は段階の横棒（`StackedBar`）、量の流れと分かれ方はサンキー図（`SankeyChart`）、日ごとの量の偏りは貢献の記録（`ContributionChart`）で見せる。
 
 部品の決まりは、次のファイルに書く。
 
@@ -167,10 +171,14 @@
 - [棒リスト](./components/bar-list.md)（`BarList`）
 - [グラフの部品](./components/chart.md)（`BarChart`、`LineChart`）
 - [複合チャート](./components/combo-chart.md)（`ComboChart`）
+- [貢献の記録](./components/contribution-chart.md)（`ContributionChart`）
 - [ファネルチャート](./components/funnel-chart.md)（`FunnelChart`）
 - [ヒートマップ](./components/heatmap-chart.md)（`HeatmapChart`）
 - [レーダーチャート](./components/radar-chart.md)（`RadarChart`）
+- [円形の進み](./components/radial-chart.md)（`RadialChart`。`shape="half"` でゲージ）
+- [サンキー図](./components/sankey-chart.md)（`SankeyChart`）
 - [散布図](./components/scatter-chart.md)（`ScatterChart`）
+- [段階の横棒](./components/stacked-bar.md)（`StackedBar`）
 
 ## フォーカスを動かす部品の作り方
 

@@ -6,6 +6,9 @@
 // - :root にライトの値、ダークの条件の下にダークの値を、トークン名そのままのCSS変数で置く
 // - accent の色ごとに、:root[data-accent="<色>"] の下で、meta.accent.tokens のトークンだけを palette の段の値で上書きする。
 //   属性がないとき（mono）は neutral の値のまま。段は CSS変数にもクラスにもせず、値を直接書く
+// - 同じ値を、ルートの中の要素に付けた data-accent="<色>" の下にも出す。その要素の中だけ、アクセントが切り替わる
+//   （ColorPicker の色の見本。ルートの色を選び直さずに、色ごとの primary を並べて見せるため）。
+//   ルートの中の data-accent="mono" は、ルートでほかの色を選んでいても、その要素の中だけを neutral の値に戻す
 // - @theme inline で --color-<トークン名> に結び付け、bg-card や text-danger-text などのクラスを生成させる
 // - 入力欄やスクロールバーがモードに合うように、color-scheme も出力する
 // - 書体のパッケージを読み込み、@theme の --font-sans に結び付ける
@@ -40,24 +43,39 @@ const accentBlock = (indent, color, mode) => ACCENT_TOKENS
     return `${indent}--${name}: ${value}; /* ${label} */`;
   })
   .join("\n");
-const accentCss = Object.keys(tokens.accent ?? {}).map(color => {
-  const sel = `:root[data-accent="${color}"]`;
+// 白黒（mono）は、neutral の値をそのまま書く。ルートの中の要素で、ほかの色から戻すときだけに使う
+const monoBlock = (indent, mode) => ACCENT_TOKENS
+  .map(name => `${indent}--${name}: ${tokens.neutral[name][mode]};`)
+  .join("\n");
+// ルートに付けたときと、ルートの中の要素に付けたときの、2つのセレクター。
+// 中の要素のセレクターは、ルートのダークの条件を先祖に書く（data-theme はルートにだけ付くため）
+const accentRule = (color, body) => {
+  const attr = `[data-accent="${color}"]`;
+  const light = color === "mono" ? `:root ${attr}` : `:root${attr},\n:root ${attr}`;
+  const media = color === "mono"
+    ? `:root:not([data-theme="light"]) ${attr}`
+    : `:root${attr}:not([data-theme="light"]),\n  :root:not([data-theme="light"]) ${attr}`;
+  const dark = color === "mono" ? `:root[data-theme="dark"] ${attr}` : `:root${attr}[data-theme="dark"],\n:root[data-theme="dark"] ${attr}`;
   return `/* アクセント：${color} */
-${sel} {
-${accentBlock("  ", color, "light")}
+${light} {
+${body("  ", "light")}
 }
 
 @media (prefers-color-scheme: dark) {
-  ${sel}:not([data-theme="light"]) {
-${accentBlock("    ", color, "dark")}
+  ${media} {
+${body("    ", "dark")}
   }
 }
 
-${sel}[data-theme="dark"] {
-${accentBlock("  ", color, "dark")}
+${dark} {
+${body("  ", "dark")}
 }
 `;
-}).join("\n");
+};
+const accentCss = [
+  ...Object.keys(tokens.accent ?? {}).map(color => accentRule(color, (indent, mode) => accentBlock(indent, color, mode))),
+  accentRule(tokens.meta.accent.default, monoBlock),
+].join("\n");
 
 const block = (indent, mode) => SECTIONS
   .filter(section => entries.some(e => e.section === section))

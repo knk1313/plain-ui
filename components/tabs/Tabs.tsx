@@ -223,6 +223,7 @@ export interface TabProps {
 
 // タブの見た目。幅を測る写しとも共有する
 const tabClassName =
+  // lint-ignore SPACING-003 ずれの補正ではなく、選んだタブの下の線を、タブの並びの下の線（border-b）に重ねる
   "relative -mb-px inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-4 text-sm leading-none font-medium outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring " +
   // 下の線は ::after で描き、rounded-md の角で線が曲がらないようにする
   "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5";

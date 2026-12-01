@@ -107,22 +107,25 @@ export function strings(path) {
 }
 
 // Tailwind のクラスの形の語を、行の番号つきで返す。文字列を空白で区切り、クラスの形のものだけを残す。
-// 画面の文言のような、クラスでない文字列も混ざるので、各ルールは、決まった形（bg-blue-500 など）だけを探す
+// 画面の文言のような、クラスでない文字列も混ざるので、各ルールは、決まった形（bg-blue-500 など）だけを探す。
+// 既定では、- も : も [ もない語（italic、uppercase など）は、英語の文言と見分けられないので返さない。
+// そうした語を名指しで探すルールは、{ bare: true } で、その語も返させる
 const classShape = /^!?-?(?:[a-z0-9@*[\]]+[a-z0-9@*[\]().%#/_,='"&>~+-]*:)*!?-?[a-z@[][a-z0-9[\]().%#/_,:='"&>~+-]*$/;
-export function classes(path) {
+export function classes(path, { bare = false } = {}) {
   const result = [];
   for (const { value, line } of strings(path)) {
-    for (const token of value.split(/\s+/)) if (token && classShape.test(token) && /[-:[]/.test(token)) result.push({ token, line });
+    for (const token of value.split(/\s+/)) if (token && classShape.test(token) && (bare || /[-:[]/.test(token))) result.push({ token, line });
   }
   return result;
 }
 
-// クラスを、条件（hover:、md: など）と本体に分ける。[&_svg]:size-4 のような角括弧の条件も1つの条件として扱う
+// クラスを、条件（hover:、md: など）と本体に分ける。[&_svg]:size-4、supports-[display:grid]:grid のような角括弧の条件も1つの条件として扱う。
+// text-(length:--x) のような丸括弧の中の : は、条件の区切りではない
 export function splitClass(token) {
   const variants = [];
   let rest = token;
   for (;;) {
-    const m = rest.match(/^((?:\[[^\]]*\]|[^:[\]]+)):(.*)$/);
+    const m = rest.match(/^((?:\[[^\]]*\]|\([^)]*\)|[^:[\]()])+):(.*)$/);
     if (!m) break;
     variants.push(m[1]);
     rest = m[2];

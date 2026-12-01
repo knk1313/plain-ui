@@ -6,7 +6,7 @@ import { Button } from "../button/Button.js";
 import { Chip } from "../chip/Chip.js";
 
 const meta = {
-  title: "操作と入力/Composer",
+  title: "ブロック/Composer",
   component: Composer,
   args: { "aria-label": "メッセージ", placeholder: "メッセージを入力", value: "", onChange: () => {}, onSubmit: () => {} },
   decorators: [Story => <div className="max-w-2xl"><Story /></div>],

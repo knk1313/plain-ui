@@ -6,7 +6,7 @@ import { formatDate } from "../../lib/date.js";
 const meta = {
   title: "操作と入力/Calendar",
   component: Calendar,
-  args: { value: new Date(2026, 10, 24), onChange: () => {}, "aria-label": "公開日" },
+  args: { value: new Date(2026, 10, 24), onChange: () => {}, "aria-label": "期限" },
   // 選択を状態で持ち、押した日を選べるようにする
   render: function Render(args) {
     const [value, setValue] = useState(args.value);
@@ -36,11 +36,11 @@ export const WithLabel: Story = {
     const [value, setValue] = useState<Date | null>(new Date(2026, 10, 24));
     return (
       <div className="space-y-2">
-        <p id="publish-date" className="text-sm font-medium text-foreground">
-          公開日
+        <p id="due-date" className="text-sm font-medium text-foreground">
+          期限
         </p>
-        <Calendar aria-labelledby="publish-date" value={value} onChange={setValue} />
-        <p className="text-sm text-muted-foreground">{value ? `${formatDate(value)}に公開します。` : "公開日を選択してください。"}</p>
+        <Calendar aria-labelledby="due-date" value={value} onChange={setValue} />
+        <p className="text-sm text-muted-foreground">{value ? `期限は${formatDate(value)}です。` : "期限を選択してください。"}</p>
       </div>
     );
   },

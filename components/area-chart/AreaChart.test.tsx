@@ -86,8 +86,8 @@ describe("AreaChart", () => {
   });
 
   it("値がすべて null のときは、図の代わりに文を出す", () => {
-    render(<AreaChart {...props} series={[{ name: "文書", values: [null, null, null, null] }]} emptyMessage="まだファイルが保存されていません。" />);
-    expect(screen.getByText("まだファイルが保存されていません。")).not.toBeNull();
+    render(<AreaChart {...props} series={[{ name: "文書", values: [null, null, null, null] }]} emptyMessage="まだドキュメントがありません。" />);
+    expect(screen.getByText("まだドキュメントがありません。")).not.toBeNull();
     expect(screen.queryByRole("button", { name: "表で見る" })).toBeNull();
   });
 

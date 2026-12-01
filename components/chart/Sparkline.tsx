@@ -10,16 +10,18 @@ export interface SparklineProps {
 const VIEW = 100;
 
 // 軸、目盛り、凡例、ツールチップのない、小さな折れ線。統計カードのように、数値と差のそばで推移の形だけを見せる。
-// 系列は1つなので、1つ目の系列の白黒の実線で描く（docs/chart.md の「色」）。下の端は 0 にする（CHART-003）。
+// 系列は1つなので、1つ目の系列の白黒の実線で描く（docs/chart.md の「色」）。
+// 値の軸は 0 から始めず、値のいちばん小さいものを下の端、いちばん大きいものを上の端にする（CHART-003 の例外）。
+// 目盛りがなく量を読ませないので、変化の形が見える高さを使う。値がすべて同じなら、高さの中央に横の線を引く。
 // 値は数値と差で読み上げるので、図は読み上げから外す。グラフの部品の中だけで使い、書き出さない
 export function Sparkline({ values }: SparklineProps) {
   const numbers = values.filter((v): v is number => typeof v === "number" && Number.isFinite(v));
-  const min = Math.min(0, ...numbers);
-  const max = Math.max(0, ...numbers);
-  const span = max - min || 1;
+  const min = Math.min(...numbers);
+  const max = Math.max(...numbers);
+  const span = max - min;
   const step = VIEW / Math.max(values.length - 1, 1);
   const x = (i: number) => i * step;
-  const y = (value: number) => VIEW - ((value - min) / span) * VIEW;
+  const y = (value: number) => (span === 0 ? VIEW / 2 : VIEW - ((value - min) / span) * VIEW);
 
   return (
     <svg

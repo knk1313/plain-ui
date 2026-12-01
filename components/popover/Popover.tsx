@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode, type ToggleEvent } from "react";
 import { ChevronDownIcon } from "lucide-react";
 import { Button } from "../button/Button.js";
+import { Tooltip } from "../tooltip/Tooltip.js";
 import { placeBelowAnchor } from "../../lib/anchor.js";
 import { cn } from "../../lib/cn.js";
 
@@ -18,6 +19,11 @@ export interface PopoverProps {
   children: ReactNode | ((close: () => void) => ReactNode);
   /** 開くボタンの名前の後ろに添える、未読の件数のような短い表示。ポップオーバーの名前には含めない */
   badge?: ReactNode;
+  /**
+   * 渡すと、開くボタンをアイコンだけのボタン（ghost、size="icon"）にする。label は見えない文字で読み上げの名前にし、ツールチップでも見せる。
+   * badge はアイコンの右上に重ねて出す。通知のような、どの画面にもあり、アイコンで伝わる開くボタンだけに使う
+   */
+  icon?: ReactNode;
   /** 幅。省いたときは md（320px）。lg は通知の一覧のような広い中身に使い、384px にし、768px 未満では画面の幅いっぱいに広げる */
   size?: PopoverSize;
   /** 開くボタンの外側の配置（余白と幅）だけに使う */
@@ -46,10 +52,11 @@ function firstInput(popover: HTMLElement): HTMLElement | null {
 
 // Popover API（popovertarget）で開閉し、フォーカスの移し方と戻し方を自作する（docs/components/popover.md の「ポップオーバーの作り方」）。
 // 外を押したときと Esc キーで閉じる。Tab キーで外へ出ても閉じない（入力の途中で内容を失わないため）
-export function Popover({ label, children, badge, size = "md", className }: PopoverProps) {
+export function Popover({ label, children, badge, icon, size = "md", className }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const buttonId = useId();
   const labelId = useId();
+  const nameId = useId();
   const popoverId = useId();
   const popoverRef = useRef<HTMLDivElement>(null);
 
@@ -95,20 +102,44 @@ export function Popover({ label, children, badge, size = "md", className }: Popo
     popoverRef.current?.hidePopover();
   }
 
-  return (
-    <>
+  const openButton = icon ? (
+    // アイコンだけのボタン。読み上げの名前は、見えない label と badge の読み上げ用の文字（「通知、未読3件」）にする。
+    // 見る人には、同じ label をツールチップで出す（docs/components/tooltip.md）
+    <Tooltip content={label}>
       <Button
         id={buttonId}
+        variant="ghost"
+        size="icon"
+        aria-labelledby={nameId}
         aria-expanded={open}
         aria-controls={popoverId}
         popoverTarget={popoverId}
-        className={className}
+        className={cn("relative", className)}
       >
-        {/* ポップオーバーの名前を label の文字だけにするため、id を付けて包む。Button が文字を包むときと同じ text-trim を付ける */}
-        <span id={labelId} className="text-trim">{label}</span>
-        {badge}
-        <ChevronDownIcon aria-hidden="true" className="size-4 text-icon" />
+        {icon}
+        <span id={nameId}>
+          <span id={labelId} className="sr-only">
+            {label}
+          </span>
+          {/* 件数は、アイコンの中央から右へ伸ばし、アイコンの右上に重ねる。桁が増えてもアイコンを隠さない。ボタンの押せる範囲は size-11 のまま変えない */}
+          {badge && <span className="pointer-events-none absolute left-1/2 -top-1 flex">{badge}</span>}
+        </span>
       </Button>
+    </Tooltip>
+  ) : (
+    <Button id={buttonId} aria-expanded={open} aria-controls={popoverId} popoverTarget={popoverId} className={className}>
+      {/* ポップオーバーの名前を label の文字だけにするため、id を付けて包む。Button が文字を包むときと同じ text-trim を付ける */}
+      <span id={labelId} className="text-trim">
+        {label}
+      </span>
+      {badge}
+      <ChevronDownIcon aria-hidden="true" className="size-4 text-icon" />
+    </Button>
+  );
+
+  return (
+    <>
+      {openButton}
       <div
         ref={popoverRef}
         id={popoverId}

@@ -9,7 +9,7 @@ import { Switch } from "../switch/Switch.js";
 import { SettingsModal, SettingsSection } from "./SettingsModal.js";
 
 const meta = {
-  title: "ダイアログ/SettingsModal",
+  title: "ブロック/SettingsModal",
   component: SettingsModal,
 } satisfies Meta<typeof SettingsModal>;
 

@@ -45,7 +45,7 @@ const notifications: NotificationCenterItem[] = [
 ];
 
 const meta = {
-  title: "通知と状態/NotificationCenter",
+  title: "ブロック/NotificationCenter",
   component: NotificationCenter,
   args: { notifications, now, onOpen: fn(), onMarkAllAsRead: fn() },
 } satisfies Meta<typeof NotificationCenter>;
@@ -62,6 +62,14 @@ export const Opened: Story = {
   name: "開いた状態",
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^通知/ }));
+  },
+};
+
+// 開くボタンはベルのアイコンだけなので、名前「通知」をツールチップで見せる。キーボードでフォーカスすると、すぐに出る
+export const ButtonTooltip: Story = {
+  name: "開くボタンの名前（ツールチップ）",
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
   },
 };
 

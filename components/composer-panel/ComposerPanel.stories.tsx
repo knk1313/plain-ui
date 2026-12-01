@@ -41,7 +41,7 @@ function CommandDemo() {
 }
 
 const meta = {
-  title: "コンポーザー/ComposerPanel",
+  title: "ブロック/ComposerPanel",
   component: ComposerPanel,
   // パネルは入力欄の上に開くので、入力欄を枠の下端に置く
   decorators: [Story => <div className="flex h-96 max-w-xl flex-col justify-end"><Story /></div>],

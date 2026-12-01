@@ -15,6 +15,10 @@ export interface ChartFrameProps extends ChartProps {
   component: string;
   /** 系列の見本（凡例に出す） */
   swatch: (index: number) => ReactNode;
+  /** 値の表で、系列の列の後ろに足す列（FunnelChart の「前の段階から進んだ割合」）。cells は labels と同じ順に、書いた文字で渡す。省いたときは足さない */
+  extraColumns?: readonly { name: string; cells: readonly string[] }[];
+  /** 値の軸を持つか。値を図の中に文字で書くグラフ（FunnelChart）は false にし、図の左上に値の軸の名前を出さない。省いたときは true */
+  valueAxis?: boolean;
   /** 図の中身。置いた場所の幅と、図の高さを受け取って svg を描く */
   children: (size: { width: number; height: number }) => ReactNode;
 }
@@ -60,6 +64,8 @@ export function ChartFrame({
   height = 240,
   className,
   swatch,
+  extraColumns = [],
+  valueAxis = true,
   children,
 }: ChartFrameProps) {
   const id = useId();
@@ -71,7 +77,7 @@ export function ChartFrame({
   useDataWarning(component, labels, series);
 
   const empty = !hasValues(labels, series);
-  const title = axisTitle(valueLabel, unit);
+  const title = valueAxis ? axisTitle(valueLabel, unit) : undefined;
 
   return (
     <figure aria-labelledby={labelId} aria-describedby={descriptionId} className={cn("min-w-0 space-y-4", className)}>
@@ -100,6 +106,9 @@ export function ChartFrame({
                 {series.map((s, i) => (
                   <TableHeaderCell key={i} className="text-right">{s.name}</TableHeaderCell>
                 ))}
+                {extraColumns.map((column, i) => (
+                  <TableHeaderCell key={`extra-${i}`} className="text-right">{column.name}</TableHeaderCell>
+                ))}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -108,6 +117,9 @@ export function ChartFrame({
                   <TableHeaderCell scope="row">{name}</TableHeaderCell>
                   {series.map((s, i) => (
                     <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, unit)}</TableCell>
+                  ))}
+                  {extraColumns.map((column, i) => (
+                    <TableCell key={`extra-${i}`} className="whitespace-nowrap text-right tabular-nums">{column.cells[row] ?? ""}</TableCell>
                   ))}
                 </TableRow>
               ))}

@@ -80,4 +80,34 @@ describe("Checkbox", () => {
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
   });
+
+  it("checked を渡すと選んだ状態にし、押すと onChange を呼ぶ。使う側が checked を変えなければ、選びは戻る", () => {
+    const onChange = vi.fn();
+    render(<Checkbox checked={false} onChange={onChange}>利用規約に同意する</Checkbox>);
+    const checkbox = screen.getByRole<HTMLInputElement>("checkbox", { name: "利用規約に同意する" });
+    fireEvent.click(checkbox);
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(checkbox.checked).toBe(false);
+  });
+
+  it("defaultChecked で最初から選び、押すたびに選びを切り替える", () => {
+    render(<Checkbox defaultChecked>利用規約に同意する</Checkbox>);
+    const checkbox = screen.getByRole<HTMLInputElement>("checkbox");
+    expect(checkbox.checked).toBe(true);
+    fireEvent.click(checkbox);
+    expect(checkbox.checked).toBe(false);
+  });
+
+  it("disabled と indeterminate を組み合わせても、押せないまま、一部だけ選んだ状態を保つ", () => {
+    render(<Checkbox disabled indeterminate aria-label="すべて選ぶ" />);
+    const checkbox = screen.getByRole<HTMLInputElement>("checkbox", { name: "すべて選ぶ" });
+    expect(checkbox.indeterminate).toBe(true);
+    expect(checkbox.disabled).toBe(true);
+  });
+
+  it("ひどく長い文言でも、名前をそのまま持つ", () => {
+    const long = "利用規約とプライバシーポリシーの全文を読み、内容に同意する".repeat(5);
+    render(<Checkbox>{long}</Checkbox>);
+    expect(screen.getByRole("checkbox", { name: long })).toBeTruthy();
+  });
 });

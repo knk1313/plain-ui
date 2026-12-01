@@ -118,4 +118,25 @@ describe("OtpInput", () => {
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
   });
+
+  it("disabled のときは、入力欄を押せなくし、入った数字は枠に残す", () => {
+    const { container } = render(<OtpInput aria-label="確認のコード" value="482" onChange={() => {}} disabled />);
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: "確認のコード" }).disabled).toBe(true);
+    expect(boxes(container).map(box => box.textContent)).toEqual(["4", "8", "2", "", "", ""]);
+  });
+
+  it("桁数が1でも、1つの枠で入力でき、2桁目以降は切る", () => {
+    const onChange = vi.fn();
+    const { container } = render(<OtpInput aria-label="確認のコード" value="" onChange={onChange} length={1} />);
+    expect(boxes(container)).toHaveLength(1);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "78" } });
+    expect(onChange).toHaveBeenLastCalledWith("7");
+  });
+
+  it("aria-invalid を入力欄に付け、外すと消える", () => {
+    const { rerender } = render(<OtpInput aria-label="確認のコード" value="" onChange={() => {}} aria-invalid />);
+    expect(screen.getByRole("textbox", { name: "確認のコード" }).getAttribute("aria-invalid")).toBe("true");
+    rerender(<OtpInput aria-label="確認のコード" value="" onChange={() => {}} />);
+    expect(screen.getByRole("textbox", { name: "確認のコード" }).hasAttribute("aria-invalid")).toBe(false);
+  });
 });

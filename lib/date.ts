@@ -1,6 +1,6 @@
-// 日付の計算と書き方の小さな関数（Calendar で使う）。
+// 日付の計算と書き方の小さな関数（Calendar と Notification で使う）。
 // 日付のライブラリは入れず、Date と Intl.DateTimeFormat だけで書く（#65。Temporal は主なブラウザの対応がそろってから移る）。
-// どの関数も、端末の時差の日付（年・月・日）だけを見て、時刻は 0:00 にそろえた新しい Date を返す。渡された Date は書き換えない
+// 日付を計算する関数は、端末の時差の日付（年・月・日）だけを見て、時刻は 0:00 にそろえた新しい Date を返す。渡された Date は書き換えない
 
 /** 週の始まりの曜日。0 が日曜、1 が月曜（Date#getDay と同じ数え方） */
 export type WeekStart = 0 | 1;
@@ -113,4 +113,30 @@ export function formatMonth(date: Date): string {
 /** 曜日の1文字（「月」）と、略さない形（「月曜日」） */
 export function formatWeekday(date: Date): { narrow: string; long: string } {
   return { narrow: narrowWeekdayFormatter.format(date), long: longWeekdayFormatter.format(date) };
+}
+
+// 日付と時刻を「2026年11月24日 14:05」と書く（docs/writing.md の「日付、数値、単位」）
+const dateTimeFormatter = new Intl.DateTimeFormat("ja-JP", { dateStyle: "long", timeStyle: "short" });
+
+const minute = 60 * 1000;
+const hour = 60 * minute;
+const day = 24 * hour;
+
+/** 「2026年11月24日 14:05」 */
+export function formatDateTime(date: Date): string {
+  return dateTimeFormatter.format(date);
+}
+
+/**
+ * 時刻を、24時間以内なら今からの時間（「3分前」「5時間前」）で、それより前なら「2026年11月24日 14:05」で書く
+ * （docs/writing.md の「日付、数値、単位」）。
+ * 1分に満たないときと、端末の時計のずれで now より後になったときは「たった今」にする。
+ * Intl.RelativeTimeFormat の ja-JP は「3 分前」と数と単位の間を空けるため、使わずに組み立てる
+ */
+export function formatRelativeTime(date: Date, now: Date): string {
+  const elapsed = now.getTime() - date.getTime();
+  if (elapsed < minute) return "たった今";
+  if (elapsed < hour) return `${Math.floor(elapsed / minute)}分前`;
+  if (elapsed < day) return `${Math.floor(elapsed / hour)}時間前`;
+  return formatDateTime(date);
 }

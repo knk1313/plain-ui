@@ -64,7 +64,7 @@ export function DocumentList({ params }: { params: URLSearchParams }) {
             ドキュメントを作成する
           </LinkButton>
         </div>
-        <Banner variant="warning">容量が残りわずかです。不要なファイルをゴミ箱に移動してください。</Banner>
+        <Banner variant="warning">容量が残りわずかです。不要なドキュメントをゴミ箱に移動してください。</Banner>
       </section>
 
       {/* 見本だけの切り替え。状態ごとの見た目を確かめる */}

@@ -47,7 +47,10 @@ describe("Popover", () => {
     expect(button.getAttribute("popovertarget")).toBe(el.id);
     expect(el.getAttribute("popover")).toBe("auto");
     expect(el.getAttribute("role")).toBe("dialog");
-    expect(el.getAttribute("aria-labelledby")).toBe(button.id);
+    // ポップオーバーの名前は、開くボタンの中の label の文字だけにする（badge を含めない）
+    const labelId = el.getAttribute("aria-labelledby")!;
+    expect(button.contains(document.getElementById(labelId))).toBe(true);
+    expect(document.getElementById(labelId)?.textContent).toBe("絞り込む");
   });
 
   it("開いたら aria-expanded を true にし、中の最初の入力欄へフォーカスを移す", () => {
@@ -184,5 +187,51 @@ describe("Popover", () => {
   it("開くボタンの文字を text-trim で包む", () => {
     renderFilter();
     expect(screen.getByText("絞り込む").className).toBe("text-trim");
+  });
+
+  it("badge を開くボタンの名前の後ろに出し、ポップオーバーの名前には含めない", () => {
+    render(
+      <Popover label="通知" badge={<span>3件</span>}>
+        <p>通知の一覧</p>
+      </Popover>,
+    );
+    const button = screen.getByRole("button", { name: "通知3件" });
+    open(button);
+    expect(screen.getByRole("dialog", { name: "通知" })).toBeTruthy();
+  });
+
+  it("children に関数を渡すと、閉じる関数を受け取り、呼ぶと閉じて開いたボタンへフォーカスを戻す", () => {
+    render(
+      <Popover label="共有">
+        {close => <Button onClick={close}>リンクをコピーする</Button>}
+      </Popover>,
+    );
+    const button = screen.getByRole("button", { name: "共有" });
+    open(button);
+    const copy = screen.getByRole("button", { name: "リンクをコピーする" });
+    expect(document.activeElement).toBe(copy);
+    act(() => {
+      fireEvent.click(copy);
+    });
+    expect(isPopoverOpen(popover())).toBe(false);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("size を省くと w-80 にし、lg では w-96 にして、768px 未満で幅いっぱいに広げる", () => {
+    render(
+      <>
+        <Popover label="絞り込む"><p>条件</p></Popover>
+        <Popover label="通知" size="lg"><p>通知の一覧</p></Popover>
+      </>,
+    );
+    const [md, lg] = Array.from(document.querySelectorAll<HTMLElement>("[popover]")).map(el => el.className.split(" "));
+    expect(md).toContain("w-80");
+    expect(md.some(name => name.startsWith("max-md:"))).toBe(false);
+    expect(lg).toContain("w-96");
+    expect(lg).toContain("max-md:w-auto");
+    expect(lg).toContain("max-md:left-0!");
+    expect(lg).toContain("max-md:right-0!");
+    expect(lg).toContain("max-md:justify-self-stretch");
+    expect(lg).toContain("max-md:[position-area:block-end_span-all]");
   });
 });

@@ -25,6 +25,9 @@ export function groupGap(band: number): number {
   return [SPACE_L, SPACE_M].find(gap => gap * 3 <= band) ?? SPACE_S;
 }
 
+/** ファネルの段階どうしの間と、段階の割合と値の間（M）。段階の名前と棒の間は LABEL_GAP（S）にし、段階の中を近づける */
+export const STAGE_GAP = SPACE_M;
+
 /** ツールチップと、マウスの位置の間（M）。マウスの矢印にツールチップが重ならない幅にする */
 export const TOOLTIP_OFFSET = SPACE_M;
 

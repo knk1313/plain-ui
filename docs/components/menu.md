@@ -15,7 +15,7 @@
 
 ```tsx
 <Menu label="その他の操作" icon={<EllipsisIcon aria-hidden="true" className="size-4" />}>
-  <MenuItem onClick={rename}>名前を変更する</MenuItem>
+  <MenuItem onClick={rename}>タイトルを変更する</MenuItem>
   <MenuItem onClick={duplicate}>複製する</MenuItem>
   <MenuSeparator />
   <MenuItem variant="danger" onClick={confirmDelete}>ゴミ箱に移動する</MenuItem>
@@ -25,7 +25,7 @@
 権限がなくて押せない項目は、権限を得られる見込みがあるなら、隠さずに `disabled` にし、`description` に押せない理由と権限の得方を書く（[interaction/permissions.md](../interaction/permissions.md) の「権限」）。押せない項目にも矢印キーで止まり、読み上げでは、押せないことと理由が伝わる（WAI-ARIAのメニューの書き方と同じ）。
 
 ```tsx
-<MenuItem disabled description="編集者だけが移動できます。管理者に編集者の権限を頼んでください。">
+<MenuItem disabled description="編集者だけが移動できます。管理者に編集の権限を依頼してください。">
   フォルダに移動する
 </MenuItem>
 ```
@@ -77,17 +77,17 @@ Tabキーでメニューの外へ出たときは、メニューを閉じ、フ�
 ```tsx
 // NG
 <Menu>
-  <MenuItem>名前を変更する</MenuItem>
-  <MenuItem>削除する</MenuItem>
+  <MenuItem>タイトルを変更する</MenuItem>
+  <MenuItem>ゴミ箱に移動する</MenuItem>
   <MenuItem>複製する</MenuItem>
 </Menu>
 
 // OK
 <Menu>
-  <MenuItem>名前を変更する</MenuItem>
+  <MenuItem>タイトルを変更する</MenuItem>
   <MenuItem>複製する</MenuItem>
   <MenuSeparator />
-  <MenuItem variant="danger">削除する</MenuItem>
+  <MenuItem variant="danger">ゴミ箱に移動する</MenuItem>
 </Menu>
 ```
 
@@ -100,7 +100,7 @@ Tabキーでメニューの外へ出たときは、メニューを閉じ、フ�
 ```tsx
 // NG
 <Menu>
-  <MenuItem>名前を変更する</MenuItem>
+  <MenuItem>タイトルを変更する</MenuItem>
   <SubMenu label="移動する">
     <MenuItem>フォルダに移動する</MenuItem>
   </SubMenu>
@@ -108,7 +108,7 @@ Tabキーでメニューの外へ出たときは、メニューを閉じ、フ�
 
 // OK
 <Menu>
-  <MenuItem>名前を変更する</MenuItem>
+  <MenuItem>タイトルを変更する</MenuItem>
   <MenuItem>フォルダに移動する</MenuItem>
 </Menu>
 ```

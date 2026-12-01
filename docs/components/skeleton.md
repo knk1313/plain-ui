@@ -1,12 +1,12 @@
 # スケルトン
 
-内容の読み込み中に、読み込んだ後と同じ配置を保つ。読み込んだ後の一覧と同じ並びで、`bg-muted` の面を並べる。
+内容の読み込み中に、読み込んだ後と同じ配置を保つ。読み込んだ後の一覧と同じ並びで、`Skeleton` を並べる。`Skeleton` は `bg-muted` の面を描き、読み上げからは外す。大きさ（`h-4 w-48` のような高さと幅）は `className` で渡す。読み込み中であることは、親の `aria-busy` で伝える。
 
 ```tsx
 <ul aria-busy="true" className="space-y-2">
-  <li className="h-4 w-48 rounded-sm bg-muted" />
-  <li className="h-4 w-64 rounded-sm bg-muted" />
-  <li className="h-4 w-40 rounded-sm bg-muted" />
+  <li><Skeleton className="h-4 w-48" /></li>
+  <li><Skeleton className="h-4 w-64" /></li>
+  <li><Skeleton className="h-4 w-40" /></li>
 </ul>
 ```
 

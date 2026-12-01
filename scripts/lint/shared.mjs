@@ -49,7 +49,9 @@ export function lineAt(text, index) {
   return line;
 }
 
-// コメントを、同じ長さの空白に置き換える（行の番号を変えない）。文字列の中の // や /* は残す
+// コメントを、同じ長さの空白に置き換える（行の番号を変えない）。文字列の中の // や /* は残す。
+// ' と " の文字列は、改行で終える。JSX の文の中の「Don't」や、正規表現の中の引用符を文字列の始まりと読んでも、
+// 読み違いをその行だけにとどめる（` のテンプレートは、改行をまたげる）
 export function stripComments(text) {
   let out = "";
   let i = 0;
@@ -64,7 +66,7 @@ export function stripComments(text) {
         i += 2;
         continue;
       }
-      if (c === quote) quote = null;
+      if (c === quote || (c === "\n" && quote !== "`")) quote = null;
       i++;
       continue;
     }
@@ -110,12 +112,49 @@ export function strings(path) {
 // Tailwind のクラスの形の語を、行の番号つきで返す。文字列を空白で区切り、クラスの形のものだけを残す。
 // 画面の文言のような、クラスでない文字列も混ざるので、各ルールは、決まった形（bg-blue-500 など）だけを探す。
 // 既定では、- も : も [ もない語（italic、uppercase など）は、英語の文言と見分けられないので返さない。
-// そうした語を名指しで探すルールは、{ bare: true } で、その語も返させる
+// そうした語を名指しで探すルールは、{ bare: true } で、その語も返させる。
+// そのときも、- のない語は、クラスを書く場所（className の値と、cn、clsx、cva、twMerge の引数）の中の文字列だけから返す。
+// 説明の文（description="Use rounded corners"）の英語の語を、クラスと読まないため。変数に入れたクラスの - のない語は見ない
+function classSites(text) {
+  const sites = [];
+  for (const m of text.matchAll(/\bclassName\s*=\s*|\b(?:cn|clsx|cva|twMerge)\s*\(/g)) {
+    let i = m.index + m[0].length;
+    const open = m[0].endsWith("(") ? "(" : text[i];
+    if (open === '"' || open === "'") {
+      const end = text.indexOf(open, i + 1);
+      sites.push([i, end < 0 ? i : end]);
+      continue;
+    }
+    const close = open === "(" ? ")" : open === "{" ? "}" : null;
+    if (!close) continue;
+    if (open === "{") i++;
+    let depth = 1;
+    let quote = null;
+    const start = i;
+    for (; i < text.length && depth > 0; i++) {
+      const c = text[i];
+      if (quote) {
+        if (c === "\\") i++;
+        else if (c === quote) quote = null;
+      } else if (c === '"' || c === "'" || c === "`") quote = c;
+      else if (c === open) depth++;
+      else if (c === close) depth--;
+    }
+    sites.push([start, i]);
+  }
+  return sites;
+}
+
 const classShape = /^!?-?(?:[a-z0-9@*[\]]+[a-z0-9@*[\]().%#/_,='"&>~+-]*:)*!?-?[a-z@[][a-z0-9[\]().%#/_,:='"&>~+-]*$/;
 export function classes(path, { bare = false } = {}) {
   const result = [];
-  for (const { value, line } of strings(path)) {
-    for (const token of value.split(/\s+/)) if (token && classShape.test(token) && (bare || /[-:[]/.test(token))) result.push({ token, line });
+  const sites = bare ? classSites(stripComments(read(path))) : [];
+  for (const { value, line, index } of strings(path)) {
+    const inSite = bare && sites.some(([a, b]) => index >= a && index <= b);
+    for (const token of value.split(/\s+/)) {
+      if (!token || !classShape.test(token)) continue;
+      if (/[-:[]/.test(token) || inSite) result.push({ token, line });
+    }
   }
   return result;
 }
@@ -157,7 +196,7 @@ export function jsxTags(path) {
       const c = text[i];
       if (quote) {
         if (c === "\\") i++;
-        else if (c === quote) quote = null;
+        else if (c === quote || (c === "\n" && quote !== "`")) quote = null;
         continue;
       }
       if (c === '"' || c === "'" || c === "`") quote = c;

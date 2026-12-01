@@ -15,7 +15,8 @@
 
 import { readFileSync, readdirSync } from "node:fs";
 import { basename, join, relative } from "node:path";
-import { read, rel, root } from "./lint/shared.mjs";
+import { pathToFileURL } from "node:url";
+import { read, rel, root, sets } from "./lint/shared.mjs";
 
 const docsDir = join(root, "docs");
 const lintDir = join(root, "scripts", "lint");
@@ -65,7 +66,8 @@ const areas = asked.length ? asked.filter(a => allAreas.includes(a)) : allAreas;
 const registered = new Map(); // 決まりの名前 -> 分野
 const runs = [];
 for (const area of areas) {
-  const { rules } = await import(join(lintDir, `${area}.mjs`));
+  // ファイルのパスのままでは、Windows で読めない。file: の URL にして読む
+  const { rules } = await import(pathToFileURL(join(lintDir, `${area}.mjs`)).href);
   for (const rule of rules) {
     const doc = docRules.get(rule.id);
     if (!doc) errors.push(`${rule.id}：docs/ に、この名前の決まりがない（scripts/lint/${area}.mjs）`);
@@ -93,7 +95,9 @@ function ignoresOf(path) {
         const m = text.match(ignoreRe);
         if (!m) return;
         const reason = m[3].replace(/\*\/\s*\}?\s*$/, "").trim();
-        const entry = { ids: m[2].split(/[、, ]+/), line: i + 1, file: Boolean(m[1]), reason, used: new Set() };
+        // 行の先頭からコメントだけの行（// … か {/* … */}）なら、次の行も止める。コードの後ろに書いたものは、その行だけを止める
+        const alone = /^\s*(?:\/\/|\{\s*\/\*|\/\*)/.test(text);
+        const entry = { ids: m[2].split(/[、, ]+/), line: i + 1, file: Boolean(m[1]), alone, reason, used: new Set() };
         if (entry.file && i >= 20) errors.push(`${rel(path)}:${i + 1} lint-ignore-file は、先頭の20行に書く`);
         if (!reason) errors.push(`${rel(path)}:${i + 1} lint-ignore に理由がない（${entry.ids.join("、")}）`);
         list.push(entry);
@@ -105,7 +109,7 @@ function ignoresOf(path) {
 function ignored(path, line, id) {
   for (const entry of ignoresOf(path)) {
     if (!entry.ids.includes(id)) continue;
-    if (entry.file || entry.line === line || entry.line === line - 1) {
+    if (entry.file || entry.line === line || (entry.alone && entry.line === line - 1)) {
       entry.used.add(id);
       return true;
     }
@@ -122,11 +126,18 @@ for (const { rule } of runs) {
     found.get(rule.id).push(`${issue.file ? rel(issue.file) : ""}${issue.line ? `:${issue.line}` : ""} ${issue.detail}`.trim());
   }
 }
-// 何も止めていない lint-ignore（今回走らせた決まりの分だけ）
+// lint-ignore の点検。見つかったもののないファイルの lint-ignore も読む（理由のないもの、何も止めていないものを残さない）
+for (const path of new Set([...sets.code, ...sets.css])) ignoresOf(path);
+const fullRun = areas.length === allAreas.length;
 for (const [path, list] of ignores) {
   for (const entry of list) {
     for (const id of entry.ids) {
-      if (registered.has(id) && !entry.used.has(id)) errors.push(`${rel(path)}:${entry.line} lint-ignore ${id} が、何も止めていない。消す`);
+      const where = `${rel(path)}:${entry.line}`;
+      if (!docRules.has(id)) errors.push(`${where} lint-ignore ${id} という決まりが、docs/ にない`);
+      // すべての分野を走らせたときは、どの分野にもない決まりの lint-ignore も落とす（何も止めない）
+      else if (fullRun && !registered.has(id)) errors.push(`${where} lint-ignore ${id} は、リントで検査していない決まり。消す`);
+      // 何も止めていない lint-ignore（今回走らせた決まりの分だけ）
+      else if (registered.has(id) && !entry.used.has(id)) errors.push(`${where} lint-ignore ${id} が、何も止めていない。消す`);
     }
   }
 }

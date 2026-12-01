@@ -29,9 +29,33 @@ function handlerBody(text, expr) {
   if (/=>|function\b/.test(expr)) return expr;
   const name = expr.match(/^[A-Za-z_$][\w$]*$/)?.[0];
   if (!name) return null;
-  const head = new RegExp(`(?:function\\s+${name}\\s*\\(|(?:const|let)\\s+${name}\\s*=)`).exec(text);
+  // 名前の $ を、正規表現の記号と読まないように逃がす
+  const esc = name.replace(/\$/g, "\\$");
+  // const handlePaste: React.ClipboardEventHandler = e => { … } のように、型を付けた形も見る
+  const head = new RegExp(`(?:function\\s+${esc}\\s*\\(|(?:const|let|var)\\s+${esc}\\b[^=;]*=(?![=>]))`).exec(text);
   if (!head) return null;
-  const open = text.indexOf("{", text.indexOf(")", head.index));
+  let open;
+  if (head[0].startsWith("function")) {
+    // 引数の ( ) を数えて閉じた後の {
+    let depth = 1;
+    let i = head.index + head[0].length;
+    for (; i < text.length && depth > 0; i++) {
+      if (text[i] === "(") depth++;
+      else if (text[i] === ")") depth--;
+    }
+    open = text.indexOf("{", i);
+  } else {
+    // => の後ろ。{ がなければ、式の本体（その行の終わりまで）を返す
+    const arrow = text.indexOf("=>", head.index + head[0].length);
+    if (arrow < 0) return null;
+    let k = arrow + 2;
+    while (/\s/.test(text[k] ?? "")) k++;
+    if (text[k] !== "{") {
+      const end = text.indexOf("\n", k);
+      return text.slice(head.index, end < 0 ? text.length : end);
+    }
+    open = k;
+  }
   if (open < 0) return null;
   let depth = 0;
   for (let i = open; i < text.length; i++) {
@@ -191,7 +215,8 @@ export const rules = [
     check: () =>
       sets.code.flatMap(file => {
         const text = stripComments(read(file));
-        const local = /(?:function\s+confirm\b|(?:const|let|var)\s+confirm\b|[{,]\s*confirm\s*[,}:])/.test(text);
+        // 同じファイルで confirm という名前を決めているか：宣言、分割代入、引数（(confirm) => …、function f(confirm)）
+        const local = /(?:function\s+confirm\b|(?:const|let|var)\s+confirm\b|[{,]\s*confirm\s*[,}:]|[(,]\s*confirm\s*[,):=])/.test(text);
         return [...text.matchAll(/(?:\b(?:window|globalThis|self)\s*\.\s*|(?<![\w$.]))confirm\s*\(/g)]
           .filter(m => !(local && !/\./.test(m[0])))
           .filter(m => !/function\s+$/.test(text.slice(Math.max(0, m.index - 20), m.index)))

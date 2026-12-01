@@ -100,13 +100,13 @@
 // NG
 <div className="flex items-center gap-2">
   <TriangleAlertIcon className="size-4" />
-  <p>容量が残りわずかです。不要なファイルをゴミ箱に移動してください。</p>
+  <p>容量が残りわずかです。不要なドキュメントをゴミ箱に移動してください。</p>
 </div>
 
 // OK
 <div className="flex items-start gap-2">
   <span className="flex h-lh items-center"><TriangleAlertIcon className="size-4" /></span>
-  <p>容量が残りわずかです。不要なファイルをゴミ箱に移動してください。</p>
+  <p>容量が残りわずかです。不要なドキュメントをゴミ箱に移動してください。</p>
 </div>
 ```
 

@@ -10,7 +10,7 @@
 
 決まりの名前（`COMPONENTS-012` など）は、部品のファイルに移した後も変えていない。名前で探すときは、`docs/components.md` と `docs/components/` の中を探す。
 
-部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書く。
+部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書き、この索引の「ナビゲーション」から指す。
 
 ### 部品のドキュメントを足すとき
 
@@ -86,8 +86,8 @@
 
 ```tsx
 <Button variant="primary">保存する</Button>
-<Button variant="danger">削除する</Button>
-<Button variant="ghost" size="icon" aria-label="閉じる"><XIcon className="size-4" /></Button>
+<Button variant="danger">ゴミ箱に移動する</Button>
+<Button variant="ghost" size="icon" aria-label="共有する"><ShareIcon aria-hidden="true" className="size-4" /></Button>
 <Banner variant="warning">容量が残りわずかです。</Banner>
 ```
 
@@ -194,6 +194,16 @@
 - [ポップオーバーの作り方](./components/popover.md#ポップオーバーの作り方)
 - [日付カレンダーの作り方](./components/calendar.md#日付カレンダーの作り方)
 
+## ナビゲーション
+
+メニュー、パンくずリスト、ヘッダーの決まりは [navigation.md](./navigation.md) に書く。
+
+部品の決まりは、次の場所に書く。
+
+- [パンくずリスト](./navigation.md#現在地と戻り先)（`Breadcrumb`）
+- [ヘッダー](./navigation.md#ヘッダーと画面の移動)（`Header`）
+- [メニューの項目とグループ](./components/nav-group.md)（`NavGroup`、`NavLink`）
+
 ## 一覧の操作
 
 件数が多い一覧には、一覧の上に `ItemRange` で件数と範囲を、一覧の下に `Pagination` でページ送りを置く。決まりは [list.md](./list.md) の「件数が多い一覧」に書く。今のページは、どちらもURLのクエリから読んだ値を渡す。
@@ -220,11 +230,15 @@
 ```tsx
 // NG
 <button onClick={() => router.push("/trash")}>ゴミ箱</button>
+<Button variant="primary" onClick={() => router.push("/documents/new")}>ドキュメントを作成する</Button>
 <a href="#" onClick={share}>ドキュメントを共有する</a>
 
 // OK
 <a href="/trash">ゴミ箱</a>
 <button onClick={share}>ドキュメントを共有する</button>
+
+// OK：ボタンの見た目でページへ移動するときは、LinkButton で置く
+<LinkButton href="/documents/new" variant="primary">ドキュメントを作成する</LinkButton>
 ```
 
 ### 取得の失敗を空の状態として見せない

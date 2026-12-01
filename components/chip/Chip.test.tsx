@@ -28,6 +28,14 @@ describe("Chip", () => {
     expect(button.tabIndex).toBe(0);
   });
 
+  it("removeTabIndex を渡すと外すボタンの tabIndex にし、省くとふつうのボタンのまま Tabキーで止まる", () => {
+    const { rerender } = render(<Chip onRemove={() => {}} removeLabel="「状態：共有中」の絞り込みを外す" removeTabIndex={-1}>状態：共有中</Chip>);
+    expect(screen.getByRole("button").tabIndex).toBe(-1);
+    rerender(<Chip onRemove={() => {}} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip>);
+    expect(screen.getByRole("button").tabIndex).toBe(0);
+    expect(screen.getByRole("button").hasAttribute("tabindex")).toBe(false);
+  });
+
   it("外すボタンのアイコンを読み上げから隠す", () => {
     render(<Chip onRemove={() => {}} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip>);
     const icon = screen.getByRole("button").querySelector("svg");

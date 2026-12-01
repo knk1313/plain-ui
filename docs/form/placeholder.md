@@ -36,5 +36,5 @@
 
 // OK
 <Input placeholder="週次の定例の議事録" />
-<select id="share-role" defaultValue="viewer">…</select>
+<Select defaultValue="viewer">…</Select>
 ```

@@ -89,11 +89,43 @@ describe("BarChart", () => {
     expect(isPopoverOpen(tooltip())).toBe(false);
   });
 
-  it("タッチではツールチップを出さない", () => {
+  it("タッチの画面では、項目を押したらツールチップを出し、ほかの所を押したら消す", () => {
+    render(<BarChart {...props} />);
+    const target = document.querySelector<SVGRectElement>('svg rect[fill="transparent"]')!;
+    // 指を動かしただけでは出さない
+    act(() => {
+      fireEvent.pointerMove(target, { clientX: 560, clientY: 100, pointerType: "touch" });
+    });
+    expect(isPopoverOpen(tooltip())).toBe(false);
+    // 押して離すと出す。離した後の pointerleave では消さない
+    act(() => {
+      fireEvent.pointerDown(target, { clientX: 560, clientY: 100, pointerType: "touch" });
+      fireEvent.pointerUp(target, { clientX: 560, clientY: 100, pointerType: "touch" });
+      fireEvent.pointerLeave(target, { pointerType: "touch" });
+    });
+    expect(isPopoverOpen(tooltip())).toBe(true);
+    expect(tooltip()?.textContent).toContain("6月");
+    // 図の中のほかの項目を押すと、その項目に変える
+    act(() => {
+      fireEvent.pointerDown(target, { clientX: 100, clientY: 100, pointerType: "touch" });
+      fireEvent.pointerUp(target, { clientX: 100, clientY: 100, pointerType: "touch" });
+    });
+    expect(isPopoverOpen(tooltip())).toBe(true);
+    expect(tooltip()?.textContent).toContain("4月");
+    // 図の外を押すと消す
+    act(() => {
+      fireEvent.pointerDown(document.body, { pointerType: "touch" });
+    });
+    expect(isPopoverOpen(tooltip())).toBe(false);
+  });
+
+  it("タッチで押したまま画面を動かしたときは、ツールチップを出さない", () => {
     render(<BarChart {...props} />);
     const target = document.querySelector<SVGRectElement>('svg rect[fill="transparent"]')!;
     act(() => {
-      fireEvent.pointerMove(target, { clientX: 560, clientY: 100, pointerType: "touch" });
+      fireEvent.pointerDown(target, { clientX: 560, clientY: 100, pointerType: "touch" });
+      fireEvent.pointerCancel(target, { pointerType: "touch" });
+      fireEvent.pointerUp(target, { clientX: 560, clientY: 100, pointerType: "touch" });
     });
     expect(isPopoverOpen(tooltip())).toBe(false);
   });

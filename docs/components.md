@@ -10,7 +10,9 @@
 
 決まりの名前（`COMPONENTS-012` など）は、部品のファイルに移した後も変えていない。名前で探すときは、`docs/components.md` と `docs/components/` の中を探す。
 
-部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書く。
+部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書き、この索引の「ナビゲーション」から指す。
+
+部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書く。部品のファイルのあるナビゲーションの部品は、この索引の「ナビゲーション」に挙げる。
 
 ### 部品のドキュメントを足すとき
 
@@ -39,16 +41,26 @@
 - [チップ](./components/chip.md)（`Chip`）
 - [閉じるボタン](./components/close-button.md)（`CloseButton`）
 - [コンボボックス](./components/combobox.md)（`Combobox`）
+- [日付ピッカー](./components/date-picker.md)（`DatePicker`）
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
+- [ファイルアップロード](./components/file-upload.md)（`FileUpload`）
+- [フォームのまとまり](./components/form-section.md)（`FormSection`）
+- [手順の表示](./components/form-steps.md)（`FormSteps`）
 - [入力欄](./components/input.md)（`Input`）
 - [ボタンの見た目のリンク](./components/link-button.md)（`LinkButton`）
+- [確認のコードの入力欄](./components/otp-input.md)（`OtpInput`）
+
+- [数値フィールド](./components/number-field.md)（`NumberField`）
 - [ラジオボタン](./components/radio.md)（`RadioGroup`、`Radio`）
 - [検索欄](./components/search-field.md)（`SearchField`）
 - [セレクト](./components/select.md)（`Select`）
 - [本文へ移動のリンク](./components/skip-link.md)（`SkipLink`）
+- [スライダー](./components/slider.md)（`Slider`）
 - [スイッチ](./components/switch.md)（`Switch`）
+- [タググループ](./components/tag-group.md)（`TagGroup`）
 - [本文の中のリンク](./components/text-link.md)（`TextLink`）
 - [複数行の入力欄](./components/textarea.md)（`Textarea`）
+- [時刻フィールド](./components/time-field.md)（`TimeField`）
 - [ツールチップ](./components/tooltip.md)（`Tooltip`）
 
 ### 選ぶ部品の使い分け
@@ -79,8 +91,8 @@
 
 ```tsx
 <Button variant="primary">保存する</Button>
-<Button variant="danger">削除する</Button>
-<Button variant="ghost" size="icon" aria-label="閉じる"><XIcon className="size-4" /></Button>
+<Button variant="danger">ゴミ箱に移動する</Button>
+<Button variant="ghost" size="icon" aria-label="共有する"><ShareIcon aria-hidden="true" className="size-4" /></Button>
 <Banner variant="warning">容量が残りわずかです。</Banner>
 ```
 
@@ -94,6 +106,7 @@
 - [バナー](./components/banner.md)（`Banner`）
 - [空の状態](./components/empty-state.md)（`EmptyState`）
 - [エラーの状態](./components/error-state.md)（`ErrorState`）
+- [通知](./components/notification.md)（`Notification`）
 - [プログレス](./components/progress.md)（`Progress`）
 - [スケルトン](./components/skeleton.md)（`Skeleton`）
 - [スピナー](./components/spinner.md)（`Spinner`）
@@ -143,8 +156,17 @@
 
 部品の決まりは、次のファイルに書く。
 
+- [コマンドパレット](./components/command-palette.md)（`CommandPalette`）
 - [ダイアログ](./components/dialog.md)（`Dialog`、`ConfirmDialog`）
 - [ドロワー](./components/drawer.md)（`Drawer`）
+
+## ナビゲーション
+
+メニュー、パンくずリスト、ヘッダー、画面の移動の決まりは [navigation.md](./navigation.md) に書く。
+
+部品の決まりは、次のファイルに書く。
+
+- [サイドバー](./components/sidebar.md)（`Sidebar`）
 
 ## 表示
 
@@ -158,15 +180,31 @@
 
 グラフは、数値の推移や比較を見せるときに使う。描き方、色、軸、凡例、読み上げ、ツールチップの決まりは [chart.md](./chart.md) に書く。どのグラフも、名前と要点の説明を図の上に出し、「表で見る」で値の表に切り替えられる。
 
-量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）を使う。
+量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）、2つの値の関係を見せるときは散布図（`ScatterChart`）を使う。
+
+量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）を使う。量と、それに関わる別の値の推移を1つの図で見比べるときは、複合チャート（`ComboChart`）を使う。
 
 部品の決まりは、次のファイルに書く。
 
+- [棒リスト](./components/bar-list.md)（`BarList`）
+
+量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）、推移とあわせて量や内訳の合計を見せるときはエリアチャート（`AreaChart`）を使う。
+
+部品の決まりは、次のファイルに書く。
+
+- [エリアチャート](./components/area-chart.md)（`AreaChart`）
 - [グラフの部品](./components/chart.md)（`BarChart`、`LineChart`）
+- [ファネルチャート](./components/funnel-chart.md)（`FunnelChart`）
+
+- [散布図](./components/scatter-chart.md)（`ScatterChart`）
+
+- [複合チャート](./components/combo-chart.md)（`ComboChart`）
+- [ヒートマップ](./components/heatmap-chart.md)（`HeatmapChart`）
+- [レーダーチャート](./components/radar-chart.md)（`RadarChart`）
 
 ## フォーカスを動かす部品の作り方
 
-ダイアログ、タブ、メニュー、ポップオーバー、日付カレンダーは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
+ダイアログ、タブ、メニュー、ポップオーバー、日付カレンダー、日付ピッカーは、フォーカスの移動、閉じた後のフォーカスの戻し方、キーボードの操作を部品の側で受け持つ。使う側が画面ごとにフォーカスを管理しなくても、[アクセシビリティ](./a11y.md)の決まりを守れるようにする。
 
 どの部品も、RadixやBase UIのようなヘッドレスのライブラリを使わずに作る。ブラウザが持つ機能（`<dialog>`、Popover API）に任せられることは任せ、足りない分だけを自作する。原則の「Plain to build」に沿って標準のWeb技術だけで作り、配る部品の依存を増やさないためである。
 
@@ -177,6 +215,17 @@
 - [メニューの作り方](./components/menu.md#メニューの作り方)
 - [ポップオーバーの作り方](./components/popover.md#ポップオーバーの作り方)
 - [日付カレンダーの作り方](./components/calendar.md#日付カレンダーの作り方)
+- [日付ピッカーの作り方](./components/date-picker.md#日付ピッカーの作り方)
+
+## ナビゲーション
+
+メニュー、パンくずリスト、ヘッダーの決まりは [navigation.md](./navigation.md) に書く。
+
+部品の決まりは、次の場所に書く。
+
+- [パンくずリスト](./navigation.md#現在地と戻り先)（`Breadcrumb`）
+- [ヘッダー](./navigation.md#ヘッダーと画面の移動)（`Header`）
+- [メニューの項目とグループ](./components/nav-group.md)（`NavGroup`、`NavLink`）
 
 ## 一覧の操作
 
@@ -191,6 +240,7 @@
 
 部品の決まりは、次のファイルに書く。
 
+- [データテーブル](./components/data-table.md)（`DataTable`）
 - [データグリッド](./components/data-grid.md)（`DataGrid`）
 - [表](./components/table.md)（`Table`）
 
@@ -205,11 +255,15 @@
 ```tsx
 // NG
 <button onClick={() => router.push("/trash")}>ゴミ箱</button>
+<Button variant="primary" onClick={() => router.push("/documents/new")}>ドキュメントを作成する</Button>
 <a href="#" onClick={share}>ドキュメントを共有する</a>
 
 // OK
 <a href="/trash">ゴミ箱</a>
 <button onClick={share}>ドキュメントを共有する</button>
+
+// OK：ボタンの見た目でページへ移動するときは、LinkButton で置く
+<LinkButton href="/documents/new" variant="primary">ドキュメントを作成する</LinkButton>
 ```
 
 ### 取得の失敗を空の状態として見せない

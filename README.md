@@ -25,7 +25,7 @@ import { Button } from "@knk1313/plain-ui/components";
 
 ## Storybook
 
-部品と見本のページは、公開したStorybook（https://knk1313.github.io/plain-ui/）で、ブラウザから操作して確かめられる。mainに入ったら、ワークフロー（`.github/workflows/storybook.yml`）でビルドし直して公開する。公開するのはmainの版だけで、PRごとのプレビューは出さない。
+部品と見本のページは、[公開したStorybook](https://knk1313.github.io/plain-ui/)で、ブラウザから操作して確かめられる。mainに入ったら、ワークフロー（`.github/workflows/storybook.yml`）でビルドし直して公開する。公開するのはmainの版だけで、PRごとのプレビューは出さない。
 
 ## 中身
 

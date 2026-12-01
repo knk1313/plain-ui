@@ -18,11 +18,11 @@
 <section>
   <h2 className="mb-4 text-xl font-semibold">よくある質問</h2>
   <Accordion exclusive>
-    <AccordionItem label="ゴミ箱に移したドキュメントは、いつ消えますか" defaultOpen>
-      <p>ゴミ箱に移してから30日後に、完全に削除されます。</p>
+    <AccordionItem label="ゴミ箱に移動したドキュメントは、いつ消えますか" defaultOpen>
+      <p>ゴミ箱に移動してから30日後に、完全に削除されます。</p>
     </AccordionItem>
     <AccordionItem label="共有したリンクを止めるには">
-      <p>共有の設定で「リンクを知っている人」をオフにします。</p>
+      <p>共有の設定で「リンクを知っている全員」をオフにします。</p>
     </AccordionItem>
   </Accordion>
 </section>

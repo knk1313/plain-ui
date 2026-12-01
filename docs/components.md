@@ -42,6 +42,7 @@
 - [閉じるボタン](./components/close-button.md)（`CloseButton`）
 - [コンボボックス](./components/combobox.md)（`Combobox`）
 - [日付ピッカー](./components/date-picker.md)（`DatePicker`）
+
 - [コンポーザー](./components/composer.md)（`Composer`）
 - [コンポーザーの添付ファイル](./components/composer-attachments.md)（`ComposerAttachments`）
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）

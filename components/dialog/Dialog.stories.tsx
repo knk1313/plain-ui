@@ -31,9 +31,9 @@ function FormExample({ save }: { save: () => Promise<unknown> }) {
           setOpen(true);
         }}
       >
-        名前を変更する
+        タイトルを変更する
       </Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する" pending={pending} dirty={value !== savedTitle}>
+      <Dialog open={open} onClose={() => setOpen(false)} title="タイトルを変更する" pending={pending} dirty={value !== savedTitle}>
         {close => (
           <form
             className="space-y-6"
@@ -64,7 +64,7 @@ function FormExample({ save }: { save: () => Promise<unknown> }) {
 
 export const Form: Story = {
   name: "フォーム",
-  args: { open: false, onClose: () => {}, title: "名前を変更する", children: null },
+  args: { open: false, onClose: () => {}, title: "タイトルを変更する", children: null },
   // 保存すると1秒の送信中を経て閉じる
   render: () => <FormExample save={() => new Promise(resolve => setTimeout(resolve, 1000))} />,
 };
@@ -146,7 +146,7 @@ export const FormOpened: Story = {
   ...Form,
   name: "フォーム（開いた状態）",
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "名前を変更する" }));
+    await userEvent.click(canvas.getByRole("button", { name: "タイトルを変更する" }));
   },
 };
 
@@ -156,7 +156,7 @@ export const FormPending: Story = {
   name: "フォーム（送信中）",
   render: () => <FormExample save={() => new Promise(() => {})} />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "名前を変更する" }));
+    await userEvent.click(canvas.getByRole("button", { name: "タイトルを変更する" }));
     const dialog = await canvas.findByRole("dialog");
     const submit = [...dialog.querySelectorAll("button")].find(button => button.textContent?.includes("保存する"))!;
     await userEvent.click(submit);

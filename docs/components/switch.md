@@ -44,15 +44,14 @@ const [notifyEmail, setNotifyEmail] = useState(settings.notifyEmail);
 ```tsx
 // NG：保存のボタンを押すまで反映しないのに、スイッチで置く
 <form onSubmit={save}>
-  <Label htmlFor="share-public">リンクを知っている人に公開する</Label>
+  <Label htmlFor="share-public">リンクを知っている全員に共有する</Label>
   <Switch id="share-public" checked={draft.public} onChange={checked => setDraft({ ...draft, public: checked })} />
   <Button type="submit" variant="primary">保存する</Button>
 </form>
 
 // OK：保存のボタンで反映する選択は、チェックボックスで置く
 <form onSubmit={save}>
-  <input id="share-public" type="checkbox" name="public" defaultChecked={draft.public} />
-  <Label htmlFor="share-public">リンクを知っている人に公開する</Label>
+  <Checkbox name="public" defaultChecked={draft.public}>リンクを知っている全員に共有する</Checkbox>
   <Button type="submit" variant="primary">保存する</Button>
 </form>
 

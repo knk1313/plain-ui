@@ -11,8 +11,8 @@ function DialogExample() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>名前を変更する</Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する">
+      <Button onClick={() => setOpen(true)}>タイトルを変更する</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="タイトルを変更する">
         <input aria-label="タイトル" />
         <Button onClick={() => setOpen(false)}>キャンセル</Button>
       </Dialog>
@@ -26,8 +26,8 @@ function SubmitExample({ save }: { save: () => Promise<unknown> }) {
   const [pending, setPending] = useState(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>名前を変更する</Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="名前を変更する" pending={pending}>
+      <Button onClick={() => setOpen(true)}>タイトルを変更する</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="タイトルを変更する" pending={pending}>
         <form
           onSubmit={async event => {
             event.preventDefault();
@@ -113,9 +113,9 @@ describe("Dialog", () => {
   it("見出しの名前を持つ dialog の役割で開き、閉じると開いた要素へフォーカスを戻す", () => {
     render(<DialogExample />);
     expect(screen.queryByRole("dialog")).toBeNull();
-    const trigger = open("名前を変更する");
-    const dialog = screen.getByRole("dialog", { name: "名前を変更する" });
-    expect(screen.getByRole("heading", { level: 2, name: "名前を変更する" })).toBeTruthy();
+    const trigger = open("タイトルを変更する");
+    const dialog = screen.getByRole("dialog", { name: "タイトルを変更する" });
+    expect(screen.getByRole("heading", { level: 2, name: "タイトルを変更する" })).toBeTruthy();
     expect(document.documentElement.style.overflow).toBe("hidden");
 
     const close = screen.getByRole("button", { name: "キャンセル" });
@@ -128,7 +128,7 @@ describe("Dialog", () => {
 
   it("右上の閉じるボタン（×）で閉じ、開いた要素へフォーカスを戻す", () => {
     render(<DialogExample />);
-    const trigger = open("名前を変更する");
+    const trigger = open("タイトルを変更する");
     const close = screen.getByRole("button", { name: "閉じる" });
     close.focus();
     fireEvent.click(close);
@@ -138,7 +138,7 @@ describe("Dialog", () => {
 
   it("閉じるボタンを中身の後ろに置き、開いた直後のフォーカスが中身の最初の要素に移るようにする", () => {
     render(<DialogExample />);
-    open("名前を変更する");
+    open("タイトルを変更する");
     const dialog = screen.getByRole("dialog");
     const focusables = [...dialog.querySelectorAll("input, button")];
     // showModal() は、中の最初のフォーカスできる要素へフォーカスを移す（jsdom では移らないので、並びで確かめる）
@@ -148,7 +148,7 @@ describe("Dialog", () => {
 
   it("Escキーで閉じる", () => {
     render(<DialogExample />);
-    const trigger = open("名前を変更する");
+    const trigger = open("タイトルを変更する");
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(trigger);
@@ -156,7 +156,7 @@ describe("Dialog", () => {
 
   it("暗幕を押すと閉じる", () => {
     render(<DialogExample />);
-    open("名前を変更する");
+    open("タイトルを変更する");
     const dialog = screen.getByRole("dialog");
     fireEvent.pointerDown(dialog);
     fireEvent.click(dialog);
@@ -167,7 +167,7 @@ describe("Dialog", () => {
     let finish = () => {};
     const save = () => new Promise<void>(resolve => (finish = resolve));
     render(<SubmitExample save={save} />);
-    const trigger = open("名前を変更する");
+    const trigger = open("タイトルを変更する");
     fireEvent.submit(screen.getByRole("textbox", { name: "タイトル" }).closest("form")!);
     const dialog = screen.getByRole("dialog");
     const close = screen.getByRole("button", { name: "閉じる" });
@@ -197,7 +197,7 @@ describe("Dialog", () => {
     let fail = () => {};
     const save = () => new Promise<void>((_, reject) => (fail = () => reject(new Error("保存できませんでした"))));
     render(<SubmitExample save={save} />);
-    open("名前を変更する");
+    open("タイトルを変更する");
     fireEvent.submit(screen.getByRole("textbox", { name: "タイトル" }).closest("form")!);
     expect(screen.getByRole("button", { name: "閉じる" }).getAttribute("aria-disabled")).toBe("true");
     await act(async () => fail());
@@ -209,7 +209,7 @@ describe("Dialog", () => {
 
   it("中で押し始めて暗幕の上で離しても閉じない", () => {
     render(<DialogExample />);
-    open("名前を変更する");
+    open("タイトルを変更する");
     const dialog = screen.getByRole("dialog");
     fireEvent.pointerDown(screen.getByRole("heading"));
     fireEvent.click(dialog);
@@ -417,7 +417,7 @@ describe("ConfirmDialog", () => {
     const trigger = open("完全に削除する");
     const confirm = screen.getAllByRole("button", { name: "完全に削除する" }).find(button => button !== trigger)!;
     await act(async () => fireEvent.click(confirm));
-    expect(screen.getByRole("alert").textContent).toBe("実行できませんでした。時間をおいてもう一度お試しください。");
+    expect(screen.getByRole("alert").textContent).toBe("実行できませんでした。時間をおいてもう一度実行してください。");
 
     fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
     open("完全に削除する");

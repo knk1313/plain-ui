@@ -17,14 +17,14 @@ export const Default: Story = {
     <section className="max-w-xl">
       <h2 className="mb-4 text-xl font-semibold">よくある質問</h2>
       <Accordion {...args}>
-        <AccordionItem label="ゴミ箱に移したドキュメントは、いつ消えますか" defaultOpen>
-          <p>ゴミ箱に移してから30日後に、完全に削除されます。それまでは元に戻せます。</p>
+        <AccordionItem label="ゴミ箱に移動したドキュメントは、いつ消えますか" defaultOpen>
+          <p>ゴミ箱に移動してから30日後に、完全に削除されます。それまでは元に戻せます。</p>
         </AccordionItem>
         <AccordionItem label="共有したリンクを止めるには">
-          <p>共有の設定で「リンクを知っている人」をオフにします。</p>
+          <p>共有の設定で「リンクを知っている全員」をオフにします。</p>
         </AccordionItem>
-        <AccordionItem label="編集者の権限を頼むには">
-          <p>ドキュメントの作成者か、管理者に頼みます。</p>
+        <AccordionItem label="編集の権限を依頼するには">
+          <p>ドキュメントの作成者か、管理者に依頼します。</p>
         </AccordionItem>
       </Accordion>
     </section>

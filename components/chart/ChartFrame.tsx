@@ -53,6 +53,33 @@ function useWidth(node: HTMLElement | null): number {
   return width;
 }
 
+// 値の表を、横にスクロールするほど幅が足りないときだけ、キーボードでスクロールできるようにする。
+// 収まっているときは、Tab の止まる所もランドマークも増やさない。表の幅（scrollWidth）は、中身が変わっても測り直す
+function ScrollableTable({ label, children }: { label: string; children: ReactNode }) {
+  const [node, setNode] = useState<HTMLDivElement | null>(null);
+  const [overflowing, setOverflowing] = useState(false);
+  useLayoutEffect(() => {
+    if (!node) return;
+    const measure = () => setOverflowing(node.scrollWidth > node.clientWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    // 中の表の幅が変わったときも測る
+    if (node.firstElementChild) observer.observe(node.firstElementChild);
+    return () => observer.disconnect();
+  }, [node]);
+  return (
+    <div
+      ref={setNode}
+      {...(overflowing ? { role: "region", "aria-label": `${label}の値の表`, tabIndex: 0 } : {})}
+      className="overflow-x-auto rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {children}
+    </div>
+  );
+}
+
 // 系列が多すぎるときに、開発時に1回だけ知らせる
 function useSeriesWarning(component: string, count: number, maxSeries: number) {
   const tooMany = count > maxSeries;
@@ -217,7 +244,8 @@ export function ChartLayout({
           <p>{emptyMessage}</p>
         </div>
       ) : showTable ? (
-        <div className="overflow-x-auto">{table}</div>
+        // 幅が狭くて横にスクロールするときだけ、キーボードでも動かせるように、フォーカスできるようにする
+        <ScrollableTable label={label}>{table}</ScrollableTable>
       ) : typeof children !== "function" ? (
         children
       ) : (

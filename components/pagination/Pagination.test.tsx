@@ -81,4 +81,30 @@ describe("Pagination", () => {
     expect(links.every(link => link.hasAttribute("data-router"))).toBe(true);
     expect(screen.getByRole("link", { name: "2" }).getAttribute("aria-current")).toBe("page");
   });
+
+  it("全体のページ数が0以下でも、何も描かない", () => {
+    const { container, rerender } = render(<Pagination page={1} pageCount={0} href={href} />);
+    expect(container.innerHTML).toBe("");
+    rerender(<Pagination page={1} pageCount={-3} href={href} />);
+    expect(container.innerHTML).toBe("");
+  });
+
+  it("今のページが範囲の外のときは、最初か最後のページに寄せて、aria-current を1つだけ付ける", () => {
+    const { container, rerender } = render(<Pagination page={99} pageCount={5} href={href} />);
+    const current = () => [...container.querySelectorAll("[aria-current='page']")].map(element => element.textContent);
+    expect(current()).toEqual(["5"]);
+    rerender(<Pagination page={0} pageCount={5} href={href} />);
+    expect(current()).toEqual(["1"]);
+  });
+
+  it("全体が2ページなら、「…」を出さず、2つの番号を並べる", () => {
+    render(<Pagination page={1} pageCount={2} href={href} />);
+    expect(numbers()).toEqual(["1", "2"]);
+  });
+
+  it("ページ数がとても多くても、出すリンクは番号5つ以内と「前へ」「次へ」だけにする", () => {
+    render(<Pagination page={500000} pageCount={1000000} href={href} />);
+    expect(screen.getAllByRole("link").filter(link => link.hasAttribute("href"))).toHaveLength(7);
+    expect(screen.getByRole("link", { name: "500,000" }).getAttribute("aria-current")).toBe("page");
+  });
 });

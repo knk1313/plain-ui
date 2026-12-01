@@ -196,4 +196,12 @@ describe("useCommandPaletteShortcut", () => {
     fireEvent.keyDown(document, { key: "k", ctrlKey: true });
     expect(onOpen).not.toHaveBeenCalled();
   });
+
+  it("項目が0個のときも、0件の文を出し、Enterキーでは何もしない", () => {
+    render(<CommandPalette open onClose={() => {}} items={[]} />);
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+    expect(screen.getByRole("status").textContent).toBe("一致する操作や画面がありません。");
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
 });

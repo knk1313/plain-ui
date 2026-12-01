@@ -72,4 +72,30 @@ describe("SortableHeader", () => {
     expect(header.current?.tagName).toBe("TH");
     expect(cell.current?.tagName).toBe("TD");
   });
+
+  it("3つの向きのどれでも、列見出しの aria-sort と名前のボタンを持ち、押すたびに onSort を呼ぶ", () => {
+    const onSort = vi.fn();
+    for (const direction of ["ascending", "descending", "none"] as const) {
+      const { unmount } = render(
+        <table><thead><tr><SortableHeader direction={direction} onSort={onSort}>更新日</SortableHeader></tr></thead></table>,
+      );
+      expect(screen.getByRole("columnheader").getAttribute("aria-sort")).toBe(direction);
+      const button = screen.getByRole("button", { name: "更新日" });
+      // 向きは矢印のアイコンでも示す。アイコンは読み上げから外す
+      expect(button.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+      fireEvent.click(button);
+      unmount();
+    }
+    expect(onSort).toHaveBeenCalledTimes(3);
+  });
+
+  it("並べ替えのボタンは、Tab キーで止まる", () => {
+    render(
+      <table><thead><tr><SortableHeader direction="none" onSort={() => {}}>更新日</SortableHeader></tr></thead></table>,
+    );
+    const button = screen.getByRole("button", { name: "更新日" });
+    expect(button.tabIndex).toBe(0);
+    button.focus();
+    expect(document.activeElement).toBe(button);
+  });
 });

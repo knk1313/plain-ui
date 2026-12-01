@@ -97,4 +97,25 @@ describe("Drawer", () => {
     expect(classes).toContain("duration-200");
     expect(classes).toContain("motion-reduce:transition-none");
   });
+
+  it("left を渡しても、見出しの名前を持つ dialog で開き、Escキーで閉じて、開いた要素へフォーカスを戻す", () => {
+    render(<DrawerExample side="left" />);
+    const trigger = open();
+    expect(screen.getByRole("dialog", { name: "メニュー" })).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("閉じた後にもう一度開け、開いている間だけ後ろのスクロールを止める", () => {
+    render(<DrawerExample />);
+    open();
+    // 開いている間は止め、閉じたら戻し、開き直したらまた止める
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(document.documentElement.style.overflow).toBe("");
+    open();
+    expect(screen.getByRole("dialog", { name: "メニュー" })).toBeTruthy();
+    expect(document.documentElement.style.overflow).toBe("hidden");
+  });
 });

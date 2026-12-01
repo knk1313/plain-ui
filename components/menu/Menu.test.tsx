@@ -208,6 +208,33 @@ describe("Menu", () => {
     expect(warn).toHaveBeenCalledOnce();
     warn.mockRestore();
   });
+
+  it("押せない項目に矢印キーで止まって押しても、実行せず、メニューを閉じない", () => {
+    const onMove = vi.fn();
+    open(renderMenu(vi.fn(), onMove));
+    key("ArrowDown");
+    key("ArrowDown");
+    const item = screen.getByRole("menuitem", { name: "移動する" });
+    expect(document.activeElement).toBe(item);
+    fireEvent.click(item);
+    expect(onMove).not.toHaveBeenCalled();
+    expect(isOpen()).toBe(true);
+  });
+
+  it("開くボタンの aria-expanded は、開く前も、閉じた後も false になる", () => {
+    const button = renderMenu();
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    open(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    act(() => key("Escape"));
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("最初の項目から上矢印キーを押すと、最後の項目へ回る", () => {
+    open(renderMenu());
+    key("ArrowUp");
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "ゴミ箱に移動する" }));
+  });
 });
 
 describe("MenuItem", () => {

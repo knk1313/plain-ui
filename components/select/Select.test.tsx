@@ -103,4 +103,36 @@ describe("Select", () => {
     expect(select.getAttribute("aria-invalid")).toBe("true");
     expect(select.getAttribute("aria-describedby")).toBe("folder-error");
   });
+
+  it("disabled のときは、ネイティブの disabled にして、選べなくする", () => {
+    render(<Select aria-label="保存先のフォルダ" disabled>{options()}</Select>);
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "保存先のフォルダ" }).disabled).toBe(true);
+  });
+
+  it("aria-invalid を select にそのまま付ける", () => {
+    const { rerender } = render(<Select aria-label="保存先のフォルダ" aria-invalid>{options()}</Select>);
+    expect(screen.getByRole("combobox").getAttribute("aria-invalid")).toBe("true");
+    rerender(<Select aria-label="保存先のフォルダ">{options()}</Select>);
+    expect(screen.getByRole("combobox").hasAttribute("aria-invalid")).toBe(false);
+  });
+
+  it("選択肢が0個でも、落ちずに select を描く", () => {
+    render(<Select aria-label="保存先のフォルダ">{null}</Select>);
+    expect(screen.getByRole("combobox", { name: "保存先のフォルダ" })).toBeTruthy();
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+  });
+
+  it("ひどく長い選択肢の名前でも、名前のまま選択肢として見つけられ、選べる", () => {
+    const long = "週次の定例の議事録をまとめたフォルダ".repeat(10);
+    const onChange = vi.fn();
+    render(
+      <Select aria-label="保存先のフォルダ" onChange={onChange}>
+        <option value="short">議事録</option>
+        <option value="long">{long}</option>
+      </Select>,
+    );
+    expect(screen.getByRole("option", { name: long })).toBeTruthy();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "long" } });
+    expect(onChange).toHaveBeenCalledOnce();
+  });
 });

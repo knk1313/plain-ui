@@ -104,4 +104,25 @@ describe("Switch", () => {
     render(<Switch checked={false} onChange={() => {}} aria-label="コメントを通知する" />);
     expect(warn).not.toHaveBeenCalled();
   });
+
+  it("disabled のときも、今の状態を aria-checked で伝える", () => {
+    render(<Switch checked onChange={() => {}} disabled aria-label="メールで通知する" />);
+    expect(toggle().getAttribute("aria-checked")).toBe("true");
+    expect((toggle() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("onClick を渡しても、押したときに両方を呼ぶ", () => {
+    const onChange = vi.fn();
+    const onClick = vi.fn();
+    render(<Switch checked={false} onChange={onChange} onClick={onClick} aria-label="メールで通知する" />);
+    fireEvent.click(toggle());
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it("ひどく長い aria-label でも、名前をそのまま持つ", () => {
+    const long = "週次の定例の議事録が更新されたときに、メールで通知する".repeat(5);
+    render(<Switch checked={false} onChange={() => {}} aria-label={long} />);
+    expect(screen.getByRole("switch", { name: long })).toBeTruthy();
+  });
 });

@@ -236,7 +236,7 @@ describe("Combobox", () => {
 
   it("Field と組み合わせると、ラベル、エラーを入力欄に結び、一覧にもラベルの名前を付ける", () => {
     render(
-      <Field id="assignee" label="担当者" error="担当者を選んでください。">
+      <Field id="assignee" label="担当者" error="担当者を選択してください。">
         <Combobox options={members} />
       </Field>,
     );

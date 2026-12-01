@@ -9,8 +9,10 @@ type RemoveProps =
       onRemove: () => void;
       /** 外すボタンの読み上げの名前。何を外すかを含める（例：「「状態：共有中」の絞り込みを外す」） */
       removeLabel: string;
+      /** 外すボタンの tabIndex。TagGroup が roving tabindex に使う（Tabキーで止まるのを1つにする）。ふだんは省く */
+      removeTabIndex?: 0 | -1;
     }
-  | { onRemove?: undefined; removeLabel?: undefined };
+  | { onRemove?: undefined; removeLabel?: undefined; removeTabIndex?: undefined };
 
 export type ChipProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
   RemoveProps & {
@@ -24,7 +26,7 @@ export type ChipProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
 // 高さは32px（Button の sm と同じ）、角は rounded-md。外すボタンは見た目を24px（rounded-sm）にし、
 // 押せる範囲は、見えない ::after を周りに10pxずつ広げて44×44pxにする（docs/layout/hit-area.md の押せる範囲）。
 // CloseButton（44px）を入れると、チップの高さが44pxになり、並べたときに一覧の上を広く取るため、使わない
-export function Chip({ children, onRemove, removeLabel, className, ...props }: ChipProps) {
+export function Chip({ children, onRemove, removeLabel, removeTabIndex, className, ...props }: ChipProps) {
   return (
     <span
       className={cn(
@@ -42,6 +44,7 @@ export function Chip({ children, onRemove, removeLabel, className, ...props }: C
         <button
           type="button"
           aria-label={removeLabel}
+          tabIndex={removeTabIndex}
           onClick={onRemove}
           className="relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground outline-none after:absolute after:-inset-2.5 hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >

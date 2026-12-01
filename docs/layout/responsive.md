@@ -18,7 +18,7 @@
 
 ```tsx
 // NG
-<p className="text-sm sm:text-base">ゴミ箱のファイルは、移動してから30日後に完全に削除されます。</p>
+<p className="text-sm sm:text-base">ゴミ箱のドキュメントは、移動してから30日後に完全に削除されます。</p>
 
 // OK：768px以上で2列にする
 <div className="grid gap-4 md:grid-cols-2">…</div>

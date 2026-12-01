@@ -1,6 +1,7 @@
 import { createContext, useContext, useId, type FieldsetHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { FieldError } from "../field-error/FieldError.js";
 import { cn } from "../../lib/cn.js";
+import { inputFocus, inputInvalid, inputSurface } from "../input/inputStyle.js";
 
 interface RadioGroupContextValue {
   name: string;
@@ -110,7 +111,13 @@ export function Radio({ value, children, className, onChange, ...props }: RadioP
                 group?.onChange?.(value);
                 onChange?.(e);
               }}
-              className="peer size-5 cursor-pointer appearance-none rounded-full border border-input bg-background outline-none checked:border-primary checked:bg-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed aria-invalid:border-danger-icon"
+              // 枠線、フォーカス、エラーは入力欄と同じ（inputStyle.ts）。無効のときは label の側で薄くするので、ここではカーソルだけを変える
+              className={cn(
+                "peer size-5 cursor-pointer appearance-none rounded-full checked:border-primary checked:bg-primary disabled:cursor-not-allowed",
+                inputSurface,
+                inputFocus,
+                inputInvalid,
+              )}
               {...props}
             />
             {/* 選択の印。primary の面の上に、primary-icon の点を描く（docs/color.md の比の組み合わせ）。input には ::before を描けないため、隣の要素で描く */}

@@ -3,5 +3,5 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": { "module": "ESNext", "moduleResolution": "bundler", "types": ["vite/client"] },
   "include": ["src", "e2e", "vite.config.ts", "../../playwright.config.ts", "../../playwright.storybook.config.ts", "../../components", "../../lib"],
-  "exclude": ["../../components/**/*.test.tsx"]
+  "exclude": ["../../components/**/*.test.tsx", "../../lib/**/*.test.ts"]
 }

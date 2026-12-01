@@ -50,6 +50,7 @@
 - [検索欄](./components/search-field.md)（`SearchField`）
 - [セレクト](./components/select.md)（`Select`）
 - [本文へ移動のリンク](./components/skip-link.md)（`SkipLink`）
+- [スライダー](./components/slider.md)（`Slider`）
 - [スイッチ](./components/switch.md)（`Switch`）
 - [タググループ](./components/tag-group.md)（`TagGroup`）
 - [本文の中のリンク](./components/text-link.md)（`TextLink`）

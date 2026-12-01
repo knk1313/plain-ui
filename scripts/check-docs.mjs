@@ -3,6 +3,7 @@
 // - 決まりの名前の接頭辞が、ファイルの場所に合う（docs/layout.md と docs/layout/ の中は LAYOUT）
 // - 同じ決まりの名前が、2か所にない（並行するPRが同じ番号を付けたときに落とす）
 // - docs/ のサブフォルダを含む、ドキュメントの相対リンクの先のファイルと見出しがある
+// - 禁止事項の検査に書いたコマンド（`lint:colors` など）が、package.json の scripts にある
 // - 「x.md の「見出し」」「x.md の COLOR-002」の形の参照が、本文のあるファイルを指している（部品と見本のページのコメントも見る）
 // 依存パッケージを使わず、Node.js に入っているモジュールだけで読む。
 
@@ -26,6 +27,7 @@ const docs = listMarkdown(docsDir).sort();
 const files = [...docs, join(root, "README.md"), join(root, "AGENTS.md")].filter(f => existsSync(f));
 
 const rel = path => relative(root, path);
+const scripts = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts ?? {};
 
 // コードブロックの外の行だけを返す（行番号つき）
 function proseLines(text) {
@@ -94,6 +96,9 @@ for (const path of docs) {
       return;
     }
     const name = `${m[1]}-${m[2]}`;
+    // 検査に書いたコマンドが、package.json の scripts にある（RULES-006：ない検査を、あるように書かない）
+    const command = m[3].match(/^`((?:check|lint):[a-z0-9-]+)`$/)?.[1];
+    if (command && !(command in scripts)) errors.push(`${rel(path)}:${no} ${name} の検査 ${command} が、package.json の scripts にない`);
     if (m[1] !== prefix) errors.push(`${rel(path)}:${no} ${name} の接頭辞が、ファイルの場所に合わない（${prefix} にする）`);
     if (defined.has(name)) errors.push(`${rel(path)}:${no} ${name} が ${defined.get(name)} と重なる。番号を、今までに使ったいちばん大きい番号の次に付け直す`);
     else defined.set(name, `${rel(path)}:${no}`);

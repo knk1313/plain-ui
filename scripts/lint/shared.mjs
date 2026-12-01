@@ -1,0 +1,183 @@
+// リント（scripts/lint.mjs）の分野ごとのルールが使う、共通の道具。
+// 依存パッケージを使わず、Node.js に入っているモジュールだけで読む（RULES-004）。
+// ソースの構文木は作らず、文字列とクラスの並びを、行の番号つきで取り出して調べる。
+
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const rel = path => relative(root, path);
+
+function walk(dir, test) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return ["node_modules", "dist", "storybook-static"].includes(entry.name) ? [] : walk(path, test);
+    return test(entry.name) ? [path] : [];
+  });
+}
+
+const isSource = name => /\.(tsx?|mjs)$/.test(name) && !name.endsWith(".d.ts");
+const isTest = path => /\.test\.tsx?$/.test(path);
+const isStory = path => /\.stories\.tsx?$/.test(path);
+
+// 調べるファイルの組。テストは、わざと決まりから外れた形を描いて確かめることがあるので、どの組にも入れない
+export const sets = {
+  // 部品の本体（components/ と lib/）。配る部品なので、決まりをいちばん強く守る
+  components: [...walk(join(root, "components"), isSource), ...walk(join(root, "lib"), isSource)].filter(p => !isTest(p) && !isStory(p)),
+  // ストーリー。部品の使い方の見本なので、使う側と同じ決まりを守る
+  stories: [...walk(join(root, "components"), isSource), ...walk(join(root, "playground"), isSource)].filter(isStory),
+  // 見本のページ（playground/*/src）
+  playground: walk(join(root, "playground"), isSource).filter(p => /\/src\//.test(p) && !isTest(p)),
+  // CSS（部品のスタイルと、見本のページと Storybook のスタイル）。tokens.css は生成物なので入れない
+  css: [...walk(join(root, "playground"), n => n.endsWith(".css")), ...walk(join(root, ".storybook"), n => n.endsWith(".css")), ...walk(join(root, "components"), n => n.endsWith(".css"))],
+};
+// 画面を描くコードのすべて（部品、ストーリー、見本のページ）
+sets.code = [...sets.components, ...sets.stories, ...sets.playground];
+
+const textCache = new Map();
+export function read(path) {
+  if (!textCache.has(path)) textCache.set(path, readFileSync(path, "utf8"));
+  return textCache.get(path);
+}
+
+// 位置（文字の番号）から行の番号（1から）を返す
+export function lineAt(text, index) {
+  let line = 1;
+  for (let i = 0; i < index; i++) if (text.charCodeAt(i) === 10) line++;
+  return line;
+}
+
+// コメントを、同じ長さの空白に置き換える（行の番号を変えない）。文字列の中の // や /* は残す
+export function stripComments(text) {
+  let out = "";
+  let i = 0;
+  let quote = null;
+  while (i < text.length) {
+    const c = text[i];
+    const next = text[i + 1];
+    if (quote) {
+      out += c;
+      if (c === "\\") {
+        out += next ?? "";
+        i += 2;
+        continue;
+      }
+      if (c === quote) quote = null;
+      i++;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === "`") {
+      quote = c;
+      out += c;
+      i++;
+      continue;
+    }
+    if (c === "/" && next === "/") {
+      while (i < text.length && text[i] !== "\n") {
+        out += " ";
+        i++;
+      }
+      continue;
+    }
+    if (c === "/" && next === "*") {
+      const end = text.indexOf("*/", i + 2);
+      const stop = end < 0 ? text.length : end + 2;
+      for (; i < stop; i++) out += text[i] === "\n" ? "\n" : " ";
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
+
+// 文字列の値を、行の番号つきで返す（"…"、'…'、`…` の固定の部分）。コメントの中は見ない。
+// テンプレートの ${…} の中は、空白に置き換えて、前後の固定の部分だけを1つの文字列として返す
+export function strings(path) {
+  const text = stripComments(read(path));
+  const result = [];
+  const re = /"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/gs;
+  for (const m of text.matchAll(re)) {
+    const value = (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, " ");
+    result.push({ value, line: lineAt(text, m.index), quote: m[0][0] });
+  }
+  return result;
+}
+
+// Tailwind のクラスの形の語を、行の番号つきで返す。文字列を空白で区切り、クラスの形のものだけを残す。
+// 画面の文言のような、クラスでない文字列も混ざるので、各ルールは、決まった形（bg-blue-500 など）だけを探す
+const classShape = /^!?-?(?:[a-z0-9@*[\]]+[a-z0-9@*[\]().%#/_,='"&>~+-]*:)*!?-?[a-z@[][a-z0-9[\]().%#/_,:='"&>~+-]*$/;
+export function classes(path) {
+  const result = [];
+  for (const { value, line } of strings(path)) {
+    for (const token of value.split(/\s+/)) if (token && classShape.test(token) && /[-:[]/.test(token)) result.push({ token, line });
+  }
+  return result;
+}
+
+// クラスを、条件（hover:、md: など）と本体に分ける。[&_svg]:size-4 のような角括弧の条件も1つの条件として扱う
+export function splitClass(token) {
+  const variants = [];
+  let rest = token;
+  for (;;) {
+    const m = rest.match(/^((?:\[[^\]]*\]|[^:[\]]+)):(.*)$/);
+    if (!m) break;
+    variants.push(m[1]);
+    rest = m[2];
+  }
+  const important = rest.startsWith("!");
+  if (important) rest = rest.slice(1);
+  const negative = rest.startsWith("-");
+  if (negative) rest = rest.slice(1);
+  return { variants, utility: rest, important, negative };
+}
+
+// JSX の要素の開きタグを、行の番号つきで返す（<div className="…" onClick={…}> の名前と属性の文字列）。
+// 属性の中の { } は入れ子を数えて読み飛ばす。完全な構文解析ではないので、ルールは名前と属性の有無だけを見る
+export function jsxTags(path) {
+  const text = stripComments(read(path));
+  const result = [];
+  const re = /<([A-Za-z][\w.]*)(?=[\s/>])/g;
+  for (const m of text.matchAll(re)) {
+    // 型の引数（Array<string>）や比較（a < b）を除く：直前が識別子なら JSX ではない
+    const before = text.slice(Math.max(0, m.index - 1), m.index);
+    if (/[\w)\]]/.test(before)) continue;
+    let i = m.index + m[0].length;
+    let depth = 0;
+    let quote = null;
+    for (; i < text.length; i++) {
+      const c = text[i];
+      if (quote) {
+        if (c === "\\") i++;
+        else if (c === quote) quote = null;
+        continue;
+      }
+      if (c === '"' || c === "'" || c === "`") quote = c;
+      else if (c === "{") depth++;
+      else if (c === "}") depth--;
+      else if (c === ">" && depth === 0) break;
+    }
+    result.push({ name: m[1], attrs: text.slice(m.index + m[0].length, i), line: lineAt(text, m.index) });
+  }
+  return result;
+}
+
+// JSX の要素の中の文言（> と < の間で、{ } の外の文字）を、行の番号つきで返す
+export function jsxTexts(path) {
+  const text = stripComments(read(path));
+  const result = [];
+  for (const m of text.matchAll(/>([^<>{}]*[^\s<>{}][^<>{}]*)</g)) {
+    const value = m[1].trim();
+    // 型の引数や比較の式の一部（a > b && c < d）を除く：日本語か、英字の語を含むものだけ
+    if (!/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]|[A-Za-z]{2,}/u.test(value)) continue;
+    if (/[;=&|]/.test(value)) continue;
+    result.push({ value, line: lineAt(text, m.index + 1) });
+  }
+  return result;
+}
+
+// package.json
+export const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+export const allDependencies = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };

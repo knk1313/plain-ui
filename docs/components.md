@@ -91,6 +91,7 @@
 - [空の状態](./components/empty-state.md)（`EmptyState`）
 - [エラーの状態](./components/error-state.md)（`ErrorState`）
 - [エラーのまとめ](./components/error-summary.md)（`ErrorSummary`）
+- [画像の生成のエラー](./components/image-error.md)（`ImageError`）
 - [画像ローダー](./components/image-loader.md)（`ImageLoader`）
 - [メーター](./components/meter.md)（`Meter`）
 - [通知](./components/notification.md)（`Notification`）

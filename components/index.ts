@@ -69,6 +69,7 @@ export * from "./item-range/index.js";
 export * from "./progress/index.js";
 export * from "./meter/index.js";
 export * from "./reply-loader/index.js";
+export * from "./image-error/index.js";
 export * from "./image-loader/index.js";
 export * from "./calendar/index.js";
 export * from "./date-picker/index.js";

@@ -27,6 +27,24 @@ for (const theme of themes) {
     await expect(page.getByRole("heading", { level: 1, name: "週次の定例の議事録" })).toBeVisible();
     await shot(page, `detail-${theme}`, info.project.name);
   });
+
+  test(`ドキュメントの作成（${theme}）`, async ({ page }, info) => {
+    await open(page, "/documents/new", theme);
+    await expect(page.getByRole("heading", { level: 1, name: "ドキュメントを作成する" })).toBeVisible();
+    await shot(page, `form-new-${theme}`, info.project.name);
+  });
+
+  test(`ドキュメントの編集（${theme}）`, async ({ page }, info) => {
+    await open(page, "/documents/42/edit", theme);
+    await expect(page.getByRole("heading", { level: 1, name: "ドキュメントを編集する" })).toBeVisible();
+    await shot(page, `form-edit-${theme}`, info.project.name);
+  });
+
+  test(`ゴミ箱（${theme}）`, async ({ page }, info) => {
+    await open(page, "/trash", theme);
+    await expect(page.getByRole("heading", { level: 1, name: "ゴミ箱" })).toBeVisible();
+    await shot(page, `trash-${theme}`, info.project.name);
+  });
 }
 
 test("一覧の状態（読み込み中、0件、取得の失敗）", async ({ page }, info) => {
@@ -37,15 +55,98 @@ test("一覧の状態（読み込み中、0件、取得の失敗）", async ({ p
   }
 });
 
-test("入力のエラー", async ({ page }, info) => {
-  await open(page, "/documents/42", "light");
-  await page.getByLabel("タイトル").fill("");
-  await page.getByRole("button", { name: "保存する" }).click();
-  await expect(page.getByText("タイトルを入力してください。")).toBeVisible();
-  // エラーのある入力欄にフォーカスが移っている
-  await expect(page.getByLabel("タイトル")).toBeFocused();
-  await shot(page, "detail-error-light", info.project.name);
+test("一覧の状態を URL に持つ（検索、絞り込み、ページ）", async ({ page }, info) => {
+  // URL から開くと、同じ一覧になる
+  await open(page, "/documents?status=draft&per_page=25&page=2", "light");
+  await expect(page.getByLabel("状態", { exact: true })).toHaveValue("draft");
+  await expect(page.getByText("41件中 26〜41件")).toBeVisible();
+  await shot(page, "list-filtered-light", info.project.name);
+  // 絞り込みを外すと、1ページ目に戻る（page をクエリから外す）
+  await page.getByRole("button", { name: "「状態：下書き」の絞り込みを外す" }).click();
+  await expect(page).toHaveURL(/#\/documents\?per_page=25$/);
+  // 検索の語は、履歴に足さずに URL を置き換える
+  await page.getByRole("searchbox", { name: "ドキュメントを検索" }).fill("リリース");
+  await expect(page).toHaveURL(/q=%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9/);
+  await page.goBack();
+  await expect(page).toHaveURL(/status=draft&per_page=25&page=2$/);
 });
+
+test("検索の結果が0件", async ({ page }, info) => {
+  await open(page, "/documents?q=存在しない語", "light");
+  await expect(page.getByText("条件に一致するドキュメントがありません。")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "ページ送り" })).toHaveCount(0);
+  await shot(page, "list-no-match-light", info.project.name);
+});
+
+for (const theme of themes) {
+  test(`フォームの送信のエラー（${theme}）`, async ({ page }, info) => {
+    await open(page, "/documents/new", theme);
+    await page.getByRole("button", { name: "作成する" }).click();
+    // 2つ以上のエラーは、件数と各入力欄へのリンクをまとめて出し、最初のエラーの入力欄へフォーカスを移す
+    await expect(page.getByText("2件の入力を直してください。")).toBeVisible();
+    await expect(page.getByLabel("タイトル")).toBeFocused();
+    await shot(page, `form-error-${theme}`, info.project.name);
+    // 直したら、入力欄から離れるのを待たずに、エラーとまとめの項目を消す
+    await page.getByLabel("タイトル").fill("新しい議事録");
+    await expect(page.getByText("タイトルを入力してください。")).toHaveCount(0);
+    await expect(page.getByText("1件の入力を直してください。")).toBeVisible();
+    // まとめのリンクで、入力欄へ移る
+    await page.getByRole("link", { name: "本文：本文を入力してください。" }).click();
+    await expect(page.getByLabel("本文")).toBeFocused();
+    await page.getByLabel("本文").fill("決まったこと：なし。");
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+}
+
+test("フォーム：入力欄から離れたときに確かめ、保存したら詳細を開く", async ({ page }, info) => {
+  await open(page, "/documents/42/edit", "light");
+  const title = page.getByLabel("タイトル");
+  await title.fill("");
+  // 入力中は、まだエラーの出ていない入力欄を確かめない
+  await expect(page.getByText("タイトルを入力してください。")).toHaveCount(0);
+  await page.getByLabel("本文").focus();
+  await expect(page.getByText("タイトルを入力してください。")).toBeVisible();
+  // 1つだけのエラーでは、まとめを出さない
+  await expect(page.getByText(/件の入力を直してください。/)).toHaveCount(0);
+  await shot(page, "form-blur-error-light", info.project.name);
+  await title.fill("週次の定例の議事録（11月24日）");
+  await page.getByRole("button", { name: "保存する" }).click();
+  await expect(page.getByRole("button", { name: "保存中" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "週次の定例の議事録（11月24日）" })).toBeVisible();
+  await expect(page.getByText("週次の定例の議事録（11月24日）を保存しました。")).toBeVisible();
+});
+
+test("フォーム：保存の失敗", async ({ page }, info) => {
+  await open(page, "/documents/42/edit", "light");
+  await page.getByText("保存に失敗させる").click();
+  await page.getByRole("button", { name: "保存する" }).click();
+  await expect(page.getByText("保存できませんでした。時間をおいてもう一度保存してください。")).toBeVisible();
+  // 失敗しても、入力した内容を消さない
+  await expect(page.getByLabel("タイトル")).toHaveValue("週次の定例の議事録");
+  await shot(page, "form-failed-light", info.project.name);
+});
+
+for (const theme of themes) {
+  test(`ゴミ箱のまとめての操作（${theme}）`, async ({ page }, info) => {
+    await open(page, "/trash", theme);
+    const status = page.locator('p[role="status"]');
+    await page.getByRole("checkbox", { name: "「使わなくなったリリースの手順」を選ぶ" }).check();
+    await page.getByRole("checkbox", { name: "「障害の振り返り（書きかけ）」を選ぶ" }).check();
+    await expect(status).toHaveText("2件を選択中");
+    await shot(page, `trash-selected-${theme}`, info.project.name);
+    await page.getByRole("button", { name: "完全に削除する" }).click();
+    const dialog = page.getByRole("alertdialog", { name: "2件のドキュメントを完全に削除しますか？" });
+    await expect(dialog).toBeVisible();
+    // 開いた直後のフォーカスは、キャンセルに置く
+    await expect(dialog.getByRole("button", { name: "キャンセル" })).toBeFocused();
+    await shot(page, `trash-confirm-${theme}`, info.project.name);
+    await dialog.getByRole("button", { name: "完全に削除する" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("2件のドキュメントを完全に削除しました。")).toBeVisible();
+    await expect(page.getByText("使わなくなったリリースの手順")).toHaveCount(0);
+    await expect(status).toHaveText("");
+  });
+}
 
 test("メニューを開いた状態（768px未満）", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "メニューのボタンは768px未満だけに出る");

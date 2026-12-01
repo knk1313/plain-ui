@@ -9,4 +9,10 @@ describe("EmptyState", () => {
     fireEvent.click(screen.getByRole("button", { name: "ドキュメントを作成する" }));
     expect(onAction).toHaveBeenCalledOnce();
   });
+
+  it("次の操作がないときは、文だけを出し、ボタンを置かない", () => {
+    render(<EmptyState message="まだ通知はありません。" />);
+    expect(screen.getByText("まだ通知はありません。")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
 });

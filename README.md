@@ -25,13 +25,23 @@ import { Button } from "@knk1313/plain-ui/components";
 
 ## npmへの公開
 
-パッケージは、GitHubでリリースを公開すると、ワークフロー（`.github/workflows/publish.yml`）が検査してからnpmに公開する。手順は次のとおり。
+パッケージは、GitHubでリリースを公開すると、ワークフロー（`.github/workflows/publish.yml`）が検査してからnpmに公開する。npmの認証は、トークンではなくtrusted publishing（GitHub ActionsのOIDC）で行うので、Secretsにトークンを置かない。
 
-1. 初めて公開する前に、npmのアカウントで `@knk1313` のスコープに公開できるトークンを作り、リポジトリのSecretsに `NPM_TOKEN` として登録する
-2. `package.json` の `version` を上げるPRを出し、mainに入れる（`pnpm version patch --no-git-tag-version` など）
-3. GitHubで、`v` と `version` を続けたタグ（`v0.1.0` など）のリリースを作って公開する。タグと `version` が合わなければ、公開しない
+### 初めの1回
 
-ワークフローは、`pnpm check:tokens`、`pnpm check:types`、`pnpm test`、`pnpm check:package` が通ってから、`npm publish --provenance --access public` で公開する。コンポーネントのビルドは、`prepack`（`pnpm build:components`）が行う。配布する中身は、`package.json` の `files` に書いたもの（`tokens/tokens.css`、`icons`、`dist`、`docs`）と、`README.md`、`LICENSE`、`package.json` である。手元で中身を確かめるときは、`npm pack --dry-run` を使う。
+trusted publishingは、npmにあるパッケージに設定するので、初めの1回だけは手元から公開する。
+
+1. npmのアカウントを作り、2段階認証を有効にする。パッケージ名の `@knk1313` は、npmのユーザー名（または組織の名前）が `knk1313` のときだけ使える
+2. 手元で `npm login` を実行してサインインする
+3. mainを取り込んだ手元で、`pnpm install` の後に `pnpm check:package` が通ることを確かめ、`npm publish` を実行する（`publishConfig.access` が `public` なので、公開のパッケージになる。2段階認証のコードを聞かれる）
+4. npmjs.comのパッケージの設定の「Trusted Publisher」で、GitHub Actionsを選び、オーナー `knk1313`、リポジトリ `plain-ui`、ワークフローのファイル名 `publish.yml` を登録する
+
+### 2回目から
+
+1. `package.json` の `version` を上げるPRを出し、mainに入れる（`pnpm version patch --no-git-tag-version` など）
+2. GitHubで、`v` と `version` を続けたタグ（`v0.1.1` など）のリリースを作って公開する。タグと `version` が合わなければ、公開しない
+
+ワークフローは、`pnpm check:tokens`、`pnpm check:types`、`pnpm test`、`pnpm check:package` が通ってから、`npm publish` で公開する。provenance（どのコミットからビルドしたかの証明）は、npmが自動で付ける。コンポーネントのビルドは、`prepack`（`pnpm build:components`）が行う。配布する中身は、`package.json` の `files` に書いたもの（`tokens/tokens.css`、`icons`、`dist`、`docs`）と、`README.md`、`LICENSE`、`package.json` である。手元で中身を確かめるときは、`npm pack --dry-run` を使う。
 
 ## 公開したサイトとStorybook
 

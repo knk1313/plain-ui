@@ -77,6 +77,16 @@ describe("RadioGroup と Radio", () => {
     expect(screen.queryByText("共有の範囲を選択してください。")).toBeNull();
   });
 
+  it("エラーがないときも、読み上げの領域を置いておき、エラーを出しても同じ要素を使う", () => {
+    const { container, rerender } = render(<Visibility />);
+    const region = container.querySelector("[aria-live]");
+    expect(region).toBeTruthy();
+    expect(region?.textContent).toBe("");
+    rerender(<Visibility error="共有の範囲を選択してください。" />);
+    expect(container.querySelector("[aria-live]")).toBe(region);
+    expect(region?.textContent).toBe("共有の範囲を選択してください。");
+  });
+
   it("disabled のグループでは、すべての Radio を押せなくする", () => {
     render(<Visibility disabled />);
     expect(radio("自分だけ").matches(":disabled")).toBe(true);

@@ -43,6 +43,7 @@ function SubmitExample({ save }: { save: () => Promise<unknown> }) {
           }}
         >
           <input aria-label="タイトル" />
+          <Button onClick={() => setOpen(false)} disabled={pending}>キャンセル</Button>
           <Button type="submit" pending={pending} pendingLabel="保存中">保存する</Button>
         </form>
       </Dialog>
@@ -56,14 +57,14 @@ function DirtyExample({ onClose = () => {} }: { onClose?: () => void }) {
   const [value, setValue] = useState("");
   return (
     <>
-      <Button onClick={() => setOpen(true)}>名前を変更する</Button>
+      <Button onClick={() => setOpen(true)}>タイトルを変更する</Button>
       <Dialog
         open={open}
         onClose={() => {
           onClose();
           setOpen(false);
         }}
-        title="名前を変更する"
+        title="タイトルを変更する"
         dirty={value !== ""}
       >
         {close => (
@@ -187,6 +188,15 @@ describe("Dialog", () => {
     expect((dialog as HTMLDialogElement).open).toBe(true);
     expect(closed).not.toHaveBeenCalled();
 
+    // 中身のキャンセルも、disabled の属性ではなく aria-disabled にし、フォーカスを保ったまま押しても閉じない
+    const cancel = screen.getByRole("button", { name: "キャンセル" });
+    expect(cancel.hasAttribute("disabled")).toBe(false);
+    expect(cancel.getAttribute("aria-disabled")).toBe("true");
+    cancel.focus();
+    fireEvent.click(cancel);
+    expect(document.activeElement).toBe(cancel);
+    expect((dialog as HTMLDialogElement).open).toBe(true);
+
     // 送信が終わったら閉じ、開いた要素へフォーカスを戻す
     await act(async () => finish());
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -225,7 +235,7 @@ describe("Dialog の dirty", () => {
   it("変更がないときは、children の関数が受け取る close ですぐに閉じる", () => {
     const onClose = vi.fn();
     render(<DirtyExample onClose={onClose} />);
-    const trigger = open("名前を変更する");
+    const trigger = open("タイトルを変更する");
     fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
     expect(onClose).toHaveBeenCalledOnce();
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -245,7 +255,7 @@ describe("Dialog の dirty", () => {
   ])("変更があるときは、%sで閉じずに、決まった文言の確認を重ねて出す", (_, attemptClose) => {
     const onClose = vi.fn();
     render(<DirtyExample onClose={onClose} />);
-    open("名前を変更する");
+    open("タイトルを変更する");
     edit();
     const dialog = screen.getByRole("dialog") as HTMLDialogElement;
     attemptClose();
@@ -261,7 +271,7 @@ describe("Dialog の dirty", () => {
   it("確認でキャンセルを押すと、確認だけを閉じ、閉じようとした要素へフォーカスを戻す", () => {
     const onClose = vi.fn();
     render(<DirtyExample onClose={onClose} />);
-    open("名前を変更する");
+    open("タイトルを変更する");
     edit();
     const close = screen.getByRole("button", { name: "閉じる" });
     close.focus();
@@ -279,7 +289,7 @@ describe("Dialog の dirty", () => {
   it("確認をEscキーで閉じても、下のダイアログは開いたままにする", () => {
     const onClose = vi.fn();
     render(<DirtyExample onClose={onClose} />);
-    open("名前を変更する");
+    open("タイトルを変更する");
     edit();
     fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
     fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
@@ -291,7 +301,7 @@ describe("Dialog の dirty", () => {
   it("確認で変更を破棄すると、両方を閉じて onClose を呼び、開いた要素へフォーカスを戻す", () => {
     const onClose = vi.fn();
     render(<DirtyExample onClose={onClose} />);
-    const trigger = open("名前を変更する");
+    const trigger = open("タイトルを変更する");
     edit();
     const cancel = screen.getByRole("button", { name: "キャンセル" });
     cancel.focus();
@@ -384,7 +394,14 @@ describe("ConfirmDialog", () => {
     expect(busy.hasAttribute("disabled")).toBe(false);
     expect(busy.getAttribute("aria-disabled")).toBe("true");
     expect(busy.getAttribute("aria-busy")).toBe("true");
-    expect(screen.getByRole("button", { name: "キャンセル" }).getAttribute("aria-disabled")).toBe("true");
+    // キャンセルも disabled の属性ではなく aria-disabled にし、フォーカスを外さない。押しても閉じない
+    const cancel = screen.getByRole("button", { name: "キャンセル" });
+    expect(cancel.getAttribute("aria-disabled")).toBe("true");
+    expect(cancel.hasAttribute("disabled")).toBe(false);
+    cancel.focus();
+    fireEvent.click(cancel);
+    expect(document.activeElement).toBe(cancel);
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
     // 処理中は、もう一度押しても、Escキーを押しても閉じない
     fireEvent.click(busy);
     expect(onConfirm).toHaveBeenCalledOnce();

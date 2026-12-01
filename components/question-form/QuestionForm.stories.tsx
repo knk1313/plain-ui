@@ -21,7 +21,7 @@ const sections: QuestionSection[] = [
       {
         id: "features",
         type: "multiple",
-        label: "よく使う機能を、すべて選んでください",
+        label: "よく使う機能を、すべて選択してください",
         required: true,
         options: [
           { value: "share", label: "共有" },

@@ -104,6 +104,8 @@ export function ConfirmDialog({
     >
       {error !== null && <Banner variant="danger">{error}</Banner>}
       <div ref={actionsRef} className="flex flex-wrap justify-end gap-2">
+        {/* 処理中のキャンセルは押せなくする。Button の disabled は、disabled の属性ではなく aria-disabled を付けるので、
+            キャンセルにあったフォーカスは外れない（ネイティブの disabled の属性にすると、フォーカスが外れて body に落ちる） */}
         <Button onClick={onClose} disabled={pending}>キャンセル</Button>
         <Button variant={confirmVariant} onClick={confirm} pending={pending} pendingLabel={pendingLabel}>
           {confirmLabel}

@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { DialogFrame } from "./DialogFrame.js";
-import { DiscardChangesDialog } from "./DiscardChangesDialog.js";
+import { useDiscardOnClose } from "./useDiscardOnClose.js";
 
 export interface DialogProps {
   /** 開いているか。開閉は使う側で持つ */
@@ -30,36 +30,21 @@ export interface DialogProps {
 // 閉じた後は開いた要素へフォーカスを戻す。送信中（pending）は閉じない。
 // 保存していない変更がある（dirty）ときは、閉じる前に確認のダイアログ（ConfirmDialog）を重ねて出す
 export function Dialog({ open, onClose, title, pending = false, dirty = false, children }: DialogProps) {
-  const [confirming, setConfirming] = useState(false);
-  // 確認の途中で使う側が閉じたときは、確認も終える（開き直したときに確認から始めない）
-  if (!open && confirming) setConfirming(false);
-
-  // 閉じようとしたとき。送信中は何もせず、変更があれば確認を出し、なければ閉じる
-  function requestClose() {
-    if (pending || confirming) return;
-    if (dirty) setConfirming(true);
-    else onClose();
-  }
+  // 閉じる前の確認は、SettingsModal と共有する（useDiscardOnClose）
+  const { requestClose, dismissible, onCloseRequest, confirmDialog } = useDiscardOnClose({ open, onClose, pending, dirty });
 
   return (
     <>
-      {/* 確認のダイアログを先に置く。破棄して両方を閉じるとき、React は前に置いたほうの後片付けを先に行う。
-          確認が先に閉じて、フォーカスをこのダイアログの中へ戻してから、このダイアログが開いた要素へフォーカスを戻す */}
-      <DiscardChangesDialog
-        open={open && confirming}
-        onClose={() => setConfirming(false)}
-        onDiscard={onClose}
-        action="close"
-      />
+      {/* 確認のダイアログを先に置く（後片付けの順。useDiscardOnClose を参照） */}
+      {confirmDialog}
       <DialogFrame
         open={open}
         onClose={onClose}
         title={title}
         closeOnBackdrop
         closeButton
-        // 確認を出している間は、下のこのダイアログを閉じない（Chrome が確認のEscキーで一緒に閉じたときは開き直す）
-        dismissible={!pending && !confirming}
-        onCloseRequest={dirty ? requestClose : undefined}
+        dismissible={dismissible}
+        onCloseRequest={onCloseRequest}
       >
         {typeof children === "function" ? children(requestClose) : children}
       </DialogFrame>

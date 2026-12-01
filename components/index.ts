@@ -24,6 +24,7 @@ export * from "./data-table/index.js";
 export * from "./data-grid/index.js";
 export * from "./spinner/index.js";
 export * from "./banner/index.js";
+export * from "./error-summary/index.js";
 export * from "./breadcrumb/index.js";
 export * from "./empty-state/index.js";
 export * from "./error-state/index.js";

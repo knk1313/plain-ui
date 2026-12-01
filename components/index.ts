@@ -6,6 +6,7 @@ export * from "./text-link/index.js";
 export * from "./badge/index.js";
 export * from "./chip/index.js";
 export * from "./tag-group/index.js";
+export * from "./composer-attachments/index.js";
 export * from "./card/index.js";
 export * from "./skeleton/index.js";
 export * from "./label/index.js";

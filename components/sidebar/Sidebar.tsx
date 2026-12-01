@@ -25,6 +25,11 @@ export type SidebarProps = SidebarDrawerProps & {
   label?: string;
   /** Header の下に置く。上端を Header の高さ（56px）だけ下げて止め、高さもその分だけ減らす */
   belowHeader?: boolean;
+  /**
+   * 本文をスクロールしても、区画を画面に残すか。省いたときは true。
+   * ページの左に置くメニューでは残す。カードの中の見本のように、ページの一部として置くときは false にする
+   */
+  sticky?: boolean;
   /** NavLink と NavGroup を並べる。画面だけの操作のボタンは入れない（docs/navigation/menu-items.md） */
   children: ReactNode;
   /** 外側の配置（余白）だけに使う */
@@ -34,7 +39,7 @@ export type SidebarProps = SidebarDrawerProps & {
 // 画面の左に置くメニューの区画（docs/components/sidebar.md）。
 // 768px以上では、畳まずに名前つきの項目をいつも出す。アイコンだけの細い帯には畳まない（NAVIGATION-018）。
 // 768px未満では区画を隠し、open と onClose を渡したときだけ、同じ項目を左から出すドロワーで開く
-export function Sidebar({ label = "メニュー", open, onClose, belowHeader = false, children, className }: SidebarProps) {
+export function Sidebar({ label = "メニュー", open, onClose, belowHeader = false, sticky = true, children, className }: SidebarProps) {
   const hasDrawer = onClose !== undefined;
 
   // ドロワーを開いたまま画面が768px以上に広がったら閉じる。広い画面では区画がいつも出ているので、ドロワーは要らない
@@ -51,12 +56,13 @@ export function Sidebar({ label = "メニュー", open, onClose, belowHeader = f
 
   return (
     <>
-      {/* 長いメニューは、区画の中だけでスクロールする。本文をスクロールしても、区画は画面に残す */}
+      {/* sticky のときは、本文をスクロールしても区画を画面に残し、長いメニューは区画の中だけでスクロールする */}
       <nav
         aria-label={label}
         className={cn(
-          "sticky hidden w-60 shrink-0 self-start overflow-y-auto p-4 md:block",
-          belowHeader ? "top-14 max-h-[calc(100dvh-3.5rem)]" : "top-0 max-h-dvh",
+          "hidden w-60 shrink-0 self-start p-4 md:block",
+          sticky && "sticky overflow-y-auto",
+          sticky && (belowHeader ? "top-14 max-h-[calc(100dvh-3.5rem)]" : "top-0 max-h-dvh"),
           className,
         )}
       >

@@ -164,6 +164,7 @@
 部品の決まりは、次のファイルに書く。
 
 - [グラフの部品](./components/chart.md)（`BarChart`、`LineChart`）
+- [ファネルチャート](./components/funnel-chart.md)（`FunnelChart`）
 
 ## フォーカスを動かす部品の作り方
 

@@ -27,7 +27,7 @@ export function DocumentList() {
           <h1 className="text-2xl font-semibold leading-normal">ドキュメント</h1>
           <Button variant="primary" className="ml-auto"><PlusIcon aria-hidden="true" className="size-4" />ドキュメントを作成する</Button>
         </div>
-        <Banner variant="warning">容量が残りわずかです。不要なファイルをゴミ箱に移動してください。</Banner>
+        <Banner variant="warning">容量が残りわずかです。不要なドキュメントをゴミ箱に移動してください。</Banner>
       </section>
 
       {/* 見本だけの切り替え。状態ごとの見た目を確かめる */}

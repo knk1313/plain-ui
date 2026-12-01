@@ -22,16 +22,16 @@ hoverしたときだけ現れるボタンを作らない。タッチの画面で
 // NG
 <li className="group">
   週次の定例の議事録
-  <Button variant="danger" className="opacity-0 group-hover:opacity-100">削除する</Button>
+  <Button variant="danger" className="opacity-0 group-hover:opacity-100">ゴミ箱に移動する</Button>
 </li>
 
 // OK：行の操作は、いつも見えるメニューのボタンにまとめる
 <li>
   週次の定例の議事録
   <Menu label="週次の定例の議事録の操作" icon={<EllipsisIcon aria-hidden="true" className="size-4" />}>
-    <MenuItem onClick={rename}>名前を変更する</MenuItem>
+    <MenuItem onClick={rename}>タイトルを変更する</MenuItem>
     <MenuSeparator />
-    <MenuItem variant="danger" onClick={moveToTrash}>削除する</MenuItem>
+    <MenuItem variant="danger" onClick={moveToTrash}>ゴミ箱に移動する</MenuItem>
   </Menu>
 </li>
 ```

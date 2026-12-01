@@ -10,7 +10,7 @@ describe("Button", () => {
   });
 
   it("danger は secondary の面に danger-text の文字で描く", () => {
-    render(<Button variant="danger">削除する</Button>);
+    render(<Button variant="danger">ゴミ箱に移動する</Button>);
     const { className } = screen.getByRole("button");
     expect(className).toContain("bg-secondary");
     expect(className).toContain("text-danger-text");

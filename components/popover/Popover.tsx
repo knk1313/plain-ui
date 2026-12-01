@@ -18,6 +18,14 @@ export interface PopoverProps {
 const INPUT_SELECTOR = 'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)';
 const FOCUSABLE_SELECTOR = 'button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
 
+// 中の最初の入力欄。ラジオボタンなら、同じグループの選んでいるものにする（Tab キーで入ったときと同じ止まり先にする）
+function firstInput(popover: HTMLElement): HTMLElement | null {
+  const input = popover.querySelector<HTMLInputElement>(INPUT_SELECTOR);
+  if (!input || input.type !== "radio" || !input.name) return input;
+  const radios = Array.from(popover.querySelectorAll<HTMLInputElement>('input[type="radio"]:not(:disabled)'));
+  return radios.find(radio => radio.name === input.name && radio.checked) ?? input;
+}
+
 // Popover API（popovertarget）で開閉し、フォーカスの移し方と戻し方を自作する（docs/components/popover.md の「ポップオーバーの作り方」）。
 // 外を押したときと Esc キーで閉じる。Tab キーで外へ出ても閉じない（入力の途中で内容を失わないため）
 export function Popover({ label, children, className }: PopoverProps) {
@@ -52,7 +60,7 @@ export function Popover({ label, children, className }: PopoverProps) {
     setOpen(isOpen);
     if (!isOpen) return;
     const popover = e.currentTarget;
-    const target = popover.querySelector<HTMLElement>(INPUT_SELECTOR) ?? popover.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+    const target = firstInput(popover) ?? popover.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
     // フォーカスできる要素がなければ、開いたボタンに残す。中身は DOM の並びでボタンの直後にあるので、読み上げで続けて読める
     target?.focus();
   }

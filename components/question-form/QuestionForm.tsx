@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type FocusEvent, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, type FocusEvent, type FormEvent } from "react";
 import { Banner } from "../banner/Banner.js";
 import { Button } from "../button/Button.js";
 import { Checkbox } from "../checkbox/Checkbox.js";
+import { ErrorSummary } from "../error-summary/ErrorSummary.js";
 import { Field } from "../field/Field.js";
 import { FieldError } from "../field-error/FieldError.js";
 import { FormSection, type FormSectionLevel } from "../form-section/FormSection.js";
@@ -167,12 +168,8 @@ export function QuestionForm({ sections, onSubmit, submitLabel, pendingLabel = "
   };
 
   // まとめには、まだ直っていない質問だけを残し、件数を合わせる。すべて直ったら消す
-  const summaryItems = summary.filter(id => errors[id]);
   const labelOf = (id: string) => questions.find(question => question.id === id)?.label ?? id;
-  const jump = (id: string) => (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    focusQuestion(id);
-  };
+  const summaryItems = summary.filter(id => errors[id]).map(id => ({ id: domId(id), label: labelOf(id), message: errors[id]! }));
 
   return (
     // ブラウザの入力の検査は使わない。吹き出しが先に出て、各質問のエラーもまとめも出なくなる
@@ -181,20 +178,7 @@ export function QuestionForm({ sections, onSubmit, submitLabel, pendingLabel = "
         {(failed || summaryItems.length > 0 || allRequired) && (
           <div className="space-y-4">
             {failed && <Banner variant="danger">{FAILED_MESSAGE}</Banner>}
-            {summaryItems.length > 0 && (
-              <Banner variant="danger">
-                <p>{summaryItems.length}件の回答を直してください。</p>
-                <ul className="space-y-2">
-                  {summaryItems.map(id => (
-                    <li key={id}>
-                      <a href={`#${domId(id)}`} className="underline" onClick={jump(id)}>
-                        {labelOf(id)}：{errors[id]}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </Banner>
-            )}
+            <ErrorSummary items={summaryItems} noun="回答" />
             {allRequired && <p className="text-sm leading-relaxed text-muted-foreground">すべての項目が必須です。</p>}
           </div>
         )}

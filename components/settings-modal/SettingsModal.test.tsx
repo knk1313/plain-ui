@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { Button } from "../button/Button.js";
 import { SettingsModal, SettingsSection } from "./SettingsModal.js";
 import { installDialogPolyfill } from "../../test/dialog.js";
@@ -11,12 +11,16 @@ function SettingsExample({
   initial = "profile",
   onChange,
   save,
+  onClose,
 }: {
   initial?: string;
   onChange?: (value: string) => void;
   save?: () => Promise<unknown>;
+  onClose?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  // 開いたときの値と違う間は、保存していない変更がある
+  const [name, setName] = useState("");
   const [section, setSection] = useState(initial);
   const [pending, setPending] = useState(false);
   return (
@@ -24,7 +28,10 @@ function SettingsExample({
       <Button onClick={() => setOpen(true)}>設定を開く</Button>
       <SettingsModal
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          onClose?.();
+          setOpen(false);
+        }}
         title="設定"
         value={section}
         onChange={value => {
@@ -32,9 +39,10 @@ function SettingsExample({
           onChange?.(value);
         }}
         pending={pending}
+        dirty={name !== ""}
       >
         <SettingsSection value="profile" label="プロフィール">
-          <input aria-label="表示名" />
+          <input aria-label="表示名" value={name} onChange={event => setName(event.target.value)} />
           <Button
             onClick={async () => {
               setPending(true);
@@ -217,6 +225,50 @@ describe("SettingsModal", () => {
     expect(close.hasAttribute("aria-disabled")).toBe(false);
     fireEvent.click(close);
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it.each([
+    ["Escキー", () => fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" })],
+    ["暗幕", () => {
+      const dialog = screen.getByRole("dialog");
+      fireEvent.pointerDown(dialog);
+      fireEvent.click(dialog);
+    }],
+    ["閉じるボタン（×）", () => fireEvent.click(screen.getByRole("button", { name: "閉じる" }))],
+  ])("保存していない変更（dirty）があるときは、%sで閉じずに、Dialog と同じ確認を重ねて出す", (_, attemptClose) => {
+    const onClose = vi.fn();
+    render(<SettingsExample onClose={onClose} />);
+    open();
+    fireEvent.change(screen.getByRole("textbox", { name: "表示名" }), { target: { value: "近藤" } });
+    const dialog = screen.getByRole("dialog") as HTMLDialogElement;
+    attemptClose();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(dialog.open).toBe(true);
+    const confirm = screen.getByRole("alertdialog", { name: "保存していない変更を破棄しますか？" });
+    expect(screen.getByText("閉じると、入力した内容は元に戻せません。")).toBeTruthy();
+    expect(document.activeElement).toBe(within(confirm).getByRole("button", { name: "キャンセル" }));
+  });
+
+  it("確認でキャンセルすると留まり、変更を破棄すると両方を閉じて、開いた要素へフォーカスを戻す", () => {
+    const onClose = vi.fn();
+    render(<SettingsExample onClose={onClose} />);
+    const trigger = open();
+    fireEvent.change(screen.getByRole("textbox", { name: "表示名" }), { target: { value: "近藤" } });
+    const close = screen.getByRole("button", { name: "閉じる" });
+    close.focus();
+    fireEvent.click(close);
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "キャンセル" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(document.activeElement).toBe(close);
+    expect((screen.getByRole("textbox", { name: "表示名" }) as HTMLInputElement).value).toBe("近藤");
+
+    fireEvent.click(close);
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "変更を破棄する" }));
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 
   it("value がどの項目にも当たらないときは、開発時に知らせる", () => {

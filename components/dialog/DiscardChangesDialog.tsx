@@ -1,7 +1,7 @@
 import { ConfirmDialog } from "./ConfirmDialog.js";
 
 // 保存していない変更を破棄するかの確認。文言は docs/form/unsaved-changes.md の決まった文言にする。
-// Dialog の dirty と useUnsavedChanges が共通で使う。components/index.ts からは書き出さない
+// Dialog と SettingsModal の dirty（useDiscardOnClose）と useUnsavedChanges が共通で使う。components/index.ts からは書き出さない
 export interface DiscardChangesDialogProps {
   open: boolean;
   /** キャンセル、Escキーで閉じたとき（破棄しないで留まる）と、破棄した後に呼ぶ */

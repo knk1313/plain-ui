@@ -83,7 +83,7 @@
 
 ### 文字の大きさを直接指定しない
 
-決まり：`TYPOGRAPHY-001`、検査：なし（lint の予定）
+決まり：`TYPOGRAPHY-001`、検査：`lint:typography`
 
 `style` でpxを直接書いたり、`text-[15px]` のような任意値のクラスを使ったりしない。サイズの表のクラスから選ぶ。独自の `fontSize` トークンをTailwindの設定に足すこともしない。Tailwind標準のスケールで足りる。
 
@@ -98,7 +98,7 @@
 
 ### 字間を変えない
 
-決まり：`TYPOGRAPHY-002`、検査：なし（lint の予定）
+決まり：`TYPOGRAPHY-002`、検査：`lint:typography`
 
 `tracking-*` で字間を詰めたり広げたりしない。字間は既定のまま使う。
 
@@ -112,7 +112,7 @@
 
 ### 書体を直接指定しない
 
-決まり：`TYPOGRAPHY-003`、検査：なし（lint の予定）
+決まり：`TYPOGRAPHY-003`、検査：`lint:typography`
 
 `font-family` を直接書かない。書体は `font-sans` か `font-mono` で選ぶ。
 
@@ -140,7 +140,7 @@
 
 ### 斜体にしない
 
-決まり：`TYPOGRAPHY-005`、検査：なし（lint の予定）
+決まり：`TYPOGRAPHY-005`、検査：`lint:typography`
 
 日本語の書体には斜体がないため、`italic` を使わない。強調は太さで表す。
 
@@ -154,7 +154,7 @@
 
 ### 入力欄の文字を小さくしない
 
-決まり：`TYPOGRAPHY-006`、検査：なし（lint の予定）
+決まり：`TYPOGRAPHY-006`、検査：`lint:typography`
 
 入力欄の中の文字に `text-sm` を使わない。画面の密度にかかわらず `text-base` にする。iPhoneのSafariは、16px未満の入力欄にフォーカスすると、画面を拡大してしまう。
 
@@ -191,7 +191,7 @@
 
 ### 表の外の大きさと太さを使わない
 
-決まり：`TYPOGRAPHY-008`、検査：なし（lint の予定）
+決まり：`TYPOGRAPHY-008`、検査：`lint:typography`
 
 `text-5xl` 以上の大きな見出しや、`font-extrabold`、`font-black` を使わない。サイズと太さの表から選ぶ。
 
@@ -205,7 +205,7 @@
 
 ### 英字の大文字の小見出しを付けない
 
-決まり：`TYPOGRAPHY-009`、検査：なし（lint の予定）
+決まり：`TYPOGRAPHY-009`、検査：`lint:typography`
 
 見出しの上に、`uppercase tracking-widest text-xs` のような英字の大文字の小見出しを付けない。日本語の画面では意味が伝わらず、字間と大きさの決まりにも反する。
 

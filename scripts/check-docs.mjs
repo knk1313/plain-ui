@@ -3,6 +3,7 @@
 // - 決まりの名前の接頭辞が、ファイルの場所に合う（docs/layout.md と docs/layout/ の中は LAYOUT）
 // - 同じ決まりの名前が、2か所にない（並行するPRが同じ番号を付けたときに落とす）
 // - docs/ のサブフォルダを含む、ドキュメントの相対リンクの先のファイルと見出しがある
+// - 「x.md の「見出し」」「x.md の COLOR-002」の形の参照が、本文のあるファイルを指している（部品と見本のページのコメントも見る）
 // 依存パッケージを使わず、Node.js に入っているモジュールだけで読む。
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
@@ -117,6 +118,108 @@ for (const path of files) {
           errors.push(`${rel(path)}:${no} リンク ${href} の先の見出しがない`);
         }
       }
+    }
+  }
+}
+
+/* 3. 見出しと決まりの名前を挙げた参照 */
+// ドキュメントを分けた後に、索引に残した「案内だけの見出し」を指したままの参照を落とす（#115）。
+// 相対リンクの検査（2.）は、リンクの先のファイルと見出しがあるかしか見ないため、次の形を別に調べる。
+//   a. 「[x.md](./x.md) の「見出し」」「x.md の「見出し」」：先のファイルに、その見出しが本文を持ってある
+//   b. 「x.md の COLOR-002」：その決まりが、先のファイルで決めてある
+//   c. 「[…](./x.md#見出し)」：先の見出しが、案内だけの見出しでない
+// ドキュメントのほか、部品と見本のページのコードのコメントも調べる。コメントにも、決まりの場所を書くため
+
+// 案内だけの見出し：本文が、サブフォルダのファイルへのリンクで始まる「…に書く。」の1行だけ
+const pointerLine = /^\[[^\]]+\]\([^)\s]+\.md[^)]*\) ?に書く。/;
+const sectionsCache = new Map();
+function sectionsOf(path) {
+  if (!sectionsCache.has(path)) {
+    const lines = proseLines(readFileSync(path, "utf8"));
+    const heads = [];
+    lines.forEach(({ line }, i) => {
+      const m = line.match(/^(#{1,6}) (.*)$/);
+      if (m) heads.push({ level: m[1].length, title: m[2].replaceAll("`", ""), anchor: slug(m[2]), i });
+    });
+    sectionsCache.set(
+      path,
+      heads.map((h, k) => {
+        // 本文：次の、同じか上の段の見出しまで
+        const next = heads.slice(k + 1).find(x => x.level <= h.level);
+        const body = lines.slice(h.i + 1, next ? next.i : lines.length).map(l => l.line).filter(l => l.trim() !== "" && !/^#/.test(l));
+        return { ...h, pointer: body.length === 0 || (body.length === 1 && pointerLine.test(body[0])) };
+      }),
+    );
+  }
+  return sectionsCache.get(path);
+}
+
+// 素のファイル名（「layout/mobile.md」「docs/color.md」）の行き先：ルートから、書いたファイルのフォルダから、docs/ から、の順に探す。
+// それでも見つからなければ、docs/ の中で同じ名前のファイルが1つだけのときに、それとみなす
+function resolveBare(from, name) {
+  const candidates = [join(root, name), join(dirname(from), name), join(docsDir, name)];
+  const found = candidates.find(p => existsSync(p) && statSync(p).isFile());
+  if (found) return found;
+  const byName = docs.filter(d => d.endsWith(`/${name}`));
+  return byName.length === 1 ? byName[0] : undefined;
+}
+
+// 決まりの名前 -> 決めてあるファイル
+const ruleFile = new Map([...defined].map(([name, where]) => [name, join(root, where.split(":")[0])]));
+
+function listCode(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === "node_modules" ? [] : listCode(path);
+    return /\.(tsx?|mjs)$/.test(entry.name) ? [path] : [];
+  });
+}
+const codeFiles = ["components", "lib", "playground", ".storybook"].flatMap(d => listCode(join(root, d)));
+
+// 例を書いた rules.md と、書き方を説明する log.md は、形の例を含むので調べない
+const exampleDocs = new Set([join(docsDir, "rules.md"), join(docsDir, "log.md")]);
+const refFiles = [...files.filter(f => !exampleDocs.has(f)), ...codeFiles];
+
+const quoteRef = /(?:\[[^\]]*\]\(([^)\s#]+\.md)(?:#[^)]*)?\)|((?:[\w-]+\/)*[\w-]+\.md))\s*の「([^」]+)」((?:(?:、|と)「[^」]+」)*)/g;
+const ruleRef = /(?:\[[^\]]*\]\(([^)\s#]+\.md)\)|((?:[\w-]+\/)*[\w-]+\.md)) ?の ?([A-Z0-9]+-\d{3}(?:(?:、|と)[A-Z0-9]+-\d{3})*)/g;
+const anchorRef = /\]\(([^)\s#]+\.md)#([^)\s]+)\)/g;
+
+for (const path of refFiles) {
+  const text = readFileSync(path, "utf8");
+  const lines = path.endsWith(".md") ? proseLines(text) : text.split("\n").map((line, i) => ({ line, no: i + 1 }));
+  for (const { line, no } of lines) {
+    const where = `${rel(path)}:${no}`;
+    const target = (href, bare) => (href ? join(dirname(path), decodeURI(href)) : resolveBare(path, bare));
+
+    for (const m of line.matchAll(quoteRef)) {
+      const file = target(m[1], m[2]);
+      if (!file || !existsSync(file)) continue; // ファイルがないリンクは、2. で落とす
+      const titles = [m[3], ...[...m[4].matchAll(/「([^」]+)」/g)].map(x => x[1])].map(t => t.replaceAll("`", ""));
+      const secs = sectionsOf(file);
+      for (const title of titles) {
+        const sec = secs.find(s => s.title === title);
+        if (!sec) errors.push(`${where} ${rel(file)} に見出し「${title}」がない`);
+        else if (sec.pointer) errors.push(`${where} ${rel(file)} の「${title}」は案内だけの見出し。本文のあるファイルを挙げる`);
+      }
+    }
+
+    for (const m of line.matchAll(ruleRef)) {
+      const file = target(m[1], m[2]);
+      if (!file || !existsSync(file)) continue;
+      for (const name of m[3].match(/[A-Z0-9]+-\d{3}/g)) {
+        const at = ruleFile.get(name);
+        if (!at) errors.push(`${where} ${name} という決まりがない`);
+        else if (at !== file) errors.push(`${where} ${name} は ${rel(file)} ではなく ${rel(at)} で決めてある`);
+      }
+    }
+
+    if (!path.endsWith(".md")) continue;
+    for (const m of line.replace(/`[^`]*`/g, "").matchAll(anchorRef)) {
+      const file = join(dirname(path), decodeURI(m[1]));
+      if (!existsSync(file) || !statSync(file).isFile()) continue;
+      const sec = sectionsOf(file).find(s => s.anchor === decodeURIComponent(m[2]));
+      if (sec?.pointer) errors.push(`${where} リンク ${m[1]}#${m[2]} の先は案内だけの見出し。本文のあるファイルを指す`);
     }
   }
 }

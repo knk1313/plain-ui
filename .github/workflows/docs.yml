@@ -1,6 +1,7 @@
 name: ドキュメントの検査
 
-# ドキュメントと、その検査が変わったときだけ動かす
+# ドキュメントと、その検査が変わったときだけ動かす。
+# 部品と見本のページのコメントにある、ドキュメントへの参照も調べるので、それらが変わったときも動かす
 on:
   push:
     branches: [main]
@@ -8,6 +9,10 @@ on:
       - "docs/**"
       - "README.md"
       - "AGENTS.md"
+      - "components/**"
+      - "lib/**"
+      - "playground/**"
+      - ".storybook/**"
       - "scripts/check-docs.mjs"
       - "package.json"
       - ".nvmrc"
@@ -17,6 +22,10 @@ on:
       - "docs/**"
       - "README.md"
       - "AGENTS.md"
+      - "components/**"
+      - "lib/**"
+      - "playground/**"
+      - ".storybook/**"
       - "scripts/check-docs.mjs"
       - "package.json"
       - ".nvmrc"

@@ -240,7 +240,8 @@ export function ChartLayout({
         )}
       </div>
       {empty ? (
-        <div style={{ height }} className="flex items-center justify-center rounded-md bg-muted px-4 text-center text-sm text-muted-foreground">
+        // 文が折り返しても枠からはみ出さないように、高さは最小の高さにする
+        <div style={{ minHeight: height }} className="flex items-center justify-center rounded-md bg-muted px-4 text-center text-sm text-muted-foreground">
           <p>{emptyMessage}</p>
         </div>
       ) : showTable ? (

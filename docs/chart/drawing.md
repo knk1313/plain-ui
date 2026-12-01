@@ -19,7 +19,8 @@
 | `ValueAxis`、`CategoryAxis`、`layoutPlot`、`HoverGuide` | 値の軸の目盛りと線、省略の印、項目の軸の名前、描く範囲の計算、マウスを乗せた項目の縦の線 |
 | `HorizontalValueAxis`、`layoutScatterPlot` | 横の軸も値の軸のグラフ（散布図）の、横の値の軸の目盛りと線、描く範囲の計算 |
 | `RightValueAxis`、`layoutDualPlot` | 右の値の軸の目盛りの値と、左右の目盛りをそろえた描く範囲の計算（複合チャートで、単位が違うときだけ） |
-| `Legend` | 凡例 |
+| `Legend` | 凡例。名前の後ろに値（`value`）を書ける。軸を持たず、値を図に書けないグラフ（円形の進み、段階の横棒）が使う |
+| `heatmap.tsx`（`HeatmapLegend`、`HeatmapSwatch`、`heatmapStepSize`、`heatmapStepOf`） | ヒートマップの段の色、段の幅の計算、段の凡例と見本。`HeatmapChart` と `ContributionChart` で共通に使う |
 | `ChartTooltip`、`useChartHover`、`usePointerPick` | マウスを乗せた項目と、タッチの画面で押した項目（ヒートマップでは行と列）の判定と、値のツールチップ。項目を横に並べるグラフは横の位置で、段階を縦に並べるファネルは縦の位置で判定する。項目の帯で決めないグラフ（レーダーチャート）は、`usePointerPick` に判定の関数を渡す |
 | `SeriesMarker`、`SeriesPattern`、`BarSwatch`、`LineSwatch`、`AreaSwatch`、`PointSwatch` | 系列の描き分け（印の形、棒の模様、エリアの面の薄さ、凡例の見本） |
 | `linePath` | 折れ線の線。値のない項目で線を切る |
@@ -195,4 +196,88 @@ components/<グラフの名前>/<グラフの名前>.tsx
 // OK：塗らずに、線の種類と印で描き分ける
 <path d={d} fill="none" strokeDasharray={SERIES_DASH[1]} className={SERIES_STROKE[1]} />
 <SeriesMarker index={1} x={x} y={y} />
+```
+
+### 円形の進みに、4つ以上のリングを重ねない
+
+決まり：`CHART-024`、検査：`review`
+
+円形の進み（`RadialChart`）に、4つ以上のリングを重ねない。内側のリングほど半径が小さく、同じ割合でも弧が短く見えるので、リングが増えるほど、内側と外側の割合を弧の長さで見比べられなくなる。真ん中も狭くなり、どのリングが何かを見本の形で見分けにくい。4つ以上は、リングを分けた図にするか、`BarList` か表で示す。`RadialChart` は、4つ以上のリングを渡すと3つまでを描き、開発時に知らせる。値の表には、すべてのリングを出す。
+
+```tsx
+// NG：5つの目標を1つの図に重ねる
+<RadialChart label="今月の目標" description="…" items={fiveGoals} />
+
+// OK：3つまでにし、ほかの目標は表で示す
+<RadialChart label="今月の主な目標" description="…" items={threeMainGoals} />
+```
+
+### ゲージに針を描かない
+
+決まり：`CHART-025`、検査：`review`
+
+ゲージ（`RadialChart` の `shape="half"`）に、今の値を指す針を描かない。針の細い線は背景との 3:1 を保ちにくく、針の先がどの値を指しているかは目盛りがないと読めない。速度計の飾りに見え、Plain UI の白黒を基本にした見た目とも合わない。半円の弧を今の値まで塗り、真ん中に数値を書く。
+
+```tsx
+// NG：半円の上に針を重ねる
+<line x1={cx} y1={cy} x2={cx + r * Math.cos(angle)} y2={cy + r * Math.sin(angle)} className="stroke-foreground" />
+
+// OK：弧を今の値まで塗り、数値を書く
+<RadialChart label="サポートの満足度" description="…" items={[{ name: "満足度", value: 72 }]} shape="half" unit="点" maxLabel="満点" />
+```
+
+### 上限や目標のない量を、円形の進みで描かない
+
+決まり：`CHART-026`、検査：`review`
+
+問い合わせの数や売上のように、決まった上限や目標のない量を、円形の進みやゲージで描かない。弧の長さは目標に対する割合を示すので、目標がないと、どこまで塗るかを決めるために、いちばん大きい値や切りのよい数を仮の目標にすることになり、ありもしない「達成の度合い」を読ませる。目標があるときだけ `max` に渡し、目標のない量は `BarList` や `BarChart` で比べる。`RadialChart` は、負の値か、0 以下の `max` を渡すと、開発時に知らせる。
+
+```tsx
+// NG：目標のない問い合わせの数を、いちばん多い月を max にして描く
+<RadialChart label="今月の問い合わせ" description="…" items={[{ name: "問い合わせ", value: 186, max: 240 }]} unit="件" />
+
+// OK：目標のない量は、ほかの項目と比べる
+<BarList label="窓口ごとの問い合わせ" description="…" items={countBySupportChannel} unit="件" />
+```
+
+### 範囲の外の日や、記録していない日を、0 で埋めない
+
+決まり：`CHART-027`、検査：`review`
+
+貢献の記録（`ContributionChart`）の `values` を、記録を始める前の日、まだ来ていない日、記録を止めていた日の分まで 0 で埋めて渡さない。0 の日は1段目で塗られ、「何もしなかった日」に見えるので、記録のない時期を、量の少ない時期と読み違える。範囲は `start` と `values` の数で決め、範囲の外の日は渡さない。範囲の中で記録していない日は `null` にする。
+
+```tsx
+// NG：記録を始めた6月より前を、0 で埋めて1年にする
+<ContributionChart label="日ごとの更新" description="…" start={new Date(2026, 0, 1)} values={[...Array(151).fill(0), ...fromJune]} />
+
+// OK：記録を始めた日から渡し、止めていた日は null にする
+<ContributionChart label="日ごとの更新" description="…" start={new Date(2026, 5, 1)} values={fromJune} />
+```
+
+### サンキー図の流れを、元の項目へ戻さない
+
+決まり：`CHART-028`、検査：`review`
+
+サンキー図（`SankeyChart`）の流れを、前の段の項目へ戻さない（「料金のページ」から「事例のページ」へ行き、また「料金のページ」へ戻る）。サンキー図は左から右へ流れを読むので、戻る流れは、どの段に置いても左へ向かう帯になり、量がどこから来たのかを追えない。同じ項目を2度通る経路は、「料金のページ（2回目）」のように別の項目の名前にするか、表で示す。`SankeyChart` は、元へ戻る流れ（同じ項目への流れを含む）だけを描かず、値の表に残して、開発時に知らせる。
+
+```tsx
+// NG：料金のページへ戻る
+links={[{ source: "料金のページ", target: "事例のページ", value: 900 }, { source: "事例のページ", target: "料金のページ", value: 400 }]}
+
+// OK：2度目は別の項目にする
+links={[{ source: "料金のページ", target: "事例のページ", value: 900 }, { source: "事例のページ", target: "料金のページ（2回目）", value: 400 }]}
+```
+
+### 段階の横棒に、足し合わせて全体にならない値を並べない
+
+決まり：`CHART-030`、検査：`review`
+
+段階の横棒（`StackedBar`）に、平均、割合、中央値や、複数の答えを選べるアンケートの数のように、足し合わせても全体にならない値を並べない。棒の幅いっぱいを和として割合で分けるので、ありもしない全体の中の割合を読ませる。並べるのは、件数や容量のように、段階を足すと全体になる、0 以上の量だけにする。足せない値は、`BarList` や `BarChart` で比べる。`StackedBar` は、負の値を渡すと、開発時に知らせる。
+
+```tsx
+// NG：複数選べる質問の答えの数を、全体の割合に見せる
+<StackedBar label="使っている機能" description="…" items={[{ name: "検索", value: 820 }, { name: "共有", value: 640 }, { name: "履歴", value: 310 }]} unit="人" />
+
+// OK：答えた人に対する割合は、項目ごとに比べる
+<BarList label="使っている機能" description="…" items={[{ name: "検索", value: 82 }, { name: "共有", value: 64 }, { name: "履歴", value: 31 }]} unit="%" />
 ```

@@ -15,14 +15,28 @@ export interface ChartFrameProps extends ChartProps {
   component: string;
   /** 系列の見本（凡例に出す） */
   swatch: (index: number) => ReactNode;
-  /** 図の中身。置いた場所の幅と、図の高さを受け取って svg を描く */
-  children: (size: { width: number; height: number }) => ReactNode;
+  /** 値の表で、系列を行に、項目を列にする（ヒートマップ）。省いたときは、項目を行に、系列を列にする */
+  seriesAsRows?: boolean;
+  /** 値の表で、系列の列の後ろに足す列（FunnelChart の「前の段階から進んだ割合」）。cells は labels と同じ順に、書いた文字で渡す。省いたときは足さない */
+  extraColumns?: readonly { name: string; cells: readonly string[] }[];
+  /** 値の軸を持つか。値を図の中に文字で書くグラフ（FunnelChart）は false にし、図の左上に値の軸の名前を出さない。省いたときは true */
+  valueAxis?: boolean;
+  /** 系列ごとの単位（値の表で使う）。系列で単位が違うグラフ（ComboChart）だけが渡す。省いたときは、どの系列も unit */
+  seriesUnit?: (index: number) => string | undefined;
+  /**
+   * 左右の値の軸の名前。左右に軸を置くグラフ（ComboChart）だけが渡す。
+   * 渡したときは valueLabel と unit から名前を作らず、左の名前を図の左上に、右の名前を図の右上に出す
+   */
+  axisTitles?: { left: string; right: string };
+  /**
+   * 図の中身。関数を渡すと、置いた場所の幅と図の高さを受け取って svg を描く。
+   * 要素を渡すと、値の軸を持たず、高さが中身で決まる図（棒リスト）として、幅を測らず、高さを決めず、凡例と値の軸の名前も出さずにそのまま描く（系列は1つにする）
+   */
+  children: ((size: { width: number; height: number }) => ReactNode) | ReactNode;
   /** 系列の凡例の代わりに出す凡例。渡したときは、系列の数によらず図の上に出す（ヒートマップの段の凡例） */
   legend?: ReactNode;
   /** 系列の数の上限。超えたら開発時に知らせる。省いたときは5（CHART-008） */
   maxSeries?: number;
-  /** 値の表で、系列を行に、項目を列にする。省いたときは、項目を行に、系列を列にする */
-  seriesAsRows?: boolean;
 }
 
 // 置いた場所の幅を測る。幅が変わったら測り直す。描く前（サーバーでの描画）は0を返し、図を描かない
@@ -39,29 +53,136 @@ function useWidth(node: HTMLElement | null): number {
   return width;
 }
 
-// 系列が多すぎるときと、値の数が項目の数と合わないときに、開発時に1回だけ知らせる
-function useDataWarning(component: string, labels: readonly string[], series: ChartProps["series"], maxSeries: number) {
-  const tooMany = series.length > maxSeries;
-  const mismatch = series.find(s => s.values.length !== labels.length)?.name;
+// 系列が多すぎるときに、開発時に1回だけ知らせる
+function useSeriesWarning(component: string, count: number, maxSeries: number) {
+  const tooMany = count > maxSeries;
   useEffect(() => {
     if (tooMany) console.warn(`${component}: 系列は${MAX_SERIES}つまでにする。6つ以上は系列を分けるか、表で示す（docs/chart.md の CHART-008）`);
   }, [component, tooMany]);
+}
+
+// 値の数が項目の数と合わないときに、開発時に1回だけ知らせる
+function useValuesWarning(component: string, labels: readonly string[], series: ChartProps["series"]) {
+  const mismatch = series.find(s => s.values.length !== labels.length)?.name;
   useEffect(() => {
     if (mismatch !== undefined) console.warn(`${component}: 系列「${mismatch}」の values の数を、labels の数と同じにする`);
   }, [component, mismatch]);
 }
 
+// 項目の軸を持つグラフ（棒、折れ線）の枠。値の表と、値があるかどうかを、項目（labels）と系列（series）から作る
+export function ChartFrame({ labels, series, unit, valueLabel, categoryLabel = "項目", extraColumns = [], valueAxis = true, seriesUnit = () => unit, axisTitles, seriesAsRows = false, ...rest }: ChartFrameProps) {
+  useValuesWarning(rest.component, labels, series);
+  return (
+    <ChartLayout
+      {...rest}
+      seriesNames={series.map(s => s.name)}
+      empty={!hasValues(labels, series)}
+      valueTitle={valueAxis ? axisTitle(valueLabel, unit) : undefined}
+      axisTitles={axisTitles}
+      table={
+        <Table>
+          <caption className="sr-only">{rest.label}</caption>
+          {seriesAsRows ? (
+            <>
+              <TableHead>
+                <TableRow>
+                  <TableHeaderCell>{categoryLabel}</TableHeaderCell>
+                  {labels.map((name, i) => (
+                    <TableHeaderCell key={i} className="text-right">{name}</TableHeaderCell>
+                  ))}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {series.map((s, i) => (
+                  <TableRow key={i}>
+                    <TableHeaderCell scope="row">{s.name}</TableHeaderCell>
+                    {labels.map((_, col) => (
+                      <TableCell key={col} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[col] ?? null, seriesUnit(i))}</TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </>
+          ) : (
+            <>
+              <TableHead>
+                <TableRow>
+                  <TableHeaderCell>{categoryLabel}</TableHeaderCell>
+                  {series.map((s, i) => (
+                    <TableHeaderCell key={i} className="text-right">{s.name}</TableHeaderCell>
+                  ))}
+                  {extraColumns.map((column, i) => (
+                    <TableHeaderCell key={`extra-${i}`} className="text-right">{column.name}</TableHeaderCell>
+                  ))}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {labels.map((name, row) => (
+                  <TableRow key={row}>
+                    <TableHeaderCell scope="row">{name}</TableHeaderCell>
+                    {series.map((s, i) => (
+                      <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, seriesUnit(i))}</TableCell>
+                    ))}
+                    {extraColumns.map((column, i) => (
+                      <TableCell key={`extra-${i}`} className="whitespace-nowrap text-right tabular-nums">{column.cells[row] ?? ""}</TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </>
+          )}
+        </Table>
+      }
+    />
+  );
+}
+
+export interface ChartLayoutProps {
+  /** 部品の名前。開発時の知らせに使う */
+  component: string;
+  label: string;
+  description: string;
+  /** 系列の名前（凡例に出す） */
+  seriesNames: readonly string[];
+  /** 値が1つもないか。true なら、図の代わりに emptyMessage を出す */
+  empty: boolean;
+  /** 「表で見る」で切り替える値の表。caption に名前（label）を入れる */
+  table: ReactNode;
+  /** 縦の値の軸の名前（図の左上に出す） */
+  valueTitle?: string;
+  /** 左右の値の軸の名前。渡したときは valueTitle の代わりに、左の名前を図の左上に、右の名前を図の右上に出す（ComboChart） */
+  axisTitles?: { left: string; right: string };
+  /** 横の値の軸の名前（図の右下に出す）。横の軸も値の軸のグラフ（散布図）だけで使う */
+  horizontalValueTitle?: string;
+  emptyMessage?: string;
+  height?: number;
+  className?: string;
+  /** 系列の見本（凡例に出す） */
+  swatch: (index: number) => ReactNode;
+  /**
+   * 図の中身。関数を渡すと、置いた場所の幅と図の高さを受け取って svg を描く。
+   * 要素を渡すと、値の軸を持たず、高さが中身で決まる図（棒リスト）として、幅を測らず、高さを決めず、凡例と値の軸の名前も出さずにそのまま描く（系列は1つにする）
+   */
+  children: ((size: { width: number; height: number }) => ReactNode) | ReactNode;
+  /** 系列の凡例の代わりに出す凡例。渡したときは、系列の数によらず図の上に出す（ヒートマップの段の凡例） */
+  legend?: ReactNode;
+  /** 系列の数の上限。超えたら開発時に知らせる。省いたときは5（CHART-008） */
+  maxSeries?: number;
+}
+
 // グラフの枠。名前、要点の説明、表への切り替え、凡例、値の軸の名前、図、値の表、値がないときの文を受け持つ。
+// 値の表の中身は、グラフの種類ごとに作って渡す。
 // 幅は置いた場所に合わせ、高さは height で決める（docs/chart.md の「枠と大きさ」）。間隔は docs/chart.md の「間隔」の表に従う
-export function ChartFrame({
+export function ChartLayout({
   component,
   label,
   description,
-  labels,
-  series,
-  unit,
-  valueLabel,
-  categoryLabel = "項目",
+  seriesNames,
+  empty,
+  table,
+  valueTitle,
+  axisTitles,
+  horizontalValueTitle,
   emptyMessage = "まだデータがありません。",
   height = 240,
   className,
@@ -69,18 +190,14 @@ export function ChartFrame({
   children,
   legend,
   maxSeries = MAX_SERIES,
-  seriesAsRows = false,
-}: ChartFrameProps) {
+}: ChartLayoutProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;
   const [showTable, setShowTable] = useState(false);
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   const width = useWidth(node);
-  useDataWarning(component, labels, series, maxSeries);
-
-  const empty = !hasValues(labels, series);
-  const title = axisTitle(valueLabel, unit);
+  useSeriesWarning(component, seriesNames.length, maxSeries);
 
   return (
     <figure aria-labelledby={labelId} aria-describedby={descriptionId} className={cn("min-w-0 space-y-4", className)}>
@@ -100,63 +217,27 @@ export function ChartFrame({
           <p>{emptyMessage}</p>
         </div>
       ) : showTable ? (
-        <div className="overflow-x-auto">
-          <Table>
-            <caption className="sr-only">{label}</caption>
-            {seriesAsRows ? (
-              <>
-                <TableHead>
-                  <TableRow>
-                    <TableHeaderCell>{categoryLabel}</TableHeaderCell>
-                    {labels.map((name, i) => (
-                      <TableHeaderCell key={i} className="text-right">{name}</TableHeaderCell>
-                    ))}
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {series.map((s, i) => (
-                    <TableRow key={i}>
-                      <TableHeaderCell scope="row">{s.name}</TableHeaderCell>
-                      {labels.map((_, col) => (
-                        <TableCell key={col} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[col] ?? null, unit)}</TableCell>
-                      ))}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </>
-            ) : (
-              <>
-                <TableHead>
-                  <TableRow>
-                    <TableHeaderCell>{categoryLabel}</TableHeaderCell>
-                    {series.map((s, i) => (
-                      <TableHeaderCell key={i} className="text-right">{s.name}</TableHeaderCell>
-                    ))}
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {labels.map((name, row) => (
-                    <TableRow key={row}>
-                      <TableHeaderCell scope="row">{name}</TableHeaderCell>
-                      {series.map((s, i) => (
-                        <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, unit)}</TableCell>
-                      ))}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </>
-            )}
-          </Table>
-        </div>
+        <div className="overflow-x-auto">{table}</div>
+      ) : typeof children !== "function" ? (
+        children
       ) : (
         <div className="space-y-4">
-          {legend ?? (series.length > 1 && <Legend items={series.map((s, i) => ({ name: s.name, swatch: swatch(i) }))} />)}
+          {legend ?? (seriesNames.length > 1 && <Legend items={seriesNames.map((name, i) => ({ name, swatch: swatch(i) }))} />)}
           {/* 値の軸の名前は、描く領域の一部として S で近づける。凡例は M で離す（docs/chart.md の「間隔」） */}
           <div className="space-y-2">
-            {title && <p className="text-xs text-muted-foreground">{title}</p>}
+            {axisTitles ? (
+              // 左右の軸の名前は、それぞれの軸の上に置く。並ばない幅では折り返し、右の名前は右端にそろえる
+              <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                <p>{axisTitles.left}</p>
+                <p className="ml-auto text-right">{axisTitles.right}</p>
+              </div>
+            ) : (
+              valueTitle && <p className="text-xs text-muted-foreground">{valueTitle}</p>
+            )}
             <div ref={setNode} style={{ height }} className="w-full">
               {width > 0 && children({ width, height })}
             </div>
+            {horizontalValueTitle && <p className="text-right text-xs text-muted-foreground">{horizontalValueTitle}</p>}
           </div>
         </div>
       )}

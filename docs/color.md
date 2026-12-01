@@ -211,10 +211,10 @@
 
 ```tsx
 // NG
-<p className="text-gray-500">12件のファイル</p>
+<p className="text-gray-500">12件のドキュメント</p>
 
 // OK
-<p className="text-muted-foreground">12件のファイル</p>
+<p className="text-muted-foreground">12件のドキュメント</p>
 ```
 
 ### クラス名を組み立てない
@@ -242,11 +242,11 @@ const SOLID = { danger: "bg-danger-solid", success: "bg-success-solid" } as cons
 // NG
 <a className="text-interactive-text">共有の設定について</a>
 
-// OK：本文の中のリンクに下線を付ける
-<a className="text-interactive-text underline visited:text-interactive-visited">共有の設定について</a>
+// OK：本文の中のリンクは TextLink で置く。下線と訪問済みの色を部品が付ける
+<TextLink href="/help/share">共有の設定について</TextLink>
 
 // OK：ナビゲーションに下線、訪問済みの色を付けない
-<nav><a className="text-foreground">設定</a></nav>
+<nav><NavLink href="/settings">設定</NavLink></nav>
 ```
 
 ### 状態色をコンポーネントに直書きしない
@@ -312,7 +312,7 @@ export const STATUS_VARIANT = {
 ```tsx
 // NG
 <button className="bg-success-solid text-primary-foreground">保存する</button>
-<button className="bg-danger-surface text-danger-surface-foreground">削除する</button>
+<button className="bg-danger-surface text-danger-surface-foreground">ゴミ箱に移動する</button>
 <button className="bg-danger-solid text-primary-foreground">完全に削除する</button>
 
 // OK
@@ -322,8 +322,8 @@ export const STATUS_VARIANT = {
   アップロード済み
 </span>
 
-// OK：削除のボタン（画面に置くときも、確認ダイアログの中でも）
-<button className="bg-secondary text-danger-text">削除する</button>
+// OK：ゴミ箱に移動するボタン（画面に置くときも、確認ダイアログの中でも）
+<button className="bg-secondary text-danger-text">ゴミ箱に移動する</button>
 ```
 
 ### `dark:` のクラスを書かない
@@ -364,10 +364,10 @@ export const STATUS_VARIANT = {
 
 ```tsx
 // NG
-<p className="text-foreground/60">最終更新：2026年11月24日</p>
+<p className="text-foreground/60">更新日：2026年11月24日</p>
 
 // OK
-<p className="text-xs text-muted-foreground">最終更新：2026年11月24日</p>
+<p className="text-xs text-muted-foreground">更新日：2026年11月24日</p>
 ```
 
 ### すりガラス風の半透明の面を使わない

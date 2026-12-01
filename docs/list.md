@@ -41,35 +41,35 @@
 
 かけている絞り込みは、一覧の上にチップで示す。チップには、項目と値を書き（「状態：共有中」）、そこから1つずつ外せるようにする。2つ以上かけているときは、チップの後に「すべて解除」を置く。ポップオーバーにまとめたときも、閉じた後に何で絞っているかが一覧の上で分かるようにするためである。
 
-チップは `Chip` で置く（[components/chip.md](./components/chip.md) の「チップ」）。外すボタンには、何を外すかが分かる名前（`removeLabel`）を付ける。押せる範囲は、[layout/hit-area.md](./layout/hit-area.md) の「押せる範囲」に従い、部品が44×44pxに広げる。
+チップは `TagGroup` で並べる（[components/tag-group.md](./components/tag-group.md) の「タググループ」）。チップ1つの見た目は `Chip` の決まり（[components/chip.md](./components/chip.md) の「チップ」）に従う。外すボタンには、何を外すかが分かる名前（`removeLabel`）を付ける。押せる範囲は、[layout/hit-area.md](./layout/hit-area.md) の「押せる範囲」に従い、部品が44×44pxに広げる。
 
 ```tsx
-<ul className="flex flex-wrap items-center gap-2" aria-label="かけている絞り込み">
-  <li>
-    <Chip onRemove={() => removeFilter("status")} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip>
-  </li>
-  <li>
-    <Chip onRemove={() => removeFilter("folder")} removeLabel="「フォルダ：自分のドキュメント」の絞り込みを外す">フォルダ：自分のドキュメント</Chip>
-  </li>
-  <li><Button variant="muted" size="sm" onClick={clearFilters}>すべて解除</Button></li>
-</ul>
+<div className="flex flex-wrap items-center gap-2">
+  <TagGroup
+    aria-label="かけている絞り込み"
+    items={filters}
+    onRemove={removeFilter}
+    removeLabel={item => `「${item.label}」の絞り込みを外す`}
+    onEmpty={focusFilterButton}
+  />
+  <Button variant="muted" size="sm" onClick={clearFilters}>すべて解除</Button>
+</div>
 ```
 
 ## 並べ替え
 
 表では、並べ替えのできる列の見出しをボタンにし、向きを矢印のアイコンと `aria-sort` で示す（[components/table.md](./components/table.md) の「表」）。
 
-768px未満の縦並びの一覧には見出しがないため、一覧の上の件数の横に、並び順の選択（`select`）を置く。選択肢には、列と向きを合わせて書く（「更新日が新しい順」「タイトル順」）。表の見出しと、同じURLの状態（`sort` と `order`）を読み書きする。
+768px未満の縦並びの一覧には見出しがないため、一覧の上の件数の横に、並び順の選択（`Select`）を置く。選択肢には、列と向きを合わせて書く（「更新日が新しい順」「タイトル順」）。表の見出しと、同じURLの状態（`sort` と `order`）を読み書きする。
 
 ```tsx
-<label>
-  並び順
-  <select value={`${sort}-${order}`} onChange={changeSort}>
+<Field id="sort" label="並び順">
+  <Select value={`${sort}-${order}`} onChange={changeSort}>
     <option value="updated-desc">更新日が新しい順</option>
     <option value="updated-asc">更新日が古い順</option>
     <option value="title-asc">タイトル順</option>
-  </select>
-</label>
+  </Select>
+</Field>
 ```
 
 ## 件数が多い一覧
@@ -110,14 +110,13 @@
 1ページの件数の選択は、ページ送りの隣に置く。全体が1ページに収まるときも、件数が25件を超えるなら置く。件数を変えたときは、1ページ目に戻す。
 
 ```tsx
-<label>
-  表示件数
-  <select value={perPage} onChange={changePerPage}>
+<Field id="per-page" label="表示件数">
+  <Select value={perPage} onChange={changePerPage}>
     <option value="25">25件</option>
     <option value="50">50件</option>
     <option value="100">100件</option>
-  </select>
-</label>
+  </Select>
+</Field>
 ```
 
 ## 複数選択とまとめての操作
@@ -126,14 +125,14 @@
 
 選ぶためのチェックボックスは、各行の先頭に置く。表では先頭の列に、縦並びの一覧では各項目の左端に置く。各行のチェックボックスには、何を選ぶかが分かる `aria-label` を付ける（「「週次の定例の議事録」を選ぶ」）。表の見出しの行の先頭には、今のページをすべて選ぶチェックボックスを置く。一部だけを選んでいるときは、`indeterminate` にする。
 
-1件でも選ぶと、一覧の上の検索と絞り込みの場所を、まとめての操作のバーに替える。バーには、左に選んだ件数（「3件を選択中」）を、続けてまとめての操作のボタンと「選択を解除」を置く。件数の文は、選ぶたびに読み上げられるように `role="status"` の中に書く。`role="status"` の要素は、何も選んでいないときも画面に置いたまま（中を空にして）にし、中の文だけを替える。出したばかりの要素に初めから入っている文は、読み上げられないことがあるためである。すべての選択を外すと、検索と絞り込みに戻す。
+1件でも選ぶと、一覧の上の検索と絞り込みの場所を、まとめての操作のバーに替える。バーには、左に選んだ件数（「3件を選択中」）を、続けてまとめての操作のボタンと「選択を解除する」を置く。件数の文は、選ぶたびに読み上げられるように `role="status"` の中に書く。`role="status"` の要素は、何も選んでいないときも画面に置いたまま（中を空にして）にし、中の文だけを替える。出したばかりの要素に初めから入っている文は、読み上げられないことがあるためである。すべての選択を外すと、検索と絞り込みに戻す。
 
 ```tsx
 <div className="flex items-center gap-2">
   <p role="status">3件を選択中</p>
   <Button onClick={restoreSelected}>元に戻す</Button>
   <Button variant="danger" onClick={() => setConfirmOpen(true)}>完全に削除する</Button>
-  <Button variant="muted" size="sm" onClick={clearSelection}>選択を解除</Button>
+  <Button variant="muted" size="sm" onClick={clearSelection}>選択を解除する</Button>
 </div>
 ```
 
@@ -270,9 +269,13 @@ router.replace(`/documents?q=${encodeURIComponent(q)}`);
 
 // OK
 <Button>絞り込み</Button>
-<ul aria-label="かけている絞り込み">
-  <li><Chip onRemove={() => removeFilter("status")} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip></li>
-</ul>
+<TagGroup
+  aria-label="かけている絞り込み"
+  items={filters}
+  onRemove={removeFilter}
+  removeLabel={item => `「${item.label}」の絞り込みを外す`}
+  onEmpty={focusFilterButton}
+/>
 <ul>…</ul>
 ```
 
@@ -284,10 +287,10 @@ router.replace(`/documents?q=${encodeURIComponent(q)}`);
 
 ```tsx
 // NG：今のページの50件のつもりで、1,234件を選ぶ
-<input type="checkbox" aria-label="このページのすべてを選ぶ" onChange={() => selectAllMatching()} />
+<Checkbox aria-label="このページのすべてを選ぶ" onChange={() => selectAllMatching()} />
 
 // OK：今のページだけを選び、全件は別の操作にする
-<input type="checkbox" aria-label="このページのすべてを選ぶ" onChange={() => selectPage(items)} />
+<Checkbox aria-label="このページのすべてを選ぶ" onChange={() => selectPage(items)} />
 <Button variant="muted" size="sm" onClick={selectAllMatching}>すべての1,234件を選ぶ</Button>
 ```
 

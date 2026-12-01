@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SECTIONS = ["neutral", "semantic", "chart", "external"];
+const SECTIONS = ["neutral", "semantic", "chart"];
 const FIELDS = new Set(["kind", "on", "usage"]); // これに MODES（light、dark）を足す
 const errors = [];
 const err = msg => errors.push(msg);

@@ -15,7 +15,7 @@ export const Default: Story = {
   name: "文字のボタンで開く",
   render: args => (
     <Menu {...args}>
-      <MenuItem>名前を変更する</MenuItem>
+      <MenuItem>タイトルを変更する</MenuItem>
       <MenuItem>複製する</MenuItem>
       <MenuItem>フォルダに移動する</MenuItem>
     </Menu>
@@ -26,7 +26,7 @@ export const WithDanger: Story = {
   name: "破壊的な項目を末尾に置く",
   render: args => (
     <Menu {...args}>
-      <MenuItem>名前を変更する</MenuItem>
+      <MenuItem>タイトルを変更する</MenuItem>
       <MenuItem>複製する</MenuItem>
       <MenuSeparator />
       <MenuItem variant="danger">ゴミ箱に移動する</MenuItem>
@@ -61,7 +61,7 @@ export const DisabledWithReason: Story = {
   render: args => (
     <Menu {...args}>
       <MenuItem>複製する</MenuItem>
-      <MenuItem disabled description="編集者だけが移動できます。管理者に編集者の権限を頼んでください。">
+      <MenuItem disabled description="編集者だけが移動できます。管理者に編集の権限を依頼してください。">
         フォルダに移動する
       </MenuItem>
       <MenuSeparator />

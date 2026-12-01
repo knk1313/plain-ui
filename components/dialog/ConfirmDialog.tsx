@@ -29,7 +29,7 @@ export interface ConfirmDialogProps {
 }
 
 // reject の値が Error でないか、message が空のときに出す文
-const fallbackError = "実行できませんでした。時間をおいてもう一度お試しください。";
+const fallbackError = "実行できませんでした。時間をおいてもう一度実行してください。";
 
 // 実行する前の確認。暗幕を押しても閉じない（Escキーとキャンセルでは閉じる）。閉じるボタン（×）は置かない。
 // 開いた直後のフォーカスはキャンセルに置き、実行のボタンには置かない（docs/components/dialog.md の禁止事項）

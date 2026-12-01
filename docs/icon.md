@@ -102,13 +102,13 @@ export function WorkspaceIcon(props: React.SVGProps<SVGSVGElement>) {
 同じ操作に、画面によって違うアイコンを使わない。
 
 ```tsx
-// NG：画面によって、削除のアイコンが違う
-<button><TrashIcon />削除する</button>
-<button><XIcon />削除する</button>
+// NG：画面によって、ゴミ箱に移動するアイコンが違う
+<button><TrashIcon />ゴミ箱に移動する</button>
+<button><XIcon />ゴミ箱に移動する</button>
 
 // OK
-<button><TrashIcon />削除する</button>
-<button><TrashIcon />削除する</button>
+<button><TrashIcon />ゴミ箱に移動する</button>
+<button><TrashIcon />ゴミ箱に移動する</button>
 ```
 
 ### 選択の状態で別の形に差し替えない
@@ -193,10 +193,10 @@ Lucideのアイコンや描き足したアイコンのSVGを、画面ごとに�
 
 ```tsx
 // NG
-<button><TrashIcon role="img" aria-label="ゴミ箱" />削除する</button>
+<button><TrashIcon role="img" aria-label="ゴミ箱" />ゴミ箱に移動する</button>
 
 // OK
-<button><TrashIcon aria-hidden="true" />削除する</button>
+<button><TrashIcon aria-hidden="true" />ゴミ箱に移動する</button>
 ```
 
 ### 絵文字をアイコンの代わりにしない

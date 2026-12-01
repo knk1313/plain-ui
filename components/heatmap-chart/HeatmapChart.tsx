@@ -132,7 +132,7 @@ function HeatmapPlot({
   const cellY = (row: number) => plot.top + row * (cellHeight + CELL_GAP);
   // セルを、隣との間の半分ずつ外へ広げた帯。列の名前とマウスの位置の判定は、この帯で等分する（帯の中央がセルの中央になる）
   const bands: PlotArea = { left: plot.left - CELL_GAP / 2, top: plot.top - CELL_GAP / 2, width: plot.width + CELL_GAP, height: plot.height + CELL_GAP };
-  const hover = useChartHover(bands, labels.length, series.length);
+  const hover = useChartHover(bands, labels.length, "x", series.length);
 
   // セルの値は、いちばん長い値がセルの端から XS 以上離れて収まるときだけ、すべてのセルに書く。
   // 一部のセルだけに書くと、書いていないセルの値が読めないように見えるので、書くか書かないかはグラフで1つにする

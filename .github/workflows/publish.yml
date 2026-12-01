@@ -1,0 +1,51 @@
+name: npm への公開
+
+# GitHub でリリースを公開したら、パッケージを検査してから npm に公開する。
+# 使う前に、リポジトリの Secrets に NPM_TOKEN（npm の Automation か Granular の、公開できるトークン）を登録する。
+# リリースのタグは、package.json の version に v を付けたもの（v0.1.0 など）にする。違えば公開しない
+on:
+  release:
+    types: [published]
+
+# コードを読むことと、npm の provenance（どのコミットからビルドしたかの証明）を付けるための id-token だけを許す
+permissions:
+  contents: read
+  id-token: write
+
+# 同じリリースを2回公開しない
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # pnpm の版は、package.json の packageManager に合わせる
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      # タグと package.json の version が合っているか
+      - name: タグと version を比べる
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$version" ]; then
+            echo "リリースのタグ（$TAG）と package.json の version（$version）が合わない"
+            exit 1
+          fi
+      # 公開する前に、型、振る舞い、パッケージの形を確かめる
+      - run: pnpm check:tokens
+      - run: pnpm check:types
+      - run: pnpm test
+      - run: pnpm check:package
+      # コンポーネントのビルドは、prepack（pnpm build:components）が行う
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

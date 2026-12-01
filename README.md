@@ -23,6 +23,16 @@ import { Button } from "@knk1313/plain-ui/components";
 
 `tokens.css` で色と書体が、`icons` でアイコン（Lucide）が、`components` でコンポーネントが使えるようになる。アイコンとコンポーネントにはReactが要る。詳しくは [docs/manual.md](./docs/manual.md) に書く。
 
+## npmへの公開
+
+パッケージは、GitHubでリリースを公開すると、ワークフロー（`.github/workflows/publish.yml`）が検査してからnpmに公開する。手順は次のとおり。
+
+1. 初めて公開する前に、npmのアカウントで `@knk1313` のスコープに公開できるトークンを作り、リポジトリのSecretsに `NPM_TOKEN` として登録する
+2. `package.json` の `version` を上げるPRを出し、mainに入れる（`pnpm version patch --no-git-tag-version` など）
+3. GitHubで、`v` と `version` を続けたタグ（`v0.1.0` など）のリリースを作って公開する。タグと `version` が合わなければ、公開しない
+
+ワークフローは、`pnpm check:tokens`、`pnpm check:types`、`pnpm test`、`pnpm check:package` が通ってから、`npm publish --provenance --access public` で公開する。コンポーネントのビルドは、`prepack`（`pnpm build:components`）が行う。配布する中身は、`package.json` の `files` に書いたもの（`tokens/tokens.css`、`icons`、`dist`、`docs`）と、`README.md`、`LICENSE`、`package.json` である。手元で中身を確かめるときは、`npm pack --dry-run` を使う。
+
 ## 公開したサイトとStorybook
 
 [公開したサイト](https://knk1313.github.io/plain-ui/)のルートには、Plain UIの部品で組んだランディングページ（`playground/landing/`）を置く。部品と見本のページは、[公開したStorybook](https://knk1313.github.io/plain-ui/storybook/)で、ブラウザから操作して確かめられる。部品で組んだ画面の見本（`playground/screens/`）は、[単独のアプリ](https://knk1313.github.io/plain-ui/screens/)としても開ける。mainに入ったら、ワークフロー（`.github/workflows/storybook.yml`）でこれらをビルドし直し、1つのサイトにまとめて公開する。公開するのはmainの版だけで、PRごとのプレビューは出さない。
@@ -74,4 +84,4 @@ import { Button } from "@knk1313/plain-ui/components";
 | `pnpm check:a11y` | Storybookをビルドし、すべてのストーリーを、ライトとダーク、1280pxと390pxで描いて、axe（WCAG 2.2 AA）で検査する。直せない違反は、`.storybook/e2e/a11y-allowlist.json` に理由つきで載せる |
 | `pnpm lint` | 部品と見本のページのコードが、`docs/` の決まりを守っているかを調べる（`pnpm lint:colors` のように分野を選べる）。例外は、理由を付けた `// lint-ignore <決まりの名前> <理由>` で書く |
 | `pnpm check:docs` | `docs/` の禁止事項の名前の行、名前の重複、`docs/` のサブフォルダを含むリンク切れと、見出しや決まりの名前を挙げた参照が本文のあるファイルを指しているか（部品と見本のページのコメントも含む）を調べる |
-| `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかを確かめる |
+| `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかと、npmに公開できる設定（`private` がない、`publishConfig.access` が `public`、`LICENSE` がある）かを確かめる |

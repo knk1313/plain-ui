@@ -5,6 +5,7 @@
 // - @knk1313/plain-ui/tokens.css を Tailwind CSS v4 で読み込み、トークンのクラスと書体、コンポーネントのクラスが生成される
 // - docs/ のドキュメントが、サブフォルダの中まですべて入っていて、相対リンクの先がパッケージの中にある
 // - package.json の sideEffects が ["*.css"] である（CSS だけを副作用ありとし、使わない部品を使う側のバンドラーが取り除けるようにする）
+// - npm に公開できる形である（private がない、publishConfig.access が public、license と LICENSE がある、ストーリーとテストが入っていない）
 // 依存パッケージを入れてから実行する。コンポーネントのビルドは、pnpm pack の前に prepack が行う。
 
 import { execFileSync } from "node:child_process";
@@ -105,6 +106,22 @@ if (JSON.stringify(packed.sideEffects) !== JSON.stringify(["*.css"])) {
   errors.push(`package.json の sideEffects が ["*.css"] でない（${JSON.stringify(packed.sideEffects)}）`);
 }
 
+/* 6. npm に公開できる形か。private のままだと npm publish が断る。スコープ付きのパッケージは、access を public にしないと初めの公開で断られる */
+if (packed.private) errors.push("package.json に private: true があり、npm に公開できない");
+if (packed.publishConfig?.access !== "public") errors.push(`package.json の publishConfig.access が public でない（${packed.publishConfig?.access}）`);
+for (const field of ["license", "repository", "description"]) {
+  if (!packed[field]) errors.push(`package.json に ${field} がない`);
+}
+if (!existsSync(join(pkgDir, "LICENSE"))) errors.push("パッケージに LICENSE がない");
+// 使う側のツール（バンドラーなど）が package.json を読めるように、exports に載せる
+if (exportsOf["./package.json"] !== "./package.json") errors.push('package.json の exports に "./package.json" がない');
+// ストーリーとテストは配布しない（tsconfig.build.json で除いている）
+const listFiles = dir =>
+  readdirSync(dir, { withFileTypes: true }).flatMap(entry => (entry.isDirectory() ? listFiles(join(dir, entry.name)) : [join(dir, entry.name)]));
+for (const file of listFiles(join(pkgDir, "dist"))) {
+  if (/\.(stories|test)\.(js|d\.ts)$/.test(file)) errors.push(`パッケージに ${file.slice(pkgDir.length + 1)} が入っている`);
+}
+
 rmSync(work, { recursive: true, force: true });
 
 if (errors.length) {
@@ -112,4 +129,4 @@ if (errors.length) {
   for (const e of errors) console.error(`- ${e}`);
   process.exit(1);
 }
-console.log("パッケージの検査：問題なし（アイコンとコンポーネントの読み込み、tokens.css の生成、sideEffects、ドキュメント）");
+console.log("パッケージの検査：問題なし（アイコンとコンポーネントの読み込み、tokens.css の生成、sideEffects、ドキュメント、公開の設定）");

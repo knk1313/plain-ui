@@ -15,11 +15,13 @@ import pkg from "../../../package.json";
 // 公開するサイトのランディングページ（#164）。名前と一言の説明、リンク、表示の切り替えを上に置き、
 // その下に、Plain UI の部品で組んだカードを格子に並べる（Dashboard.tsx）
 
-// npm のリンクは、配布してから出す。package.json が private の間は、npm に載っておらず、リンクの先が見つからないページになる
+// npm のリンクは、配布してから出す。package.json が private の間は、npm に載っておらず、リンクの先が見つからないページになる。
+// 公開できる形にした package.json には private がないので、型の上でも省けるものとして読む
+const unpublished = (pkg as { private?: boolean }).private === true;
 const links = [
   { label: "Storybook", href: `${import.meta.env.BASE_URL}storybook/` },
   { label: "GitHub", href: "https://github.com/knk1313/plain-ui" },
-  ...(pkg.private ? [] : [{ label: "npm", href: `https://www.npmjs.com/package/${pkg.name}` }]),
+  ...(unpublished ? [] : [{ label: "npm", href: `https://www.npmjs.com/package/${pkg.name}` }]),
   { label: "ドキュメント", href: "https://github.com/knk1313/plain-ui/tree/main/docs" },
 ];
 

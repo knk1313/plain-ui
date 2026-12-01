@@ -3,6 +3,7 @@ import { MenuIcon, MoonIcon, PlusIcon, SunIcon } from "lucide-react";
 import { Button, Drawer, NavLink, SkipLink } from "../../../components/index.js";
 import { Chat } from "./Chat.js";
 import { toPlainText } from "./Markdown.js";
+import { useTheme } from "./theme.js";
 import { dummyReply, initialConversations, type Conversation, type Message, type ReplyMessage, type UserStatus } from "./data.js";
 
 // 自分の送ったメッセージの状態を替える
@@ -53,9 +54,14 @@ function ConversationNav({ conversations, currentId, onNew }: { conversations: C
   );
 }
 
-export function App() {
-  const [conversations, setConversations] = useState(initialConversations);
-  const currentId = useConversationId(initialConversations[0].id);
+interface AppProps {
+  /** 最初の会話の一覧。Storybook のストーリーで、送信中や生成中の会話から開くときに渡す。省くと見本のデータ（data.ts）を使う */
+  initial?: Conversation[];
+}
+
+export function App({ initial = initialConversations }: AppProps) {
+  const [conversations, setConversations] = useState(initial);
+  const currentId = useConversationId(initial[0].id);
   const current = conversations.find(item => item.id === currentId) ?? conversations[0];
   const [drawerOpen, setDrawerOpen] = useState(false);
   // 生成が終わった返答の全文。読み上げの領域に入れて、一度だけ読ませる（生成中は空にしておく）
@@ -66,15 +72,7 @@ export function App() {
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   useEffect(() => () => timers.current.forEach(timer => clearTimeout(timer)), []);
 
-  // 最初はOSの設定に従う（data-theme を付けない）。?theme=dark か ?theme=light で、モードを決めて開ける
-  const [theme, setTheme] = useState<"light" | "dark" | null>(() => {
-    const t = new URLSearchParams(location.search).get("theme");
-    return t === "dark" || t === "light" ? t : null;
-  });
-  useEffect(() => {
-    if (theme) document.documentElement.dataset.theme = theme;
-  }, [theme]);
-  const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const { dark, toggle: toggleTheme } = useTheme();
 
   // 会話を移ったら、前の会話の読み上げを残さない
   useEffect(() => setAnnouncement(""), [current.id]);
@@ -188,7 +186,7 @@ export function App() {
         </div>
         <div className="flex items-center font-semibold">Plain Chat</div>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="ghost" size="icon" aria-label={dark ? "ライトモードにする" : "ダークモードにする"} onClick={() => setTheme(dark ? "light" : "dark")}>
+          <Button variant="ghost" size="icon" aria-label={dark ? "ライトモードにする" : "ダークモードにする"} onClick={toggleTheme}>
             {dark ? <SunIcon aria-hidden="true" className="size-4" /> : <MoonIcon aria-hidden="true" className="size-4" />}
           </Button>
         </div>

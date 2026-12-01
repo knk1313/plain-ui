@@ -24,6 +24,7 @@
 | `ChartFrame`、`ChartLayout` | 名前、要点の説明、表への切り替え、凡例、値の軸の名前、図の大きさ、値の表、値がないときの文。`ChartLayout` は値の表をグラフの種類ごとに受け取る枠で、`ChartFrame` は項目の軸を持つグラフ（棒、折れ線）の値の表を作って `ChartLayout` に渡す。値の軸を持たないグラフ（ファネル）は軸の名前を出さず（`valueAxis`）、値の表に列を足せる（`extraColumns`） |
 | `ValueAxis`、`CategoryAxis`、`layoutPlot` | 値の軸の目盛りと線、項目の軸の名前、描く範囲の計算 |
 | `HorizontalValueAxis`、`layoutScatterPlot` | 横の軸も値の軸のグラフ（散布図）の、横の値の軸の目盛りと線、描く範囲の計算 |
+| `RightValueAxis`、`layoutDualPlot` | 右の値の軸の目盛りの値と、左右の目盛りをそろえた描く範囲の計算（複合チャートで、単位が違うときだけ） |
 | `Legend` | 凡例 |
 | `ChartTooltip`、`useChartHover` | マウスを乗せた項目の判定と、値のツールチップ。項目を横に並べるグラフは横の位置で、段階を縦に並べるファネルは縦の位置で判定する |
 | `SeriesMarker`、`SeriesPattern`、`BarSwatch`、`LineSwatch`、`PointSwatch` | 系列の描き分け（印の形、棒の模様、凡例の見本） |
@@ -58,6 +59,8 @@
 値の軸の名前と単位は、図の左上に「問い合わせの数（件）」の形で書く。目盛りの値には単位を付けない。名前がなく単位だけのときは「単位：件」と書く。
 
 散布図では、横の軸も値の軸にする。横の値の軸も 0 から始め、目盛りは縦の値の軸と同じ区切りで、幅48pxに1つ、2〜6つを目安にする。隣り合う目盛りの値の間が S より狭くなるときは、目盛りを減らす。目盛りの値は、目盛りの線の真下の中央に書く。横の値の軸の名前と単位は、図の右下に書く。
+
+値の軸を右にも置くのは、複合チャートで、棒と折れ線の単位が違うときだけである。単位が同じなら、軸は左の1つにする（CHART-014）。右に置くときは、左右の目盛りを同じ高さにそろえ、左右の軸の名前に、その軸で読む系列の名前と単位を書く（[components/combo-chart.md](./components/combo-chart.md) の「値の軸」）。
 
 項目の軸は下に置き、項目の名前をそれぞれの帯の中央に書く。名前は斜めにしない。帯に収まらないときは、名前を間引いて出し（2つおき、3つおきなど）、それでも長い名前は末尾を「…」にして切り詰める。切り詰めた名前の全文は、ツールチップと値の表で読める。
 
@@ -365,4 +368,32 @@ import { BAR_GAP, LABEL_GAP, TOOLTIP_OFFSET } from "./spacing.js";
 
 // OK：点だけを描き、傾向は description に書く
 <ScatterChart label="店舗ごとの売り場の広さと売上" description="売り場が広い店ほど、売上が多い傾向があります。" series={series} />
+```
+
+### 同じ単位の系列に、値の軸を2つ置かない
+
+決まり：`CHART-014`、検査：`review`
+
+単位が同じ系列を、左右の2つの値の軸に分けて描かない。左右で目盛りの間隔が違うと、同じ高さの点や棒が違う値を指し、線が棒を超えたように見えても、実際は棒より小さいことがある。単位が同じなら、値の軸を1つにして、同じ目盛りで読ませる。`ComboChart` は、`lineUnit` が `unit` と同じか、省いたときは、軸を1つにする。
+
+```tsx
+// NG：どちらも「件」なのに、右に軸を置いて、解決の数を問い合わせと同じ高さに見せる
+<svg>…<ValueAxis plot={plot} scale={inquiries} /><RightValueAxis plot={plot} scale={resolved} />…</svg>
+
+// OK：単位が同じなので、lineUnit を渡さず、値の軸を1つにする
+<ComboChart label="月ごとの問い合わせと解決" description="…" labels={months} bars={[inquiries]} lines={[resolved]} unit="件" />
+```
+
+### 単位の違う系列を、1つの値の軸で描かない
+
+決まり：`CHART-015`、検査：`review`
+
+「件」と「%」のように単位の違う系列を、1つの値の軸の目盛りで描かない。目盛りの値がどちらの単位か分からず、値の大きさが違うと、小さいほうの系列が 0 の近くに潰れて変化が読めない。`ComboChart` では、折れ線の単位を `lineUnit` で渡し、右の値の軸で読ませる。単位が3つ以上あるときは、グラフを分ける。
+
+```tsx
+// NG：解決率（%）を、問い合わせの数（件）と同じ軸で描く
+<ComboChart label="月ごとの問い合わせと解決率" description="…" labels={months} bars={[inquiries]} lines={[resolutionRate]} unit="件" />
+
+// OK：折れ線の単位を渡し、右の値の軸で読ませる
+<ComboChart label="月ごとの問い合わせと解決率" description="…" labels={months} bars={[inquiries]} lines={[resolutionRate]} unit="件" lineUnit="%" />
 ```

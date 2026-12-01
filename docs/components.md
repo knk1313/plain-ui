@@ -168,6 +168,8 @@
 
 量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）、2つの値の関係を見せるときは散布図（`ScatterChart`）を使う。
 
+量を項目ごとに比べるときは棒グラフ（`BarChart`）、時間に沿った推移を見せるときは折れ線グラフ（`LineChart`）を使う。量と、それに関わる別の値の推移を1つの図で見比べるときは、複合チャート（`ComboChart`）を使う。
+
 部品の決まりは、次のファイルに書く。
 
 - [棒リスト](./components/bar-list.md)（`BarList`）
@@ -175,6 +177,8 @@
 - [ファネルチャート](./components/funnel-chart.md)（`FunnelChart`）
 
 - [散布図](./components/scatter-chart.md)（`ScatterChart`）
+
+- [複合チャート](./components/combo-chart.md)（`ComboChart`）
 
 ## フォーカスを動かす部品の作り方
 

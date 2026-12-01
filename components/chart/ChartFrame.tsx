@@ -19,6 +19,13 @@ export interface ChartFrameProps extends ChartProps {
   extraColumns?: readonly { name: string; cells: readonly string[] }[];
   /** 値の軸を持つか。値を図の中に文字で書くグラフ（FunnelChart）は false にし、図の左上に値の軸の名前を出さない。省いたときは true */
   valueAxis?: boolean;
+  /** 系列ごとの単位（値の表で使う）。系列で単位が違うグラフ（ComboChart）だけが渡す。省いたときは、どの系列も unit */
+  seriesUnit?: (index: number) => string | undefined;
+  /**
+   * 左右の値の軸の名前。左右に軸を置くグラフ（ComboChart）だけが渡す。
+   * 渡したときは valueLabel と unit から名前を作らず、左の名前を図の左上に、右の名前を図の右上に出す
+   */
+  axisTitles?: { left: string; right: string };
   /**
    * 図の中身。関数を渡すと、置いた場所の幅と図の高さを受け取って svg を描く。
    * 要素を渡すと、値の軸を持たず、高さが中身で決まる図（棒リスト）として、幅を測らず、高さを決めず、凡例と値の軸の名前も出さずにそのまま描く（系列は1つにする）
@@ -57,7 +64,7 @@ function useValuesWarning(component: string, labels: readonly string[], series: 
 }
 
 // 項目の軸を持つグラフ（棒、折れ線）の枠。値の表と、値があるかどうかを、項目（labels）と系列（series）から作る
-export function ChartFrame({ labels, series, unit, valueLabel, categoryLabel = "項目", extraColumns = [], valueAxis = true, ...rest }: ChartFrameProps) {
+export function ChartFrame({ labels, series, unit, valueLabel, categoryLabel = "項目", extraColumns = [], valueAxis = true, seriesUnit = () => unit, axisTitles, ...rest }: ChartFrameProps) {
   useValuesWarning(rest.component, labels, series);
   return (
     <ChartLayout
@@ -65,6 +72,7 @@ export function ChartFrame({ labels, series, unit, valueLabel, categoryLabel = "
       seriesNames={series.map(s => s.name)}
       empty={!hasValues(labels, series)}
       valueTitle={valueAxis ? axisTitle(valueLabel, unit) : undefined}
+      axisTitles={axisTitles}
       table={
         <Table>
           <caption className="sr-only">{rest.label}</caption>
@@ -84,7 +92,7 @@ export function ChartFrame({ labels, series, unit, valueLabel, categoryLabel = "
               <TableRow key={row}>
                 <TableHeaderCell scope="row">{name}</TableHeaderCell>
                 {series.map((s, i) => (
-                  <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, unit)}</TableCell>
+                  <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, seriesUnit(i))}</TableCell>
                 ))}
                 {extraColumns.map((column, i) => (
                   <TableCell key={`extra-${i}`} className="whitespace-nowrap text-right tabular-nums">{column.cells[row] ?? ""}</TableCell>
@@ -111,6 +119,8 @@ export interface ChartLayoutProps {
   table: ReactNode;
   /** 縦の値の軸の名前（図の左上に出す） */
   valueTitle?: string;
+  /** 左右の値の軸の名前。渡したときは valueTitle の代わりに、左の名前を図の左上に、右の名前を図の右上に出す（ComboChart） */
+  axisTitles?: { left: string; right: string };
   /** 横の値の軸の名前（図の右下に出す）。横の軸も値の軸のグラフ（散布図）だけで使う */
   horizontalValueTitle?: string;
   emptyMessage?: string;
@@ -136,6 +146,7 @@ export function ChartLayout({
   empty,
   table,
   valueTitle,
+  axisTitles,
   horizontalValueTitle,
   emptyMessage = "まだデータがありません。",
   height = 240,
@@ -177,7 +188,15 @@ export function ChartLayout({
           {seriesNames.length > 1 && <Legend items={seriesNames.map((name, i) => ({ name, swatch: swatch(i) }))} />}
           {/* 値の軸の名前は、描く領域の一部として S で近づける。凡例は M で離す（docs/chart.md の「間隔」） */}
           <div className="space-y-2">
-            {valueTitle && <p className="text-xs text-muted-foreground">{valueTitle}</p>}
+            {axisTitles ? (
+              // 左右の軸の名前は、それぞれの軸の上に置く。並ばない幅では折り返し、右の名前は右端にそろえる
+              <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                <p>{axisTitles.left}</p>
+                <p className="ml-auto text-right">{axisTitles.right}</p>
+              </div>
+            ) : (
+              valueTitle && <p className="text-xs text-muted-foreground">{valueTitle}</p>
+            )}
             <div ref={setNode} style={{ height }} className="w-full">
               {width > 0 && children({ width, height })}
             </div>

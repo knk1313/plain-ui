@@ -126,7 +126,8 @@ export function OtpInput({
               index === active && "group-has-[input:focus-visible]:ring-2 group-has-[input:focus-visible]:ring-ring",
             )}
           >
-            {shown[index]}
+            {/* 数字の字の箱で中央にそろえる（LAYOUT-033）。行の箱のままだと、字が中央より下に描かれる */}
+            <span className="text-trim">{shown[index]}</span>
           </span>
         ))}
       </div>

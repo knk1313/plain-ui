@@ -1,6 +1,6 @@
 import { useEffect, useRef, type DialogHTMLAttributes, type RefObject } from "react";
 
-// Dialog、ConfirmDialog、Drawer が共通で使う、ネイティブの <dialog> の開閉とフォーカスの管理。
+// Dialog、ConfirmDialog、Drawer、CommandPalette が共通で使う、ネイティブの <dialog> の開閉とフォーカスの管理。
 // components/index.ts からは書き出さない
 export interface UseModalDialogOptions {
   open: boolean;

@@ -151,6 +151,7 @@
 
 部品の決まりは、次のファイルに書く。
 
+- [コマンドパレット](./components/command-palette.md)（`CommandPalette`）
 - [ダイアログ](./components/dialog.md)（`Dialog`、`ConfirmDialog`）
 - [ドロワー](./components/drawer.md)（`Drawer`）
 

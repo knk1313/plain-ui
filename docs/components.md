@@ -42,6 +42,8 @@
 - [日付ピッカー](./components/date-picker.md)（`DatePicker`）
 - [ラベル、エラー、補足の説明](./components/field.md)（`Field`、`FieldError`）
 - [ファイルアップロード](./components/file-upload.md)（`FileUpload`）
+- [フォームのまとまり](./components/form-section.md)（`FormSection`）
+- [手順の表示](./components/form-steps.md)（`FormSteps`）
 - [入力欄](./components/input.md)（`Input`）
 - [ボタンの見た目のリンク](./components/link-button.md)（`LinkButton`）
 - [確認のコードの入力欄](./components/otp-input.md)（`OtpInput`）

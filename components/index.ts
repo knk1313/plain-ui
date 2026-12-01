@@ -9,6 +9,7 @@ export * from "./card/index.js";
 export * from "./skeleton/index.js";
 export * from "./label/index.js";
 export * from "./input/index.js";
+export * from "./otp-input/index.js";
 export * from "./textarea/index.js";
 export * from "./time-field/index.js";
 export * from "./field-error/index.js";

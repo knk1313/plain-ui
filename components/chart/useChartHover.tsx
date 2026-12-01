@@ -33,7 +33,7 @@ interface HoverState {
 // rows を渡したときは、縦の位置からも、描く範囲を rows で等分した行のどれに乗せているかを決める（ヒートマップのセル）。
 // axis は項目を並べる向き。省いたときは横（"x"）にし、マウスの横の位置で決める。段階を縦に並べるファネルは "y" にし、縦の位置で決める。
 // マウスでは、乗せたら出し、離したら消す。タッチの画面では、項目を押したら（指を離したら）同じツールチップを出し、
-// ほかの所を押したら消す。押したまま画面を動かしたとき（pointercancel）は出さない（docs/chart.md の「ツールチップ」）
+// ほかの所を押したら消す。押したまま画面を動かしたとき（pointercancel）は出さない（docs/chart/reading.md の「ツールチップ」）
 export function useChartHover(plot: PlotArea, count: number, axis: "x" | "y" = "x", rows?: number): ChartHover {
   return usePick((x, y) => {
     if (count === 0 || rows === 0) return null;
@@ -127,7 +127,7 @@ export interface TooltipRow {
 }
 
 // ツールチップの中身：項目の名前（切り詰めない全文）と、系列ごとの見本、名前、値。
-// 見本と名前は S で1つにまとめ、値とは M で離す。名前と行どうしは XS（docs/chart.md の「間隔」）
+// 見本と名前は S で1つにまとめ、値とは M で離す。名前と行どうしは XS（docs/chart/size-and-spacing.md の「間隔」）
 export function ChartTooltipContent({ label, rows }: { label: string; rows: readonly TooltipRow[] }) {
   return (
     <div className="space-y-1">

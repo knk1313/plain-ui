@@ -30,10 +30,10 @@
 | `SettingsModal` | `dirty` | `true`、`false` | 保存していない変更がある間 `true` にする。Escキー、暗幕、閉じるボタン（×）で閉じようとしたときに、変更を破棄するかの確認を重ねて出し、破棄したときだけ `onClose` を呼ぶ（`Dialog` の `dirty` と同じ）。省いたときは `false` |
 | `SettingsModal` | `children` | `SettingsSection` | `SettingsSection` を直下に並べる。別の部品で包まない（一覧の項目の名前を `SettingsSection` から読むため） |
 | `SettingsSection` | `value` | 空白を含まない文字列 | 項目を見分ける値 |
-| `SettingsSection` | `label` | 文字列 | 一覧に出す項目の名前。内容の中で、同じ名前の見出しを繰り返さない（COMPONENTS-013） |
+| `SettingsSection` | `label` | 文字列 | 一覧に出す項目の名前。内容の中で、同じ名前の見出しを繰り返さない（[Tabs](./tabs.md) の COMPONENTS-013 と同じ理由で） |
 | `SettingsSection` | `children` | フォームやスイッチなど | 項目の設定の内容 |
 
-項目の中の設定は、押した時点で反映するものはスイッチに、保存のボタンを押してから反映するものはフォームに分ける（[選ぶ部品の使い分け](../components.md#選ぶ部品の使い分け)）。1つの項目の中で、2つの反映の仕方を混ぜない。保存のボタンは、その項目の内容の末尾に置く。
+項目の中の設定は、押した時点で反映するものはスイッチに、保存のボタンを押してから反映するものはフォームに分ける（[選ぶ部品の使い分け](./choosing.md#選ぶ部品の使い分け)）。1つの項目の中で、2つの反映の仕方を混ぜない。保存のボタンは、その項目の内容の末尾に置く。
 
 ```tsx
 const section = searchParams.get("settings") ?? "profile";
@@ -68,9 +68,9 @@ const section = searchParams.get("settings") ?? "profile";
 
 項目の一覧は、縦に並ぶタブ（WAI-ARIAのTabsのパターン。`role="tablist"` に `aria-orientation="vertical"`、`role="tab"`、`role="tabpanel"`）にする。ナビゲーションのリンク（`<nav>` と `<a>`）にはしない。理由は次のとおりである。
 
-- 項目を押しても、ページは移らず、同じダイアログの中で内容が替わる。ページの移動ではないので、リンクにしない（COMPONENTS-001、COMPONENTS-059）
+- 項目を押しても、ページは移らず、同じダイアログの中で内容が替わる。ページの移動ではないので、リンクにしない（[prohibitions.md](./prohibitions.md#ボタンとリンクを取り違えない) の COMPONENTS-001、COMPONENTS-059）
 - タブの役割は、項目の数と位置、選んでいる項目を読み上げで伝え、選んだ項目と内容を `aria-controls` と `aria-labelledby` で結べる
-- Tabキーで止まるのは選んでいる項目だけにでき（roving tabindex）、次のTabキーで内容へ進める。項目の数だけTabキーを押さずに済む（COMPONENTS-022）
+- Tabキーで止まるのは選んでいる項目だけにでき（roving tabindex）、次のTabキーで内容へ進める。項目の数だけTabキーを押さずに済む（[Tabs](./tabs.md) の COMPONENTS-022 と同じ理由で）
 - 選んでいる項目を `value` と `onChange` で使う側が持ち、URLで復元する形が、`Tabs` と同じになる
 
 | 分け方 | 内容 |

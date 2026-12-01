@@ -14,7 +14,7 @@ function PublishDate({ initial = null, onChange, onBlur, ...props }: Partial<Dat
   const [error, setError] = useState<string | undefined>();
   return (
     <form>
-      <Field id="publish-date" label="公開日" error={error}>
+      <Field id="due-date" label="期限" error={error}>
         <DatePicker
           value={value}
           onChange={(date, nextError) => {
@@ -35,7 +35,7 @@ function PublishDate({ initial = null, onChange, onBlur, ...props }: Partial<Dat
   );
 }
 
-const input = () => screen.getByRole("textbox", { name: "公開日" }) as HTMLInputElement;
+const input = () => screen.getByRole("textbox", { name: "期限" }) as HTMLInputElement;
 const trigger = () => screen.getByRole("button", { name: "カレンダーから選ぶ" });
 const popover = () => document.querySelector<HTMLElement>("[popover]")!;
 const type = (text: string) => fireEvent.change(input(), { target: { value: text } });
@@ -116,11 +116,11 @@ describe("DatePicker", () => {
     expect(input().getAttribute("aria-invalid")).toBeNull();
     leave();
     expect(input().getAttribute("aria-invalid")).toBe("true");
-    expect(document.getElementById("publish-date-error")!.textContent).toBe("2026年2月は28日までです。");
-    expect(input().getAttribute("aria-describedby")).toContain("publish-date-error");
+    expect(document.getElementById("due-date-error")!.textContent).toBe("2026年2月は28日までです。");
+    expect(input().getAttribute("aria-describedby")).toContain("due-date-error");
     type("2026/2/28");
     expect(input().getAttribute("aria-invalid")).toBeNull();
-    expect(document.getElementById("publish-date-error")).toBeNull();
+    expect(document.getElementById("due-date-error")).toBeNull();
   });
 
   it("入力欄からカレンダーを開くボタンへ移っただけでは、離れたとみなさない", () => {
@@ -154,11 +154,11 @@ describe("DatePicker", () => {
   });
 
   it("value が外から変わったら、入力欄の文字をその日付にそろえる", () => {
-    const { rerender } = render(<DatePicker aria-label="公開日" value={new Date(2026, 10, 24)} onChange={() => {}} />);
+    const { rerender } = render(<DatePicker aria-label="期限" value={new Date(2026, 10, 24)} onChange={() => {}} />);
     expect(input().value).toBe("2026年11月24日");
-    rerender(<DatePicker aria-label="公開日" value={new Date(2027, 0, 5)} onChange={() => {}} />);
+    rerender(<DatePicker aria-label="期限" value={new Date(2027, 0, 5)} onChange={() => {}} />);
     expect(input().value).toBe("2027年1月5日");
-    rerender(<DatePicker aria-label="公開日" value={null} onChange={() => {}} />);
+    rerender(<DatePicker aria-label="期限" value={null} onChange={() => {}} />);
     expect(input().value).toBe("");
   });
 

@@ -25,7 +25,7 @@ export type SidebarProps = SidebarDrawerProps & {
   label?: string;
   /** Header の下に置く。上端を Header の高さ（56px）だけ下げて止め、高さもその分だけ減らす */
   belowHeader?: boolean;
-  /** NavLink と NavGroup を並べる。画面だけの操作のボタンは入れない（docs/navigation.md） */
+  /** NavLink と NavGroup を並べる。画面だけの操作のボタンは入れない（docs/navigation/menu-items.md） */
   children: ReactNode;
   /** 外側の配置（余白）だけに使う */
   className?: string;

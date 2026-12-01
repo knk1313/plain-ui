@@ -14,12 +14,12 @@ export interface LineChartProps extends ChartProps {
   /**
    * 値の軸を 0 から始めるか。省いたときは true。
    * false にすると、値の範囲に合わせて 0 より上から始め、端の目盛りの線に省略の印を付ける。
-   * 量ではなく、変化の形を読ませたいときだけに使う（docs/chart.md の CHART-003）
+   * 量ではなく、変化の形を読ませたいときだけに使う（docs/chart/axis.md の CHART-003）
    */
   includeZero?: boolean;
 }
 
-// 時間に沿った推移を、折れ線で示す。系列は、色に加えて線の種類と印の形で描き分ける（docs/chart.md の CHART-002）。
+// 時間に沿った推移を、折れ線で示す。系列は、色に加えて線の種類と印の形で描き分ける（docs/chart/color.md の CHART-002）。
 // 値のない項目（null）では線を切り、前後をつながない
 export function LineChart({ includeZero = true, ...props }: LineChartProps) {
   return (

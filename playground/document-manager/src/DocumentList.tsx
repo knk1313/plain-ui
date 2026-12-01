@@ -69,7 +69,7 @@ const listPath = (next: URLSearchParams) => {
   return search ? `/documents?${search}` : "/documents";
 };
 
-// ドキュメントの一覧。検索、絞り込み、並べ替え、ページ、1ページの件数は、URL の # の後ろのクエリだけに持つ（docs/list.md の LIST-003）。
+// ドキュメントの一覧。検索、絞り込み、並べ替え、ページ、1ページの件数は、URL の # の後ろのクエリだけに持つ（docs/list/paging.md の LIST-003）。
 // 一覧の上の並び、表と縦並びの一覧の切り替え、状態ごとの出し分けは DataTable に任せる（docs/components/data-table.md）
 export function DocumentList({ params }: { params: URLSearchParams }) {
   // 見本だけの切り替え。URL には持たない

@@ -29,8 +29,8 @@
 | `pending`（`Dialog`） | `true`、`false` | 送信している間 `true` にする。Escキー、暗幕、閉じるボタン（×）のどれでも閉じない。閉じるボタンは `aria-disabled` にして押しても何もせず、フォーカスは外さない。省いたときは `false` |
 | `dirty`（`Dialog`） | `true`、`false` | 保存していない変更がある間 `true` にする。Escキー、暗幕、閉じるボタン（×）、`close` で閉じようとしたときに、変更を破棄するかの確認を重ねて出し、破棄したときだけ `onClose` を呼ぶ。省いたときは `false` |
 | `description`（`ConfirmDialog`） | 文字列 | 操作の結果。元に戻せないなら、そのことを書く |
-| `confirmLabel`（`ConfirmDialog`） | 文字列 | 実行のボタンの文言（[writing.md](../writing.md) の「ボタンと確認」） |
-| `onConfirm`（`ConfirmDialog`） | 関数 | 実行のボタンを押したときに呼ばれる。何も返さなければ、すぐに `onClose` を呼ぶ。Promiseを返すと、終わるまで開いたまま実行のボタンを処理中にし、解決したら `onClose` を呼ぶ。rejectしたら閉じずに、`Error` の `message` をダイアログの中に出す。`message` には、理由と次に取れる行動を書く（[writing.md](../writing.md) の「エラーと空の状態」）。`message` がないときは「実行できませんでした。時間をおいてもう一度実行してください。」を出す |
+| `confirmLabel`（`ConfirmDialog`） | 文字列 | 実行のボタンの文言（[writing/label-and-button.md](../writing/label-and-button.md#ボタンと確認) の「ボタンと確認」） |
+| `onConfirm`（`ConfirmDialog`） | 関数 | 実行のボタンを押したときに呼ばれる。何も返さなければ、すぐに `onClose` を呼ぶ。Promiseを返すと、終わるまで開いたまま実行のボタンを処理中にし、解決したら `onClose` を呼ぶ。rejectしたら閉じずに、`Error` の `message` をダイアログの中に出す。`message` には、理由と次に取れる行動を書く（[writing/error-and-empty.md](../writing/error-and-empty.md) の「エラーと空の状態」）。`message` がないときは「実行できませんでした。時間をおいてもう一度実行してください。」を出す |
 | `pendingLabel`（`ConfirmDialog`） | 文字列 | 処理中の実行のボタンの文言（例：`削除中`）。省いたときは `処理中`。ボタンの幅は、長いほうの文言に合わせて変えない |
 | `confirmVariant`（`ConfirmDialog`） | `danger`、`primary` | 実行のボタンの色。必須で、既定の値はない。取り消せない操作は `danger`、あとから取り消せる操作は `primary` にする |
 

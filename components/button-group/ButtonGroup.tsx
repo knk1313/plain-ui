@@ -19,7 +19,7 @@ export interface ButtonGroupProps {
   className?: string;
 }
 
-// くっつけたボタンの見た目（docs/spacing.md の「くっつけて並べる部品」）。
+// くっつけたボタンの見た目（docs/spacing/placement.md の「くっつけて並べる部品」）。
 // 中のボタンには className を渡さず、親から直下のボタン（Button の button と LinkButton の a）へ当てる。
 // Menu はボタンの隣に popover の div を、Tooltip はボタンの隣に popover の span を置くので、
 // :first-child、:last-child、:first-of-type では数えない。

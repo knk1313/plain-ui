@@ -5,7 +5,7 @@
 /** 週の始まりの曜日。0 が日曜、1 が月曜（Date#getDay と同じ数え方） */
 export type WeekStart = 0 | 1;
 
-// 日付を「2026年11月24日」と書く（docs/writing.md の「日付、数値、単位」）
+// 日付を「2026年11月24日」と書く（docs/writing/date-and-number.md の「日付、数値、単位」）
 const dateFormatter = new Intl.DateTimeFormat("ja-JP", { dateStyle: "long" });
 // 月を「2026年11月」と書く
 const monthFormatter = new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long" });
@@ -14,7 +14,7 @@ const narrowWeekdayFormatter = new Intl.DateTimeFormat("ja-JP", { weekday: "narr
 const longWeekdayFormatter = new Intl.DateTimeFormat("ja-JP", { weekday: "long" });
 // 年を省いた日付を「12月6日」と書く（期間の終わりの日）
 const monthDayFormatter = new Intl.DateTimeFormat("ja-JP", { month: "long", day: "numeric" });
-// 時刻を「9:05」「14:05」のように24時間で書く（docs/writing.md の「日付、数値、単位」）
+// 時刻を「9:05」「14:05」のように24時間で書く（docs/writing/date-and-number.md の「日付、数値、単位」）
 const timeFormatter = new Intl.DateTimeFormat("ja-JP", { hour: "numeric", minute: "2-digit", hourCycle: "h23" });
 
 /** その日の 0:00 */
@@ -163,7 +163,7 @@ export function toDateValue(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-// 日付と時刻を「2026年11月24日 14:05」と書く（docs/writing.md の「日付、数値、単位」）
+// 日付と時刻を「2026年11月24日 14:05」と書く（docs/writing/date-and-number.md の「日付、数値、単位」）
 const dateTimeFormatter = new Intl.DateTimeFormat("ja-JP", { dateStyle: "long", timeStyle: "short" });
 
 const minute = 60 * 1000;
@@ -177,7 +177,7 @@ export function formatDateTime(date: Date): string {
 
 /**
  * 時刻を、24時間以内なら今からの時間（「3分前」「5時間前」）で、それより前なら「2026年11月24日 14:05」で書く
- * （docs/writing.md の「日付、数値、単位」）。
+ * （docs/writing/date-and-number.md の「日付、数値、単位」）。
  * 1分に満たないときと、端末の時計のずれで now より後になったときは「たった今」にする。
  * Intl.RelativeTimeFormat の ja-JP は「3 分前」と数と単位の間を空けるため、使わずに組み立てる
  */

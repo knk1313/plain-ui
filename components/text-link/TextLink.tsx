@@ -29,7 +29,7 @@ interface TextLinkAsChildProps extends TextLinkBaseProps {
 
 export type TextLinkProps = TextLinkAnchorProps | TextLinkAsChildProps;
 
-// 本文の中の文字のリンク。interactive の色、常に下線、訪問済みの色を付ける（docs/color.md の COLOR-003）。
+// 本文の中の文字のリンク。interactive の色、常に下線、訪問済みの色を付ける（docs/color/state.md の COLOR-003）。
 // 文の中で使うので、文字の大きさは周りの本文に合わせ、押せる範囲を44pxに広げない（docs/layout/hit-area.md の押せる範囲は単独で押す要素の決まり）
 const linkClasses =
   "rounded-sm text-interactive-text underline visited:text-interactive-visited outline-none focus-visible:ring-2 focus-visible:ring-ring";

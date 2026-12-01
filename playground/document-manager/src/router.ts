@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 // URL の # の後ろで画面を切り替える（#/documents?page=2、#/documents/42）。
-// 一覧の状態は、# の後ろのクエリに持つ（docs/list.md の「一覧の状態とURL」）
+// 一覧の状態は、# の後ろのクエリに持つ（docs/list/paging.md の「一覧の状態とURL」）
 
 export interface Route {
   /** # の後ろの、? より前（/documents/42） */
@@ -34,7 +34,7 @@ export function useRoute(): Route {
 
 /**
  * 画面を移る。to は # の後ろ（/documents?page=2）。
- * replace のときは履歴に足さず、今の URL を置き換える（検索の語を変えたとき、docs/list.md の LIST-005）
+ * replace のときは履歴に足さず、今の URL を置き換える（検索の語を変えたとき、docs/list/search.md の LIST-005）
  */
 export function navigate(to: string, { replace = false }: { replace?: boolean } = {}) {
   if (!replace) {

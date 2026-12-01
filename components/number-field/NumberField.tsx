@@ -36,7 +36,7 @@ function decimalsOf(step: number): number {
   return text.includes(".") ? text.split(".")[1].length : 0;
 }
 
-// 3桁ごとに「,」で区切り、小数は必要な桁だけ書く（docs/writing.md の「日付、数値、単位」）
+// 3桁ごとに「,」で区切り、小数は必要な桁だけ書く（docs/writing/date-and-number.md の「日付、数値、単位」）
 function format(value: number | null, decimals: number): string {
   if (value === null) return "";
   return new Intl.NumberFormat("ja-JP", { maximumFractionDigits: decimals }).format(value);

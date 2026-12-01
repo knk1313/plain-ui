@@ -29,7 +29,7 @@ interface LinkButtonAsChildProps extends LinkButtonBaseProps {
 
 export type LinkButtonProps = LinkButtonAnchorProps | LinkButtonAsChildProps;
 
-// ボタンの見た目で、ページを移動するリンク（docs/components.md の「ボタンとリンクを取り違えない」）。
+// ボタンの見た目で、ページを移動するリンク（docs/components/prohibitions.md の「ボタンとリンクを取り違えない」）。
 // 見た目のクラスは Button と共有する（components/button/buttonStyle.tsx）
 export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(function LinkButton(
   { variant = "secondary", size = "md", className, asChild, children, ...props },

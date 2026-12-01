@@ -45,7 +45,7 @@ export const Failed: Story = {
   },
 };
 
-// URL から開くと、同じ一覧になる（docs/list.md の「一覧の状態とURL」）
+// URL から開くと、同じ一覧になる（docs/list/paging.md の「一覧の状態とURL」）
 export const Filtered: Story = {
   name: "絞り込みとページ",
   parameters: { hash: "/documents?status=draft&per_page=25&page=2" },

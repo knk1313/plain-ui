@@ -1,6 +1,6 @@
 # 色
 
-系列は、[color.md](../color.md) の「グラフの系列」のトークン（`chart-1`〜`chart-5`）で、系列の順に塗る。1つ目の系列は白黒にし、系列が1つだけのグラフは白黒で描く。どのトークンも、`background`、`card`、`popover`、`muted` との比が、ライトモードとダークモードの両方で3:1以上ある（`pnpm check:tokens` で測る）。
+系列は、[color/data-viz.md](../color/data-viz.md) の「グラフの系列」のトークン（`chart-1`〜`chart-5`）で、系列の順に塗る。1つ目の系列は白黒にし、系列が1つだけのグラフは白黒で描く。面との比は、[color/data-viz.md](../color/data-viz.md) と [color/contrast.md](../color/contrast.md) で決める。
 
 系列は、色だけで区別しない。色に加えて、グラフの種類ごとに、次の描き分けを系列の順に使う。
 
@@ -22,7 +22,7 @@
 
 系列は5つまでにする。6つ以上になるときは、系列を分けたグラフにするか、表で示す。
 
-ヒートマップは、系列を描き分けず、1つの量の大小をセルの濃さで示す。濃さは、[color.md](../color.md) の「ヒートマップの段」のトークン（`heatmap-1`〜`heatmap-5`）で塗る。段の差は3:1に届かないので、セルに値を書き、値の表とツールチップでも読めるようにする（[components/heatmap-chart.md](../components/heatmap-chart.md)）。
+ヒートマップは、系列を描き分けず、1つの量の大小をセルの濃さで示す。濃さは、[color/data-viz.md](../color/data-viz.md#ヒートマップの段) の「ヒートマップの段」のトークン（`heatmap-1`〜`heatmap-5`）で塗る。段の差は3:1に届かないので、セルに値を書き、値の表とツールチップでも読めるようにする（[components/heatmap-chart.md](../components/heatmap-chart.md)）。
 
 目盛りの線は `border`、0 の線と縦の案内の線と省略の印は `muted-foreground`、軸の文字は `muted-foreground` で描く。目盛りの線は3:1に届かないので、値は4.5:1以上の文字で、線のすぐ左に書く。
 

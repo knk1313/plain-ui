@@ -32,7 +32,7 @@ export interface ScatterChartProps {
   series: readonly ScatterSeries[];
   /** 横の値の軸の名前（「売り場の広さ」）。単位があれば、後ろに括弧で付けて図の右下に出す */
   xLabel?: string;
-  /** 横の値の単位（「m²」「件」）。値の書き方は docs/writing.md の「日付、数値、単位」に従う */
+  /** 横の値の単位（「m²」「件」）。値の書き方は docs/writing/date-and-number.md の「日付、数値、単位」に従う */
   xUnit?: string;
   /** 縦の値の軸の名前（「売上」）。単位があれば、後ろに括弧で付けて図の左上に出す */
   yLabel?: string;
@@ -50,7 +50,7 @@ export interface ScatterChartProps {
 
 const isValue = (v: number | null): v is number => typeof v === "number" && Number.isFinite(v);
 
-// 2つの値の関係を、点の位置で示す。横と縦の両方を値の軸にし、どちらも 0 から始める（docs/chart.md の CHART-003）。
+// 2つの値の関係を、点の位置で示す。横と縦の両方を値の軸にし、どちらも 0 から始める（docs/chart/axis.md の CHART-003）。
 // 系列は、色に加えて印の形で描き分ける（CHART-002）。点は中を半透明に塗り、重なった点を隠さない（CHART-018）。
 // 点を線でつながない（CHART-019）
 export function ScatterChart({ series, xLabel, xUnit, yLabel, yUnit, categoryLabel = "項目", ...rest }: ScatterChartProps) {
@@ -159,7 +159,7 @@ function ScatterPlot({ series, xName, yName, xUnit, yUnit, multiple, width, heig
       </svg>
       <ChartTooltip position={hover.position} onDismiss={hover.dismiss}>
         {active && (
-          // 項目の名前と行を XS、見本と系列の名前を S、名前と値を M にする（docs/chart.md の「間隔」）
+          // 項目の名前と行を XS、見本と系列の名前を S、名前と値を M にする（docs/chart/size-and-spacing.md の「間隔」）
           <div className="space-y-1">
             <p className="font-medium">{active.point.label}</p>
             <ul className="space-y-1">

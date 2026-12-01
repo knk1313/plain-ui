@@ -77,7 +77,7 @@ import { Badge, Button } from "@knk1313/plain-ui/components";
 <html data-theme="dark" data-accent="purple">
 ```
 
-部品のクラスは変えなくてよい。`bg-primary` や `ring-ring` が、選んだ色になる。どの色の値を使うかは、[color.md](./color.md) の「アクセント」に書く。
+部品のクラスは変えなくてよい。`bg-primary` や `ring-ring` が、選んだ色になる。どの色の値を使うかは、[color/foundation.md](./color/foundation.md#アクセント) の「アクセント」に書く。
 
 ## AIのエージェントに決まりを渡す
 

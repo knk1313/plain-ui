@@ -36,7 +36,7 @@ export interface CalendarProps {
   max?: Date;
   /** 週の始まりの曜日。0 が日曜、1 が月曜。省いたときは日曜（日本の既定）。アプリの中で混ぜない */
   weekStartsOn?: WeekStart;
-  /** 何の日付を選ぶかの名前（「公開日」など）。見える見出しがあれば aria-labelledby で結ぶ */
+  /** 何の日付を選ぶかの名前（「期限」など）。見える見出しがあれば aria-labelledby で結ぶ */
   "aria-label"?: string;
   "aria-labelledby"?: string;
   /** 外側の配置（余白）だけに使う。部品の見た目は上書きしない */

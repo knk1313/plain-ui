@@ -14,7 +14,7 @@
 | 年、月、日で区切る | `2026年12月1日`（最後の「日」は省いてよい） |
 | 区切らずに8桁で書く | `20261201` |
 
-読めた日付は、部品から離れたときに「2026年12月1日」の形に書き直す。画面のほかの場所の日付と書き方をそろえるためである（[writing.md](../writing.md) の「日付の書き方を混ぜない」）。読めない文字は、直せるようにそのまま残す。
+読めた日付は、部品から離れたときに「2026年12月1日」の形に書き直す。画面のほかの場所の日付と書き方をそろえるためである（[writing/date-and-number.md](../writing/date-and-number.md#日付の書き方を混ぜない) の「日付の書き方を混ぜない」）。読めない文字は、直せるようにそのまま残す。
 
 打ち込める形は、`Field` の `description` に書く（「2026/12/1 のように、年、月、日の順に入力します。」）。プレースホルダだけに書かない（[form/placeholder.md](../form/placeholder.md)）。
 
@@ -48,24 +48,24 @@
 `required`、`aria-invalid`、`aria-describedby` のような `input` の標準の属性は、そのまま入力欄に渡す。ラベルとエラーは、`Input` と同じく `Field` で組にする。
 
 ```tsx
-const [publishDate, setPublishDate] = useState<Date | null>(document.publishDate);
+const [dueDate, setDueDate] = useState<Date | null>(document.dueDate);
 // 打ち込んだ文字のエラー。部品から受け取り、出す時機は画面で決める
 const [typedError, setTypedError] = useState<string>();
 const [error, setError] = useState<string>();
-const validate = (date: Date | null, nextError?: string) => nextError ?? (date ? undefined : "公開日を入力してください。");
+const validate = (date: Date | null, nextError?: string) => nextError ?? (date ? undefined : "期限を入力してください。");
 
-<Field id="publish-date" label="公開日" required error={error} description="2026/12/1 のように、年、月、日の順に入力します。2026年12月1日から選べます。">
+<Field id="due-date" label="期限" required error={error} description="2026/12/1 のように、年、月、日の順に入力します。2026年12月1日から選べます。">
   <DatePicker
-    name="publishDate"
-    value={publishDate}
+    name="dueDate"
+    value={dueDate}
     min={new Date(2026, 11, 1)}
     onChange={(date, nextError) => {
-      setPublishDate(date);
+      setDueDate(date);
       setTypedError(nextError);
       // エラーが出ている間だけ、打ち込むたびに確かめ直す
       if (error) setError(validate(date, nextError));
     }}
-    onBlur={() => setError(validate(publishDate, typedError))}
+    onBlur={() => setError(validate(dueDate, typedError))}
   />
 </Field>
 ```

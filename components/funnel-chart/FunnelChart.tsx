@@ -24,7 +24,7 @@ export interface FunnelChartProps extends Omit<ChartProps, "series" | "valueLabe
 // 前の段階から進んだ割合の列の見出し。値の表とツールチップで同じ言葉を使う
 const RATE_LABEL = "前の段階から進んだ割合";
 
-// 棒の太さ（px）。間隔ではなく形の値（docs/chart.md の「間隔」の表の外）
+// 棒の太さ（px）。間隔ではなく形の値（docs/chart/size-and-spacing.md の「間隔」の表の外）
 const BAR_HEIGHT = 24;
 // 1つの段階の高さ：名前と値の行、名前と棒の間（S）、棒
 const ROW_HEIGHT = AXIS_FONT_SIZE + LABEL_GAP + BAR_HEIGHT;
@@ -44,7 +44,7 @@ function rateCell(values: ReadonlyArray<number | null>, index: number): string {
   return index === 0 ? "—" : formatValue(stageRate(values, index), "%");
 }
 
-// 段階ごとの数と、前の段階から進んだ割合を見せる。台形ではなく、横の棒を段階の順に上から並べ、数と割合を文字で添える（docs/chart.md の CHART-016）。
+// 段階ごとの数と、前の段階から進んだ割合を見せる。台形ではなく、横の棒を段階の順に上から並べ、数と割合を文字で添える（docs/chart/drawing.md の CHART-016）。
 // 棒の長さは、いちばん大きい段階の数を幅いっぱいにした割合にし、左端を0にそろえる（CHART-003）。
 // 系列は1つなので、白黒（chart-1）で塗り、凡例は出さない。値の軸の目盛りは置かず、数は棒の上に文字で書く
 export function FunnelChart({ labels, values, valueLabel = "数", categoryLabel = "段階", ...props }: FunnelChartProps) {

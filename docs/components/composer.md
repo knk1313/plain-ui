@@ -2,7 +2,7 @@
 
 AIやチャットに送る文章の入力には、`Composer` を使う。複数行の入力欄（[Textarea](./textarea.md)）と送信のボタンを横に並べ、全体を1つの `<form>` にする。
 
-Enter キーで送信し、Shift+Enter キーで改行する。かな漢字の変換を確定する Enter キーでは送らない。空のときと、空白と改行だけのときは送らない。送信のボタンは押せるままにし、空で押したときは、入力欄へフォーカスを移す（[interaction/states.md](../interaction/states.md) の押せない状態）。
+Enter キーで送信し、Shift+Enter キーで改行する。かな漢字の変換を確定する Enter キーでは送らない（[a11y.md](../a11y.md#かな漢字の変換中のキーを部品の操作に使わない) の A11Y-016）。空のときと、空白と改行だけのときは送らない。送信のボタンは押せるままにし、空で押したときは、入力欄へフォーカスを移す（[interaction/states.md](../interaction/states.md) の押せない状態）。
 
 タッチの画面（`matchMedia("(pointer: coarse)")` に当てはまる画面）では、Enter キーで改行し、送信は送信のボタンだけで行う。画面のキーボードには Shift+Enter キーがなく、Enter キーで送ると改行を入れられないためである。画面のキーボードの Enter キーの表示（`enterKeyHint`）も、押したときの働きに合わせ、タッチの画面では `enter`、ほかの画面では `send` にする。
 
@@ -92,7 +92,7 @@ const inputRef = useRef<HTMLTextAreaElement>(null);
 
 決まり：`COMPONENTS-065`、検査：`review`
 
-Enter キーで送る入力欄では、変換中の Enter キーを送信として扱わない。変換を確定しようとしただけで、書きかけの文章が送られる。`isComposing` に加え、変換中のキーを示す `keyCode` の229も見る。Safari は、変換を確定した直後の `keydown` で `isComposing` を `false` にする。`Composer` はこの判定を持つので、使う側で Enter キーの送信を作り直さない。
+Enter キーで送る入力欄では、変換中の Enter キーを送信として扱わない。変換を確定しようとしただけで、書きかけの文章が送られる。判定の仕方は [a11y.md](../a11y.md#かな漢字の変換中のキーを部品の操作に使わない) の A11Y-016 に書く。`Composer` はこの判定を持つので、使う側で Enter キーの送信を作り直さない。
 
 ```tsx
 // NG

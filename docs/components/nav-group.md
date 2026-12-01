@@ -2,7 +2,7 @@
 
 ナビゲーションのメニューは、項目を `NavLink` で、開閉するグループを `NavGroup` で置き、`<nav>` で包む。項目名の付け方、グループと並び順、選択状態、権限のない項目の見せ方の決まりは、[navigation.md](../navigation.md) に書く。
 
-`NavLink` は、今いる画面の項目を、色に加えて文字の太さでも示し、`aria-current="page"` を付ける。押せない項目は、リンク（`href`）を外して `role="link"` と `aria-disabled="true"` を付け、Tabキーでは止まり、押しても移動しない（[navigation.md](../navigation.md) の「メニュー項目」）。
+`NavLink` は、今いる画面の項目を、色に加えて文字の太さでも示し、`aria-current="page"` を付ける。押せない項目は、リンク（`href`）を外して `role="link"` と `aria-disabled="true"` を付け、Tabキーでは止まり、押しても移動しない（[navigation/menu-items.md](../navigation/menu-items.md) の「メニュー項目」）。
 
 `NavGroup` は、名前のボタンを押して、中の項目を開閉する。グループの名前はリンクにしない。グループの中にグループを入れない（2段まで）。
 

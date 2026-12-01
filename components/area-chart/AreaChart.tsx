@@ -14,7 +14,7 @@ export interface AreaChartProps extends ChartProps {
   /**
    * 系列を積み上げるか。省いたときは false（系列ごとに 0 から塗り、重ねる）。
    * true にすると、1つ目の系列を下にして順に積み上げ、いちばん上の縁が合計になる。
-   * 足し合わせて意味のある、0 以上の量だけを積み上げる（docs/chart.md の CHART-010、CHART-011）
+   * 足し合わせて意味のある、0 以上の量だけを積み上げる（docs/chart/drawing.md の CHART-010、CHART-011）
    */
   stacked?: boolean;
 }
@@ -35,7 +35,7 @@ export function AreaChart({ stacked = false, ...props }: AreaChartProps) {
 function useStackWarning(stacked: boolean, series: readonly ChartSeries[]) {
   const negative = stacked && series.some(s => s.values.some(v => typeof v === "number" && v < 0));
   useEffect(() => {
-    if (negative) console.warn("AreaChart: 積み上げる系列に、負の値を入れない。負の値は stacked を外して描く（docs/chart.md の CHART-011）");
+    if (negative) console.warn("AreaChart: 積み上げる系列に、負の値を入れない。負の値は stacked を外して描く（docs/chart/drawing.md の CHART-011）");
   }, [negative]);
 }
 

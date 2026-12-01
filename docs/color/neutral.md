@@ -2,7 +2,7 @@
 
 背景、面、文字、線に使う色。
 
-#### 面
+## 面
 
 | トークン | 用途 | Tailwindクラス |
 | --- | --- | --- |
@@ -14,7 +14,7 @@
 | `secondary` | 副次的な操作、控えめな強調 | `bg-secondary` |
 | `accent` | 選択中の項目の背景 | `bg-accent` |
 
-#### 文字
+## 文字
 
 | トークン | 用途 | Tailwindクラス |
 | --- | --- | --- |
@@ -35,7 +35,7 @@
 > [!IMPORTANT]
 > 背景と文字は組で使う。`bg-card` の上には `text-card-foreground`、`bg-danger-surface` の上には `text-danger-surface-foreground` のように、面と同じ名前の `-foreground` を選ぶ。`bg-*-solid` の上のアイコンには `text-primary-icon` を使う。`bg-*-solid` の上には文字を置かない。`text-white` などの生の色で済ませない。
 
-#### 線
+## 線
 
 | トークン | 用途 | Tailwindクラス |
 | --- | --- | --- |
@@ -45,7 +45,7 @@
 
 `border` のクラスだけを書いた枠線も、`border` のトークンの色になる。`tokens.css` が、枠線の既定の色を `border` にしている。
 
-#### 暗幕
+## 暗幕
 
 | トークン | 用途 | Tailwindクラス |
 | --- | --- | --- |

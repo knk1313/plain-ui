@@ -15,7 +15,7 @@
 <Button onClick={save}>保存する</Button>
 
 // OK
-// pending の間は、スピナーと「保存中」を出し、押しても何もしない（components.md の props）
+// pending の間は、スピナーと「保存中」を出し、押しても何もしない（components/props.md）
 <Button onClick={save} pending={saving} pendingLabel="保存中">
   保存する
 </Button>

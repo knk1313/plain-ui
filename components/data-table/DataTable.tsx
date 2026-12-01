@@ -149,7 +149,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   }, [filterKeys]);
 
   const navigate = (patch: Partial<DataTableQuery>, replace = false) => {
-    // 検索、絞り込み、並べ替え、1ページの件数を変えたときは、1ページ目に戻す（docs/list.md の LIST-004）
+    // 検索、絞り込み、並べ替え、1ページの件数を変えたときは、1ページ目に戻す（docs/list/paging.md の LIST-004）
     const next = { ...query, page: 1, ...patch };
     onNavigate(writeDataTableQuery(searchParams, next, config), { replace });
   };
@@ -317,7 +317,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
         {status === "error" ? (
           <ErrorState onRetry={onRetry} />
         ) : ready && total === 0 ? (
-          // 取得は成功して0件のとき。条件をかけているなら、条件を外す操作を置く（docs/writing.md の「エラーと空の状態」）
+          // 取得は成功して0件のとき。条件をかけているなら、条件を外す操作を置く（docs/writing/error-and-empty.md の「エラーと空の状態」）
           filtered ? (
             <EmptyState message={`条件に一致する${itemName}がありません。`} actionLabel="絞り込みを解除する" onAction={clearConditions} />
           ) : (
@@ -438,7 +438,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
       </div>
 
       {showResults && (
-        // ページ送りは一覧の下に、1ページの件数の選択はその隣に置く。件数が25件以下なら、件数の選択は置かない（docs/list.md の「件数が多い一覧」）
+        // ページ送りは一覧の下に、1ページの件数の選択はその隣に置く。件数が25件以下なら、件数の選択は置かない（docs/list/paging.md の「件数が多い一覧」）
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Pagination
             page={query.page}
@@ -473,7 +473,7 @@ interface FiltersProps {
 }
 
 // 絞り込みの項目。3つまでは検索欄の隣に選択を並べ、4つ以上は「絞り込み」のポップオーバーにまとめる。
-// 3つまでのときも、置き場所が768px未満で横に並びきらないときは、ポップオーバーにまとめる（docs/list.md の「絞り込み」）。
+// 3つまでのときも、置き場所が768px未満で横に並びきらないときは、ポップオーバーにまとめる（docs/list/search.md の「絞り込み」）。
 // どちらも、選んだ時点でクエリを変える。かけている絞り込みは、一覧の上のチップで示す
 function Filters({ filters, values, onChange }: FiltersProps) {
   const id = useId();

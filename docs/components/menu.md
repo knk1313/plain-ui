@@ -61,7 +61,7 @@ Tabキーでメニューの外へ出たときは、メニューを閉じ、フ�
 
 ```tsx
 // NG
-<Menu>
+<Menu label="ドキュメントの操作">
   <MenuItem>ドキュメントを共有する</MenuItem>
 </Menu>
 
@@ -77,14 +77,14 @@ Tabキーでメニューの外へ出たときは、メニューを閉じ、フ�
 
 ```tsx
 // NG
-<Menu>
+<Menu label="ドキュメントの操作">
   <MenuItem>タイトルを変更する</MenuItem>
   <MenuItem>ゴミ箱に移動する</MenuItem>
   <MenuItem>複製する</MenuItem>
 </Menu>
 
 // OK
-<Menu>
+<Menu label="ドキュメントの操作">
   <MenuItem>タイトルを変更する</MenuItem>
   <MenuItem>複製する</MenuItem>
   <MenuSeparator />
@@ -100,7 +100,7 @@ Tabキーでメニューの外へ出たときは、メニューを閉じ、フ�
 
 ```tsx
 // NG
-<Menu>
+<Menu label="ドキュメントの操作">
   <MenuItem>タイトルを変更する</MenuItem>
   <SubMenu label="移動する">
     <MenuItem>フォルダに移動する</MenuItem>
@@ -108,7 +108,7 @@ Tabキーでメニューの外へ出たときは、メニューを閉じ、フ�
 </Menu>
 
 // OK
-<Menu>
+<Menu label="ドキュメントの操作">
   <MenuItem>タイトルを変更する</MenuItem>
   <MenuItem>フォルダに移動する</MenuItem>
 </Menu>

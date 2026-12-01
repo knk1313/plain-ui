@@ -17,7 +17,7 @@ export interface ChartProps {
   labels: readonly string[];
   /** 系列。5つまで */
   series: readonly ChartSeries[];
-  /** 値の単位（「件」「%」「MB」）。値の書き方は docs/writing.md の「日付、数値、単位」に従う */
+  /** 値の単位（「件」「%」「MB」）。値の書き方は docs/writing/date-and-number.md の「日付、数値、単位」に従う */
   unit?: string;
   /** 値の軸の名前（「問い合わせの数」）。単位があれば、後ろに括弧で付けて図の左上に出す */
   valueLabel?: string;

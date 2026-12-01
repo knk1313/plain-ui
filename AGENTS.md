@@ -18,8 +18,10 @@
 | `pnpm install` | 依存パッケージを入れる | リポジトリのルート |
 | `pnpm build:tokens` | `tokens/tokens.json` を検査してから、`tokens/tokens.css` を生成する | リポジトリのルート |
 | `pnpm check:tokens` | `tokens/tokens.json` の形、コントラスト比、`docs/color.md` と `docs/color/` とのずれを検査し、`tokens/tokens.css` が最新かを確かめる | リポジトリのルート |
+| `pnpm build:components` | コンポーネントを `dist/` にビルドする | リポジトリのルート |
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） | リポジトリのルート |
 | `pnpm storybook` | Storybookを開く。部品を変えたときは、ここで確かめる | リポジトリのルート |
+| `pnpm build:storybook` | Storybookをビルドして `storybook-static/` に出す。公開のワークフロー（`.github/workflows/storybook.yml`）も使う | リポジトリのルート |
 | `pnpm dev:document-manager` | 見本のページ（ドキュメントを管理するアプリ）を開く。画面を変えたときは、ここで確かめる | リポジトリのルート |
 | `pnpm dev:chat` | 見本のページ（チャットアプリ）を開く。画面を変えたときは、ここで確かめる | リポジトリのルート |
 | `pnpm screenshot` | 見本のページの画面を、幅（1280px、390px）とモードごとに `screenshots/` へ撮る。画面を変えたPRには、撮った画像を載せる。ほかの作業と並べて撮るときは、`PW_PLAYGROUND_PORT=<ポート>`（ドキュメントを管理するアプリ。既定は5174）と `PW_CHAT_PORT=<ポート>`（チャットアプリ。既定は5175）でポートを変える | リポジトリのルート |

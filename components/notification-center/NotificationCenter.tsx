@@ -82,7 +82,7 @@ export function NotificationCenter({ notifications, now, onOpen, onMarkAllAsRead
             <h2 ref={headingRef} tabIndex={-1} className="text-sm font-semibold outline-none">
               通知
             </h2>
-            {/* 未読がないときは、押しても何も変わらないので出さない（docs/interaction/permissions.md の「その状態では意味のない操作」） */}
+            {/* 未読がないときは、押しても何も変わらないので出さない（docs/interaction/permissions.md の INTERACTION-021） */}
             {unreadCount > 0 && (
               <Button size="sm" variant="ghost" onClick={markAllAsRead}>
                 すべて既読にする

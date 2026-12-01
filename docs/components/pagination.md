@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `page` | 数値 | 今のページ。1から数える |
 | `pageCount` | 数値 | 全体のページ数。1以下なら何も描かない |
-| `href` | `(page: number) => string` | ページの番号から、そのページのURLを作る。クエリの名前や、1ページ目で `page` を外すこと（[list.md](../list.md) の「一覧の状態とURL」）は、使う側で決める |
+| `href` | `(page: number) => string` | ページの番号から、そのページのURLを作る。クエリの名前や、1ページ目で `page` を外すこと（[list/paging.md](../list/paging.md#一覧の状態とurl) の「一覧の状態とURL」）は、使う側で決める |
 | `renderLink` | `(props) => ReactNode` | ルーターのリンクで描くときに渡す。受け取った `href`、`className`、`aria-current`、`children` を、そのままリンクに渡す。省いたときは `a` で描く |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
 

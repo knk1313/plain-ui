@@ -31,7 +31,7 @@
 
 選択は、URLに持たない。ページを移ったとき、検索、絞り込み、並べ替え、1ページの件数を変えたときは、選択を外す。見えていない項目を選んだまま、まとめての操作をしないようにするためである。
 
-まとめての破壊的な操作では、確認のダイアログ（`ConfirmDialog`）のタイトルに件数を書く（[scenario.md](../scenario.md) の「同じ操作をくり返す場面」）。数値の書き方は、[writing.md](../writing.md) の「日付、数値、単位」に従う。
+まとめての破壊的な操作では、確認のダイアログ（`ConfirmDialog`）のタイトルに件数を書く（[scenario.md](../scenario.md) の「同じ操作をくり返す場面」）。数値の書き方は、[writing/date-and-number.md](../writing/date-and-number.md) の「日付、数値、単位」に従う。
 
 ```tsx
 <ConfirmDialog

@@ -8,7 +8,7 @@
 | `orientation` | `horizontal`、`vertical` | 省いたときは `horizontal`。`vertical` は縦に並べ、ボタンの幅を一番広いボタンにそろえる |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う。中のボタンの角の丸みや線は、`ButtonGroup` が決める |
 
-くっつけたときの角の丸みと境目の線は、`ButtonGroup` が直下のボタン（`Button` の `button` と `LinkButton` の `a`）に当てる（[余白](../spacing.md)の「くっつけて並べる部品」）。`Menu` はボタンの隣にメニューの `div` を、`Tooltip` はボタンの隣にツールチップの `span` を置くので、`ButtonGroup` は直下の子の順ではなく、ボタンとリンクだけを数える。先頭のボタンは直下の最初の子とし、後ろにボタンかリンクが続くボタンの後ろの角を丸めない。`Tooltip` で包んだボタンと `LinkButton` は、`ButtonGroup` の直下に置く。`div` や `span` で包むと、くっつけた見た目が当たらない。外側の角だけを `rounded-md` で丸め、境目には `border` の色の線を1本だけ引く。フォーカスの輪は、隣のボタンに隠れないように、ボタンの内側に描く。
+くっつけたときの角の丸みと境目の線は、`ButtonGroup` が直下のボタン（`Button` の `button` と `LinkButton` の `a`）に当てる（[余白](../spacing/placement.md#くっつけて並べる部品)の「くっつけて並べる部品」）。`Menu` はボタンの隣にメニューの `div` を、`Tooltip` はボタンの隣にツールチップの `span` を置くので、`ButtonGroup` は直下の子の順ではなく、ボタンとリンクだけを数える。先頭のボタンは直下の最初の子とし、後ろにボタンかリンクが続くボタンの後ろの角を丸めない。`Tooltip` で包んだボタンと `LinkButton` は、`ButtonGroup` の直下に置く。`div` や `span` で包むと、くっつけた見た目が当たらない。外側の角だけを `rounded-md` で丸め、境目には `border` の色の線を1本だけ引く。フォーカスの輪は、隣のボタンに隠れないように、ボタンの内側に描く。
 
 中のボタンは、次のようにそろえる。
 

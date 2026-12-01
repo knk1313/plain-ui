@@ -1,4 +1,4 @@
-// グラフの目盛りと、文字の幅の見積もり。どのグラフでも同じ計算を使う（docs/chart.md の「軸と目盛り」）
+// グラフの目盛りと、文字の幅の見積もり。どのグラフでも同じ計算を使う（docs/chart/axis.md の「軸と目盛り」）
 
 import { LABEL_GAP } from "./spacing.js";
 import type { ChartSeries } from "./types.js";
@@ -6,7 +6,7 @@ import type { ChartSeries } from "./types.js";
 // 軸の文字の大きさ（text-xs）
 export const AXIS_FONT_SIZE = 12;
 
-// 値の範囲を、区切りのよい目盛りに分ける。0 を必ず含める（docs/chart.md の CHART-003）。
+// 値の範囲を、区切りのよい目盛りに分ける。0 を必ず含める（docs/chart/axis.md の CHART-003）。
 // includeZero を false にしたときだけ、0 を含めずに値の範囲で分ける。折れ線グラフで、使う側が選んだときだけに使う。
 // count は、目盛りの数のおおよその目安。値がすべて同じときや、値がないときも、2つ以上の目盛りを返す
 export function niceTicks(min: number, max: number, count: number, includeZero = true): number[] {

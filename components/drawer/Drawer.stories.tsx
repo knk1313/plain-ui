@@ -43,7 +43,7 @@ export const Details: Story = {
   },
 };
 
-// 768px未満で、ナビゲーションを左から出す（docs/navigation.md の「ヘッダーと画面の移動」）。
+// 768px未満で、ナビゲーションを左から出す（docs/navigation/header-and-transition.md の「ヘッダーと画面の移動」）。
 // 768px以上ではメニューを常に表示するので、開くボタンは md:hidden で768px未満だけに出す
 export const Navigation: Story = {
   name: "ナビゲーション（768px未満、左から出す）",

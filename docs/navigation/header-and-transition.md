@@ -4,9 +4,9 @@
 
 共有したり、あとで開き直したりする詳細には、URLを持つページを使う。今の画面の一部を編集し、保存した後に同じ場所へ戻る操作には、ダイアログを使う。
 
-画面の幅が768px以上（`md`）では、メニューを常に表示する。項目は畳まずに名前つきで出し、アイコンだけの細い帯にはしない。768px未満では、メニューをボタンで開く形にしてよい。ボタンで開くメニューを、左から出すドロワーで作る例は、[コンポーネント](../components/drawer.md)の「ドロワー」に書く。
+メニューは、768px以上（`md`）では名前つきで常に出し（NAVIGATION-016、NAVIGATION-018）、768px未満ではボタンで開く形にしてよい。ドロワーで作る例は [components/drawer.md](../components/drawer.md) に書く。
 
-画面の左に置くメニューの区画は、[サイドバー](../components/sidebar.md)（`Sidebar`）で作る。768px未満のメニューは、`Header` のボタンからでも、`Sidebar` のボタンからでも、左から出すドロワーで開く。開くボタンを `Header` と `Sidebar` のどちらに持たせるかは、サイドバーのドキュメントの「Header との使い分け」に書く。
+画面の左に置くメニューの区画は、[サイドバー](../components/sidebar.md)（`Sidebar`）で作る。768px未満のメニューを開くボタンを `Header` と `Sidebar` のどちらに持たせるかは、[components/sidebar.md](../components/sidebar.md#header-との使い分け) の「Header との使い分け」（COMPONENTS-051）に書く。
 
 ## 禁止事項
 

@@ -1,6 +1,6 @@
 import { formatNumber } from "../../lib/number.js";
 
-// 値を、単位を付けて書く（docs/writing.md の「日付、数値、単位」）。
+// 値を、単位を付けて書く（docs/writing/date-and-number.md の「日付、数値、単位」）。
 // 3桁ごとに「,」で区切る。「%」と、日本語の助数詞（「件」「万円」）は数値に続け、単位の記号（「MB」）は半角スペースを入れる
 export function formatValue(value: number | null, unit?: string): string {
   if (value === null || !Number.isFinite(value)) return "値なし";

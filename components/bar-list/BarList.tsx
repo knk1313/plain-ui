@@ -19,7 +19,7 @@ export interface BarListProps {
   description: string;
   /** 項目。並べたい順（ふつうは値の大きい順）に渡す。部品は並べ替えない */
   items: readonly BarListItem[];
-  /** 値の単位（「件」「%」「MB」）。値の書き方は docs/writing.md の「日付、数値、単位」に従う */
+  /** 値の単位（「件」「%」「MB」）。値の書き方は docs/writing/date-and-number.md の「日付、数値、単位」に従う */
   unit?: string;
   /** 値の名前（「ドキュメントの数」）。値の表の2列目の見出しにする。省いたときは「値」 */
   valueLabel?: string;
@@ -35,7 +35,7 @@ const isValue = (value: number | null): value is number => typeof value === "num
 
 // 項目の名前と値を、横の棒で並べる。多い順に並べて、どの項目が多いかを見せる（ランキング）。
 // 名前と値は HTML の文字で書き、読み上げでも番号つきのリストとしてそのまま読める。棒は値の文字と同じことを言うので、読み上げから外す。
-// 棒は、値がいちばん大きい項目を幅いっぱいにし、ほかの項目はその割合の長さにする。どの棒も左端（0）から伸ばす（docs/chart.md の CHART-003）
+// 棒は、値がいちばん大きい項目を幅いっぱいにし、ほかの項目はその割合の長さにする。どの棒も左端（0）から伸ばす（docs/chart/axis.md の CHART-003）
 export function BarList({ items, unit, valueLabel = "値", ...props }: BarListProps) {
   const labels = items.map(item => item.name);
   const series = [{ name: valueLabel, values: items.map(item => item.value) }];

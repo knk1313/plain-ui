@@ -1,10 +1,10 @@
-// データテーブルの状態（検索、絞り込み、並べ替え、ページ、1ページの件数）と、URLのクエリの読み書き（docs/list.md の「一覧の状態とURL」）。
+// データテーブルの状態（検索、絞り込み、並べ替え、ページ、1ページの件数）と、URLのクエリの読み書き（docs/list/paging.md の「一覧の状態とURL」）。
 // URLそのものには触らない。読むのは使う側から渡された URLSearchParams で、書いた結果も URLSearchParams で返す。
 // 使う側は、同じ関数でクエリを読み、データの取得に使う。部品と使う側が、同じ読み方で同じ状態を見るためである
 
 export type SortOrder = "asc" | "desc";
 
-/** 1ページの件数の選択肢。画面ごとに変えない（docs/list.md の LIST-009） */
+/** 1ページの件数の選択肢。画面ごとに変えない（docs/list/paging.md の LIST-009） */
 export const PER_PAGE_OPTIONS = [25, 50, 100] as const;
 export type PerPage = (typeof PER_PAGE_OPTIONS)[number];
 const DEFAULT_PER_PAGE: PerPage = 50;

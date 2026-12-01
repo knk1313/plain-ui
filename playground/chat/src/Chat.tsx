@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowDownIcon, CircleAlertIcon, PaperclipIcon, RotateCcwIcon } from "lucide-react";
 import {
-  Button, Composer, ComposerAttachments, ComposerLoader, ComposerPanel, Spinner, type ComposerAttachment,
+  Button, Composer, ComposerAttachments, ReplyLoader, ComposerPanel, Spinner, type ComposerAttachment,
 } from "../../../components/index.js";
 import { Markdown } from "./Markdown.js";
 import { commands, MAX_FILE_SIZE, type Conversation, type Message } from "./data.js";
@@ -229,7 +229,7 @@ export function Chat({ conversation, generating, onSend, onStop, onRetry }: Chat
             )}
             {/* 返答を待っている間は、返答が出る場所（並びの末尾）に示す。入力欄のそばには置かない（COMPONENTS-083）。
                 返答の文が出始めたら、その文が生成中を示すので消す。置いたままにし、pending だけを切り替える（COMPONENTS-068） */}
-            <ComposerLoader pending={waitingForReply} />
+            <ReplyLoader pending={waitingForReply} />
           </div>
         </div>
         {!following && (
@@ -265,12 +265,13 @@ export function Chat({ conversation, generating, onSend, onStop, onRetry }: Chat
             generating={generating}
             onStop={onStop}
             above={<ComposerAttachments items={attachments} onRemove={removeAttachment} emptyFocusRef={inputRef} />}
-            // 送れない理由は、添付ごとの状態とは別に、送信の操作の下へ置く（COMPONENTS-081）
-            below={
-              // 知らせがないときも、読み上げの領域は置いたままにする。フォームの gap-2 を打ち消し、知らせの側で上の間を空ける
-              <div aria-live="polite" className="-mt-2">
+            // 送れない理由は、添付ごとの状態とは別の塊として、入力欄のすぐ上に置く（COMPONENTS-081）。
+            // 下に置くと、出たときに入力欄とボタンが押し上げられる（COMPONENTS-084）
+            notice={
+              // 知らせがないときも、読み上げの領域は置いたままにする。入力欄との間は、知らせの側（mb-2）で空ける
+              <div aria-live="polite">
                 {notice && (
-                  <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-danger-text">
+                  <p className="mb-2 flex items-start gap-2 text-sm leading-relaxed text-danger-text">
                     <span className="flex h-lh items-center">
                       <CircleAlertIcon aria-hidden="true" className="size-4 text-danger-icon" />
                     </span>

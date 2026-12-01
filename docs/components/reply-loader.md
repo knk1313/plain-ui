@@ -1,8 +1,8 @@
-# コンポーザーローダー
+# 返答ローダー
 
-AIやチャットに送ったメッセージの返答を待っている間に、メッセージの並びの末尾（返答が出る場所）で、進行中であることを示す。`ComposerLoader` で置く。スピナーと「返答を生成しています」の文言を出し、読み上げでも同じ文言を1回だけ伝える。
+AIやチャットに送ったメッセージの返答を待っている間に、メッセージの並びの末尾（返答が出る場所）で、進行中であることを示す。`ReplyLoader` で置く。スピナーと「返答を生成しています」の文言を出し、読み上げでも同じ文言を1回だけ伝える。
 
-`ComposerLoader` は、メッセージの並びの末尾に、生成していない間も置いたままにする。入力欄の上や下には置かない（COMPONENTS-083）。返答の文が出始めたら、その文が生成中を示すので、`pending` を `false` にする。外側は、進行中でないときも中身が空の `role="status"`（`aria-live="polite"`）の領域であり、`pending` を `true` にすると、同じ領域に文言が入って読み上げられる。読み上げの領域が文言と一緒に後から入ると、読み上げられないことがあるためである（COMPONENTS-068）。
+`ReplyLoader` は、メッセージの並びの末尾に、生成していない間も置いたままにする。入力欄の上や下には置かない（COMPONENTS-083）。返答の文が出始めたら、その文が生成中を示すので、`pending` を `false` にする。外側は、進行中でないときも中身が空の `role="status"`（`aria-live="polite"`）の領域であり、`pending` を `true` にすると、同じ領域に文言が入って読み上げられる。読み上げの領域が文言と一緒に後から入ると、読み上げられないことがあるためである（COMPONENTS-068）。
 
 読み上げでは、返答を待っている間は「返答を生成しています」とだけ伝える。少しずつ増える返答の途中の文は読ませない。生成が終わったら、返答の全文を、使う側のメッセージの領域で `polite` で1回だけ読ませる（COMPONENTS-067）。この部品は進行中の知らせだけを持ち、全文の読み上げは持たない。生成が終わったときに「生成しました」のような完了の文言も出さない。全文の読み上げと二重になるためである。
 
@@ -17,7 +17,7 @@ AIやチャットに送ったメッセージの返答を待っている間に、
 ```tsx
 // メッセージの並びの末尾に置いたままにし、pending だけを切り替える。入力欄は別の場所に置く
 <ol aria-label="メッセージ">{messages}</ol>
-<ComposerLoader pending={waitingForReply} />
+<ReplyLoader pending={waitingForReply} />
 …
 <Composer aria-label="メッセージ" value={draft} onChange={…} onSubmit={…} generating={generating} onStop={stop} />
 
@@ -35,14 +35,14 @@ AIやチャットに送ったメッセージの返答を待っている間に、
 
 決まり：`COMPONENTS-067`、検査：`review`
 
-少しずつ増える返答の途中の文を、`aria-live` の領域に入れたまま読み上げさせない。増えるたびに読み上げが割り込み、入力も操作もできなくなる。待っている間は `ComposerLoader` で「返答を生成しています」とだけ伝え、全文は生成が終わってから1回だけ読ませる。
+少しずつ増える返答の途中の文を、`aria-live` の領域に入れたまま読み上げさせない。増えるたびに読み上げが割り込み、入力も操作もできなくなる。待っている間は `ReplyLoader` で「返答を生成しています」とだけ伝え、全文は生成が終わってから1回だけ読ませる。
 
 ```tsx
 // NG：生成中も、増えるたびに読み上げられる
 <div aria-live="polite">{reply}</div>
 
-// OK：待っている間は ComposerLoader で知らせ、全文は終わったときに見えない領域へ入れて1回だけ読ませる
-<ComposerLoader pending={waitingForReply} />
+// OK：待っている間は ReplyLoader で知らせ、全文は終わったときに見えない領域へ入れて1回だけ読ませる
+<ReplyLoader pending={waitingForReply} />
 <p>{reply}</p>
 <div aria-live="polite" className="sr-only">{generating ? "" : lastReply}</div>
 ```
@@ -51,14 +51,14 @@ AIやチャットに送ったメッセージの返答を待っている間に、
 
 決まり：`COMPONENTS-068`、検査：`review`
 
-`ComposerLoader` を、生成中だけ描く形で置かない。読み上げの領域が文言と一緒に後から DOM に入ると、読み上げられないことがある。置いたままにし、`pending` で中身を切り替える。
+`ReplyLoader` を、生成中だけ描く形で置かない。読み上げの領域が文言と一緒に後から DOM に入ると、読み上げられないことがある。置いたままにし、`pending` で中身を切り替える。
 
 ```tsx
 // NG
-{generating && <ComposerLoader pending />}
+{generating && <ReplyLoader pending />}
 
 // OK
-<ComposerLoader pending={waitingForReply} />
+<ReplyLoader pending={waitingForReply} />
 ```
 
 ### 返答の進行中を、入力欄のそばに置かない
@@ -69,12 +69,12 @@ AIやチャットに送ったメッセージの返答を待っている間に、
 
 ```tsx
 // NG：入力欄の上に置く
-<ComposerLoader pending={waitingForReply} />
+<ReplyLoader pending={waitingForReply} />
 <Composer … />
 
 // OK：メッセージの並びの末尾に置く
 <ol aria-label="メッセージ">{messages}</ol>
-<ComposerLoader pending={waitingForReply} />
+<ReplyLoader pending={waitingForReply} />
 …
 <Composer … generating={generating} onStop={stop} />
 ```

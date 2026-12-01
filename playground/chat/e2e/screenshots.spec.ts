@@ -137,9 +137,13 @@ test("添付ファイル", async ({ page }, info) => {
   await expect(page.getByText("10MBより大きいファイルは添付できません。", { exact: false })).toBeVisible();
   await page.clock.runFor(300);
   await message(page).fill("この議事録を要約してください。");
+  const sendButton = page.getByRole("button", { name: "送信する" });
+  const before = await sendButton.boundingBox();
   // 送れない添付があるときは送らず、文も消さない
   await message(page).press("Enter");
   await expect(page.getByText("アップロードが終わってから送信してください。")).toBeVisible();
+  // 知らせが出ても、入力欄と送信のボタンは動かない（COMPONENTS-084）
+  expect(await sendButton.boundingBox()).toEqual(before);
   await expect(message(page)).toHaveValue("この議事録を要約してください。");
   await shot(page, "attachments-light", info);
 });

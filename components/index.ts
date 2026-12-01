@@ -63,7 +63,7 @@ export * from "./notification-center/index.js";
 export * from "./pagination/index.js";
 export * from "./item-range/index.js";
 export * from "./progress/index.js";
-export * from "./composer-loader/index.js";
+export * from "./reply-loader/index.js";
 export * from "./calendar/index.js";
 export * from "./date-picker/index.js";
 export * from "./calendar-view/index.js";

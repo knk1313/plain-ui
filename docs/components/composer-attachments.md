@@ -95,7 +95,7 @@ const inputRef = useRef<HTMLTextAreaElement>(null);
 
 決まり：`COMPONENTS-081`、検査：`review`
 
-「この添付がアップロード中、この添付がエラー」という添付ごとの状態と、「アップロードが終わってから送信してください」のような送信全体の知らせは、意味が違う。同じ入力欄の上に、同じ間隔と同じ赤い文字で続けて並べない。1つの塊に見え、どの添付の話か、送信のどの操作の話かが分からなくなる。添付ごとの状態は、その添付のチップの下（`ComposerAttachments` の中）に置く。送信全体の知らせは、`Composer` の `below` に置き、添付の一覧から離す。
+「この添付がアップロード中、この添付がエラー」という添付ごとの状態と、「アップロードが終わってから送信してください」のような送信全体の知らせは、意味が違う。同じ入力欄の上に、同じ間隔と同じ赤い文字で続けて並べない。1つの塊に見え、どの添付の話か、送信のどの操作の話かが分からなくなる。添付ごとの状態は、その添付のチップの下（`ComposerAttachments` の中）に置く。送信全体の知らせは、`Composer` の `notice` に置く。`notice` は入力欄のすぐ上に出て、添付の一覧からは16px離れる。
 
 ```tsx
 // NG：添付ごとのエラーと送信全体の知らせを、同じ入力欄の上に続けて置く
@@ -110,7 +110,7 @@ const inputRef = useRef<HTMLTextAreaElement>(null);
 // OK
 <Composer
   above={<ComposerAttachments items={items} … />}
-  below={<p className="text-danger-text">アップロードが終わってから送信してください。</p>}
+  notice={<p className="mb-2 text-danger-text">アップロードが終わってから送信してください。</p>}
   …
 />
 ```

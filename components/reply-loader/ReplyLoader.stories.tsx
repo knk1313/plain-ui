@@ -2,14 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { Button } from "../button/Button.js";
 import { Textarea } from "../textarea/Textarea.js";
-import { ComposerLoader } from "./ComposerLoader.js";
+import { ReplyLoader } from "./ReplyLoader.js";
 
 const meta = {
-  title: "通知と状態/ComposerLoader",
-  component: ComposerLoader,
+  title: "通知と状態/ReplyLoader",
+  component: ReplyLoader,
   args: { pending: true },
   decorators: [Story => <div className="max-w-md"><Story /></div>],
-} satisfies Meta<typeof ComposerLoader>;
+} satisfies Meta<typeof ReplyLoader>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -26,7 +26,7 @@ function ComposerExample() {
       <ol aria-label="メッセージ" className="space-y-2">
         <li className="ml-auto w-fit rounded-lg bg-secondary px-4 py-2 text-base text-secondary-foreground">来週の定例の議題を3つ挙げてください。</li>
       </ol>
-      <ComposerLoader pending={pending} />
+      <ReplyLoader pending={pending} />
       <Textarea aria-label="メッセージ" defaultValue="" />
       <div className="flex justify-end">
         <Button variant={pending ? "secondary" : "primary"} onClick={() => setPending(!pending)}>

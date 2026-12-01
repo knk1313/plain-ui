@@ -109,7 +109,7 @@
 
 - [バッジ](./components/badge.md)（`Badge`）
 - [バナー](./components/banner.md)（`Banner`）
-- [コンポーザーローダー](./components/composer-loader.md)（`ComposerLoader`）
+- [返答ローダー](./components/reply-loader.md)（`ReplyLoader`）
 - [空の状態](./components/empty-state.md)（`EmptyState`）
 - [エラーの状態](./components/error-state.md)（`ErrorState`）
 - [通知センター](./components/notification-center.md)（`NotificationCenter`）

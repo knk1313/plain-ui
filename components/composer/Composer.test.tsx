@@ -148,19 +148,22 @@ describe("Composer", () => {
     warn.mockRestore();
   });
 
-  it("below の内容を、入力欄と送信のボタンの下に描く", () => {
-    render(<Chat below={<p>アップロードが終わってから送信してください。</p>} />);
+  it("notice の内容を、入力欄の上に描く（下に置くと、出たときに入力欄とボタンが動く）", () => {
+    render(<Chat notice={<p>アップロードが終わってから送信してください。</p>} />);
     const note = screen.getByText("アップロードが終わってから送信してください。");
-    expect(textbox().compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(textbox().compareDocumentPosition(note) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 
-  it("狭い画面では文言を見えなくし（読み上げには残す）、アイコンを出す", () => {
+  it("768px未満では、送信と止めるを、名前の付いたアイコンだけのボタンにする", () => {
+    // 画面の幅の条件（matchMedia）の代わり。どの条件にも当てはまらない（狭い画面）と答える
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
     const { rerender } = render(<Chat />);
     const send = screen.getByRole("button", { name: "送信する" });
-    expect(screen.getByText("送信する").className).toContain("max-sm:sr-only");
-    expect(send.querySelector("svg")?.getAttribute("class")).toContain("sm:hidden");
+    expect(send.getAttribute("aria-label")).toBe("送信する");
+    expect(send.textContent).toBe("");
     rerender(<Chat generating onStop={() => {}} />);
-    expect(screen.getByRole("button", { name: "生成を止める" })).toBeTruthy();
-    expect(screen.getByText("生成を止める").className).toContain("max-sm:sr-only");
+    // 同じ要素のまま、名前だけが替わる（押したボタンからフォーカスを外さない）
+    expect(screen.getByRole("button", { name: "生成を止める" })).toBe(send);
+    vi.unstubAllGlobals();
   });
 });

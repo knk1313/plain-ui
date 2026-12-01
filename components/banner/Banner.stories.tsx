@@ -4,7 +4,7 @@ import { Banner } from "./Banner.js";
 const meta = {
   title: "通知と状態/Banner",
   component: Banner,
-  args: { variant: "warning", children: "容量が残りわずかです。不要なファイルをゴミ箱に移動してください。" },
+  args: { variant: "warning", children: "容量が残りわずかです。不要なドキュメントをゴミ箱に移動してください。" },
   argTypes: { variant: { control: "select", options: ["interactive", "danger", "success", "warning", "info", "inactive", "neutral"] } },
 } satisfies Meta<typeof Banner>;
 

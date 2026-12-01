@@ -22,6 +22,31 @@ export function niceTicks(min: number, max: number, count: number, includeZero =
   return ticks;
 }
 
+// 左右に値の軸を置くグラフ（ComboChart）の、2つの軸の目盛り。
+// どちらの軸も 0 を含め（CHART-003）、0 より下と上の目盛りの数を2つの軸でそろえる。
+// 目盛りが同じ高さに並ぶので、目盛りの線は左の軸の線を共有でき、0 の線も1本になる。
+// それぞれの軸の間隔は、そろえた数の目盛りに値が収まる、いちばん小さい区切りのよい間隔にする
+export function alignedTicks(left: [number, number], right: [number, number], count: number): [number[], number[]] {
+  const a = niceTicks(left[0], left[1], count);
+  const b = niceTicks(right[0], right[1], count);
+  const below = (ticks: number[]) => ticks.filter(t => t < 0).length;
+  const above = (ticks: number[]) => ticks.filter(t => t > 0).length;
+  const neg = Math.max(below(a), below(b));
+  const pos = Math.max(above(a), above(b));
+  return [spreadTicks(left, neg, pos), spreadTicks(right, neg, pos)];
+}
+
+// 0 の下に neg 個、上に pos 個の目盛りを、値の範囲が収まる区切りのよい間隔で並べる
+function spreadTicks(range: [number, number], neg: number, pos: number): number[] {
+  const lo = Math.min(range[0], 0);
+  const hi = Math.max(range[1], 0);
+  const need = Math.max(neg > 0 ? -lo / neg : 0, pos > 0 ? hi / pos : 0);
+  const step = need > 0 ? niceStep(need) : 1;
+  const ticks: number[] = [];
+  for (let i = -neg; i <= pos; i++) ticks.push(Number((i * step).toPrecision(12)));
+  return ticks;
+}
+
 // 1、2、2.5、5、10 に10の累乗を掛けた、区切りのよい間隔
 function niceStep(raw: number): number {
   const exp = 10 ** Math.floor(Math.log10(raw));

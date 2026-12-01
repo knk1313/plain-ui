@@ -36,24 +36,35 @@ interface MarkerProps {
   y: number;
   /** 印の幅と高さ（px） */
   size?: number;
+  /**
+   * 塗り方。solid は系列の色で塗りつぶす（折れ線の点）。
+   * translucent は、中を半透明に塗り、輪郭を系列の色の線で描く（散布図の点）。重なった点が透けて見え、輪郭は背景と3:1以上に保つ
+   */
+  paint?: "solid" | "translucent";
 }
 
-// 折れ線の点の印
-export function SeriesMarker({ index, x, y, size = 8 }: MarkerProps) {
+// 散布図の点の、中の塗りの不透明度。重なった点が、下の点の輪郭を隠さない濃さにする（docs/chart.md の CHART-018）
+export const POINT_FILL_OPACITY = 0.3;
+
+// 系列の点の印。折れ線の点と、散布図の点に使う
+export function SeriesMarker({ index, x, y, size = 8, paint = "solid" }: MarkerProps) {
   const i = seriesIndex(index);
   const r = size / 2;
-  const className = SERIES_FILL[i];
+  const shape =
+    paint === "solid"
+      ? { className: SERIES_FILL[i] }
+      : { className: `${SERIES_FILL[i]} ${SERIES_STROKE[i]}`, fillOpacity: POINT_FILL_OPACITY, strokeWidth: 1.5 };
   switch (SERIES_MARKER[i]) {
     case "circle":
-      return <circle cx={x} cy={y} r={r} className={className} />;
+      return <circle cx={x} cy={y} r={r} {...shape} />;
     case "square":
-      return <rect x={x - r * 0.9} y={y - r * 0.9} width={r * 1.8} height={r * 1.8} className={className} />;
+      return <rect x={x - r * 0.9} y={y - r * 0.9} width={r * 1.8} height={r * 1.8} {...shape} />;
     case "triangle":
-      return <path d={`M${x} ${y - r * 1.1}L${x + r * 1.1} ${y + r * 0.8}L${x - r * 1.1} ${y + r * 0.8}Z`} className={className} />;
+      return <path d={`M${x} ${y - r * 1.1}L${x + r * 1.1} ${y + r * 0.8}L${x - r * 1.1} ${y + r * 0.8}Z`} {...shape} />;
     case "diamond":
-      return <path d={`M${x} ${y - r * 1.2}L${x + r * 1.2} ${y}L${x} ${y + r * 1.2}L${x - r * 1.2} ${y}Z`} className={className} />;
+      return <path d={`M${x} ${y - r * 1.2}L${x + r * 1.2} ${y}L${x} ${y + r * 1.2}L${x - r * 1.2} ${y}Z`} {...shape} />;
     case "triangle-down":
-      return <path d={`M${x} ${y + r * 1.1}L${x + r * 1.1} ${y - r * 0.8}L${x - r * 1.1} ${y - r * 0.8}Z`} className={className} />;
+      return <path d={`M${x} ${y + r * 1.1}L${x + r * 1.1} ${y - r * 0.8}L${x - r * 1.1} ${y - r * 0.8}Z`} {...shape} />;
   }
 }
 
@@ -133,6 +144,15 @@ export function AreaSwatch({ index }: { index: number }) {
       <rect x="0" y="8" width="24" height="8" fillOpacity={AREA_OPACITY} className={SERIES_FILL[i]} />
       <line x1="0" y1="8" x2="24" y2="8" strokeWidth="2" strokeDasharray={SERIES_DASH[i]} className={SERIES_STROKE[i]} />
       <SeriesMarker index={index} x={12} y={8} size={7} />
+    </svg>
+  );
+}
+
+// 凡例とツールチップに出す、散布図の点の見本。図の点と同じく、半透明の塗りと系列の色の輪郭で、印の形を見せる
+export function PointSwatch({ index }: { index: number }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
+      <SeriesMarker index={index} x={8} y={8} size={10} paint="translucent" />
     </svg>
   );
 }

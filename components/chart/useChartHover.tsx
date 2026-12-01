@@ -26,10 +26,11 @@ interface HoverState {
   touch: boolean;
 }
 
-// 項目を決める。マウスの横の位置が、項目の帯（描く範囲を項目の数で等分した幅）の中なら、その項目にする。
+// 項目を決める。マウスの位置が、項目の帯（描く範囲を項目の数で等分した幅）の中なら、その項目にする。
+// axis は項目を並べる向き。省いたときは横（"x"）にし、マウスの横の位置で決める。段階を縦に並べるファネルは "y" にし、縦の位置で決める。
 // マウスでは、乗せたら出し、離したら消す。タッチの画面では、項目を押したら（指を離したら）同じツールチップを出し、
 // ほかの所を押したら消す。押したまま画面を動かしたとき（pointercancel）は出さない（docs/chart.md の「ツールチップ」）
-export function useChartHover(plot: PlotArea, count: number): ChartHover {
+export function useChartHover(plot: PlotArea, count: number, axis: "x" | "y" = "x"): ChartHover {
   const [state, setState] = useState<HoverState | null>(null);
   const dismiss = useCallback(() => setState(null), []);
   const target = useRef<SVGRectElement | null>(null);
@@ -40,9 +41,10 @@ export function useChartHover(plot: PlotArea, count: number): ChartHover {
     const svg = e.currentTarget.ownerSVGElement;
     if (!svg) return;
     target.current = e.currentTarget;
-    const x = e.clientX - svg.getBoundingClientRect().left;
-    const band = plot.width / count;
-    const index = Math.min(count - 1, Math.max(0, Math.floor((x - plot.left) / band)));
+    const box = svg.getBoundingClientRect();
+    const offset = axis === "x" ? e.clientX - box.left - plot.left : e.clientY - box.top - plot.top;
+    const band = (axis === "x" ? plot.width : plot.height) / count;
+    const index = Math.min(count - 1, Math.max(0, Math.floor(offset / band)));
     setState({ index, position: { x: e.clientX, y: e.clientY }, touch });
   }
 
@@ -96,7 +98,8 @@ export function useChartHover(plot: PlotArea, count: number): ChartHover {
 
 export interface TooltipRow {
   name: string;
-  swatch: ReactNode;
+  /** 系列の見本。系列が1つで、凡例を出さないグラフ（FunnelChart）は省く */
+  swatch?: ReactNode;
   value: string;
 }
 

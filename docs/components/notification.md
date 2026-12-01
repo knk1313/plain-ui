@@ -74,7 +74,7 @@
 </ul>
 ```
 
-通知を並べる一覧（`ul` と `li`、区切り線、見出し、「すべて既読にする」）は、通知センター（[#66](https://github.com/knk1313/plain-ui/issues/66)）が受け持つ。`Notification` は1件だけを描く。
+通知を並べる一覧（`ul` と `li`、区切り線、見出し、「すべて既読にする」）は、[通知センター](./notification-center.md)（`NotificationCenter`）が受け持つ。`Notification` は1件だけを描く。
 
 ## 通知の作り方
 

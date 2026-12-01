@@ -58,6 +58,7 @@ export * from "./slider/index.js";
 export * from "./radio/index.js";
 export * from "./toast/index.js";
 export * from "./notification/index.js";
+export * from "./notification-center/index.js";
 export * from "./pagination/index.js";
 export * from "./item-range/index.js";
 export * from "./progress/index.js";

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SECTIONS = ["neutral", "semantic", "chart", "external"];
+const SECTIONS = ["neutral", "semantic", "chart"];
 const FIELDS = new Set(["kind", "on", "usage"]); // これに MODES（light、dark）を足す
 const errors = [];
 const err = msg => errors.push(msg);
@@ -212,6 +212,34 @@ for (const [name, t] of Object.entries(all)) {
   }
 }
 
+/* 2b. ヒートマップの段の見分けやすさ */
+// 段（heatmap-1〜heatmap-5）は、段が進むほど面との差が大きくなるように並べ、隣り合う段どうしと、
+// 1段目と置く面（background、card、popover）を、ライトとダークの両方で見分けられる比にする（docs/color.md の「ヒートマップの段」）。
+// 段の比は 3:1 に届かないので、セルの値は文字でも書く。この比は、色の濃さで大小の見当を付けるためのもの
+const HEATMAP_STEP_MIN = 1.4;
+const HEATMAP_SURFACE_MIN = 1.25;
+const HEATMAP_SURFACES = ["background", "card", "popover"];
+const heatSteps = Object.keys(all).filter(n => /^heatmap-\d+$/.test(n)).sort((a, b) => Number(a.slice(8)) - Number(b.slice(8)));
+for (const mode of MODES) {
+  heatSteps.forEach((name, i) => {
+    const c = parseHSL(all[name][mode]);
+    if (!c) return; // 形の誤りは上で報告済み
+    const prevs = i === 0 ? HEATMAP_SURFACES : [heatSteps[i - 1]];
+    const min = i === 0 ? HEATMAP_SURFACE_MIN : HEATMAP_STEP_MIN;
+    for (const prev of prevs) {
+      const p = parseHSL(all[prev]?.[mode]);
+      if (!p) continue;
+      checked++;
+      const r = contrast(c, p);
+      if (r < min) err(`${name} / ${prev}（${mode}）: ${r.toFixed(2)}:1 で、段を見分ける基準の ${min}:1 に届かない`);
+    }
+    // 段が進むほど、置く面（card）との差を大きくする
+    const card = parseHSL(all.card?.[mode]);
+    const prevC = i > 0 ? parseHSL(all[heatSteps[i - 1]][mode]) : null;
+    if (card && prevC && contrast(c, card) <= contrast(prevC, card)) err(`${name}（${mode}）: ${heatSteps[i - 1]} より card との差が大きくない。段は進むほど面との差を大きくする`);
+  });
+}
+
 /* 3. docs/color.md とのずれ */
 // 見出し「### ニュートラル」「### 操作と状態」の節ごとに、表の行を読む
 const plain = s => s.replaceAll("`", "").trim();
@@ -236,8 +264,8 @@ const individual = stateRows.filter(r => r.cells.length === 2 && !r.key.startsWi
 const docSemantic = new Map();
 for (const g of groups) for (const s of suffixes) docSemantic.set(`${g}${s.key}`, s.cells[0]);
 for (const r of individual) docSemantic.set(r.key, r.cells[0]);
-// グラフの系列：トークン | 用途 | Tailwindクラス
-const docChart = new Map(rowsOf(section("グラフの系列")).map(r => [r.key, r.cells[0]]));
+// グラフの系列とヒートマップの段：トークン | 用途 | Tailwindクラス（どちらも tokens.json の chart に置く）
+const docChart = new Map([...rowsOf(section("グラフの系列")), ...rowsOf(section("ヒートマップの段"))].map(r => [r.key, r.cells[0]]));
 for (const [section, doc] of [["neutral", docNeutral], ["semantic", docSemantic], ["chart", docChart]]) {
   const json = isObject(tokens[section]) ? tokens[section] : {};
   for (const name of doc.keys()) if (!(name in json)) err(`${name}: color.md にあるが tokens.json の ${section} にない`);

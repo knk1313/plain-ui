@@ -80,6 +80,16 @@
   --chart-3: hsl(24 85% 44%);
   --chart-4: hsl(262 60% 56%);
   --chart-5: hsl(128 50% 31.3%);
+  --heatmap-1: hsl(0 0% 85%);
+  --heatmap-2: hsl(0 0% 70%);
+  --heatmap-3: hsl(0 0% 55%);
+  --heatmap-4: hsl(0 0% 40%);
+  --heatmap-5: hsl(0 0% 24%);
+  --heatmap-1-foreground: hsl(0 0% 10%);
+  --heatmap-2-foreground: hsl(0 0% 10%);
+  --heatmap-3-foreground: hsl(0 0% 10%);
+  --heatmap-4-foreground: hsl(0 0% 100%);
+  --heatmap-5-foreground: hsl(0 0% 100%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -155,6 +165,16 @@
     --chart-3: hsl(24 85% 52.6%);
     --chart-4: hsl(262 60% 69.9%);
     --chart-5: hsl(128 50% 44.4%);
+    --heatmap-1: hsl(0 0% 22%);
+    --heatmap-2: hsl(0 0% 36%);
+    --heatmap-3: hsl(0 0% 53%);
+    --heatmap-4: hsl(0 0% 69%);
+    --heatmap-5: hsl(0 0% 86%);
+    --heatmap-1-foreground: hsl(0 0% 96%);
+    --heatmap-2-foreground: hsl(0 0% 96%);
+    --heatmap-3-foreground: hsl(0 0% 10%);
+    --heatmap-4-foreground: hsl(0 0% 10%);
+    --heatmap-5-foreground: hsl(0 0% 10%);
   }
 }
 
@@ -230,6 +250,16 @@
   --chart-3: hsl(24 85% 52.6%);
   --chart-4: hsl(262 60% 69.9%);
   --chart-5: hsl(128 50% 44.4%);
+  --heatmap-1: hsl(0 0% 22%);
+  --heatmap-2: hsl(0 0% 36%);
+  --heatmap-3: hsl(0 0% 53%);
+  --heatmap-4: hsl(0 0% 69%);
+  --heatmap-5: hsl(0 0% 86%);
+  --heatmap-1-foreground: hsl(0 0% 96%);
+  --heatmap-2-foreground: hsl(0 0% 96%);
+  --heatmap-3-foreground: hsl(0 0% 10%);
+  --heatmap-4-foreground: hsl(0 0% 10%);
+  --heatmap-5-foreground: hsl(0 0% 10%);
 }
 
 /* アクセント：blue */
@@ -406,4 +436,14 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-heatmap-1: var(--heatmap-1);
+  --color-heatmap-2: var(--heatmap-2);
+  --color-heatmap-3: var(--heatmap-3);
+  --color-heatmap-4: var(--heatmap-4);
+  --color-heatmap-5: var(--heatmap-5);
+  --color-heatmap-1-foreground: var(--heatmap-1-foreground);
+  --color-heatmap-2-foreground: var(--heatmap-2-foreground);
+  --color-heatmap-3-foreground: var(--heatmap-3-foreground);
+  --color-heatmap-4-foreground: var(--heatmap-4-foreground);
+  --color-heatmap-5-foreground: var(--heatmap-5-foreground);
 }

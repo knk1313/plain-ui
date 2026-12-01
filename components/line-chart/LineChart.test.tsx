@@ -74,4 +74,17 @@ describe("LineChart", () => {
     });
     expect(isPopoverOpen(tooltip())).toBe(false);
   });
+
+  it("値の軸は0から始め、includeZero を false にしたときだけ、0より上から始めて省略の印を付ける", () => {
+    const series = [{ name: "文書", values: [420, 450, 470, 500] }];
+    const { unmount } = render(<LineChart {...props} series={series} />);
+    expect(document.querySelector("svg[width] text")?.textContent).toBe("0");
+    expect(document.querySelector("[data-axis-break]")).toBeNull();
+    unmount();
+    render(<LineChart {...props} series={series} includeZero={false} />);
+    const ticks = Array.from(document.querySelectorAll("svg[width] text")).map(t => t.textContent);
+    expect(ticks).not.toContain("0");
+    expect(ticks[0]).toBe("420");
+    expect(document.querySelector("[data-axis-break]")).not.toBeNull();
+  });
 });

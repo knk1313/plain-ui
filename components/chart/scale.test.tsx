@@ -1,6 +1,7 @@
 import { formatValue, axisTitle } from "./format.js";
-import { hasValues, labelLayout, niceTicks, textWidth, truncate, valueRange } from "./scale.js";
-import { BAR_GAP, groupGap } from "./spacing.js";
+import { alignedTicks, hasValues, labelLayout, niceTicks, textWidth, truncate, valueRange } from "./scale.js";
+import { BAR_GAP, LABEL_GAP, groupGap } from "./spacing.js";
+import { layoutScatterPlot } from "./Axis.js";
 
 describe("niceTicks", () => {
   it("0 を含め、区切りのよい間隔で分ける", () => {
@@ -15,8 +16,34 @@ describe("niceTicks", () => {
     expect(niceTicks(0, 0, 4).length).toBeGreaterThanOrEqual(2);
   });
 
+  it("includeZero を false にすると、0 を含めずに値の範囲で分ける", () => {
+    expect(niceTicks(420, 500, 4, false)).toEqual([420, 440, 460, 480, 500]);
+    expect(niceTicks(-500, -420, 4, false)).toEqual([-500, -480, -460, -440, -420]);
+  });
+
   it("小数の誤差を目盛りに残さない", () => {
     expect(niceTicks(0, 0.3, 3)).toEqual([0, 0.1, 0.2, 0.3]);
+  });
+});
+
+describe("alignedTicks", () => {
+  it("左右の軸の目盛りの数をそろえ、どちらも 0 から始める", () => {
+    const [left, right] = alignedTicks([0, 243], [0, 93], 5);
+    expect(left).toEqual([0, 50, 100, 150, 200, 250]);
+    expect(right).toEqual([0, 20, 40, 60, 80, 100]);
+  });
+
+  it("0 より下の目盛りの数もそろえ、0 の線を同じ高さにする", () => {
+    const [left, right] = alignedTicks([0, 200], [-10, 30], 4);
+    expect(left.length).toBe(right.length);
+    expect(left.indexOf(0)).toBe(right.indexOf(0));
+    expect(right[0]).toBeLessThanOrEqual(-10);
+    expect(right[right.length - 1]).toBeGreaterThanOrEqual(30);
+  });
+
+  it("値がすべて0の軸も、ほかの軸と同じ数の目盛りにする", () => {
+    const [left, right] = alignedTicks([0, 120], [0, 0], 4);
+    expect(right.length).toBe(left.length);
   });
 });
 
@@ -75,5 +102,20 @@ describe("棒の群どうしの間", () => {
 
   it("群の中の棒どうしの間より、いつも広い", () => {
     for (const band of [10, 30, 60, 120, 300]) expect(groupGap(band)).toBeGreaterThan(BAR_GAP);
+  });
+});
+
+describe("横の値の軸（散布図）", () => {
+  it("0 から始め、目盛りの値が重ならないように、狭い幅では目盛りを減らす", () => {
+    const wide = layoutScatterPlot([450, 1200], [800, 3400], 600, 240);
+    expect(wide.xScale.ticks[0]).toBe(0);
+    const narrow = layoutScatterPlot([450, 120000], [800, 3400], 160, 240);
+    const step = narrow.plot.width / (narrow.xScale.ticks.length - 1);
+    expect(step).toBeGreaterThanOrEqual(textWidth("120,000") + LABEL_GAP);
+  });
+  it("両端の目盛りの値が、svg の外へはみ出さない", () => {
+    const { plot, xScale } = layoutScatterPlot([0, 120000], [0, 10], 400, 240);
+    const last = xScale.ticks[xScale.ticks.length - 1];
+    expect(plot.left + plot.width + textWidth(last.toLocaleString("en-US")) / 2).toBeLessThanOrEqual(400);
   });
 });

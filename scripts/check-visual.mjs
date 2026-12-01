@@ -10,7 +10,7 @@
 // - 違いがあれば終了コード 1、なければ 0、撮れなかったときは 2。--no-fail を付けると、違いがあっても 0 にする（CI は、これで動かして PR を止めない）
 // - --out は、空か、まだないか、この検査が作った（印のファイル .check-visual がある）ディレクトリだけを消して作り直す
 // - --grep は部品のストーリーの title で絞る。--only を付けないときは、部品にだけ効かせる（見本のページには効かせない）
-// - 環境変数 PW_PLAYGROUND_PORT / PW_CHAT_PORT / PW_LANDING_PORT / PW_STORYBOOK_PORT / PW_CHROME_PATH は、pnpm screenshot と同じく後の側に効く。
+// - 環境変数 PW_PLAYGROUND_PORT / PW_CHAT_PORT / PW_LANDING_PORT / PW_SCREENS_PORT / PW_STORYBOOK_PORT / PW_CHROME_PATH は、pnpm screenshot と同じく後の側に効く。
 //   前の側は、続けて動かすので同じポートでも足りるが、取り残しを避けて各ポートに 10 を足す
 // - 時間：前の側の依存パッケージを入れる時間（store を使うので数十秒）と、画像を撮る時間が、前と後で2回かかる
 
@@ -92,7 +92,7 @@ function run(label, command, args, { cwd, env = {}, log }) {
 
 // ---------- 画像を撮る ----------
 
-// 撮る内容。playground は見本のページ（screenshots/document-manager、screenshots/chat、screenshots/landing）、components は部品のストーリー
+// 撮る内容。playground は見本のページ（screenshots/document-manager、screenshots/chat、screenshots/landing、screenshots/screens）、components は部品のストーリー
 function targetsOf(options) {
   return options.only ? [options.only] : ["playground", "components"];
 }
@@ -103,6 +103,7 @@ function portEnv(offset) {
     PW_PLAYGROUND_PORT: read("PW_PLAYGROUND_PORT", 5174),
     PW_CHAT_PORT: read("PW_CHAT_PORT", 5175),
     PW_LANDING_PORT: read("PW_LANDING_PORT", 5176),
+    PW_SCREENS_PORT: read("PW_SCREENS_PORT", 5177),
     PW_STORYBOOK_PORT: read("PW_STORYBOOK_PORT", 6007),
   };
 }

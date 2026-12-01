@@ -1,7 +1,8 @@
 name: サイトの公開
 
-# main に入ったら、ランディングページと Storybook をビルドして、GitHub Pages に公開し直す。公開するのは main の版だけで、PR ごとのプレビューは出さない（#114）。
-# サイトのルート（/plain-ui/）にランディングページ（playground/landing）を、/plain-ui/storybook/ に Storybook を置く（#164）。
+# main に入ったら、ランディングページ、画面の見本、Storybook をビルドして、GitHub Pages に公開し直す。公開するのは main の版だけで、PR ごとのプレビューは出さない（#114）。
+# サイトのルート（/plain-ui/）にランディングページ（playground/landing）を、/plain-ui/screens/ に画面の見本（playground/screens）を、
+# /plain-ui/storybook/ に Storybook を置く（#164、#165）。
 # 部品と見本のページの見た目に関わるファイルが変わったときだけ動かす（playground/landing も playground/** に含む）。手で動かすこともできる
 on:
   push:
@@ -43,9 +44,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # ランディングページを site/ にビルドしてから、Storybook をその中の site/storybook/ にビルドする。
-      # ランディングページのビルドは site/ を空にしてから書くので、この順にする
+      # ランディングページを site/ にビルドしてから、画面の見本を site/screens/ に、Storybook を site/storybook/ にビルドする。
+      # ランディングページのビルドは site/ を空にしてから書くので、最初にする
       - run: pnpm build:landing
+      - run: pnpm build:screens
       - run: pnpm exec storybook build -o site/storybook
       - uses: actions/upload-pages-artifact@v5
         with:

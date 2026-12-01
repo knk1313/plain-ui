@@ -6,11 +6,12 @@ declare const process: { env: Record<string, string | undefined> };
 // 見本のページのスクリーンショットを撮る。pnpm screenshot で、screenshots/<見本>/<幅>/ に書き出す
 // 初めて使うときは、pnpm exec playwright install chromium でブラウザを入れる
 // 環境変数で、開くポート（ドキュメントを管理するアプリは PW_PLAYGROUND_PORT、既定は 5174。チャットアプリは PW_CHAT_PORT、既定は 5175。
-// ランディングページは PW_LANDING_PORT、既定は 5176）と、
+// ランディングページは PW_LANDING_PORT、既定は 5176。画面の見本は PW_SCREENS_PORT、既定は 5177）と、
 // 使うブラウザ（PW_CHROME_PATH、既定は Playwright の Chromium）を変えられる
 const port = readPort("PW_PLAYGROUND_PORT", 5174);
 const chatPort = readPort("PW_CHAT_PORT", 5175);
 const landingPort = readPort("PW_LANDING_PORT", 5176);
+const screensPort = readPort("PW_SCREENS_PORT", 5177);
 const executablePath = process.env.PW_CHROME_PATH || undefined;
 
 const desktop = { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } };
@@ -22,7 +23,7 @@ export default defineConfig({
   reporter: "list",
   // 各 project の use は、ここの launchOptions を上書きしない（devices の値に launchOptions はない）
   use: { launchOptions: { executablePath } },
-  // チャットアプリとランディングページの project は、名前から「chat-」「landing-」を外した desktop、mobile を、画像を置くディレクトリの名前に使う
+  // チャットアプリ、ランディングページ、画面の見本の project は、名前から「chat-」「landing-」「screens-」を外した desktop、mobile を、画像を置くディレクトリの名前に使う
   projects: [
     { name: "desktop", testDir: "playground/document-manager/e2e", use: { ...desktop, baseURL: `http://localhost:${port}` } },
     { name: "mobile", testDir: "playground/document-manager/e2e", use: { ...mobile, baseURL: `http://localhost:${port}` } },
@@ -30,6 +31,8 @@ export default defineConfig({
     { name: "chat-mobile", testDir: "playground/chat/e2e", use: { ...mobile, baseURL: `http://localhost:${chatPort}` } },
     { name: "landing-desktop", testDir: "playground/landing/e2e", use: { ...desktop, baseURL: `http://localhost:${landingPort}` } },
     { name: "landing-mobile", testDir: "playground/landing/e2e", use: { ...mobile, baseURL: `http://localhost:${landingPort}` } },
+    { name: "screens-desktop", testDir: "playground/screens/e2e", use: { ...desktop, baseURL: `http://localhost:${screensPort}` } },
+    { name: "screens-mobile", testDir: "playground/screens/e2e", use: { ...mobile, baseURL: `http://localhost:${screensPort}` } },
   ],
   webServer: [
     {
@@ -45,6 +48,11 @@ export default defineConfig({
     {
       command: `pnpm dev:landing --port ${landingPort} --strictPort`,
       url: `http://localhost:${landingPort}`,
+      reuseExistingServer: false,
+    },
+    {
+      command: `pnpm dev:screens --port ${screensPort} --strictPort`,
+      url: `http://localhost:${screensPort}`,
       reuseExistingServer: false,
     },
   ],

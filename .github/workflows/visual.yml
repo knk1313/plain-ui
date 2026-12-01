@@ -1,0 +1,57 @@
+name: 見た目の差分
+
+# PR で、画面と部品の見た目がどこ変わったかを、前（main）と後（PR）の画像を同じ環境で撮って比べて知らせる。
+# 知らせるだけで、PR は止めない（見た目を変えること自体が目的の PR があるため）。結果は、ジョブの要約と成果物（前・後・差分の画像）に出す
+on:
+  pull_request:
+    paths:
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "tokens/**"
+      - "icons/**"
+      - "components/**"
+      - "lib/**"
+      - ".storybook/**"
+      - "playground/**"
+      - "playwright.config.ts"
+      - "playwright.storybook.config.ts"
+      - "scripts/check-visual.mjs"
+      - ".nvmrc"
+      - ".github/workflows/visual.yml"
+
+# ワークフローの権限は、コードを読むことだけにする。PR へのコメントは書かない
+permissions:
+  contents: read
+
+# PR に続けて push したときは、前の実行を止める
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      # 基準の ref（origin/main）の画像を撮るために、履歴を全部取る
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # pnpm の版は、package.json の packageManager に合わせる
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # 違いがあると終了コード 1 になる。PR は止めないので、失敗にしない。要約は GITHUB_STEP_SUMMARY に書かれる
+      - run: pnpm check:visual
+        continue-on-error: true
+      # 変わった画像だけの前・後・差分と、見て回れる index.html
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: visual-report
+          path: visual-report
+          if-no-files-found: ignore
+          retention-days: 14

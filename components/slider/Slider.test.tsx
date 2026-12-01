@@ -123,4 +123,22 @@ describe("Slider", () => {
     render(<Volume />);
     expect(warn).not.toHaveBeenCalled();
   });
+
+  it("単位を省いたときは、値だけを aria-valuetext にし、小数の刻みも桁を保つ", () => {
+    render(<Slider value={0.5} onChange={() => {}} min={0} max={1} step={0.1} aria-label="不透明度" />);
+    expect(slider("不透明度").getAttribute("aria-valuetext")).toBe("0.5");
+    expect(slider("不透明度").getAttribute("step")).toBe("0.1");
+  });
+
+  it("負の値を含む範囲でも、値を数値にして onChange へ渡す", () => {
+    const onChange = vi.fn();
+    render(<Slider value={0} onChange={onChange} min={-10} max={10} aria-label="余白" />);
+    fireEvent.change(slider("余白"), { target: { value: "-5" } });
+    expect(onChange).toHaveBeenLastCalledWith(-5);
+  });
+
+  it("disabled のとき、値の表示は残し、aria-valuetext で今の値を伝える", () => {
+    render(<Slider value={40} onChange={() => {}} disabled unit="%" aria-label="音量" />);
+    expect(slider("音量").getAttribute("aria-valuetext")).toBe("40%");
+  });
 });

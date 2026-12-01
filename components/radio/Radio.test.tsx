@@ -92,4 +92,44 @@ describe("RadioGroup と Radio", () => {
     expect(radio("自分だけ").matches(":disabled")).toBe(true);
     expect(radio("チームのメンバー").matches(":disabled")).toBe(true);
   });
+
+  it("1つの Radio だけを disabled にすると、その選択肢だけを押せなくし、選べない", () => {
+    const onChange = vi.fn();
+    render(
+      <RadioGroup legend="共有の範囲" name="visibility" onChange={onChange}>
+        <Radio value="private">自分だけ</Radio>
+        <Radio value="team" disabled>チームのメンバー</Radio>
+      </RadioGroup>,
+    );
+    expect(radio("自分だけ").disabled).toBe(false);
+    expect(radio("チームのメンバー").disabled).toBe(true);
+    fireEvent.click(screen.getByText("チームのメンバー"));
+    expect(radio("チームのメンバー").checked).toBe(false);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("選んだ選択肢を替えると、前の選択肢の選択を外す（同じグループでは1つだけ選ぶ）", () => {
+    render(<Visibility />);
+    fireEvent.click(radio("自分だけ"));
+    fireEvent.click(radio("チームのメンバー"));
+    expect(radio("自分だけ").checked).toBe(false);
+    expect(radio("チームのメンバー").checked).toBe(true);
+    expect(screen.getAllByRole("radio").filter(element => (element as HTMLInputElement).checked)).toHaveLength(1);
+  });
+
+  it("選択肢が0個でも、落ちずに名前の付いたグループだけを描く", () => {
+    render(<RadioGroup legend="共有の範囲" name="visibility">{null}</RadioGroup>);
+    expect(screen.getByRole("group", { name: "共有の範囲" })).toBeTruthy();
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
+  });
+
+  it("ひどく長い文言でも、名前をそのまま持つ", () => {
+    const long = "チームのメンバーと、あとから招待した外部の協力者の全員".repeat(5);
+    render(
+      <RadioGroup legend="共有の範囲" name="visibility">
+        <Radio value="long">{long}</Radio>
+      </RadioGroup>,
+    );
+    expect(radio(long)).toBeTruthy();
+  });
 });

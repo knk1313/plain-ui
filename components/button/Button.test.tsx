@@ -126,4 +126,54 @@ describe("Button", () => {
     fireEvent.click(screen.getByRole("button", { name: "共有する" }));
     expect(onSubmit).not.toHaveBeenCalled();
   });
+
+  it("すべての見た目と大きさの組み合わせを、役割で見つけ、押せる", () => {
+    const variants = ["primary", "secondary", "ghost", "muted", "danger"] as const;
+    const sizes = ["sm", "md", "lg", "icon", "icon-sm"] as const;
+    for (const variant of variants) {
+      for (const size of sizes) {
+        const onClick = vi.fn();
+        const name = `${variant}-${size}`;
+        const { unmount } = render(<Button variant={variant} size={size} aria-label={name} onClick={onClick}>操作</Button>);
+        fireEvent.click(screen.getByRole("button", { name }));
+        expect(onClick).toHaveBeenCalledOnce();
+        unmount();
+      }
+    }
+  });
+
+  it("disabled と pending を同時に渡しても、処理中の名前で、押せない状態のまま、押しても何もしない", () => {
+    const onClick = vi.fn();
+    render(
+      <Button disabled pending pendingLabel="保存中" onClick={onClick}>
+        保存する
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "保存中" });
+    expect(button.hasAttribute("disabled")).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("pending で pendingLabel を省いたときは、「処理中」を名前にする", () => {
+    render(<Button pending>保存する</Button>);
+    expect(screen.getByRole("button", { name: "処理中" })).toBeTruthy();
+  });
+
+  it("disabled のとき、aria-disabled=false を渡しても、押せない状態を上書きさせない", () => {
+    const onClick = vi.fn();
+    render(<Button disabled aria-disabled={false} onClick={onClick}>共有する</Button>);
+    const button = screen.getByRole("button", { name: "共有する" });
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("ひどく長い文言でも、名前をそのまま持つ", () => {
+    const long = "とても長い名前のドキュメントを、チームのメンバー全員と共有して、あとから編集できるようにする".repeat(3);
+    render(<Button>{long}</Button>);
+    expect(screen.getByRole("button", { name: long })).toBeTruthy();
+  });
 });

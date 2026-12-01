@@ -1,6 +1,6 @@
 # グラフの部品
 
-`BarChart` と `LineChart` は、同じ props を受け取る。
+`BarChart` と `LineChart` は、同じ props を受け取る。`includeZero` だけは `LineChart` だけが受け取る。
 
 | props | 値 | 決まり |
 | --- | --- | --- |
@@ -14,6 +14,7 @@
 | `emptyMessage` | 文字列 | 値が1つもないときの文。データがまだないときと、絞り込みの結果が0件のときで書き分ける。省いたときは「まだデータがありません。」 |
 | `height` | 数値（px） | 図の高さ。省いたときは240。幅は置いた場所に合わせる |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
+| `includeZero` | 真偽値 | `LineChart` だけが受け取る。値の軸を0から始めるか。省いたときは `true`。`false` にすると値の範囲に合わせて0より上から始め、端の目盛りの線に省略の印を付ける。量ではなく変化の形を読ませたいときだけに使う（[chart.md](../chart.md) の CHART-003） |
 
 ```tsx
 <BarChart

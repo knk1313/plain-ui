@@ -13,13 +13,13 @@ function renderMenu(onDelete = vi.fn(), onMove = vi.fn()) {
   render(
     <>
       <Menu label="ドキュメントの操作">
-        <MenuItem>名前を変更する</MenuItem>
+        <MenuItem>タイトルを変更する</MenuItem>
         <MenuItem>複製する</MenuItem>
         <MenuItem disabled description="編集者だけが移動できます。" onClick={onMove}>
           移動する
         </MenuItem>
         <MenuSeparator />
-        <MenuItem variant="danger" onClick={onDelete}>削除する</MenuItem>
+        <MenuItem variant="danger" onClick={onDelete}>ゴミ箱に移動する</MenuItem>
       </Menu>
       <button type="button">次の操作</button>
     </>,
@@ -58,7 +58,7 @@ describe("Menu", () => {
     const button = renderMenu();
     open(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "名前を変更する" }));
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "タイトルを変更する" }));
   });
 
   it("閉じている間は項目を隠し、開いた項目は Tab キーで止まらない", () => {
@@ -77,26 +77,26 @@ describe("Menu", () => {
     key("ArrowDown");
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "移動する" }));
     key("ArrowDown");
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "削除する" }));
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "ゴミ箱に移動する" }));
     key("ArrowDown");
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "名前を変更する" }));
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "タイトルを変更する" }));
     key("ArrowUp");
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "削除する" }));
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "ゴミ箱に移動する" }));
   });
 
   it("Home と End で最初と最後の項目へ移る", () => {
     open(renderMenu());
     key("End");
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "削除する" }));
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "ゴミ箱に移動する" }));
     key("Home");
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "名前を変更する" }));
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "タイトルを変更する" }));
   });
 
   it("頭文字のキーでは項目を移らない", () => {
     open(renderMenu());
     key("複");
     key("d");
-    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "名前を変更する" }));
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "タイトルを変更する" }));
   });
 
   it("Esc キーで閉じて、開いたボタンへフォーカスを戻す", () => {
@@ -115,7 +115,7 @@ describe("Menu", () => {
     });
     const button = renderMenu(onDelete);
     open(button);
-    act(() => fireEvent.click(screen.getByRole("menuitem", { name: "削除する" })));
+    act(() => fireEvent.click(screen.getByRole("menuitem", { name: "ゴミ箱に移動する" })));
     expect(onDelete).toHaveBeenCalledOnce();
     expect(focusedOnSelect).toBe(button);
     expect(isOpen()).toBe(false);
@@ -194,7 +194,7 @@ describe("Menu", () => {
 describe("MenuItem", () => {
   it("danger は danger-text の文字で描き、区切り線を separator として伝える", () => {
     open(renderMenu());
-    expect(screen.getByRole("menuitem", { name: "削除する" }).className).toContain("text-danger-text");
+    expect(screen.getByRole("menuitem", { name: "ゴミ箱に移動する" }).className).toContain("text-danger-text");
     expect(screen.getByRole("separator")).toBeTruthy();
   });
 

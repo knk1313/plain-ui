@@ -64,9 +64,12 @@ import { Button } from "@knk1313/plain-ui/components";
 | `pnpm dev:landing` | 公開するサイトのランディングページを開く |
 | `pnpm build:landing` | ランディングページを、公開するパス（`/plain-ui/`）に合わせて `site/` にビルドする。公開のワークフローは、この後でStorybookを `site/storybook/` にビルドする |
 | `pnpm screenshot:components` | Storybookをビルドし、部品のストーリーを1つずつ、ライトとダークで `screenshots/components/` に撮る。`--grep "Tabs"` のように title で絞れる。見本のページのストーリー（`見本のページ/`）は、1280pxと390pxの幅でページ全体を撮る。撮る幅は、ストーリーの `parameters: { screenshot: { widths: [390] } }` で替えられる（768px未満でだけ開くドロワーのように、決まった幅でしか意味のない状態に使う）。1280pxのほかの幅の画像は、ファイル名の末尾に幅を付ける（`<ストーリーのid>-390-<モード>.png`）。並べて動かすときは `PW_STORYBOOK_PORT=6201` のようにポートを変える（既定は6007）。入っているChromeを使うときは `PW_CHROME_PATH=/usr/bin/google-chrome` を付ける（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
+| `pnpm check:visual` | 基準のブランチ（既定は `origin/main`）と、このツリーで、見本のページと部品の画像を撮って比べ、変わった画像を `visual-report/` に前・後・差分で出す（`--only playground|components`、`--grep`、`--base <ref>`。`--no-fail` で、違いがあっても終了コード0）。CI の「見た目の差分」が、PR で同じ検査を動かす。PR は止めない |
 | `pnpm screenshot` | 見本のページの画面を、Playwrightで `screenshots/` に撮る。並べて動かすときは `PW_PLAYGROUND_PORT=5201`（ドキュメントを管理するアプリ。既定は5174）、`PW_CHAT_PORT=5202`（チャットアプリ。既定は5175）、`PW_LANDING_PORT=5203`（ランディングページ。既定は5176）のようにポートを変える。入っているChromeを使うときは `PW_CHROME_PATH` を付ける（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） |
 | `pnpm check:alignment` | Storybookをビルドし、横に並べたアイコンと文字が縦にずれていないかを測る。ポートとブラウザは `pnpm screenshot:components` と同じ環境変数で変えられる（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
+| `pnpm test` | コンポーネントの振る舞いのテストと、`lib/` の関数のテスト、部品の構成がそろっているかのテスト（`components/structure.test.tsx`）を実行する |
+| `pnpm check:a11y` | Storybookをビルドし、すべてのストーリーを、ライトとダーク、1280pxと390pxで描いて、axe（WCAG 2.2 AA）で検査する。直せない違反は、`.storybook/e2e/a11y-allowlist.json` に理由つきで載せる |
 | `pnpm test` | コンポーネントの振る舞いのテストと、`lib/` の関数のテストを実行する |
 | `pnpm lint` | 部品と見本のページのコードが、`docs/` の決まりを守っているかを調べる（`pnpm lint:colors` のように分野を選べる）。例外は、理由を付けた `// lint-ignore <決まりの名前> <理由>` で書く |
 | `pnpm check:docs` | `docs/` の禁止事項の名前の行、名前の重複、`docs/` のサブフォルダを含むリンク切れと、見出しや決まりの名前を挙げた参照が本文のあるファイルを指しているか（部品と見本のページのコメントも含む）を調べる |

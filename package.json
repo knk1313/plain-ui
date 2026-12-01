@@ -51,13 +51,16 @@
     "build:landing": "vite build --config playground/landing/vite.config.ts",
     "screenshot": "playwright test",
     "screenshot:components": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts screenshots",
-    "check:alignment": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts alignment"
+    "check:visual": "node scripts/check-visual.mjs",
+    "check:alignment": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts alignment",
+    "check:a11y": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts a11y"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "^5.3.1",
     "lucide-react": "^1.70.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@storybook/react-vite": "^10.6.9",
     "@tailwindcss/cli": "^4.3.5",

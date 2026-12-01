@@ -91,6 +91,8 @@ for (const theme of themes) {
 
 test("生成を止める", async ({ page }, info) => {
   await open(page, "1", "light");
+  // 時計を止めて、進める時間だけで返答の進み具合を決める（止めないと、撮るまでの実時間ぶん返答が進み、撮るたびに画像が変わる）
+  await page.clock.pauseAt(Date.now() + 1000);
   await message(page).fill("リリースの手順を教えてください。");
   await send(page, info);
   await page.clock.runFor(600 + 40 * 20);
@@ -113,6 +115,8 @@ test("送れなかったメッセージを再送する", async ({ page }) => {
 
 test("上へスクロールしたら追いかけない", async ({ page }, info) => {
   await open(page, "3", "light");
+  // 時計を止めて、進める時間だけで返答の進み具合を決める
+  await page.clock.pauseAt(Date.now() + 1000);
   await message(page).fill("もう少し詳しく教えてください。");
   await send(page, info);
   await page.clock.runFor(600 + 40 * 10);

@@ -217,7 +217,10 @@ export function ChartLayout({
           <p>{emptyMessage}</p>
         </div>
       ) : showTable ? (
-        <div className="overflow-x-auto">{table}</div>
+        // 幅が狭くて横にスクロールするとき、キーボードだけでも動かせるように、フォーカスできるようにする
+        <div role="region" aria-label="値の表" tabIndex={0} className="overflow-x-auto rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {table}
+        </div>
       ) : typeof children !== "function" ? (
         children
       ) : (

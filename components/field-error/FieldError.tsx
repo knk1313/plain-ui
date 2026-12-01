@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { CircleAlertIcon } from "lucide-react";
+import { IconMessage } from "../../lib/icon-message.js";
 
 export interface FieldErrorProps extends Omit<HTMLAttributes<HTMLDivElement>, "id" | "children"> {
   /** 入力欄の aria-describedby から指すための id。エラーの文言の要素に付く */
@@ -62,14 +63,11 @@ export function FieldError({ id, className, children, ...props }: FieldErrorProp
   return (
     <div ref={regionRef} className={className} {...props} aria-live={quiet ? "off" : "polite"}>
       {hasError && (
-        <p id={id} className="flex items-start gap-2 text-sm leading-relaxed text-danger-text">
-          {/* アイコンは、チェックボックスの箱と同じ幅20pxの枠に入れ、左に寄せる。入力欄の下では、アイコンの左端がラベルと入力欄の左端に揃う。
-              箱の下に出したときは、左端が箱の左端に、文の書き出しがラベルの書き出しに揃う */}
-          <span className="flex h-lh w-5 shrink-0 items-center justify-start">
-            <CircleAlertIcon aria-hidden="true" className="size-4 text-danger-icon" />
-          </span>
-          <span>{children}</span>
-        </p>
+        // アイコンは、チェックボックスの箱と同じ幅20pxの枠に入れ、左に寄せる（lib/icon-message.tsx）。入力欄の下では、アイコンの左端がラベルと入力欄の左端に揃う。
+        // 箱の下に出したときは、左端が箱の左端に、文の書き出しがラベルの書き出しに揃う
+        <IconMessage id={id} icon={CircleAlertIcon} iconClassName="text-danger-icon" className="text-danger-text">
+          {children}
+        </IconMessage>
       )}
       {resolved && <span className="sr-only">エラーが直りました。</span>}
     </div>

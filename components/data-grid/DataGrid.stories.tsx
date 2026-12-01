@@ -86,3 +86,24 @@ export const Editing: Story = {
     await userEvent.keyboard("{ArrowRight}{Enter}");
   },
 };
+
+// 行が多い表は、className で枠の高さを決め、枠の中で縦にスクロールする。見出しの行は枠の上端に残る。
+// 最後のセルへ移って、見出しの行が残ることを見る（スクリーンショットにも使う）
+export const StickyHeader: Story = {
+  name: "見出しの行を固定する",
+  args: {
+    className: "max-h-72",
+    rows: Array.from({ length: 12 }, (_, index) => ({
+      id: String(index + 1),
+      item: `品目 ${index + 1}`,
+      quantity: String(index + 1),
+      unit: "個",
+      price: String((index + 1) * 1000),
+      note: "",
+    })),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("rowheader", { name: "品目 1" }));
+    await userEvent.keyboard("{Control>}{End}{/Control}");
+  },
+};

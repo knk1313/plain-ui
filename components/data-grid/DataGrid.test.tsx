@@ -34,7 +34,8 @@ function Order({ onChange }: { onChange?: (rowId: string, columnKey: string, val
 }
 
 const grid = () => screen.getByRole("grid", { name: "注文" });
-const cell = (row: number, col: number) => grid().querySelector<HTMLElement>(`[data-cell="${row}-${col}"]`)!;
+// 見出しの行（rows[0]）の次から、本体の行を数える
+const cell = (row: number, col: number) => (grid() as HTMLTableElement).rows[row + 1]!.cells[col]!;
 const key = (name: string, options: { ctrlKey?: boolean; isComposing?: boolean } = {}) =>
   fireEvent.keyDown(document.activeElement!, { key: name, ...options });
 const focusCell = (el: HTMLElement) => act(() => el.focus());

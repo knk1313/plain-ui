@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `rows` | 数値 | 省いたときは3。`field-sizing` に対応しないブラウザでの高さになる。対応するブラウザでは、高さは入力に合わせて決まる |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
+| `ref` | `Ref<HTMLTextAreaElement>` | `textarea` の要素を受け取る。フォーカスを移す先や、[コンポーザーパネル](./composer-panel.md)の `anchor` に使う。React 18 でも受け取れる（`forwardRef`） |
 
 `disabled`、`required`、`maxLength`、`aria-*` のような `textarea` の標準の属性は、そのまま受け取る。
 

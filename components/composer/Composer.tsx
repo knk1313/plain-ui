@@ -1,4 +1,14 @@
-import { useEffect, useRef, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useSyncExternalStore,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+} from "react";
 import { ArrowUpIcon, SquareIcon } from "lucide-react";
 import { Button } from "../button/Button.js";
 import { Textarea } from "../textarea/Textarea.js";
@@ -14,8 +24,12 @@ export interface ComposerProps extends NativeTextareaProps {
   value: string;
   /** 入力のたびに、新しい文章で呼ぶ */
   onChange: (value: string) => void;
-  /** 送信するときに、入力中の文章で呼ぶ。空白だけのときと、生成中は呼ばない。入力欄を空にするのは使う側で行う */
-  onSubmit: (value: string) => void;
+  /**
+   * 送信するときに、入力中の文章で呼ぶ。空白だけのときと、生成中は呼ばない。入力欄を空にするのは使う側で行う。
+   * 一度呼んだら、使う側が value か generating を変えるまで、続けて押しても呼ばない（二重に送らない）。
+   * 送らなかったとき（添付のアップロード中など）は、その場で false を返す。続けて送れるように戻す（Promise で返した値は見ない）
+   */
+  onSubmit: (value: string) => void | boolean | Promise<void>;
   /** 送信した後の返答を生成している間は true。送信のボタンを「生成を止める」のボタンに替え、Enter でも送らない */
   generating?: boolean;
   /** 「生成を止める」のボタンを押したときに呼ぶ。generating を渡すときは必ず渡す */
@@ -41,40 +55,42 @@ const MAX_ROWS = 8;
 
 // 送信のボタンを文字で示す、広い画面の幅（768px以上。Sidebar のドロワーの境界と同じ）
 const WIDE_QUERY = "(min-width: 48rem)";
+// 指で操作する画面（タッチの画面）。Enter キーで改行し、送信はボタンだけで行う
+const COARSE_QUERY = "(pointer: coarse)";
 
-// 画面が広いかを返し、幅が変わったら描き直す。matchMedia のない環境（テストなど）では、広い画面として扱う
-function useWide(): boolean {
+// 画面の条件に合うかを返し、変わったら描き直す。matchMedia のない環境（テストなど）とサーバーでは、fallback を返す
+function useMediaQuery(query: string, fallback: boolean): boolean {
   return useSyncExternalStore(
     onChange => {
       if (typeof matchMedia !== "function") return () => {};
-      const query = matchMedia(WIDE_QUERY);
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
+      const list = matchMedia(query);
+      list.addEventListener("change", onChange);
+      return () => list.removeEventListener("change", onChange);
     },
-    () => (typeof matchMedia === "function" ? matchMedia(WIDE_QUERY).matches : true),
-    () => true,
+    () => (typeof matchMedia === "function" ? matchMedia(query).matches : fallback),
+    () => fallback,
   );
 }
 
-// AI やチャットに送る文章の入力欄。Enter で送信し、Shift+Enter で改行する。
-// 文章は使う側で持ち（value と onChange）、送信と生成を止める処理も使う側で行う
-export function Composer({
-  value,
-  onChange,
-  onSubmit,
-  generating = false,
-  onStop,
-  above,
-  beside,
-  notice,
-  className,
-  disabled,
-  onKeyDown,
-  ...props
-}: ComposerProps) {
-  // Textarea は ref を受け取らないため、空で押したときにフォーカスを移す先は、フォームの中から探す
-  const formRef = useRef<HTMLFormElement>(null);
-  const wide = useWide();
+// AI やチャットに送る文章の入力欄。Enter で送信し、Shift+Enter で改行する。タッチの画面では、Enter で改行し、ボタンだけで送信する。
+// 文章は使う側で持ち（value と onChange）、送信と生成を止める処理も使う側で行う。
+// ref は入力欄（textarea）に渡す。ComposerPanel の anchor や ComposerAttachments の emptyFocusRef に、同じ ref を渡せる
+export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Composer(
+  { value, onChange, onSubmit, generating = false, onStop, above, beside, notice, className, disabled, onKeyDown, ...props },
+  ref,
+) {
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  // 使う側の ref にも、同じ入力欄を渡す。描いた直後（effect より前）に入るので、使う側の effect から使える
+  useImperativeHandle(ref, () => inputRef.current!, []);
+  const wide = useMediaQuery(WIDE_QUERY, true);
+  const coarse = useMediaQuery(COARSE_QUERY, false);
+
+  // 送った後、使う側が value か generating を変えるまでは、もう一度送らない。
+  // 使う側が送信を非同期で始め、描き直す前にもう一度押されても、二重に送らないようにする
+  const sentRef = useRef(false);
+  useEffect(() => {
+    sentRef.current = false;
+  }, [value, generating]);
 
   // 入力欄は見える名前を置かないことが多い。名前のないまま描いたときに、1回だけ知らせる（SearchField と同じ形）
   const unlabeled = !props["aria-label"] && !props["aria-labelledby"] && !props.id;
@@ -82,15 +98,15 @@ export function Composer({
     if (unlabeled) console.warn("Composer: aria-label か aria-labelledby で入力欄に名前を付ける");
   }, [unlabeled]);
 
-  // 送信のボタンと Enter キーの両方から呼ぶ。空白だけのとき、生成中、押せないときは送らない
+  // 送信のボタンと Enter キーの両方から呼ぶ。空白だけのとき、生成中、押せないとき、送った直後は送らない
   const send = () => {
-    if (disabled || generating) return;
+    if (disabled || generating || sentRef.current) return;
     if (value.trim() === "") {
       // 押せるままにして、押したときは入力する場所へフォーカスを移す（docs/interaction/states.md の押せない状態）
-      formRef.current?.querySelector("textarea")?.focus();
+      inputRef.current?.focus();
       return;
     }
-    onSubmit(value);
+    sentRef.current = onSubmit(value) !== false;
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -102,6 +118,8 @@ export function Composer({
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
+    // タッチの画面では、Enter は改行に使う。画面のキーボードには Shift+Enter がないため、送信はボタンだけで行う
+    if (coarse) return;
     if (event.key !== "Enter" || event.shiftKey) return;
     // かな漢字の変換を確定する Enter では送らない。Safari は変換を確定した直後の keydown で
     // isComposing を false にするため、変換中のキーを示す keyCode 229 でも見分ける（COMPONENTS-065）
@@ -117,15 +135,17 @@ export function Composer({
 
   return (
     // 添付の一覧（above）と、知らせと入力欄の組は、16px離して別の塊にする
-    <form ref={formRef} className={cn("flex flex-col gap-4", className)} onSubmit={handleSubmit}>
+    <form className={cn("flex flex-col gap-4", className)} onSubmit={handleSubmit}>
       {above}
       {/* 知らせの側で、入力欄との間（mb-2）を空ける。知らせがないときに、空の読み上げの領域で間が空かないようにする */}
       <div>
         {notice}
         <div className="flex items-end gap-2">
           <Textarea
+            ref={inputRef}
             rows={rows}
-            enterKeyHint="send"
+            // 画面のキーボードの Enter キーの表示を、押したときの働きに合わせる（タッチの画面では改行）
+            enterKeyHint={coarse ? "enter" : "send"}
             value={value}
             disabled={disabled}
             onChange={event => onChange(event.target.value)}
@@ -172,4 +192,4 @@ export function Composer({
       </div>
     </form>
   );
-}
+});

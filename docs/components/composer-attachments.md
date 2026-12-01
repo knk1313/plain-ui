@@ -16,7 +16,7 @@ AIやチャットに送る文章の入力欄（コンポーザー）に添付し
 | --- | --- |
 | アップロード中で、割合が分からない | `Spinner` と「アップロード中」 |
 | アップロード中で、割合が分かる（`progress` を渡す） | チップの幅の `Progress` の棒。棒の名前は「「報告書.pdf」をアップロード中」 |
-| エラー（`error` を渡す） | アイコンと、`error` の文言を `text-danger-text` で書く。アップロード中の表示より優先する |
+| エラー（`error` を渡す） | アイコンと、`error` の文言を `text-danger-text` で書く。アイコンの枠と文との間は、入力のエラー（[FieldError](./field.md)）と同じにする（幅20pxの枠に入れて左に寄せ、`gap-2`）。アップロード中の表示より優先する |
 
 エラーの文言には、次に取れる行動を書く（「アップロードできませんでした。時間をおいてもう一度添付してください。」。[writing.md](../writing.md) の「エラーと空の状態」）。
 
@@ -32,7 +32,7 @@ AIやチャットに送る文章の入力欄（コンポーザー）に添付し
 | --- | --- | --- |
 | `items` | `ComposerAttachment[]` | 添付の一覧。各件は `id`（一覧の中で重ならない値）、`name`（ファイルの名前）、`uploading`、`progress`（0〜100）、`error` を持つ。0件のときは何も描かない |
 | `onRemove` | `(id: string) => void` | 外すボタンを押したときに、その添付の `id` で呼ぶ。一覧から消すのは使う側 |
-| `emptyFocusRef` | `RefObject<HTMLElement>` | 最後の1件を外した後に、フォーカスを移す先。コンポーザーの入力欄を渡す |
+| `emptyFocusRef` | `RefObject<HTMLElement>` | 最後の1件を外した後に、フォーカスを移す先。コンポーザーの入力欄を渡す。`Composer` と `Textarea` は `ref` で入力欄を渡せるので、同じ `ref` を渡す |
 | `aria-label` | 文字列 | 一覧の名前。省いたときは「添付ファイル」 |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
 
@@ -50,7 +50,7 @@ const inputRef = useRef<HTMLTextAreaElement>(null);
   onRemove={id => setItems(items => items.filter(item => item.id !== id))}
   emptyFocusRef={inputRef}
 />
-<textarea ref={inputRef} aria-label="メッセージ" />
+<Textarea ref={inputRef} aria-label="メッセージ" />
 ```
 
 ## 禁止事項

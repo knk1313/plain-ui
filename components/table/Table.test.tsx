@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
 import { SortableHeader, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "./index.js";
 
 describe("Table", () => {
@@ -49,5 +50,26 @@ describe("SortableHeader", () => {
     // text-sm のような文字の大きさと、text-left のような揃えを除いた text-* を、文字色として数える
     const colors = classes.filter(c => c.startsWith("text-") && !/^text-(xs|sm|base|lg|[2-9]?xl|left|center|right|trim)$/.test(c));
     expect(colors).toEqual(["text-muted-foreground"]);
+  });
+
+  it("どの部品も ref でそれぞれの要素を受け取れる", () => {
+    const table = createRef<HTMLTableElement>();
+    const head = createRef<HTMLTableSectionElement>();
+    const body = createRef<HTMLTableSectionElement>();
+    const row = createRef<HTMLTableRowElement>();
+    const header = createRef<HTMLTableCellElement>();
+    const cell = createRef<HTMLTableCellElement>();
+    render(
+      <Table ref={table}>
+        <TableHead ref={head}><TableRow><TableHeaderCell ref={header}>タイトル</TableHeaderCell></TableRow></TableHead>
+        <TableBody ref={body}><TableRow ref={row}><TableCell ref={cell}>議事録</TableCell></TableRow></TableBody>
+      </Table>,
+    );
+    expect(table.current?.tagName).toBe("TABLE");
+    expect(head.current?.tagName).toBe("THEAD");
+    expect(body.current?.tagName).toBe("TBODY");
+    expect(row.current?.tagName).toBe("TR");
+    expect(header.current?.tagName).toBe("TH");
+    expect(cell.current?.tagName).toBe("TD");
   });
 });

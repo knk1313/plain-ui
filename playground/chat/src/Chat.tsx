@@ -3,6 +3,8 @@ import { ArrowDownIcon, CircleAlertIcon, PaperclipIcon, RotateCcwIcon } from "lu
 import {
   Button, Composer, ComposerAttachments, ReplyLoader, ComposerPanel, Spinner, type ComposerAttachment,
 } from "../../../components/index.js";
+// アイコンとエラーの文の並べ方を、FieldError とそろえる（部品の内部の共通の形。components からは書き出していない）
+import { IconMessage } from "../../../lib/icon-message.js";
 import { Markdown } from "./Markdown.js";
 import { commands, MAX_FILE_SIZE, type Conversation, type Message } from "./data.js";
 
@@ -49,12 +51,9 @@ function MessageItem({ message, onRetry }: { message: Message; onRetry: (id: str
         {message.status === "failed" && (
           // 送れなかったメッセージは、文を消さずに残し、その場で送り直せるようにする（interaction/result.md）
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <p className="flex items-start gap-2 text-sm leading-relaxed text-danger-text">
-              <span className="flex h-lh items-center">
-                <CircleAlertIcon aria-hidden="true" className="size-4 text-danger-icon" />
-              </span>
+            <IconMessage icon={CircleAlertIcon} iconClassName="text-danger-icon" className="text-danger-text">
               送信できませんでした。通信の状態を確かめて、もう一度送信してください。
-            </p>
+            </IconMessage>
             <Button size="sm" onClick={() => onRetry(message.id)}>
               <RotateCcwIcon aria-hidden="true" className="size-4 text-secondary-icon" />
               再送する
@@ -91,17 +90,11 @@ export function Chat({ conversation, generating, onSend, onStop, onRetry }: Chat
   // 添付が送れる状態でないときの知らせ。置いたままの読み上げの領域に入れる
   const [notice, setNotice] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
-  const composerRef = useRef<HTMLDivElement>(null);
+  // Composer の入力欄。ComposerPanel の anchor と、ComposerAttachments の emptyFocusRef にも渡す
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const uploads = useRef(new Map<string, ReturnType<typeof setInterval>>());
   useEffect(() => () => uploads.current.forEach(timer => clearInterval(timer)), []);
-
-  // Composer は入力欄の ref を受け取らないため、描いた後に入力欄の要素を探して覚える。
-  // ComposerPanel は描いた後の effect で入力欄に属性を付けるので、それより先に動く useLayoutEffect で覚える
-  useLayoutEffect(() => {
-    inputRef.current = composerRef.current?.querySelector("textarea") ?? null;
-  }, []);
 
   // 一番下を見ているときだけ、増えた返答を追いかける。上へスクロールしたら止め、「最新のメッセージへ」を出す
   const [following, setFollowing] = useState(true);
@@ -192,14 +185,15 @@ export function Chat({ conversation, generating, onSend, onStop, onRetry }: Chat
   };
 
   const submit = (value: string) => {
-    // アップロード中と、送れなかった添付があるときは送らない。入力した文は消さない
+    // アップロード中と、送れなかった添付があるときは送らない。入力した文は消さない。
+    // false を返して、Composer に送らなかったことを伝え、続けて送れるようにする
     if (attachments.some(a => a.uploading)) {
       setNotice("アップロードが終わってから送信してください。");
-      return;
+      return false;
     }
     if (attachments.some(a => a.error)) {
       setNotice("添付できなかったファイルを外してから送信してください。");
-      return;
+      return false;
     }
     onSend(value.trim(), attachments.map(a => a.name));
     setText("");
@@ -251,8 +245,9 @@ export function Chat({ conversation, generating, onSend, onStop, onRetry }: Chat
         )}
       </div>
       <div className="shrink-0 border-t px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6">
-        <div ref={composerRef} className="mx-auto max-w-3xl space-y-2">
+        <div className="mx-auto max-w-3xl space-y-2">
           <Composer
+            ref={inputRef}
             aria-label="メッセージ"
             placeholder="メッセージを入力"
             value={text}
@@ -271,12 +266,9 @@ export function Chat({ conversation, generating, onSend, onStop, onRetry }: Chat
               // 知らせがないときも、読み上げの領域は置いたままにする。入力欄との間は、知らせの側（mb-2）で空ける
               <div aria-live="polite">
                 {notice && (
-                  <p className="mb-2 flex items-start gap-2 text-sm leading-relaxed text-danger-text">
-                    <span className="flex h-lh items-center">
-                      <CircleAlertIcon aria-hidden="true" className="size-4 text-danger-icon" />
-                    </span>
+                  <IconMessage icon={CircleAlertIcon} iconClassName="text-danger-icon" className="mb-2 text-danger-text">
                     {notice}
-                  </p>
+                  </IconMessage>
                 )}
               </div>
             }

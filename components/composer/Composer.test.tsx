@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { Composer, type ComposerProps } from "./Composer.js";
 
 // 文章を状態で持ち、送ったら空にする使い方
@@ -152,6 +152,65 @@ describe("Composer", () => {
     render(<Chat notice={<p>アップロードが終わってから送信してください。</p>} />);
     const note = screen.getByText("アップロードが終わってから送信してください。");
     expect(textbox().compareDocumentPosition(note) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  });
+
+  it("続けて2回押しても、使う側が value か generating を変えるまでは1回だけ送る", () => {
+    const onSubmit = vi.fn();
+    // 送信を非同期で始め、まだ value も generating も変えない使い方
+    const { rerender } = render(<Composer aria-label="メッセージ" value="質問" onChange={() => {}} onSubmit={onSubmit} />);
+    const button = screen.getByRole("button", { name: "送信する" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    fireEvent.keyDown(textbox(), { key: "Enter" });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    // 生成を始めて終えた後は、また送れる
+    rerender(<Composer aria-label="メッセージ" value="質問" onChange={() => {}} onSubmit={onSubmit} generating onStop={() => {}} />);
+    rerender(<Composer aria-label="メッセージ" value="質問" onChange={() => {}} onSubmit={onSubmit} />);
+    fireEvent.click(button);
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    // 文章を変えた後も、また送れる
+    rerender(<Composer aria-label="メッセージ" value="次の質問" onChange={() => {}} onSubmit={onSubmit} />);
+    fireEvent.click(button);
+    expect(onSubmit).toHaveBeenCalledTimes(3);
+  });
+
+  it("onSubmit が false を返したときは、送らなかったとみなし、続けて送れる", () => {
+    const onSubmit = vi.fn(() => false);
+    render(<Composer aria-label="メッセージ" value="質問" onChange={() => {}} onSubmit={onSubmit} />);
+    const button = screen.getByRole("button", { name: "送信する" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
+  it("ref で入力欄（textarea）を受け取れる", () => {
+    const ref = createRef<HTMLTextAreaElement>();
+    render(<Composer ref={ref} aria-label="メッセージ" value="" onChange={() => {}} onSubmit={() => {}} />);
+    expect(ref.current).toBe(textbox());
+  });
+
+  it("タッチの画面では、Enter で改行し、ボタンだけで送る", () => {
+    // 指で操作する画面の条件（pointer: coarse）にだけ当てはまると答える
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(pointer: coarse)",
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    const onSend = vi.fn();
+    render(<Chat onSend={onSend} initial="1行目" />);
+    expect(textbox().getAttribute("enterkeyhint")).toBe("enter");
+    const enter = fireEvent.keyDown(textbox(), { key: "Enter" });
+    // preventDefault しない（改行が入る）
+    expect(enter).toBe(true);
+    expect(onSend).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "送信する" }));
+    expect(onSend).toHaveBeenCalledWith("1行目");
+    vi.unstubAllGlobals();
+  });
+
+  it("マウスとキーボードの画面では、画面のキーボードの Enter を送信と示す", () => {
+    render(<Chat />);
+    expect(textbox().getAttribute("enterkeyhint")).toBe("send");
   });
 
   it("768px未満では、送信と止めるを、名前の付いたアイコンだけのボタンにする", () => {

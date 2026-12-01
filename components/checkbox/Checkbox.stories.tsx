@@ -86,6 +86,14 @@ export const InTable: Story = {
   },
 };
 
+// ラベルの文字が折り返したとき。箱は文字の1行目に揃う（Radio と同じ形）。
+// 1行に収まる短い文言にするのが決まりだが、狭い幅や文字の拡大で折り返すことがあるので、揃いを pnpm check:alignment で測る
+export const WrappedLabel: Story = {
+  name: "ラベルの文字が折り返す",
+  args: { children: "利用規約とプライバシーポリシーに同意し、サービスからのお知らせをメールで受け取る" },
+  decorators: [Story => <div className="w-60">{Story()}</div>],
+};
+
 // 複数行の文章の横に置くときは、アイコンと同じく、1行目の高さの枠（h-lh）に入れて1行目に揃える（docs/layout/alignment.md の並びの揃え）。
 // 押せる範囲は見えない領域で44pxに広がるので、項目の上下に余白（py-4）を取り、隣の項目に重ねない
 export const WithMultilineText: Story = {

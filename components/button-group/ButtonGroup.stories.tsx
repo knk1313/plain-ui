@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
+import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, ChevronLeftIcon, ChevronRightIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
 import { Button } from "../button/Button.js";
+import { LinkButton } from "../link-button/LinkButton.js";
 import { Menu, MenuItem, MenuSeparator } from "../menu/Menu.js";
+import { Tooltip } from "../tooltip/Tooltip.js";
 import { ButtonGroup } from "./ButtonGroup.js";
 
 const meta = {
@@ -62,6 +64,24 @@ export const WithIcon: Story = {
       <Button><AlignLeftIcon aria-hidden="true" className="size-4 text-icon" />左揃え</Button>
       <Button><AlignCenterIcon aria-hidden="true" className="size-4 text-icon" />中央揃え</Button>
       <Button><AlignRightIcon aria-hidden="true" className="size-4 text-icon" />右揃え</Button>
+    </ButtonGroup>
+  ),
+};
+
+// アイコンだけのボタンを Tooltip で包んで名前を見せ、ページを移動する操作を LinkButton で混ぜる。
+// Tooltip がボタンの隣に置く span があっても、くっつけた角と境目の線はボタンとリンクだけで決まる
+export const WithTooltipAndLink: Story = {
+  name: "ツールチップとリンクを混ぜる",
+  args: { "aria-label": "ページの移動" },
+  render: args => (
+    <ButtonGroup {...args}>
+      <Tooltip content="前のドキュメント">
+        <Button size="icon" aria-label="前のドキュメント"><ChevronLeftIcon aria-hidden="true" className="size-4" /></Button>
+      </Tooltip>
+      <LinkButton href="#">一覧に戻る</LinkButton>
+      <Tooltip content="次のドキュメント">
+        <Button size="icon" aria-label="次のドキュメント"><ChevronRightIcon aria-hidden="true" className="size-4" /></Button>
+      </Tooltip>
     </ButtonGroup>
   ),
 };

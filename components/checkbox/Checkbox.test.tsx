@@ -16,20 +16,27 @@ describe("Checkbox", () => {
     const { container } = render(<Checkbox aria-label="週次の定例の議事録を選ぶ" />);
     const checkbox = screen.getByRole("checkbox", { name: "週次の定例の議事録を選ぶ" });
     // 表の行に置いても、行を44pxに広げない
-    expect(checkbox.parentElement?.className).toContain("h-5");
+    expect(checkbox.parentElement?.className).toContain("size-5");
     expect(checkbox.parentElement?.className).not.toContain("size-11");
     // 20pxの箱の外へ12pxずつ広げて、44pxにする
     expect(checkbox.className).toContain("-inset-3");
     expect(container.querySelector(".rounded-sm")).not.toBeNull();
   });
 
-  it("ラベルの文字と組み合わせるときは、44pxの行に箱を置き、押せる範囲を保つ", () => {
+  it("ラベルの文字と組み合わせるときは、箱を1行目の高さの枠に入れ、行を44px以上にして、押せる範囲を保つ", () => {
     render(<Checkbox>利用規約に同意する</Checkbox>);
     const checkbox = screen.getByRole("checkbox");
-    expect(checkbox.parentElement?.className).toContain("h-11");
-    expect(checkbox.className).toContain("-inset-x-3");
-    expect(checkbox.className).toContain("inset-y-0");
-    expect(screen.getByText("利用規約に同意する").closest("span.min-h-11")).not.toBeNull();
+    // 箱は20pxのまま、押せる範囲は箱の外へ12pxずつ広げて44pxにする
+    expect(checkbox.parentElement?.className).toContain("size-5");
+    expect(checkbox.className).toContain("-inset-3");
+    // 文字が折り返しても、箱を1行目に揃える（Radio と同じ形）
+    const firstLine = checkbox.parentElement?.parentElement;
+    expect(firstLine?.className).toContain("h-lh");
+    expect(firstLine?.parentElement?.className).toContain("items-start");
+    // 行の全体（label）を44px以上にし、文字を押しても切り替わる
+    const label = checkbox.closest("label");
+    expect(label?.className).toContain("min-h-11");
+    expect(label?.textContent).toBe("利用規約に同意する");
   });
 
   it("indeterminate を props に合わせ、押して外れても描き直すと戻す", () => {

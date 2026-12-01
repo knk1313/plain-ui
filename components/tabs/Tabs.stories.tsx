@@ -46,7 +46,7 @@ const manyTabs = [
   { value: "settings", label: "設定" },
 ];
 
-// 置き場所が狭いとき（スマートフォンの幅やサイドバーの中）。入りきらないタブを、末尾の「その他」のメニューにまとめる
+// 置き場所が狭いとき（スマートフォンの幅やサイドバーの中）。入りきらないタブを、末尾の「その他のタブ」のメニューにまとめる
 function ManyTabs({ initial }: { initial: string }) {
   const [tab, setTab] = useState(initial);
   return (
@@ -80,11 +80,11 @@ export const OverflowSelected: Story = {
   render: () => <ManyTabs initial="settings" />,
 };
 
-// 開いた状態を見る（スクリーンショットにも使う）。「その他」のボタンを押して開く
+// 開いた状態を見る（スクリーンショットにも使う）。「その他のタブ」のボタンを押して開く
 export const OverflowOpened: Story = {
   name: "幅が狭いとき（その他を開いた状態）",
   render: () => <ManyTabs initial="content" />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "その他" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "その他のタブ" }));
   },
 };

@@ -13,9 +13,11 @@
 | `Segment` | `value` | 文字列 | 選択肢を見分ける値。グループの中で重ならない値にする |
 | `Segment` | `children` | 文字列 | 選択肢の文言。1語か2語の短い名前にし、折り返さない |
 | `Segment` | `icon` | アイコンの要素 | 文言の前に置くアイコン。大きさ（`size-4`）と `aria-hidden="true"` だけを付け、色は部品が選択の状態に合わせて付ける |
-| `Segment` | `aria-label` | 文字列 | `children` を省いたアイコンだけの選択肢の名前。必ず付ける。ないときは、開発時に `console.warn` で1回だけ知らせる |
+| `Segment` | `aria-label` | 文字列 | `children` を省いたアイコンだけの選択肢の名前。必ず付ける。ないときは、開発時に `console.warn` で1回だけ知らせる。部品が同じ文字を `Tooltip` で見せる |
 | `Segment` | `disabled` | `true`、`false` | その選択肢だけを押せなくする。押せない理由を近くに書く |
 | `SegmentedControl` | `className` | 余白のクラス | 外側の配置だけに使う |
+
+アイコンだけの選択肢は、`aria-label` の名前を、部品が `Tooltip` で目にも見せる。マウスを乗せたときと、キーボードでフォーカスしたときに出る（[ツールチップ](./tooltip.md)）。アイコンだけでは、何に切り替わるかが分からない人がいるためである。使う側で `Tooltip` を包まない。ツールチップの文字は、選択肢の `aria-describedby` で結ぶ。`aria-labelledby` で名前を付けたときは、名前の文字を部品が読めないので、ツールチップを出さない。アイコンだけの選択肢には、`aria-label` で名前を付ける。
 
 ```tsx
 const view = searchParams.get("view") ?? "table";

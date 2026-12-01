@@ -41,7 +41,7 @@ export const WithIcon: Story = {
   },
 };
 
-// アイコンだけの選択肢には、aria-label で名前を付ける
+// アイコンだけの選択肢には、aria-label で名前を付ける。名前は、マウスを乗せたときとフォーカスしたときに、ツールチップでも見せる
 export const IconOnly: Story = {
   name: "アイコンだけ",
   render: function Render(args) {
@@ -52,6 +52,15 @@ export const IconOnly: Story = {
         <Segment value="list" aria-label="一覧" icon={<ListIcon aria-hidden="true" className="size-4" />} />
       </SegmentedControl>
     );
+  },
+};
+
+// アイコンだけの選択肢の名前を、ツールチップで見せた状態（スクリーンショットにも使う）。Tabキーでフォーカスして出す
+export const IconOnlyTooltip: Story = {
+  name: "アイコンだけ（名前のツールチップ）",
+  render: IconOnly.render,
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
   },
 };
 

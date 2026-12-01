@@ -21,6 +21,11 @@ export interface MenuProps {
   label: string;
   /** 渡すと、アイコンだけのボタン（ghost、size="icon"）で開く。行の操作のメニューに使う */
   icon?: ReactNode;
+  /**
+   * 開くボタンの見た目。省いたときは secondary（icon を渡したときは、いつも ghost）。
+   * 並びに溶け込ませたいボタン（タブの並びの末尾の「その他のタブ」）だけを ghost にする
+   */
+  variant?: Extract<ButtonVariant, "secondary" | "ghost">;
   /** MenuItem を2つ以上並べる。破壊的な項目は、MenuSeparator の後ろの末尾に置く */
   children: ReactNode;
   /** 開くボタンの外側の配置（余白と幅）だけに使う */
@@ -31,7 +36,7 @@ export interface MenuProps {
 const ITEM_SELECTOR = '[role="menuitem"]';
 
 // Popover API（popovertarget）で開閉し、キーボードの操作とフォーカスの戻しを自作する（docs/components/menu.md の「メニューの作り方」）
-export function Menu({ label, icon, children, className }: MenuProps) {
+export function Menu({ label, icon, variant = "secondary", children, className }: MenuProps) {
   const [open, setOpen] = useState(false);
   const buttonId = useId();
   const menuId = useId();
@@ -115,7 +120,7 @@ export function Menu({ label, icon, children, className }: MenuProps) {
     <>
       <Button
         id={buttonId}
-        variant={icon ? "ghost" : "secondary"}
+        variant={icon ? "ghost" : variant}
         size={icon ? "icon" : "md"}
         aria-label={icon ? label : undefined}
         aria-haspopup="menu"

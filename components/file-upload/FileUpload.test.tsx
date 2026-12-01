@@ -141,6 +141,41 @@ describe("FileUpload", () => {
     expect(zone.className).not.toContain("border-primary");
   });
 
+  it("disabled のときは、ボタンを aria-disabled にしてフォーカスを残し、選ぶ窓を開かず、落としたファイルも取り消しも受けない", () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <Stateful disabled description="承認の後は、添付ファイルを変えられません。" initial={[{ id: "a", file: pdf }]} onChange={onChange} />,
+    );
+    const group = screen.getByRole("group", { name: "添付ファイル" });
+    expect(group.getAttribute("aria-disabled")).toBe("true");
+    // disabled の属性ではなく aria-disabled にし、押せない理由をボタンから指す
+    expect(group.hasAttribute("disabled")).toBe(false);
+    expect(selectButton().getAttribute("aria-disabled")).toBe("true");
+    expect(selectButton().hasAttribute("disabled")).toBe(false);
+    expect(document.getElementById(selectButton().getAttribute("aria-describedby") ?? "")?.textContent).toBe(
+      "承認の後は、添付ファイルを変えられません。",
+    );
+    const click = vi.spyOn(fileInput(container), "click").mockImplementation(() => {});
+    fireEvent.click(selectButton());
+    expect(click).not.toHaveBeenCalled();
+
+    const zone = fileInput(container).parentElement!;
+    const dataTransfer = { files: [png], types: ["Files"], dropEffect: "copy" };
+    fireEvent.dragEnter(zone, { dataTransfer });
+    expect(zone.className).not.toContain("border-primary");
+    expect(zone.className).toContain("cursor-not-allowed");
+    // 既定の振る舞い（ブラウザがファイルを開く）は止め、落とせないことを示す
+    expect(fireEvent.dragOver(zone, { dataTransfer })).toBe(false);
+    expect(dataTransfer.dropEffect).toBe("none");
+    fireEvent.drop(zone, { dataTransfer });
+
+    const remove = screen.getByRole("button", { name: "「報告書.pdf」の選択を取り消す" });
+    expect(remove.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(remove);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(names()).toEqual(["報告書.pdf"]);
+  });
+
   it("取り消すと一覧から外し、次の件の取り消すボタンへ、なければ前の件へ、最後はファイルを選ぶボタンへフォーカスを移す", () => {
     const { container } = render(
       <Stateful

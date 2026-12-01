@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | `label`（`Menu`） | 文字列 | 開くボタンの名前。`icon` を渡したときは、ボタンの `aria-label` になる |
 | `icon`（`Menu`） | アイコン | 渡すと、アイコンだけのボタン（`ghost`、`size="icon"`）で開く。行の操作のメニューに使う。省いたときは、`label` の文字の `secondary` のボタンで開く |
+| `variant`（`Menu`） | `secondary`、`ghost` | 開くボタンの見た目。省いたときは `secondary`。タブの並びの末尾の「その他のタブ」のように、並びに溶け込ませる開くボタンだけを `ghost` にする。`icon` を渡したときは、いつも `ghost` になる |
 | `variant`（`MenuItem`） | `ghost`、`danger` | 省いたときは `ghost`。`danger` は `danger-text` の文字で描き、末尾に置く |
 | `disabled`（`MenuItem`） | `true` | 押せなくする。`disabled` の属性ではなく `aria-disabled` にし、矢印キーでは止まるが、押しても実行せず、メニューも閉じない。項目の名前だけを薄くする |
 | `description`（`MenuItem`） | 文字列 | 項目の名前の下に出す補足。押せない項目には、押せない理由と権限の得方を書く。`aria-describedby` で項目に結ぶ |

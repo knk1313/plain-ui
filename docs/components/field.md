@@ -13,7 +13,7 @@
 
 入力欄に直に付けた `aria-describedby` は残し、その後ろにエラーと補足の説明の `id` を足す。
 
-エラーの文言は、`FieldError` が描く。色だけでなくアイコンでも示す。`FieldError` の外側は `aria-live="polite"` の領域で、エラーがないときも空のまま置いておく。入力欄から離れたときや入力中に出た・変わった・消えたエラーを、控えめに読み上げる。囲んでいる `form` を送信したときは、次に入力するまで読み上げを止め、エラーのまとめ（`role="alert"`）と二重にしない（[form/error-announcement.md](../form/error-announcement.md) の「エラーと読み上げ」）。
+エラーの文言は、`FieldError` が描く。色だけでなくアイコンでも示す。アイコンは幅20px（`w-5`）、高さ1行（`h-lh`）の枠に入れて左に寄せ、文との間を `gap-2` 空ける。チェックボックスの箱と同じ幅なので、チェックボックスの下に出したときも、文の書き出しがラベルの書き出しに揃う。この並べ方は、[バナー](./banner.md)、[コンポーザーの添付ファイル](./composer-attachments.md)のエラーと共通にしてある（`lib/icon-message.tsx`）。`FieldError` の外側は `aria-live="polite"` の領域で、エラーがないときも空のまま置いておく。入力欄から離れたときや入力中に出た・変わった・消えたエラーを、控えめに読み上げる。囲んでいる `form` を送信したときは、次に入力するまで読み上げを止め、エラーのまとめ（`role="alert"`）と二重にしない（[form/error-announcement.md](../form/error-announcement.md) の「エラーと読み上げ」）。
 
 | props（`FieldError`） | 値 | 決まり |
 | --- | --- | --- |

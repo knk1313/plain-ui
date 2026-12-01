@@ -7,6 +7,7 @@ import { deletePermanently, formatDate, restoreFromTrash, useTrash } from "./dat
 import { focusMain } from "./router.js";
 
 // ゴミ箱。docs/scenario.md の「ゴミ箱を片付ける」から、タイトルと削除した日を出し、選んだものをまとめて元に戻すか、完全に削除する。
+// 残りをすべて片付ける手順（シナリオの手順4）には、全件への操作の「ゴミ箱を空にする」を置く。
 // 複数選択とまとめての操作は docs/list.md の「複数選択とまとめての操作」に沿う。
 // 見本のゴミ箱は1ページ（50件）に収まるので、ページ送りと「すべてのn件を選ぶ」は置かない
 
@@ -16,8 +17,9 @@ export function Trash() {
   const items = useTrash();
   const toast = useToast();
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
-  // 確認のダイアログで消す項目。開いたときの選択を持ち、消した後に閉じるまでの間もタイトルの件数を変えない
-  const [confirming, setConfirming] = useState<readonly number[] | null>(null);
+  // 確認のダイアログで消す項目。開いたときの選択（ゴミ箱を空にするときは全件）を持ち、消した後に閉じるまでの間もタイトルの件数を変えない。
+  // all は、ゴミ箱を空にする（全件への操作）か
+  const [confirming, setConfirming] = useState<{ ids: readonly number[]; all: boolean } | null>(null);
 
   // ほかの画面で中身が変わったときに、なくなった項目を選んだままにしない
   const selectedIds = items.filter(d => selected.has(d.id)).map(d => d.id);
@@ -51,16 +53,25 @@ export function Trash() {
     // 見本なので、外の API は呼ばずに待つだけにする
     if (!confirming) return;
     await wait(800);
-    deletePermanently(confirming);
+    deletePermanently(confirming.ids);
     // ダイアログを開いている間に出すので、押さなくてよいトーストにする（docs/components/toast.md）
-    toast(`${formatNumber(confirming.length)}件のドキュメントを完全に削除しました。`);
+    toast(`${formatNumber(confirming.ids.length)}件のドキュメントを完全に削除しました。`);
     setSelected(new Set());
   };
 
   return (
     <div className="space-y-8">
       <section className="space-y-2">
-        <h1 className="text-2xl font-semibold leading-normal">ゴミ箱</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-semibold leading-normal">ゴミ箱</h1>
+          {/* 全件への操作。中身を確かめずに、すべてを片付ける（docs/scenario.md の「同じ操作をくり返す場面」）。
+              取り消せないので、件数を書いた確認のダイアログを出す。空のときは、することがないので置かない */}
+          {items.length > 0 && (
+            <Button variant="danger" className="ml-auto" onClick={() => setConfirming({ ids: items.map(d => d.id), all: true })}>
+              ゴミ箱を空にする
+            </Button>
+          )}
+        </div>
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">ゴミ箱のドキュメントは、30日後に完全に削除されます。それまではゴミ箱から元に戻せます。</p>
       </section>
 
@@ -73,8 +84,8 @@ export function Trash() {
           {count > 0 && (
             <>
               <Button onClick={restore}>元に戻す</Button>
-              <Button variant="danger" onClick={() => setConfirming(selectedIds)}>完全に削除する</Button>
-              <Button variant="muted" size="sm" onClick={clear}>選択を解除</Button>
+              <Button variant="danger" onClick={() => setConfirming({ ids: selectedIds, all: false })}>完全に削除する</Button>
+              <Button variant="muted" size="sm" onClick={clear}>選択を解除する</Button>
             </>
           )}
           <ItemRange total={items.length} page={1} pageSize={50} className="ml-auto" />
@@ -139,9 +150,14 @@ export function Trash() {
           // 削除した後は、開いたボタンが消えているので、フォーカスを本文へ移す
           focusMain();
         }}
-        title={`${formatNumber(confirming?.length ?? count)}件のドキュメントを完全に削除しますか？`}
+        // 全件のときは、選んだものだけでなく、ゴミ箱のすべてが対象だと分かるように書く（LIST-008）
+        title={
+          confirming?.all
+            ? `ゴミ箱の${formatNumber(confirming.ids.length)}件のドキュメントをすべて完全に削除しますか？`
+            : `${formatNumber(confirming?.ids.length ?? count)}件のドキュメントを完全に削除しますか？`
+        }
         description="完全に削除すると元に戻せません。"
-        confirmLabel="完全に削除する"
+        confirmLabel={confirming?.all ? "ゴミ箱を空にする" : "完全に削除する"}
         pendingLabel="削除中"
         confirmVariant="danger"
         onConfirm={remove}

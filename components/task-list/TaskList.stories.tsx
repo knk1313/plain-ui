@@ -5,7 +5,7 @@ import { EmptyState } from "../empty-state/EmptyState.js";
 import { TaskItem, TaskList, type TaskAssignee } from "./TaskList.js";
 
 const meta = {
-  title: "一覧の操作/TaskList",
+  title: "ブロック/TaskList",
   component: TaskList,
 } satisfies Meta<typeof TaskList>;
 

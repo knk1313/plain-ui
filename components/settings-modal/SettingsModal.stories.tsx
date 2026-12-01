@@ -9,7 +9,7 @@ import { Switch } from "../switch/Switch.js";
 import { SettingsModal, SettingsSection } from "./SettingsModal.js";
 
 const meta = {
-  title: "ダイアログ/SettingsModal",
+  title: "ブロック/SettingsModal",
   component: SettingsModal,
 } satisfies Meta<typeof SettingsModal>;
 
@@ -33,7 +33,8 @@ function SwitchRow({ id, label, checked, onChange }: { id: string; label: string
 }
 
 // 設定モーダルの見本。save を差し替えて、保存中の見た目を作る。
-// プロフィールは保存のボタンで反映し、保存している間は pending で閉じなくする。通知はスイッチで押した時点で反映する
+// プロフィールは保存のボタンで反映し、保存している間は pending で閉じなくする。通知はスイッチで押した時点で反映する。
+// プロフィールに保存していない変更がある間は dirty にし、閉じる前に確認する
 function SettingsExample({ save, initial = "profile" }: { save: () => Promise<unknown>; initial?: string }) {
   const [open, setOpen] = useState(false);
   // 実際の画面では、URLのクエリ（?settings=notifications など）から読んだ値を渡す
@@ -42,10 +43,13 @@ function SettingsExample({ save, initial = "profile" }: { save: () => Promise<un
   const [email, setEmail] = useState(true);
   const [comment, setComment] = useState(false);
   const [theme, setTheme] = useState("system");
+  const [saved, setSaved] = useState({ name: "近藤 優太", email: "kondo@example.com" });
+  const [profile, setProfile] = useState(saved);
+  const dirty = profile.name !== saved.name || profile.email !== saved.email;
   return (
     <>
       <Button onClick={() => setOpen(true)}>設定を開く</Button>
-      <SettingsModal open={open} onClose={() => setOpen(false)} title="設定" value={section} onChange={setSection} pending={pending}>
+      <SettingsModal open={open} onClose={() => setOpen(false)} title="設定" value={section} onChange={setSection} pending={pending} dirty={dirty}>
         <SettingsSection value="profile" label="プロフィール">
           <form
             className="space-y-6"
@@ -54,6 +58,7 @@ function SettingsExample({ save, initial = "profile" }: { save: () => Promise<un
               setPending(true);
               try {
                 await save();
+                setSaved(profile);
               } finally {
                 setPending(false);
               }
@@ -61,10 +66,15 @@ function SettingsExample({ save, initial = "profile" }: { save: () => Promise<un
           >
             <div className="space-y-4">
               <Field id="settings-name" label="表示名" required>
-                <Input defaultValue="近藤 優太" />
+                <Input value={profile.name} onChange={event => setProfile(current => ({ ...current, name: event.target.value }))} />
               </Field>
               <Field id="settings-email" label="メールアドレス" required description="通知の送り先になります。">
-                <Input type="email" autoComplete="email" defaultValue="kondo@example.com" />
+                <Input
+                  type="email"
+                  autoComplete="email"
+                  value={profile.email}
+                  onChange={event => setProfile(current => ({ ...current, email: event.target.value }))}
+                />
               </Field>
             </div>
             <div className="flex justify-end">
@@ -128,5 +138,23 @@ export const Pending: Story = {
     const dialog = await canvas.findByRole("dialog");
     const submit = [...dialog.querySelectorAll("button")].find(button => button.textContent?.includes("保存する"))!;
     await userEvent.click(submit);
+  },
+};
+
+// 保存していない変更があるまま閉じようとしたときに、変更を破棄するかの確認を重ねて出す（Dialog の dirty と同じ）
+export const DirtyClosing: Story = {
+  ...Default,
+  name: "閉じる前の確認",
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "設定を開く" }));
+    const dialog = await canvas.findByRole("dialog");
+    // 768px未満では一覧から見せるので、プロフィールを押して内容へ進む（768px以上では選んだまま）
+    const tab = [...dialog.querySelectorAll<HTMLElement>('[role="tab"]')].find(element => element.textContent === "プロフィール")!;
+    await userEvent.click(tab);
+    const input = dialog.querySelector<HTMLInputElement>("#settings-name")!;
+    await userEvent.type(input, "（編集中）");
+    // Escキー、暗幕でも同じ確認を出す。ここでは閉じるボタン（×）で閉じようとする
+    await userEvent.click(canvas.getByRole("button", { name: "閉じる" }));
+    await canvas.findByRole("alertdialog");
   },
 };

@@ -1,5 +1,18 @@
-import { useRef, useState, type FormEvent } from "react";
-import { Banner, Breadcrumb, Button, Checkbox, Field, Input, LinkButton, TextLink, Textarea, useToast } from "../../../components/index.js";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  Banner,
+  Breadcrumb,
+  Button,
+  Checkbox,
+  ErrorSummary,
+  Field,
+  Input,
+  LinkButton,
+  TextLink,
+  Textarea,
+  useToast,
+  useUnsavedChanges,
+} from "../../../components/index.js";
 import { formatNumber } from "../../../lib/number.js";
 import { saveDocument, useDocuments } from "./data.js";
 import { navigate } from "./router.js";
@@ -8,6 +21,9 @@ import { navigate } from "./router.js";
 // - 確かめる時機：送信したときと、入力欄から離れたとき。エラーの出ている入力欄だけ、入力中にも確かめ直す（FORM-001、FORM-002）
 // - 送信したときにエラーがあれば、最初のエラーの入力欄へフォーカスを移し、2つ以上ならフォームの先頭にまとめを出す（FORM-005、FORM-006）
 // - 送信中は2回目を受け付けない（FORM-011）。失敗したら入力を消さず、フォームの上にバナーを出す
+// - 開いたときの値と違う間は、画面を離れる前に確認する（FORM-007、docs/form/unsaved-changes.md）
+//   確認するのは、アプリの中のリンクで移るときと、ページを閉じる・読み込み直すときだけ。ブラウザの戻る・進むと、URL の手での書き換えは、
+//   hashchange が出てからでは止められないので、確認できない（見本の限り）
 
 type FieldId = "title" | "body";
 
@@ -40,6 +56,27 @@ export function DocumentForm({ id }: { id?: number }) {
   const [failSample, setFailSample] = useState(false);
   // state の更新を待たずに、Enter キーで続けて送信したときの2回目を止める
   const submittingRef = useRef(false);
+  // 保存していない変更。触れたかどうかではなく、開いたときの値と比べる
+  const dirty = values.title !== (item?.title ?? "") || values.body !== (item?.body ?? "");
+  const { confirmLeave, confirmDialog } = useUnsavedChanges(dirty);
+
+  // アプリの中のリンク（# の後ろが / で始まる）で移る前に確認する。サイドバーやパンくずリストなど、
+  // この画面の外のリンクも止めるため、document で受ける。エラーのまとめのリンク（#title）は止めない。
+  // 変更がない間は登録せず、リンクの振る舞いを変えない
+  useEffect(() => {
+    if (!dirty) return;
+    const onClick = (event: MouseEvent) => {
+      // 新しいタブで開くときと、ほかの処理が止めたときは、そのままにする
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#/"]') : null;
+      if (!link) return;
+      event.preventDefault();
+      const to = link.getAttribute("href")!.slice(1);
+      confirmLeave(() => navigate(to));
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [dirty, confirmLeave]);
 
   if (editing && !item) {
     return (
@@ -88,7 +125,9 @@ export function DocumentForm({ id }: { id?: number }) {
   };
 
   // まとめには、送信したときにエラーだった入力欄のうち、まだ直っていないものだけを出す。すべて直ったら消す
-  const remaining = fields.filter(f => summary.includes(f.id) && errors[f.id]);
+  const remaining = fields
+    .filter(f => summary.includes(f.id) && errors[f.id])
+    .map(f => ({ id: f.id, label: f.label, message: errors[f.id]! }));
   const heading = editing ? "ドキュメントを編集する" : "ドキュメントを作成する";
   const backHref = editing ? `#/documents/${id}` : "#/documents";
 
@@ -114,28 +153,7 @@ export function DocumentForm({ id }: { id?: number }) {
       {/* ブラウザの入力の検査（吹き出し）は使わない */}
       <form noValidate onSubmit={submit} className="space-y-6">
         {failed && <Banner variant="danger">保存できませんでした。時間をおいてもう一度保存してください。</Banner>}
-        {remaining.length > 0 && (
-          <Banner variant="danger">
-            <p>{formatNumber(remaining.length)}件の入力を直してください。</p>
-            <ul className="space-y-1">
-              {remaining.map(f => (
-                <li key={f.id}>
-                  {/* URL の # の後ろで画面を切り替えるので、移動を止めて入力欄にフォーカスを移す */}
-                  <a
-                    href={`#${f.id}`}
-                    className="rounded-sm underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    onClick={e => {
-                      e.preventDefault();
-                      document.getElementById(f.id)?.focus();
-                    }}
-                  >
-                    {f.label}：{errors[f.id]}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Banner>
-        )}
+        <ErrorSummary items={remaining} />
         <div className="space-y-4">
           <Field id="title" label="タイトル" required error={errors.title}>
             <Input value={values.title} onChange={e => change("title", e.target.value)} onBlur={() => blur("title")} />
@@ -151,6 +169,7 @@ export function DocumentForm({ id }: { id?: number }) {
           <LinkButton href={backHref}>キャンセル</LinkButton>
         </div>
       </form>
+      {confirmDialog}
     </div>
   );
 }

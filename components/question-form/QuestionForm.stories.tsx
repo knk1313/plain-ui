@@ -21,7 +21,7 @@ const sections: QuestionSection[] = [
       {
         id: "features",
         type: "multiple",
-        label: "よく使う機能を、すべて選んでください",
+        label: "よく使う機能を、すべて選択してください",
         required: true,
         options: [
           { value: "share", label: "共有" },
@@ -47,7 +47,7 @@ const allRequired: QuestionSection[] = sections.map(section => ({
 }));
 
 const meta = {
-  title: "操作と入力/QuestionForm",
+  title: "ブロック/QuestionForm",
   component: QuestionForm,
   args: {
     sections,

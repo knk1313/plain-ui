@@ -39,3 +39,12 @@ export const Confirm: Story = {
     await context.canvas.findByRole("alertdialog", { name: "2件のドキュメントを完全に削除しますか？" });
   },
 };
+
+// ゴミ箱を空にする（全件への操作）も取り消せないので、ゴミ箱のすべてが対象だと分かる、件数を書いた確認のダイアログを出す
+export const EmptyConfirm: Story = {
+  name: "ゴミ箱を空にする前の確認",
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "ゴミ箱を空にする" }));
+    await canvas.findByRole("alertdialog", { name: "ゴミ箱の6件のドキュメントをすべて完全に削除しますか？" });
+  },
+};

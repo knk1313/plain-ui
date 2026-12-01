@@ -18,7 +18,7 @@ const sections: QuestionSection[] = [
       {
         id: "features",
         type: "multiple",
-        label: "よく使う機能を選んでください",
+        label: "よく使う機能を選択してください",
         required: true,
         options: [
           { value: "share", label: "共有" },
@@ -58,7 +58,7 @@ describe("QuestionForm", () => {
     expect(screen.getByRole("heading", { level: 2, name: "使い方" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: "ご意見" })).toBeTruthy();
     expect(screen.getByRole("group", { name: /どのくらいの頻度で使いますか/ }).tagName).toBe("FIELDSET");
-    expect(screen.getByRole("group", { name: /よく使う機能を選んでください/ }).tagName).toBe("FIELDSET");
+    expect(screen.getByRole("group", { name: /よく使う機能を選択してください/ }).tagName).toBe("FIELDSET");
     expect(screen.getAllByRole("radio")).toHaveLength(2);
     expect(screen.getAllByRole("checkbox")).toHaveLength(2);
     expect(screen.getAllByRole("textbox")).toHaveLength(2);
@@ -103,7 +103,7 @@ describe("QuestionForm", () => {
   it("エラーをグループと入力欄から指し、aria-invalid を付ける", () => {
     setup();
     send();
-    const group = screen.getByRole("group", { name: /よく使う機能を選んでください/ });
+    const group = screen.getByRole("group", { name: /よく使う機能を選択してください/ });
     const errorId = group.getAttribute("aria-describedby")!;
     expect(document.getElementById(errorId)?.textContent).toBe("選択肢を1つ以上選択してください。");
     expect(screen.getByRole("checkbox", { name: "共有" }).getAttribute("aria-invalid")).toBe("true");
@@ -113,7 +113,7 @@ describe("QuestionForm", () => {
   it("まとめのリンクを押すと、その質問へフォーカスを移す", () => {
     setup();
     send();
-    fireEvent.click(screen.getByRole("link", { name: /よく使う機能を選んでください/ }));
+    fireEvent.click(screen.getByRole("link", { name: /よく使う機能を選択してください/ }));
     expect(document.activeElement).toBe(screen.getByRole("checkbox", { name: "共有" }));
   });
 

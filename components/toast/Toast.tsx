@@ -38,6 +38,8 @@ interface ToastEntry {
   id: number;
   message: string;
   action?: ToastAction;
+  /** トーストを出したときにフォーカスがあった要素。main のないページで、閉じた後に戻す先にする */
+  opener: HTMLElement | null;
 }
 
 // 並べる上限。超えたら古いものから消す
@@ -68,16 +70,17 @@ function focusIfPossible(element: HTMLElement | null): boolean {
 
 // 戻す先がないときの移し先。body に落とすと、キーボードと読み上げの位置がページの先頭に飛ぶので、
 // 使う側の本文（main）へ移す。main がフォーカスできなければ、Tabキーの順に入らない tabindex="-1" を
-// 移している間だけ付け、外れたら取り除く
-function focusMain(doc: Document) {
+// 移している間だけ付け、外れたら取り除く。main がページになければ false を返す
+function focusMain(doc: Document): boolean {
   const main = doc.querySelector<HTMLElement>("main, [role='main']");
-  if (!main) return;
+  if (!main) return false;
   if (!main.hasAttribute("tabindex")) {
     main.setAttribute("tabindex", "-1");
     main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
   }
   // 見ていた位置が動かないように、スクロールせずに移す
   main.focus({ preventScroll: true });
+  return true;
 }
 
 // トーストを出す仕組み。画面の右下（768px未満では下の中央）の、最前面の層（popover="manual"）に並べる
@@ -107,8 +110,11 @@ export function ToastProvider({ children }: ToastProviderProps) {
       console.warn("Toast: モーダルのダイアログを開いている間は、操作のあるトーストを出さない。操作の要る知らせはダイアログの中に出す");
     }
     const id = nextId.current++;
+    // 出したときにフォーカスがあった要素を覚える。トーストの中や body は、戻す先にならないので覚えない
+    const active = region?.ownerDocument.activeElement;
+    const opener = active instanceof HTMLElement && active !== active.ownerDocument.body && !region?.contains(active) ? active : null;
     // 新しい順に並べ、上限を超えた古いものを消す
-    setToasts(prev => [{ id, message, action: options?.action }, ...prev].slice(0, MAX_TOASTS));
+    setToasts(prev => [{ id, message, action: options?.action, opener }, ...prev].slice(0, MAX_TOASTS));
   }, []);
 
   // 読み上げの領域は、トーストを足す前から置いておく必要があるので、出ている間ずっと最前面の層に出しておく。
@@ -135,6 +141,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
 
   // フォーカスが乗っていたトーストが消えたら（閉じるボタン、操作のボタン、時間切れ、上限を超えたとき）、
   // 次のトーストの閉じるボタンへ、なければトーストに移る前の要素へ、フォーカスを移す。
+  // その要素がもうなければ main へ、main もなければトーストを出したときの要素へ、それもなければ body に残す。
   // 操作の onClick がフォーカスをほかへ移したときは、移した先を優先して何もしない
   useLayoutEffect(() => {
     const previous = previousToasts.current;
@@ -156,7 +163,10 @@ export function ToastProvider({ children }: ToastProviderProps) {
       close.focus();
       return;
     }
-    if (!focusIfPossible(returnFocus.current)) focusMain(doc);
+    // トーストに移る前の要素、使う側の main、トーストを出したときの要素の順に試す。
+    // どれもなければ、フォーカスは body に残る（main のないページで、ほかに移せる先がないため）
+    const closed = previous[index];
+    if (!focusIfPossible(returnFocus.current) && !focusMain(doc)) focusIfPossible(closed?.opener ?? null);
     returnFocus.current = null;
   }, [toasts]);
 

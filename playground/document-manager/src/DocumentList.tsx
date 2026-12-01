@@ -1,58 +1,92 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckIcon, PlusIcon } from "lucide-react";
 import {
-  Badge, Banner, Button, Chip, EmptyState, ErrorState, ItemRange, LinkButton, Pagination, SearchField, Select, Skeleton, SortableHeader,
-  Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, type SortDirection,
+  Badge, Banner, Button, DataTable, LinkButton, readDataTableQuery, writeDataTableQuery,
+  type DataTableColumn, type DataTableFilter, type DataTableQuery, type DataTableSort, type DataTableStatus,
 } from "../../../components/index.js";
-import { formatDate, statusLabel, statusVariant, useDocuments, type DocumentItem, type DocumentStatus } from "./data.js";
-import { changeQuery, listHref, parseListQuery, perPageOptions, type ListQuery, type SortKey, type SortOrder } from "./listQuery.js";
+import { formatDate, statusLabel, statusVariant, useDocuments, type DocumentItem } from "./data.js";
 import { navigate } from "./router.js";
 
 type View = "loaded" | "loading" | "empty" | "error";
 
 const views: Record<View, string> = { loaded: "読み込んだ後", loading: "読み込み中", empty: "0件", error: "取得の失敗" };
 
-// 768px未満の並び順の選択肢。表の見出しと同じ状態（sort と order）を読み書きする
-const sortOptions: { value: `${SortKey}-${SortOrder}`; label: string }[] = [
-  { value: "updated-desc", label: "更新日が新しい順" },
-  { value: "updated-asc", label: "更新日が古い順" },
-  { value: "title-asc", label: "タイトル順" },
-  { value: "title-desc", label: "タイトルの逆順" },
+// 見本の状態ごとに、DataTable に渡す取得の状態。0件は、取得に成功して中身がない状態にする
+const viewStatus: Record<View, DataTableStatus> = { loaded: "ready", loading: "loading", empty: "ready", error: "error" };
+
+const columns: DataTableColumn<DocumentItem>[] = [
+  {
+    key: "title",
+    header: "タイトル",
+    cell: item => (
+      <a href={`#/documents/${item.id}`} className="rounded-sm text-interactive-text outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {item.title}
+      </a>
+    ),
+    sort: { asc: "タイトル順", desc: "タイトルの逆順" },
+    className: "min-w-48",
+  },
+  {
+    key: "status",
+    header: "状態",
+    cell: item => <Badge variant={statusVariant[item.status]}>{statusLabel[item.status]}</Badge>,
+    className: "whitespace-nowrap text-center",
+    list: true,
+  },
+  {
+    key: "updated",
+    header: "更新日",
+    cell: item => formatDate(item.updatedAt),
+    sort: { asc: "更新日が古い順", desc: "更新日が新しい順" },
+    className: "whitespace-nowrap",
+    list: true,
+  },
 ];
 
-function StatusBadge({ item }: { item: DocumentItem }) {
-  return <Badge variant={statusVariant[item.status]}>{statusLabel[item.status]}</Badge>;
-}
+const filters: DataTableFilter[] = [
+  { key: "status", label: "状態", options: [{ value: "draft", label: statusLabel.draft }, { value: "shared", label: statusLabel.shared }] },
+];
 
-function filterAndSort(documents: DocumentItem[], query: ListQuery): DocumentItem[] {
+// 初めは、更新日の新しい順に並べる。初めの値はクエリに書かないので、メニューから開いたときと同じ URL になる
+const defaultSort: DataTableSort = { key: "updated", order: "desc" };
+
+const config = { columns, filters, defaultSort };
+
+// 見本には API がないので、DataTable と同じ読み方で読んだ状態で、使う側が検索、絞り込み、並べ替えを行う
+function filterAndSort(documents: DocumentItem[], query: DataTableQuery): DocumentItem[] {
   const q = query.q.trim().toLowerCase();
-  const rows = documents.filter(d => (!q || d.title.toLowerCase().includes(q)) && (!query.status || d.status === query.status));
-  const sign = query.order === "asc" ? 1 : -1;
+  const status = query.filters.status;
+  const rows = documents.filter(d => (!q || d.title.toLowerCase().includes(q)) && (!status || d.status === status));
+  const sign = query.sort.order === "asc" ? 1 : -1;
   return rows.sort((a, b) =>
-    sign * (query.sort === "title" ? a.title.localeCompare(b.title, "ja") : a.updatedAt.localeCompare(b.updatedAt) || a.id - b.id),
+    sign * (query.sort.key === "title" ? a.title.localeCompare(b.title, "ja") : a.updatedAt.localeCompare(b.updatedAt) || a.id - b.id),
   );
 }
 
+// 一覧の URL（# の後ろ）。クエリが空なら、? を付けない
+const listPath = (next: URLSearchParams) => {
+  const search = next.toString();
+  return search ? `/documents?${search}` : "/documents";
+};
+
+// ドキュメントの一覧。検索、絞り込み、並べ替え、ページ、1ページの件数は、URL の # の後ろのクエリだけに持つ（docs/list.md の LIST-003）。
+// 一覧の上の並び、表と縦並びの一覧の切り替え、状態ごとの出し分けは DataTable に任せる（docs/components/data-table.md）
 export function DocumentList({ params }: { params: URLSearchParams }) {
   // 見本だけの切り替え。URL には持たない
   const [view, setView] = useState<View>("loaded");
   const documents = useDocuments();
-  const query = parseListQuery(params);
-  const go = (change: Partial<ListQuery>, options?: { replace?: boolean }) => navigate(listHref(changeQuery(query, change)), options);
+  const query = readDataTableQuery(params, config);
 
-  const matched = filterAndSort(documents, query);
+  const matched = view === "empty" ? [] : filterAndSort(documents, query);
   const pageCount = Math.max(1, Math.ceil(matched.length / query.perPage));
-  const page = Math.min(query.page, pageCount);
-  const rows = matched.slice((page - 1) * query.perPage, page * query.perPage);
-  const pageHref = (p: number) => `#${listHref({ ...query, page: p })}`;
+  const rows = matched.slice((query.page - 1) * query.perPage, query.page * query.perPage);
 
-  // 見出しを押したとき。並べていない列は、その列の初めの向き（更新日は新しい順、タイトルは昇順）から始める
-  const sortBy = (key: SortKey) => {
-    if (query.sort !== key) go({ sort: key, order: key === "updated" ? "desc" : "asc" });
-    else go({ order: query.order === "asc" ? "desc" : "asc" });
-  };
-  const direction = (key: SortKey): SortDirection => (query.sort !== key ? "none" : query.order === "asc" ? "ascending" : "descending");
-  const clearConditions = () => go({ q: "", status: "" });
+  // ページが範囲を超えたとき（削除して件数が減ったときなど）は、履歴に足さずに最後のページの URL へ置き換える。
+  // 件数と範囲、ページ送りは URL のページを読むので、行だけを最後のページにすると表示がずれる
+  const outOfRange = query.page > pageCount;
+  useEffect(() => {
+    if (outOfRange) navigate(listPath(writeDataTableQuery(params, { ...query, page: pageCount }, config)), { replace: true });
+  });
 
   return (
     <div className="space-y-8">
@@ -79,117 +113,20 @@ export function DocumentList({ params }: { params: URLSearchParams }) {
         ))}
       </fieldset>
 
-      <section aria-label="ドキュメントの一覧" aria-busy={view === "loading"} className="space-y-4">
-        {/* 一覧の上の並び：検索と絞り込み、かけている絞り込みのチップ、件数と範囲（docs/list.md の「一覧の上の並び」） */}
-        <div className="flex flex-wrap items-end gap-4">
-          {/* 検索の語が変わるたびに、履歴に足さず URL を置き換える（LIST-005） */}
-          <SearchField
-            aria-label="ドキュメントを検索"
-            placeholder="タイトルで探す"
-            value={query.q}
-            onChange={q => go({ q }, { replace: true })}
-            className="min-w-48 flex-1 @2xl:max-w-sm"
-          />
-          {/* 絞り込みの項目は1つなので、ポップオーバーにまとめず、検索の隣に並べる */}
-          <div className="flex items-center gap-2">
-            <label htmlFor="status-filter" className="whitespace-nowrap text-sm">状態</label>
-            <Select id="status-filter" value={query.status} onChange={e => go({ status: e.target.value as DocumentStatus | "" })}>
-              <option value="">すべて</option>
-              <option value="draft">{statusLabel.draft}</option>
-              <option value="shared">{statusLabel.shared}</option>
-            </Select>
-          </div>
-        </div>
-        {query.status && (
-          <ul className="flex flex-wrap items-center gap-2" aria-label="かけている絞り込み">
-            <li>
-              <Chip onRemove={() => go({ status: "" })} removeLabel={`「状態：${statusLabel[query.status]}」の絞り込みを外す`}>
-                状態：{statusLabel[query.status]}
-              </Chip>
-            </li>
-          </ul>
-        )}
-
-        {view === "loading" && (
-          <ul className="space-y-2">
-            {[48, 64, 40].map(w => <li key={w}><Skeleton className={`h-4 ${w === 48 ? "w-48" : w === 64 ? "w-64" : "w-40"}`} /></li>)}
-          </ul>
-        )}
-        {view === "empty" && <EmptyState message="まだドキュメントがありません。" actionLabel="ドキュメントを作成する" onAction={() => navigate("/documents/new")} />}
-        {view === "error" && <ErrorState onRetry={() => setView("loaded")} />}
-        {view === "loaded" && matched.length === 0 && (
-          // 0件のときは、検索と絞り込みを残し、条件を外す操作を置く。ページ送りは置かない
-          <EmptyState message="条件に一致するドキュメントがありません。" actionLabel="絞り込みを解除する" onAction={clearConditions} />
-        )}
-        {view === "loaded" && matched.length > 0 && (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <ItemRange total={matched.length} page={page} pageSize={query.perPage} />
-              {/* 縦並びの一覧には見出しがないため、件数の横に並び順の選択を置く */}
-              <div className="flex items-center gap-2 @2xl:hidden">
-                <label htmlFor="sort-order" className="whitespace-nowrap text-sm">並び順</label>
-                <Select
-                  id="sort-order"
-                  value={`${query.sort}-${query.order}`}
-                  onChange={e => {
-                    const [sort, order] = e.target.value.split("-") as [SortKey, SortOrder];
-                    go({ sort, order });
-                  }}
-                >
-                  {sortOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </Select>
-              </div>
-            </div>
-            {/* 置き場所の幅が足りるときは表にする */}
-            <div className="hidden @2xl:block">
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <SortableHeader direction={direction("title")} onSort={() => sortBy("title")}>タイトル</SortableHeader>
-                    <TableHeaderCell className="text-center">状態</TableHeaderCell>
-                    <SortableHeader direction={direction("updated")} onSort={() => sortBy("updated")}>更新日</SortableHeader>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {rows.map(item => (
-                    <TableRow key={item.id}>
-                      <TableCell className="min-w-48">
-                        <a href={`#/documents/${item.id}`} className="rounded-sm text-interactive-text outline-none focus-visible:ring-2 focus-visible:ring-ring">{item.title}</a>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-center"><StatusBadge item={item} /></TableCell>
-                      <TableCell className="whitespace-nowrap">{formatDate(item.updatedAt)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-            {/* 幅が足りないときは、同じ URL の状態から縦並びの一覧にする */}
-            <ul className="divide-y border-y @2xl:hidden">
-              {rows.map(item => (
-                <li key={item.id} className="space-y-2 py-2">
-                  <a href={`#/documents/${item.id}`} className="text-interactive-text">{item.title}</a>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <StatusBadge item={item} />
-                    <span>{formatDate(item.updatedAt)}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            {/* ページ送りは一覧の下に置き、1ページの件数の選択をその隣に置く。件数が25件以下なら、件数の選択は置かない */}
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <Pagination page={page} pageCount={pageCount} href={pageHref} className="min-w-0 flex-1" />
-              {matched.length > 25 && (
-                <div className="ml-auto flex items-center gap-2">
-                  <label htmlFor="per-page" className="whitespace-nowrap text-sm">表示件数</label>
-                  <Select id="per-page" value={String(query.perPage)} onChange={e => go({ perPage: Number(e.target.value) as ListQuery["perPage"] })}>
-                    {perPageOptions.map(n => <option key={n} value={n}>{n}件</option>)}
-                  </Select>
-                </div>
-              )}
-            </div>
-          </>
-        )}
-      </section>
+      <DataTable
+        itemName="ドキュメント"
+        {...config}
+        searchParams={params}
+        // 検索の語が変わるたびに、履歴に足さず URL を置き換える（LIST-005）。DataTable が replace で知らせる
+        onNavigate={(next, { replace }) => navigate(listPath(next), { replace })}
+        href={next => `#${listPath(next)}`}
+        rows={rows}
+        total={matched.length}
+        rowKey={item => String(item.id)}
+        status={viewStatus[view]}
+        onRetry={() => setView("loaded")}
+        empty={{ message: "まだドキュメントがありません。", actionLabel: "ドキュメントを作成する", onAction: () => navigate("/documents/new") }}
+      />
     </div>
   );
 }

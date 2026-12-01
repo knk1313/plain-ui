@@ -9,6 +9,7 @@
 | 離れ方 | 確認の仕方 | 使うもの |
 | --- | --- | --- |
 | 編集のダイアログを閉じる（Escキー、暗幕、閉じるボタン（×）、キャンセル） | 確認のダイアログ（`ConfirmDialog`）を、編集のダイアログの上に重ねる | `Dialog` の `dirty`（[ダイアログ](../components/dialog.md)） |
+| 設定モーダルを閉じる（Escキー、暗幕、閉じるボタン（×）） | 確認のダイアログ（`ConfirmDialog`）を、設定モーダルの上に重ねる | `SettingsModal` の `dirty`（[設定モーダル](../components/settings-modal.md)） |
 | アプリの中の移動（ナビゲーションのリンク、パンくずリスト、戻り先のリンク） | 確認のダイアログ（`ConfirmDialog`） | `useUnsavedChanges` の `confirmLeave` |
 | タブやウィンドウを閉じる、再読み込みする、アプリの外へ移る | ブラウザの確認（`beforeunload`） | `useUnsavedChanges` |
 

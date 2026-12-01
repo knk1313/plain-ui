@@ -208,6 +208,80 @@ describe("Combobox", () => {
     expect(input().value).toBe("田中 ABC");
   });
 
+  describe("選べない候補（disabled）", () => {
+    // 先頭と3つ目を選べなくする
+    const withDisabled: ComboboxOption[] = [
+      { value: "yamada", label: "山田 太郎", disabled: true },
+      { value: "sato", label: "佐藤 花子" },
+      { value: "suzuki", label: "鈴木 一郎", disabled: true },
+      { value: "tanaka", label: "田中 ABC" },
+    ];
+
+    it("一覧に残し、aria-disabled を付ける", () => {
+      render(<Combobox aria-label="担当者" options={withDisabled} />);
+      act(() => {
+        fireEvent.click(input());
+      });
+      expect(optionNames()).toEqual(["山田 太郎", "佐藤 花子", "鈴木 一郎", "田中 ABC"]);
+      expect(screen.getByRole("option", { name: "山田 太郎" }).getAttribute("aria-disabled")).toBe("true");
+      expect(screen.getByRole("option", { name: "佐藤 花子" }).hasAttribute("aria-disabled")).toBe(false);
+    });
+
+    it("矢印キーでは、選べない候補を飛ばし、端では反対の端の選べる候補へ回る", () => {
+      render(<Combobox aria-label="担当者" options={withDisabled} />);
+      act(() => input().focus());
+      key("ArrowDown");
+      expect(activeOption()).toBe("佐藤 花子");
+      key("ArrowDown");
+      expect(activeOption()).toBe("田中 ABC");
+      key("ArrowDown");
+      expect(activeOption()).toBe("佐藤 花子");
+      key("ArrowUp");
+      expect(activeOption()).toBe("田中 ABC");
+    });
+
+    it("上矢印キーで開くと、選べる最後の候補を指す", () => {
+      render(<Combobox aria-label="担当者" options={withDisabled.slice(0, 3)} />);
+      act(() => input().focus());
+      key("ArrowUp");
+      expect(activeOption()).toBe("佐藤 花子");
+    });
+
+    it("絞ったときは、選べる先頭の候補を指し、選べる候補がなければどれも指さない", () => {
+      render(<Combobox aria-label="担当者" options={withDisabled} />);
+      type("田");
+      expect(optionNames()).toEqual(["山田 太郎", "田中 ABC"]);
+      expect(activeOption()).toBe("田中 ABC");
+      type("鈴木");
+      expect(activeOption()).toBeUndefined();
+      key("ArrowDown");
+      expect(activeOption()).toBeUndefined();
+    });
+
+    it("押しても選ばず、一覧も閉じない", () => {
+      const onChange = vi.fn();
+      render(<Combobox aria-label="担当者" options={withDisabled} onChange={onChange} />);
+      act(() => {
+        fireEvent.click(input());
+      });
+      act(() => {
+        fireEvent.click(screen.getByRole("option", { name: "鈴木 一郎" }));
+      });
+      expect(onChange).not.toHaveBeenCalled();
+      expect(input().value).toBe("");
+      expect(isOpen()).toBe(true);
+    });
+
+    it("離れたときに、選べない候補の名前と同じ文字でも選ばない", () => {
+      const onChange = vi.fn();
+      render(<Combobox aria-label="担当者" options={withDisabled} onChange={onChange} />);
+      type("山田 太郎");
+      act(() => input().blur());
+      expect(onChange).not.toHaveBeenCalled();
+      expect(input().value).toBe("");
+    });
+  });
+
   it("value を渡すと、外から変えた値に入力欄をそろえる", () => {
     function Controlled() {
       const [value, setValue] = useState<string | null>("yamada");

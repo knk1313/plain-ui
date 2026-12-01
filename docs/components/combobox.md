@@ -6,7 +6,7 @@
 
 | props | 値 | 決まり |
 | --- | --- | --- |
-| `options` | `{ value: string; label: string }` の配列 | 候補。並べた順に出す。`label` は一覧と入力欄に出し、絞り込みにも使う |
+| `options` | `{ value: string; label: string; disabled?: boolean }` の配列 | 候補。並べた順に出す。`label` は一覧と入力欄に出し、絞り込みにも使う。`disabled` の候補は、一覧に残すが選べない（[選べない候補](#選べない候補)） |
 | `value`、`defaultValue` | `value` の文字列か `null` | 選んでいる候補。`null` は何も選んでいない。`value` を省いたときは、部品の中に持つ |
 | `onChange` | `(value: string \| null) => void` | 選んだ候補が変わったときに呼ぶ。文字を消して離れたときは `null` で呼ぶ |
 | `filter` | `(option, query) => boolean` | 候補の絞り方。省いたときは、名前の部分一致（全角と半角、大文字と小文字を区別しない）。語が空のときは、呼ばずにすべての候補を出す |
@@ -34,3 +34,27 @@
   filter={(option, query) => option.label.includes(query) || readingOf(option.value).startsWith(query)}
 />
 ```
+
+## 選べない候補
+
+候補の `disabled` を `true` にすると、その候補を一覧に残したまま、選べなくする。一覧では名前を薄くし（`opacity-50`）、カーソルを禁止の形にし、`role="option"` に `aria-disabled="true"` を付けて、選べないことを読み上げでも伝える（[状態](../interaction/states.md)の押せない状態）。
+
+- 上下の矢印キーは、選べない候補を飛ばして、選べる候補だけを移る。端では、反対の端の選べる候補へ回る
+- 語で絞ったときは、合う候補のうち、選べる先頭の候補を指す。合う候補がすべて選べないときは、どれも指さない
+- 押しても選ばず、一覧も閉じない。入力欄から離れたときも、選べない候補の名前と同じ文字では選ばない
+
+権限がなくて選べない候補を残すか隠すかは、ほかの操作と同じく、権限を得られる見込みで決める（[権限と状態による出し分け](../interaction/permissions.md#権限)）。見込みがないなら、`options` から外す。残すときは、選べない理由と権限の得方を、`Field` の `description` に書く。候補ごとの補足の文は出せない。
+
+```tsx
+<Field id="assignee" label="担当者" description="招待中の人は、参加するまで担当者にできません。">
+  <Combobox
+    options={members.map(member => ({ value: member.id, label: member.name, disabled: member.status === "invited" }))}
+    value={assignee}
+    onChange={setAssignee}
+  />
+</Field>
+```
+
+## 候補の数
+
+候補の数に上限は設けず、一覧の描き方も変えない（見えている範囲だけを描く仮想化はしない）。一覧は高さ `max-h-60` でスクロールする。数千件のように、すべてを渡すと重くなる数の候補は、使う側で、入力した語でサーバーに問い合わせて絞り、`options` を差し替える。

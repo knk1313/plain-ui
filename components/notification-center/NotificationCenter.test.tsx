@@ -14,8 +14,9 @@ const items: NotificationCenterItem[] = [
   { id: "n-1", href: "#/documents/39", title: "コメントが付きました。", time: minutesAgo(5 * 60) },
 ];
 
+// 通知のパネル。開くボタンのツールチップも popover（manual）なので、auto のものを選ぶ
 function popover() {
-  return document.querySelector<HTMLElement>("[popover]")!;
+  return document.querySelector<HTMLElement>('[popover="auto"]')!;
 }
 
 function open() {
@@ -32,6 +33,15 @@ describe("NotificationCenter", () => {
     render(<NotificationCenter notifications={items} now={now} onMarkAllAsRead={() => {}} />);
     const button = screen.getByRole("button", { name: "通知、未読2件" });
     expect(within(button).getByText("2").getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("開くボタンはベルのアイコンだけのボタンにし、名前「通知」をツールチップでも示す", () => {
+    render(<NotificationCenter notifications={items} now={now} onMarkAllAsRead={() => {}} />);
+    const button = screen.getByRole("button", { name: "通知、未読2件" });
+    expect(button.querySelector("svg.lucide-bell")?.getAttribute("aria-hidden")).toBe("true");
+    const tooltip = document.getElementById(button.getAttribute("aria-describedby") ?? "");
+    expect(tooltip?.getAttribute("role")).toBe("tooltip");
+    expect(tooltip?.textContent).toBe("通知");
   });
 
   it("未読がなければ、開くボタンに件数を出さない", () => {

@@ -168,7 +168,7 @@ export const FormDirtyClosing: Story = {
   ...Form,
   name: "フォーム（閉じる前の確認）",
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "名前を変更する" }));
+    await userEvent.click(canvas.getByRole("button", { name: "タイトルを変更する" }));
     const dialog = await canvas.findByRole("dialog");
     const input = dialog.querySelector("input")!;
     await userEvent.type(input, "（改）");

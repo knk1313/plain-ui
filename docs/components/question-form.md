@@ -69,7 +69,7 @@ const sections: QuestionSection[] = [
       {
         id: "features",
         type: "multiple",
-        label: "よく使う機能を、すべて選んでください",
+        label: "よく使う機能を、すべて選択してください",
         options: [
           { value: "share", label: "共有" },
           { value: "search", label: "検索" },
@@ -117,9 +117,9 @@ const sections: QuestionSection[] = [
 
 ```tsx
 // NG
-{ id: "department", type: "single", label: "所属する部署を選んでください", options: allDepartments /* 12個 */ }
+{ id: "department", type: "single", label: "所属する部署を選択してください", options: allDepartments /* 12個 */ }
 
 // OK：5個までに絞り、当てはまらないときは自由記述で聞く
-{ id: "role", type: "single", label: "主な仕事を選んでください", options: [/* 5個まで */] },
+{ id: "role", type: "single", label: "主な仕事を選択してください", options: [/* 5個まで */] },
 { id: "role-other", type: "text", label: "当てはまらないときは、主な仕事を書いてください" }
 ```

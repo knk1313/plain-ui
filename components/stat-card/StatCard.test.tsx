@@ -59,10 +59,16 @@ describe("StatCard", () => {
     expect(d.match(/M/g)).toHaveLength(2);
   });
 
-  it("小さな折れ線は、下の端を 0 にする", () => {
-    const { container } = render(<StatCard label="容量" value={100} trend={[50, 100]} />);
+  it("小さな折れ線は、0 から始めず、値のいちばん小さいものを下の端にする", () => {
+    const { container } = render(<StatCard label="容量" value={100} trend={[50, 75, 100]} />);
     const d = container.querySelector("svg path")?.getAttribute("d");
-    expect(d).toBe("M0 50L100 0");
+    expect(d).toBe("M0 100L50 50L100 0");
+  });
+
+  it("推移の値がすべて同じときは、高さの中央に横の線を引く", () => {
+    const { container } = render(<StatCard label="容量" value={100} trend={[100, 100]} />);
+    const d = container.querySelector("svg path")?.getAttribute("d");
+    expect(d).toBe("M0 50L100 50");
   });
 
   it("推移の値が1つ以下のときは、折れ線を出さない", () => {

@@ -9,7 +9,7 @@
 | `RadioGroup` | `value`、`onChange` | 文字列、`(value: string) => void` | 選択を使う側で持つときに渡す。`Radio` を選ぶと、その `value` で `onChange` を呼ぶ |
 | `RadioGroup` | `defaultValue` | 文字列 | 選択を使う側で持たないときの、初めの選択 |
 | `RadioGroup` | `required` | `true`、`false` | `legend` の後ろに「（必須）」と書き、`Radio` に `required` を付ける |
-| `RadioGroup` | `error` | 文字列 | どう直せばよいかを書いたエラー。渡している間だけ、グループの下に出し、`aria-describedby` から指して、`Radio` に `aria-invalid` を付ける。ないときは省く |
+| `RadioGroup` | `error` | 文字列 | どう直せばよいかを書いたエラー。渡している間だけ、グループの下に出し、`aria-describedby` から指して、`Radio` に `aria-invalid` を付ける。ないときは省く。エラーの読み上げの領域（`FieldError`）は、エラーがないときも空のまま置いておく（`Field` と同じ。[field.md](./field.md)） |
 | `RadioGroup` | `disabled` | `true`、`false` | すべての `Radio` を押せなくする（`<fieldset disabled>`） |
 | `Radio` | `value` | 文字列 | 送信する値。グループの中で重ならない値にする |
 | `Radio` | `disabled` | `true`、`false` | その選択肢だけを押せなくする |

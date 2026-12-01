@@ -16,7 +16,7 @@
 | `side` | `right`、`left` | 出す端。省いたときは `right`。768px未満のナビゲーションは `left` にする |
 | `children` | ナビゲーションや詳細など | 中身 |
 
-768px未満では、メニューをボタンで開く形にしてよい（[ナビゲーション](../navigation.md)の「ヘッダーと画面の移動」）。その形をドロワーで作るときは、左から出す。開くボタンは768px未満だけに出し、768px以上ではメニューを常に表示する。項目を選んだら、ドロワーを閉じる。
+768px未満では、メニューをボタンで開く形にしてよい（[ナビゲーション](../navigation.md)の「ヘッダーと画面の移動」）。その形をドロワーで作るときは、左から出す。開くボタンは768px未満だけに出し、768px以上ではメニューを常に表示する。項目を選んだら、ドロワーを閉じる。押せない項目（`href` のない `a`）を押しても閉じないように、`closest("a[href]")` で選んだかを確かめる。メニューのドロワーは、`Header` と `Sidebar` が持っているので、ふつうはそちらを使う（[サイドバー](./sidebar.md)の「Header との使い分け」）。
 
 ```tsx
 <nav aria-label="メニュー" className="hidden md:block">{items}</nav>
@@ -26,8 +26,8 @@
   </Button>
 </div>
 <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="メニュー" side="left">
-  {/* 項目を選んだら閉じる。画面を移っても開いたままにしない */}
-  <nav aria-label="メニュー" onClick={event => (event.target as Element).closest("a") && setMenuOpen(false)}>
+  {/* 項目を選んだら閉じる。画面を移っても開いたままにしない。押せない項目（href のない a）では閉じない */}
+  <nav aria-label="メニュー" onClick={event => (event.target as Element).closest("a[href]") && setMenuOpen(false)}>
     {items}
   </nav>
 </Drawer>

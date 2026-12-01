@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Banner } from "../banner/Banner.js";
 import { Button } from "../button/Button.js";
+import { ErrorSummary } from "../error-summary/ErrorSummary.js";
 import { Field } from "../field/Field.js";
 import { Input } from "../input/Input.js";
 import { OtpInput } from "../otp-input/OtpInput.js";
@@ -24,30 +25,9 @@ type Errors = Record<string, string | undefined>;
 type FieldInfo = { id: string; label: string };
 
 // 送信したときのエラーのまとめ（docs/form/submit-errors.md）。2つ以上のときだけ、件数と各入力欄へのリンクを出す
-function ErrorSummary({ fields, errors }: { fields: FieldInfo[]; errors: Errors }) {
-  const list = fields.filter(field => errors[field.id]);
-  if (list.length < 2) return null;
-  return (
-    <Banner variant="danger">
-      <p>{list.length}件の入力を直してください。</p>
-      <ul className="space-y-1">
-        {list.map(field => (
-          <li key={field.id}>
-            <a
-              href={`#${field.id}`}
-              className="underline"
-              onClick={event => {
-                event.preventDefault();
-                document.getElementById(field.id)?.focus();
-              }}
-            >
-              {field.label}：{errors[field.id]}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </Banner>
-  );
+function summaryOf(fields: FieldInfo[], errors: Errors) {
+  const list = fields.filter(field => errors[field.id]).map(field => ({ id: field.id, label: field.label, message: errors[field.id]! }));
+  return list.length >= 2 ? list : [];
 }
 
 // 値、エラー、送信中、失敗を持つフォームの見本。送信はいつも失敗する（見本のため）
@@ -131,7 +111,7 @@ function LoginScreen(props: ScreenProps) {
     >
       <form noValidate onSubmit={form.submit} className="space-y-6">
         {form.failed && <Banner variant="danger">ユーザー名かパスワードが違います。入力した内容を確かめて、もう一度ログインしてください。</Banner>}
-        <ErrorSummary fields={fields} errors={form.summaryErrors} />
+        <ErrorSummary items={summaryOf(fields, form.summaryErrors)} />
         <div className="space-y-4">
           <Field id="login-username" label="ユーザー名またはメールアドレス" error={form.errors["login-username"]}>
             <Input name="username" autoComplete="username" autoCapitalize="off" spellCheck={false} {...form.bind("login-username")} />
@@ -172,7 +152,7 @@ function RegisterScreen(props: ScreenProps) {
     >
       <form noValidate onSubmit={form.submit} className="space-y-6">
         {form.failed && <Banner variant="danger">登録できませんでした。時間をおいてもう一度登録してください。</Banner>}
-        <ErrorSummary fields={fields} errors={form.summaryErrors} />
+        <ErrorSummary items={summaryOf(fields, form.summaryErrors)} />
         <div className="space-y-4">
           <Field id="register-username" label="ユーザー名" error={form.errors["register-username"]}>
             <Input name="username" autoComplete="username" autoCapitalize="off" spellCheck={false} {...form.bind("register-username")} />

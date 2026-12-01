@@ -65,11 +65,11 @@ export function RadioGroup({
       <RadioGroupContext.Provider value={{ name, value, defaultValue, onChange, required, invalid: Boolean(error) }}>
         <div>{children}</div>
       </RadioGroupContext.Provider>
-      {error && (
-        <FieldError id={errorId} className="mt-2">
-          {error}
-        </FieldError>
-      )}
+      {/* エラーがないときも、読み上げの領域として置いておく（Field と同じ。docs/components/field.md）。
+          空の領域に高さが出ないよう、余白は中の文言に付ける */}
+      <FieldError id={errorId} className="*:mt-2">
+        {error}
+      </FieldError>
     </fieldset>
   );
 }

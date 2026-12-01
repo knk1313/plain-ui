@@ -1,6 +1,6 @@
 # アコーディオン
 
-アコーディオンは、`Accordion` の中に `AccordionItem` を並べて置く。ネイティブの `<details>` と `<summary>` で描き、開閉、キーボードの操作（Enter、Space）、開閉の状態の読み上げは、ブラウザーに任せる。開閉の行は、高さ44px以上を押せる範囲にし、右端の下向きの矢印（`ChevronDownIcon`）を、開いているときに上向きにする。矢印を回す動きは150msで、動きを減らす設定では止める。中身を開く動きは付けない。高さを動かすことになり、[interaction/motion.md](../interaction/motion.md) の「動き」で、動かすのは不透明度と位置だけと決めているためである。
+アコーディオンは、`Accordion` の中に `AccordionItem` を並べて置く。ネイティブの `<details>` と `<summary>` で描き、開閉、キーボードの操作（Enter、Space）、開閉の状態の読み上げは、ブラウザーに任せる。開閉の行は、高さ44px以上を押せる範囲にし、右端の下向きの矢印（`ChevronDownIcon`）を、開いているときに上向きにする。名前が折り返しても、矢印は名前の1行目に揃える。`Radio` と同じく、矢印を1行目の高さの枠（`h-lh`）に入れ、名前と矢印の組を `items-start` で並べて、その組を44pxの行の中央に置く（[layout/alignment.md](../layout/alignment.md) の「並びの揃え」）。1行のときは、名前も矢印も44pxの行の中央に来る。折り返したときは、行が上下の余白（`py-2`）の分だけ高くなる。矢印を回す動きは150msで、動きを減らす設定では止める。中身を開く動きは付けない。高さを動かすことになり、[interaction/motion.md](../interaction/motion.md) の「動き」で、動かすのは不透明度と位置だけと決めているためである。
 
 同時に1つだけ開くときは、`exclusive` を付ける。`<details>` の `name` 属性で作り、1つを開くとブラウザーがほかを閉じる。`name` はページの中で共有されるので、`Accordion` がグループごとに重ならない値を作る。`name` 属性はBaseline 2024で、Chrome・Edge 120、Firefox 130、Safari 17.2から使える（[MDN](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDetailsElement/name)、[Chrome for Developers](https://developer.chrome.com/docs/css-ui/exclusive-accordion)）。対応しないブラウザーでは、同時にいくつでも開ける形になるだけで、開閉はできる。
 

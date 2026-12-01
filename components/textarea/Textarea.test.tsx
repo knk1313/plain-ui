@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { createRef } from "react";
 import { Textarea } from "./Textarea.js";
 import { Field } from "../field/Field.js";
 
@@ -34,5 +35,11 @@ describe("Textarea", () => {
   it("無効にすると、入力できない", () => {
     render(<Textarea aria-label="コメント" disabled />);
     expect(screen.getByRole("textbox")).toHaveProperty("disabled", true);
+  });
+
+  it("ref で textarea の要素を受け取れる", () => {
+    const ref = createRef<HTMLTextAreaElement>();
+    render(<Textarea ref={ref} aria-label="コメント" />);
+    expect(ref.current).toBe(screen.getByRole("textbox"));
   });
 });

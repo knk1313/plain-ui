@@ -33,7 +33,7 @@ const tab = (name: string) => screen.getByRole("tab", { name });
 const selected = () => screen.getAllByRole("tab").filter(t => t.getAttribute("aria-selected") === "true").map(t => t.textContent);
 
 // jsdom はTabキーでフォーカスを動かさないので、Tabキーで止まる要素を、文書の順に並べて確かめる。
-// inert の中（入りきるときに幅を測るためだけに置く「その他」のボタン）は、ブラウザではTabキーで止まらない
+// inert の中（入りきるときに幅を測るためだけに置く「その他のタブ」のボタン）は、ブラウザではTabキーで止まらない
 const tabbables = () =>
   Array.from(document.body.querySelectorAll<HTMLElement>("button, [tabindex]")).filter(
     el => el.tabIndex >= 0 && !el.closest("[hidden]") && !el.closest("[inert]"),
@@ -141,7 +141,7 @@ describe("TabList", () => {
 });
 
 describe("fitTabs", () => {
-  // 幅100のタブが6つ、「その他」のボタンが80
+  // 幅100のタブが6つ、「その他のタブ」のボタンが80
   const tabs = [100, 100, 100, 100, 100, 100];
 
   it("すべて入りきるときは、何もまとめない", () => {
@@ -152,7 +152,7 @@ describe("fitTabs", () => {
     expect(fitTabs({ available: 599.6, tabs, more: 80, selected: 0 })).toEqual([]);
   });
 
-  it("「その他」のボタンの幅を残して、先頭から入るだけ並べ、残りをまとめる", () => {
+  it("「その他のタブ」のボタンの幅を残して、先頭から入るだけ並べ、残りをまとめる", () => {
     // 350 - 80 = 270 に、2つ入る
     expect(fitTabs({ available: 350, tabs, more: 80, selected: 0 })).toEqual([2, 3, 4, 5]);
   });
@@ -184,7 +184,7 @@ describe("fitTabs", () => {
 });
 
 describe("TabList の入りきらないタブ", () => {
-  // jsdom では幅を測れないので、要素の幅を差し替える。並びの外側の幅は available、タブは1つ100、「その他」のボタンは80
+  // jsdom では幅を測れないので、要素の幅を差し替える。並びの外側の幅は available、タブは1つ100、「その他のタブ」のボタンは80
   function stubWidths(available: number) {
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
       const width = this.querySelector(':scope > [role="tablist"]')
@@ -226,27 +226,30 @@ describe("TabList の入りきらないタブ", () => {
     );
   }
 
-  const more = () => screen.getByRole("button", { name: "その他" });
+  const more = () => screen.getByRole("button", { name: "その他のタブ" });
   const visibleTabs = () => screen.getAllByRole("tab").map(t => t.textContent);
   const menuItems = () => screen.getAllByRole("menuitem", { hidden: true }).map(item => item.textContent);
 
-  it("すべて入りきるときは、「その他」のボタンを出さない", () => {
+  it("すべて入りきるときは、「その他のタブ」のボタンを出さない", () => {
     stubWidths(600);
     render(<ManyTabs />);
     expect(visibleTabs()).toHaveLength(6);
-    expect(screen.queryByRole("button", { name: "その他" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "その他のタブ" })).toBeNull();
     expect(screen.queryAllByRole("menuitem", { hidden: true })).toHaveLength(0);
   });
 
-  it("入りきらないタブを並びから外し、末尾の「その他」のメニューに同じ名前の項目として並べる", () => {
+  it("入りきらないタブを並びから外し、末尾の「その他のタブ」のメニューに同じ名前の項目として並べる", () => {
     stubWidths(350);
     render(<ManyTabs />);
     expect(visibleTabs()).toEqual(["タブa", "タブb"]);
     expect(menuItems()).toEqual(["タブc", "タブd", "タブe", "タブf"]);
-    // 「その他」のボタンは tab ではないので、tablist の外に置く
+    // 「その他のタブ」のボタンは tab ではないので、tablist の外に置く
     const list = screen.getByRole("tablist", { name: "ドキュメント" });
     expect(list.contains(more())).toBe(false);
     expect(more().getAttribute("aria-haspopup")).toBe("menu");
+    // タブの並びに溶け込ませるため、面のない ghost のボタンにする
+    expect(more().className.split(" ")).not.toContain("bg-secondary");
+    expect(more().className.split(" ")).toContain("hover:bg-secondary");
     // 外したタブも要素は残し、パネルの aria-labelledby の先を消さない
     const hiddenTab = document.getElementById(document.querySelectorAll('[role="tabpanel"]')[5]!.getAttribute("aria-labelledby")!);
     expect(hiddenTab?.hidden).toBe(true);
@@ -291,7 +294,7 @@ describe("TabList の入りきらないタブ", () => {
     expect(selected()).toEqual(["タブb"]);
   });
 
-  it("Tabキーでは、選択中のタブ、「その他」のボタン、パネルの順に止まる", () => {
+  it("Tabキーでは、選択中のタブ、「その他のタブ」のボタン、パネルの順に止まる", () => {
     stubWidths(350);
     render(<ManyTabs />);
     expect(tabbables()).toEqual([tab("タブa"), more(), screen.getByRole("tabpanel")]);

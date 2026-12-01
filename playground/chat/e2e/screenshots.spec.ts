@@ -21,6 +21,12 @@ async function shot(page: Page, name: string, info: TestInfo) {
 
 const message = (page: Page) => page.getByRole("textbox", { name: "メッセージ" });
 
+// 入力した文を送る。タッチの画面（hasTouch の project）では Enter で改行するので、送信のボタンを押す。ほかでは Enter で送る
+async function send(page: Page, info: TestInfo) {
+  if (info.project.use.hasTouch) await page.getByRole("button", { name: "送信する" }).click();
+  else await message(page).press("Enter");
+}
+
 for (const theme of themes) {
   test(`長いメッセージとコード（${theme}）`, async ({ page }, info) => {
     await open(page, "3", theme);
@@ -47,7 +53,7 @@ for (const theme of themes) {
     // 時計を止めて、進める時間だけで、撮る瞬間を決める（止めないと、撮っている間に返答が進む）
     await page.clock.pauseAt(Date.now() + 1000);
     await message(page).fill("週次の定例の議事録を、読みやすくするこつを教えてください。");
-    await message(page).press("Enter");
+    await send(page, info);
     await expect(page.getByText("送信中")).toBeVisible();
     await expect(page.getByRole("button", { name: "生成を止める" })).toBeVisible();
     await shot(page, `sending-${theme}`, info);
@@ -86,7 +92,7 @@ for (const theme of themes) {
 test("生成を止める", async ({ page }, info) => {
   await open(page, "1", "light");
   await message(page).fill("リリースの手順を教えてください。");
-  await message(page).press("Enter");
+  await send(page, info);
   await page.clock.runFor(600 + 40 * 20);
   await page.getByRole("button", { name: "生成を止める" }).click();
   await expect(page.getByText("生成を止めました", { exact: true })).toBeVisible();
@@ -108,7 +114,7 @@ test("送れなかったメッセージを再送する", async ({ page }) => {
 test("上へスクロールしたら追いかけない", async ({ page }, info) => {
   await open(page, "3", "light");
   await message(page).fill("もう少し詳しく教えてください。");
-  await message(page).press("Enter");
+  await send(page, info);
   await page.clock.runFor(600 + 40 * 10);
   // 生成中に上へスクロールすると、追いかけるのをやめ、「最新のメッセージへ」を出す
   const scroller = page.locator("main .overflow-y-auto").first();
@@ -140,12 +146,30 @@ test("添付ファイル", async ({ page }, info) => {
   const sendButton = page.getByRole("button", { name: "送信する" });
   const before = await sendButton.boundingBox();
   // 送れない添付があるときは送らず、文も消さない
-  await message(page).press("Enter");
+  await send(page, info);
   await expect(page.getByText("アップロードが終わってから送信してください。")).toBeVisible();
   // 知らせが出ても、入力欄と送信のボタンは動かない（COMPONENTS-084）
   expect(await sendButton.boundingBox()).toEqual(before);
   await expect(message(page)).toHaveValue("この議事録を要約してください。");
   await shot(page, "attachments-light", info);
+  // 送らなかった後も、添付を直せば同じ文のまま送れる（二重に送らない仕組みで、送れないまま止めない）
+  await page.getByRole("button", { name: "「会議の録画.mp4」の添付を外す" }).click();
+  await page.clock.runFor(300 * 4);
+  await send(page, info);
+  await expect(page.getByRole("list", { name: "メッセージ" }).getByText("この議事録を要約してください。", { exact: true })).toBeVisible();
+});
+
+test("タッチの画面では、Enter で改行し、送信のボタンで送る", async ({ page }, info) => {
+  test.skip(!info.project.use.hasTouch, "タッチの画面だけの振る舞い");
+  await open(page, "1", "light");
+  await expect(message(page)).toHaveAttribute("enterkeyhint", "enter");
+  await message(page).fill("1行目");
+  await message(page).press("Enter");
+  await message(page).pressSequentially("2行目");
+  await expect(message(page)).toHaveValue("1行目\n2行目");
+  await expect(page.getByText("まだメッセージがありません。")).toBeVisible();
+  await page.getByRole("button", { name: "送信する" }).click();
+  await expect(page.getByText("まだメッセージがありません。")).toBeHidden();
 });
 
 test("コマンドの一覧", async ({ page }, info) => {

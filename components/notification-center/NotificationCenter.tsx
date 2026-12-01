@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type MouseEvent, type ReactNode } from "react";
+import { BellIcon } from "lucide-react";
 import { Badge } from "../badge/Badge.js";
 import { Button } from "../button/Button.js";
 import { EmptyState } from "../empty-state/EmptyState.js";
@@ -43,7 +44,8 @@ export interface NotificationCenterProps {
 // 開くボタンに数で出す未読の件数の上限。超えたら「99+」と出し、読み上げでは正確な件数を読む
 const MAX_VISIBLE_COUNT = 99;
 
-// 通知（Notification）を Popover の中に並べる通知センター。開くボタンに未読の件数を数と読み上げで示し、
+// 通知（Notification）を Popover の中に並べる通知センター。開くボタンはベルのアイコンだけのボタンにし、名前「通知」はツールチップで見せる。
+// 開くボタンに未読の件数を数と読み上げで示し、
 // パネルの上に見出しと「すべて既読にする」を、その下に通知を区切り線で区切って並べる。
 // 通知と既読の状態は使う側が持つ。部品は開いたり押したりしたことを知らせるだけで、自分では既読にしない
 export function NotificationCenter({ notifications, now, onOpen, onMarkAllAsRead, className }: NotificationCenterProps) {
@@ -60,6 +62,7 @@ export function NotificationCenter({ notifications, now, onOpen, onMarkAllAsRead
   return (
     <Popover
       label="通知"
+      icon={<BellIcon aria-hidden="true" className="size-4" />}
       size="lg"
       className={className}
       badge={

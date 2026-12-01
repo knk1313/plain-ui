@@ -1,31 +1,26 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Textarea } from "../textarea/Textarea.js";
 import { ComposerAttachments, type ComposerAttachment } from "./ComposerAttachments.js";
 
 // 添付の下に入力欄を置いた、コンポーザーの形。入力欄は、最後の1件を外した後のフォーカスの移し先にする
 function Frame({ initial }: { initial: ComposerAttachment[] }) {
   const [items, setItems] = useState(initial);
-  const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  // Textarea は ref を受け取らないため、描いた後に入力欄の要素を探して覚える
-  useEffect(() => {
-    inputRef.current = rootRef.current?.querySelector("textarea") ?? null;
-  }, []);
   return (
-    <div ref={rootRef} className="flex max-w-xl flex-col gap-2">
+    <div className="flex max-w-xl flex-col gap-2">
       <ComposerAttachments
         items={items}
         onRemove={id => setItems(current => current.filter(item => item.id !== id))}
         emptyFocusRef={inputRef}
       />
-      <Textarea aria-label="メッセージ" placeholder="メッセージを入力" />
+      <Textarea ref={inputRef} aria-label="メッセージ" placeholder="メッセージを入力" />
     </div>
   );
 }
 
 const meta = {
-  title: "操作と入力/ComposerAttachments",
+  title: "ブロック/ComposerAttachments",
   component: ComposerAttachments,
   args: { items: [], onRemove: () => {}, emptyFocusRef: { current: null } },
 } satisfies Meta<typeof ComposerAttachments>;

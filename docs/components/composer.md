@@ -4,6 +4,21 @@ AIやチャットに送る文章の入力には、`Composer` を使う。複数�
 
 Enter キーで送信し、Shift+Enter キーで改行する。かな漢字の変換を確定する Enter キーでは送らない。空のときと、空白と改行だけのときは送らない。送信のボタンは押せるままにし、空で押したときは、入力欄へフォーカスを移す（[interaction/states.md](../interaction/states.md) の押せない状態）。
 
+タッチの画面（`matchMedia("(pointer: coarse)")` に当てはまる画面）では、Enter キーで改行し、送信は送信のボタンだけで行う。画面のキーボードには Shift+Enter キーがなく、Enter キーで送ると改行を入れられないためである。画面のキーボードの Enter キーの表示（`enterKeyHint`）も、押したときの働きに合わせ、タッチの画面では `enter`、ほかの画面では `send` にする。
+
+送信のボタンを続けて2回押しても、Enter キーを続けて押しても、1回だけ送る。`onSubmit` を呼んだ後は、使う側が `value` か `generating` を変えるまで、もう一度は呼ばない。送信を非同期で始め、画面を描き直す前にもう一度押されても、同じ文章を二重に送らないためである。送らなかったとき（添付のアップロード中など）は、`onSubmit` で `false` を返す。続けて送れる状態に戻る。`false` は、`async` にしない関数から、その場で返す（`Promise` で返した値は見ない）。`Promise` を返したときは、成功しても失敗しても、終わったら続けて送れる状態に戻る（失敗しても `value` と `generating` を変えない使い方があるため）。
+
+```tsx
+onSubmit={value => {
+  if (uploading) {
+    // 送れない理由を notice で伝え、false を返して、続けて送れるようにする
+    setNotice("アップロードが終わってから送信してください。");
+    return false;
+  }
+  void send(value);
+}}
+```
+
 送信した後の返答を生成している間（`generating`）は、送信のボタンを「生成を止める」のボタンに替える。同じボタンの文言と働きを替えるので、送信のボタンを押した後もフォーカスはボタンに残る。文言が替わってもボタンの幅は変えない。生成中も入力欄には書けるが、Enter キーでも送信のボタンでも送らない。
 
 送信のボタンは、768px以上の広い画面では、文字（「送信する」「生成を止める」）で示して、入力欄の右に横に並べる。768px未満の狭い画面では、入力欄の右に、`beside` のボタン（添付など）の下へ送信のボタンを縦に並べ、どのボタンも `Button` の `size="icon"`（アイコンだけの44px四方）にそろえる（送信は矢印、生成を止めるは四角）。幅は `matchMedia` で調べ、幅が変わっても同じボタンの要素のまま `size` を替える。狭い画面では、文字のボタンを並べると入力欄の幅が足りなくなるためである。狭い画面のボタンの名前は `aria-label` に置くので、広い画面と同じ名前で読み上げる（COMPONENTS-082）。
@@ -18,7 +33,7 @@ Enter キーで送信し、Shift+Enter キーで改行する。かな漢字の�
 | --- | --- | --- |
 | `value` | 文字列 | 入力中の文章 |
 | `onChange` | `(value: string) => void` | 入力のたびに、新しい文章で呼ぶ |
-| `onSubmit` | `(value: string) => void` | 送るときに、入力中の文章で呼ぶ。空白だけのとき、生成中、`disabled` のときは呼ばない |
+| `onSubmit` | `(value: string) => void \| boolean \| Promise<void>` | 送るときに、入力中の文章で呼ぶ。空白だけのとき、生成中、`disabled` のときは呼ばない。呼んだ後は、`value` か `generating` が変わるまで呼ばない。送らなかったときは `false` を返す |
 | `generating` | `true`、`false` | 返答を生成している間は `true`。送信のボタンを「生成を止める」に替え、Enter キーでも送らない。省いたときは `false` |
 | `onStop` | `() => void` | 「生成を止める」を押したときに呼ぶ。`generating` を渡すときは必ず渡す |
 | `above` | 要素 | 入力欄の上に置く内容。添付したファイルのチップを並べる |
@@ -26,14 +41,17 @@ Enter キーで送信し、Shift+Enter キーで改行する。かな漢字の�
 | `notice` | 要素 | 入力欄のすぐ上に置く、送信の操作全体への知らせ（送信できない理由など）。入力欄との間は、知らせの側で `mb-2` を空ける。知らせがないときも読み上げの領域（`aria-live`）は置いたままにする |
 | `aria-label`、`aria-labelledby` | 文字列 | 入力欄の名前。見える見出しやラベルがなければ `aria-label` を付ける。名前がないと、開発時に `console.warn` で1回だけ知らせる |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
+| `ref` | `Ref<HTMLTextAreaElement>` | 入力欄（`textarea`）の要素を受け取る。[コンポーザーパネル](./composer-panel.md)の `anchor`、[添付ファイル](./composer-attachments.md)の `emptyFocusRef`、フォーカスを入力欄へ戻す操作に、同じ `ref` を渡す。描いた直後（effect より前）に入る |
 
 `placeholder`、`name`、`maxLength`、`disabled` のような `textarea` の標準の属性は、入力欄にそのまま渡す。`disabled` は、送信のボタンも押せなくする。押せない理由は、近くに書いて `aria-describedby` で結ぶ。
 
 ```tsx
 const [message, setMessage] = useState("");
 const [generating, setGenerating] = useState(false);
+const inputRef = useRef<HTMLTextAreaElement>(null);
 
 <Composer
+  ref={inputRef}
   aria-label="メッセージ"
   placeholder="メッセージを入力"
   value={message}

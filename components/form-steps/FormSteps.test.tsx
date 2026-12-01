@@ -22,12 +22,20 @@ describe("FormSteps", () => {
     render(<ShareSteps />);
     const list = screen.getByRole("list", { name: "手順" });
     expect(list.tagName).toBe("OL");
-    expect(screen.getAllByRole("listitem").map(item => item.textContent)).toEqual(["1共有する相手", "2共有の範囲", "3確認"]);
+    expect(screen.getAllByRole("listitem").map(item => item.textContent)).toEqual(["1共有する相手（今の手順）", "2共有の範囲", "3確認"]);
   });
 
   it("今の手順にだけ aria-current=\"step\" を付ける", () => {
     render(<ShareSteps initial={1} />);
-    expect(currentItems().map(item => item.textContent)).toEqual(["2共有の範囲"]);
+    expect(currentItems().map(item => item.textContent)).toEqual(["2共有の範囲（今の手順）"]);
+  });
+
+  it("一覧の中でも、今の手順にだけ「（今の手順）」と文字で書き、読み上げでは aria-current に任せる", () => {
+    render(<ShareSteps initial={1} />);
+    const marks = screen.getAllByText("（今の手順）");
+    expect(marks).toHaveLength(1);
+    expect(marks[0].closest("li")?.getAttribute("aria-current")).toBe("step");
+    expect(marks[0].getAttribute("aria-hidden")).toBe("true");
   });
 
   it("見出しに、今の手順と手順の数を文字で書く", () => {
@@ -52,7 +60,15 @@ describe("FormSteps", () => {
     next.focus();
     fireEvent.click(next);
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "手順2/3：共有の範囲" }));
-    expect(currentItems().map(item => item.textContent)).toEqual(["2共有の範囲"]);
+    expect(currentItems().map(item => item.textContent)).toEqual(["2共有の範囲（今の手順）"]);
+  });
+
+  it("一覧の中でも、今の手順にだけ「（今の手順）」と文字で書き、読み上げでは aria-current に任せる", () => {
+    render(<ShareSteps initial={1} />);
+    const marks = screen.getAllByText("（今の手順）");
+    expect(marks).toHaveLength(1);
+    expect(marks[0].closest("li")?.getAttribute("aria-current")).toBe("step");
+    expect(marks[0].getAttribute("aria-hidden")).toBe("true");
   });
 
   it("前の手順に戻ったときも、その手順の見出しへフォーカスを移す", () => {

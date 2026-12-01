@@ -61,7 +61,7 @@ export function Tabs({ value, onChange, children, className }: TabsProps) {
 }
 
 export interface TabListProps {
-  /** Tab を直下に並べる。横幅に入りきらないタブは、末尾の「その他」のメニューにまとめる */
+  /** Tab を直下に並べる。横幅に入りきらないタブは、末尾の「その他のタブ」のメニューにまとめる */
   children: ReactNode;
   /** タブの並びの名前。見える見出しがあれば aria-labelledby で結ぶ */
   "aria-label"?: string;
@@ -70,10 +70,10 @@ export interface TabListProps {
   className?: string;
 }
 
-// 「その他」のメニューにまとめたタブ。Tab は、自分がまとめられたかを読み、並びから外す
+// 「その他のタブ」のメニューにまとめたタブ。Tab は、自分がまとめられたかを読み、並びから外す
 const OverflowContext = createContext<ReadonlySet<string>>(new Set());
 
-// 測った幅。タブの並びに使える幅、タブごとの幅、「その他」のボタンの幅
+// 測った幅。タブの並びに使える幅、タブごとの幅、「その他のタブ」のボタンの幅
 interface Widths {
   available: number;
   tabs: number[];
@@ -83,10 +83,11 @@ interface Widths {
 const sameWidths = (a: Widths | null, b: Widths) =>
   a !== null && a.available === b.available && a.more === b.more && a.tabs.length === b.tabs.length && a.tabs.every((w, i) => w === b.tabs[i]);
 
-const OVERFLOW_LABEL = "その他";
+// 何をまとめたメニューかが名前だけで分かるように、「その他」ではなく「その他のタブ」にする
+const OVERFLOW_LABEL = "その他のタブ";
 
 // 左右の矢印キーで隣へ（端では反対の端へ回る）、Home・Endで最初と最後へ移り、移ったタブをすぐ選ぶ。
-// 横幅に入りきらないタブは、末尾の「その他」のメニュー（Menu）にまとめる。選択中のタブはまとめず、いつも並びに出す
+// 横幅に入りきらないタブは、末尾の「その他のタブ」のメニュー（Menu）にまとめる。選択中のタブはまとめず、いつも並びに出す
 export function TabList({ children, className, ...props }: TabListProps) {
   const { value, onChange, baseId } = useTabs("TabList");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -139,7 +140,7 @@ export function TabList({ children, className, ...props }: TabListProps) {
     }
   }, [value]);
 
-  // メニューから選んだタブは、選択中になって並びに出る。メニューが「その他」のボタンへ戻したフォーカスを、そのタブへ移す
+  // メニューから選んだタブは、選択中になって並びに出る。メニューが「その他のタブ」のボタンへ戻したフォーカスを、そのタブへ移す
   useEffect(() => {
     if (focusAfterChoose.current !== value) return;
     focusAfterChoose.current = null;
@@ -166,7 +167,7 @@ export function TabList({ children, className, ...props }: TabListProps) {
   }
 
   return (
-    // 「その他」のボタンは tab ではないので、tablist の外（すぐ後ろ）に置く。tablist の子は tab だけにする（WAI-ARIA の Tabs）
+    // 「その他のタブ」のボタンは tab ではないので、tablist の外（すぐ後ろ）に置く。tablist の子は tab だけにする（WAI-ARIA の Tabs）
     <div ref={containerRef} className={cn("relative flex min-w-0 items-center border-b", className)}>
       <div ref={listRef} role="tablist" onKeyDown={onKeyDown} className="flex min-w-0" {...props}>
         <OverflowContext.Provider value={overflowed}>{children}</OverflowContext.Provider>
@@ -178,7 +179,8 @@ export function TabList({ children, className, ...props }: TabListProps) {
         aria-hidden={!overflowing || undefined}
         inert={!overflowing}
       >
-        <Menu label={OVERFLOW_LABEL}>
+        {/* タブの並びに溶け込ませるため、枠のない ghost にする */}
+        <Menu label={OVERFLOW_LABEL} variant="ghost">
           {items
             .filter(item => overflowed.has(item.value))
             .map(item => (
@@ -204,7 +206,7 @@ export function TabList({ children, className, ...props }: TabListProps) {
       >
         {items.map(item => (
           <span key={item.value} className={cn(tabClassName, "shrink-0")}>
-            {item.label}
+            <span className="text-trim">{item.label}</span>
           </span>
         ))}
       </div>
@@ -215,7 +217,7 @@ export function TabList({ children, className, ...props }: TabListProps) {
 export interface TabProps {
   /** タブを見分ける値。TabPanel の value と同じにする。空白を含めない */
   value: string;
-  /** タブの名前。パネルの中で同じ名前の見出しを繰り返さない。入りきらないときは、そのまま「その他」のメニューの項目の名前になる */
+  /** タブの名前。パネルの中で同じ名前の見出しを繰り返さない。入りきらないときは、そのまま「その他のタブ」のメニューの項目の名前になる */
   children: ReactNode;
 }
 
@@ -239,7 +241,7 @@ export function Tab({ value, children }: TabProps) {
       aria-controls={panelId(tabs.baseId, value)}
       // roving tabindex：Tabキーで止まるのは選択中のタブだけ。ほかのタブへは矢印キーで移る
       tabIndex={selected ? 0 : -1}
-      // 「その他」のメニューにまとめたタブは、並びから外す。要素は残し、パネルの aria-labelledby の先を消さない
+      // 「その他のタブ」のメニューにまとめたタブは、並びから外す。要素は残し、パネルの aria-labelledby の先を消さない
       hidden={overflowed.has(value)}
       data-value={value}
       onClick={() => {
@@ -247,7 +249,8 @@ export function Tab({ value, children }: TabProps) {
       }}
       className={cn(tabClassName, selected ? "text-foreground after:bg-foreground" : "text-muted-foreground")}
     >
-      {children}
+      {/* 名前を字の高さに切り詰め、44pxの箱の中央に字を置く。並びの末尾の「その他のタブ」のボタン（Button も text-trim で包む）と、字の高さを揃える（docs/layout/alignment.md の LAYOUT-033） */}
+      <span className="text-trim">{children}</span>
     </button>
   );
 }

@@ -18,6 +18,8 @@ export interface DialogFrameProps {
    * 確認のダイアログの処理中と、フォームのダイアログの送信中に使う
    */
   dismissible?: boolean;
+  /** 渡したときは、Escキー、暗幕、閉じるボタン（×）で閉じずに、代わりに呼ぶ（useModalDialog の onCloseRequest） */
+  onCloseRequest?: () => void;
   /** 右上に閉じるボタン（×）を置くか。フォームのダイアログには置き、確認のダイアログには置かない */
   closeButton?: boolean;
   children: ReactNode;
@@ -32,10 +34,11 @@ export function DialogFrame({
   closeOnBackdrop,
   role,
   dismissible = true,
+  onCloseRequest,
   closeButton = false,
   children,
 }: DialogFrameProps) {
-  const { ref, handlers } = useModalDialog({ open, onClose, closeOnBackdrop, dismissible });
+  const { ref, handlers } = useModalDialog({ open, onClose, closeOnBackdrop, dismissible, onCloseRequest });
   const titleId = useId();
   const descriptionId = useId();
 
@@ -67,7 +70,9 @@ export function DialogFrame({
             <CloseButton
               aria-disabled={!dismissible || undefined}
               onClick={() => {
-                if (dismissible) onClose();
+                if (!dismissible) return;
+                if (onCloseRequest) onCloseRequest();
+                else onClose();
               }}
             />
           </div>

@@ -17,8 +17,8 @@ export const IconButtons: Story = {
   name: "アイコンだけのボタンの名前",
   render: () => (
     <div className="flex gap-2">
-      <Tooltip content="名前を変更する">
-        <Button variant="ghost" size="icon" aria-label="名前を変更する"><PencilIcon aria-hidden="true" className="size-4" /></Button>
+      <Tooltip content="タイトルを変更する">
+        <Button variant="ghost" size="icon" aria-label="タイトルを変更する"><PencilIcon aria-hidden="true" className="size-4" /></Button>
       </Tooltip>
       <Tooltip content="共有する">
         <Button variant="ghost" size="icon" aria-label="共有する"><ShareIcon aria-hidden="true" className="size-4" /></Button>

@@ -16,7 +16,7 @@
 | `RadioGroup`、`Radio` | `className` | 余白と幅のクラス | 外側の配置だけに使う。`Radio` では、丸と文言を包む `label` に付く |
 
 ```tsx
-<RadioGroup legend="公開範囲" name="visibility" value={visibility} onChange={setVisibility} required error={error}>
+<RadioGroup legend="共有の範囲" name="visibility" value={visibility} onChange={setVisibility} required error={error}>
   <Radio value="private">自分だけ</Radio>
   <Radio value="team">チームのメンバー</Radio>
   <Radio value="public">リンクを知っている全員</Radio>

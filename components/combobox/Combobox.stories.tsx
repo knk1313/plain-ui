@@ -56,7 +56,7 @@ export const WithField: Story = {
       <Field id="form-assignee" label="担当者" required>
         <Combobox name="assignee" options={members} defaultValue="member-1" />
       </Field>
-      <Field id="form-reviewer" label="確認する人" error="担当者と別の人を選んでください。">
+      <Field id="form-reviewer" label="確認する人" error="担当者と別の人を選択してください。">
         <Combobox name="reviewer" options={members} defaultValue="member-1" />
       </Field>
     </form>

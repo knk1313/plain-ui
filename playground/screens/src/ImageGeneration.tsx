@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Button, Card, Field, ImageLoader, Select, Textarea, UsageLimit } from "../../../components/index.js";
+import { Button, Card, Field, ImageError, ImageLoader, Select, Textarea, UsageLimit } from "../../../components/index.js";
 import { formatDateTime } from "../../../lib/date.js";
 import { formatNumber } from "../../../lib/number.js";
 import { imageUsage, initialImages, type GeneratedImage } from "./data.js";
 
 // AI の画像の生成。上に使える量の上限、その下に作りたい画像を書くフォーム、生成した画像の並びを置く。
 // 生成中の画像の場所には、生成した後と同じ大きさの ImageLoader を置き、進んだ割合を示す（COMPONENTS-124）。
+// 生成に失敗した画像の場所には、同じ大きさの ImageError を置き、その1枚だけを生成し直せるようにする（COMPONENTS-128）。
 // 画像の生成は見本のため、外の API は呼ばず、決まった図形の SVG を描く。実在の写真は使わない
 
 // 図形の色は、生成した画像の中身の色で、画面の部品の色ではないので、トークンの色は使わない
@@ -40,6 +41,8 @@ export interface ImageJob {
   /** 何枚目か（1から） */
   index: number;
   progress: number;
+  /** 生成に失敗した理由。失敗した画像だけに付ける。見本の生成は失敗しないので、Storybook の「生成に失敗した」のストーリーで渡す */
+  error?: string;
 }
 
 // 見本の生成で、割合を進める間隔と量
@@ -49,7 +52,7 @@ const STEP = 20;
 export interface ImageGenerationProps {
   /** 最初の画像。省くと見本のデータ（data.ts）を使う */
   initialImages?: GeneratedImage[];
-  /** 最初から生成中の画像。Storybook の「生成中」のストーリーで、進みを止めた画面にするために渡す（タイマーは動かさない） */
+  /** 最初から生成中の画像。Storybook の「生成中」「生成に失敗した」のストーリーで、進みを止めた画面にするために渡す（タイマーは動かさない） */
   initialJobs?: { prompt: string; jobs: ImageJob[] };
 }
 
@@ -64,31 +67,56 @@ export function ImageGeneration({ initialImages: initial = initialImages, initia
   const [announcement, setAnnouncement] = useState("");
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   useEffect(() => () => clearInterval(timer.current), []);
+  // 生成し直したときに、押したボタンが ImageLoader に替わって消えるので、フォーカスを移す先（A11Y-006）
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const generating = jobs.length > 0;
+  // 失敗した画像は、生成し直すまで並びに残るが、生成中には数えない
+  const generating = jobs.some(job => !job.error);
 
-  // 送った生成の頼み。すべての画像の割合が100%になったら、画像の並びの先頭に足す
-  const request = useRef<{ text: string; n: number; started: number }>(undefined);
+  // 送った生成の頼み。失敗していない画像の割合がすべて100%になったら、画像の並びの先頭に足す。失敗した画像は並びに残す
+  const request = useRef<{ text: string; started: number }>(undefined);
+  // 最後に送った指示。失敗した画像を生成し直すときに、同じ指示で生成する
+  const lastPrompt = useRef(initialJobs?.prompt ?? "");
   useEffect(() => {
     const done = request.current;
-    if (!done || jobs.length === 0 || jobs.some(job => job.progress < 100)) return;
+    if (!done || jobs.length === 0 || jobs.some(job => !job.error && job.progress < 100)) return;
     clearInterval(timer.current);
+    timer.current = undefined;
     request.current = undefined;
+    const finished = jobs.filter(job => !job.error);
+    if (finished.length === 0) return;
     const created = new Date();
     setImages(prev => [
-      ...jobs.map((job, i) => ({
+      ...finished.map(job => ({
         id: job.id,
         prompt: done.text,
-        alt: `「${done.text}」から生成した、${i + 1}枚目の抽象的な図形の画像`,
-        seed: (done.started + i) % 97,
+        alt: `「${done.text}」から生成した、${job.index}枚目の抽象的な図形の画像`,
+        seed: (done.started + job.index - 1) % 97,
         createdAt: created,
       })),
       ...prev,
     ]);
-    setJobs([]);
-    setRemaining(value => value - done.n);
-    setAnnouncement(`${done.n}枚の画像を生成しました。`);
+    setJobs(list => list.filter(job => job.error));
+    setRemaining(value => value - finished.length);
+    setAnnouncement(`${finished.length}枚の画像を生成しました。`);
   }, [jobs]);
+
+  // 割合を進めるタイマーを動かす。動いていれば、そのままにする
+  const startTimer = () => {
+    if (timer.current) return;
+    timer.current = setInterval(() => {
+      setJobs(list => list.map(job => (job.error ? job : { ...job, progress: Math.min(job.progress + STEP, 100) })));
+    }, STEP_MS);
+  };
+
+  // 失敗した1枚を、同じ指示で生成し直す
+  const retry = (id: string) => {
+    request.current ??= { text: lastPrompt.current, started: Date.now() };
+    setAnnouncement("");
+    setJobs(list => list.map(job => (job.id === id ? { id: job.id, index: job.index, progress: 0 } : job)));
+    startTimer();
+    headingRef.current?.focus();
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -108,11 +136,11 @@ export function ImageGeneration({ initialImages: initial = initialImages, initia
     setError(undefined);
     setAnnouncement("");
     const started = Date.now();
-    request.current = { text, n, started };
+    request.current = { text, started };
+    lastPrompt.current = text;
+    // 新しく頼んだら、前の頼みで失敗した画像は並びから外す
     setJobs(Array.from({ length: n }, (_, i) => ({ id: `${started}-${i}`, index: i + 1, progress: 0 })));
-    timer.current = setInterval(() => {
-      setJobs(list => list.map(job => ({ ...job, progress: Math.min(job.progress + STEP, 100) })));
-    }, STEP_MS);
+    startTimer();
   };
 
   return (
@@ -159,20 +187,31 @@ export function ImageGeneration({ initialImages: initial = initialImages, initia
         </Card>
       </div>
       <section aria-labelledby="generated" className="space-y-4">
-        <h2 id="generated" className="text-lg font-medium leading-normal">
+        <h2 id="generated" ref={headingRef} tabIndex={-1} className="text-lg font-medium leading-normal outline-none">
           生成した画像
         </h2>
         <ul className="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
-          {jobs.map(job => (
-            <li key={job.id}>
-              {/* 生成した後の画像と同じ大きさで置き、画像が出たときに並びを崩さない */}
-              <ImageLoader
-                progress={job.progress}
-                label={jobs.length > 1 ? `${job.index}枚目の画像を生成しています` : "画像を生成しています"}
-                className="aspect-square w-full"
-              />
-            </li>
-          ))}
+          {jobs.map(job => {
+            // 2枚以上を頼んだときは、何枚目かで見分ける。失敗した1枚だけが残っても、何枚目かを書く
+            const nth = jobs.length > 1 || job.index > 1 ? `${job.index}枚目の` : "";
+            return (
+              <li key={job.id}>
+                {/* 生成した後の画像と同じ大きさで置き、画像が出たときや失敗したときに並びを崩さない。
+                    幅が狭く、失敗の文が正方形に収まらないときは、ImageError が文に合わせて縦に伸びる。画像の下の説明の文と同じく、
+                    行の高さが中身で変わるだけで、列の幅と並びの順は変わらない */}
+                {job.error ? (
+                  <ImageError
+                    label={`${nth}画像を生成できませんでした`}
+                    message={job.error}
+                    onRetry={() => retry(job.id)}
+                    className="aspect-square w-full"
+                  />
+                ) : (
+                  <ImageLoader progress={job.progress} label={`${nth}画像を生成しています`} className="aspect-square w-full" />
+                )}
+              </li>
+            );
+          })}
           {images.map(image => (
             <li key={image.id}>
               <figure className="space-y-2">

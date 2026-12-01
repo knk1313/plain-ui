@@ -29,6 +29,53 @@ describe("ImageGeneration", () => {
     expect(screen.getAllByRole("img")).toHaveLength(2);
     expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe("2枚の画像を生成しました。");
   });
+
+  it("失敗した画像の場所に理由と「もう一度生成する」を置き、押すとその1枚を生成し直して、見出しへフォーカスを移す", () => {
+    vi.useFakeTimers();
+    render(
+      <ImageGeneration
+        initialImages={[]}
+        initialJobs={{
+          prompt: "冬の湖",
+          jobs: [
+            { id: "a", index: 1, progress: 100 },
+            { id: "b", index: 2, progress: 40, error: "混み合っているため、生成できませんでした。少し待ってから、もう一度生成してください。" },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByRole("alert").textContent).toContain("2枚目の画像を生成できませんでした");
+    // 失敗した画像は生成中に数えないが、1枚目が生成中なので、生成するボタンは生成中のまま
+    fireEvent.click(screen.getByRole("button", { name: "もう一度生成する" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 2, name: "生成した画像" }));
+    expect(screen.getAllByRole("progressbar").map(bar => bar.getAttribute("aria-label"))).toEqual([
+      "1枚目の画像を生成しています",
+      "2枚目の画像を生成しています",
+    ]);
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.queryAllByRole("progressbar")).toEqual([]);
+    expect(screen.getAllByRole("img").map(img => img.getAttribute("alt"))).toEqual([
+      "「冬の湖」から生成した、1枚目の抽象的な図形の画像",
+      "「冬の湖」から生成した、2枚目の抽象的な図形の画像",
+    ]);
+    // 読み上げの領域は、画面の末尾に置いた最後の1つ（入力欄のエラーの領域とは別）
+    expect(Array.from(document.querySelectorAll('[aria-live="polite"]')).at(-1)?.textContent).toBe("2枚の画像を生成しました。");
+  });
+
+  it("失敗した画像だけが残っているときは、新しく生成でき、失敗した画像を並びから外す", () => {
+    render(
+      <ImageGeneration
+        initialImages={[]}
+        initialJobs={{ prompt: "冬の湖", jobs: [{ id: "b", index: 1, progress: 40, error: "生成できませんでした。もう一度生成してください。" }] }}
+      />,
+    );
+    expect(screen.getByRole("alert").textContent).toContain("画像を生成できませんでした");
+    fireEvent.change(screen.getByRole("textbox", { name: "作りたい画像" }), { target: { value: "夏の海" } });
+    fireEvent.click(screen.getByRole("button", { name: "生成する" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getAllByRole("progressbar")).toHaveLength(2);
+  });
 });
 
 describe("AgentChat", () => {

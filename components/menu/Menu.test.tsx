@@ -170,6 +170,25 @@ describe("Menu", () => {
     expect(button.textContent).toBe("");
   });
 
+  it("variant を省くと secondary、ghost を渡すと枠のない ghost のボタンで開く", () => {
+    render(
+      <>
+        <Menu label="ドキュメントの操作">
+          <MenuItem>複製する</MenuItem>
+          <MenuItem>移動する</MenuItem>
+        </Menu>
+        <Menu label="その他のタブ" variant="ghost">
+          <MenuItem>履歴</MenuItem>
+          <MenuItem>設定</MenuItem>
+        </Menu>
+      </>,
+    );
+    const classes = (name: string) => screen.getByRole("button", { name }).className.split(" ");
+    expect(classes("ドキュメントの操作")).toContain("bg-secondary");
+    expect(classes("その他のタブ")).not.toContain("bg-secondary");
+    expect(classes("その他のタブ")).toContain("hover:bg-secondary");
+  });
+
   it("開くボタンの文字を text-trim で包む", () => {
     renderMenu();
     expect(screen.getByText("ドキュメントの操作").className).toBe("text-trim");

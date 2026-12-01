@@ -51,3 +51,21 @@ export const Exclusive: Story = {
     </section>
   ),
 };
+
+// 名前が折り返したとき。右端のアイコンは、名前の1行目に揃う（pnpm check:alignment で測る）
+export const WrappedLabel: Story = {
+  name: "名前が折り返す",
+  render: args => (
+    <section className="max-w-xs">
+      <h2 className="mb-4 text-xl font-semibold">よくある質問</h2>
+      <Accordion {...args}>
+        <AccordionItem label="ゴミ箱に移動したドキュメントは、何日後に完全に削除されますか" defaultOpen>
+          <p>ゴミ箱に移動してから30日後に、完全に削除されます。それまでは元に戻せます。</p>
+        </AccordionItem>
+        <AccordionItem label="共有したリンクを止めるには">
+          <p>共有の設定で「リンクを知っている全員」をオフにします。</p>
+        </AccordionItem>
+      </Accordion>
+    </section>
+  ),
+};

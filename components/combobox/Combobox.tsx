@@ -22,6 +22,11 @@ export interface ComboboxOption {
   value: string;
   /** 候補の一覧と入力欄に出す名前。絞り込みにも使う */
   label: string;
+  /**
+   * 選べなくする。一覧には残し、押しても、矢印キーでも選べない（aria-disabled）。
+   * 権限がなくて選べないときは、隠すか残すかを docs/interaction/permissions.md の権限で決める
+   */
+  disabled?: boolean;
 }
 
 /** 候補の絞り方。入力した語（前後の空白を除いたもの）に合う候補なら true を返す */
@@ -56,6 +61,22 @@ function normalize(text: string): string {
 
 // 既定の絞り方：名前の部分一致
 const includesFilter: ComboboxFilter = (option, query) => normalize(option.label).includes(normalize(query));
+
+// from から direction の向きに、選べる候補を探して番号を返す。端では反対の端へ回る。選べる候補がなければ -1。
+// from に -1 を渡すと先頭から、list.length を渡すと末尾から探す
+function stepEnabled(list: ComboboxOption[], from: number, direction: 1 | -1): number {
+  const n = list.length;
+  for (let i = 1; i <= n; i++) {
+    const j = (((from + direction * i) % n) + n) % n;
+    if (!list[j]!.disabled) return j;
+  }
+  return -1;
+}
+
+// 選べる候補のうち、矢印の向きで最初か最後の番号
+function edgeEnabled(list: ComboboxOption[], direction: 1 | -1): number {
+  return stepEnabled(list, direction === 1 ? -1 : list.length, direction);
+}
 
 // 入力して候補を絞り、1つを選ぶ入力欄。WAI-ARIA の Combobox パターン（リストの自動補完、選ぶのは利用者）で作る。
 // フォーカスは入力欄に置いたまま、選んでいる候補を aria-activedescendant で伝える。
@@ -141,6 +162,8 @@ export function Combobox({
   }
 
   function choose(option: ComboboxOption) {
+    // 選べない候補は、押しても選ばない。一覧も閉じない
+    if (option.disabled) return;
     if (value === undefined) setInternal(option.value);
     if (option.value !== selected) onChange?.(option.value);
     // 同じ候補を選び直したときは、外から名前が変わらないので、ここで入力欄をそろえる
@@ -170,24 +193,24 @@ export function Combobox({
       setQuery("");
       return;
     }
-    const match = options.find(option => normalize(option.label) === typed);
+    // 選べない候補の名前を打っても、選ばない
+    const match = options.find(option => !option.disabled && normalize(option.label) === typed);
     if (match) choose(match);
     else revert();
   }
 
-  // 語で絞り直したときは、合う候補の先頭を指す。Enter キーですぐに選べるようにする
+  // 語で絞り直したときは、合う候補のうち、選べる先頭を指す。Enter キーですぐに選べるようにする
   function narrow(next: string) {
     setQuery(next);
     const word = next.trim();
-    const hit = word === "" ? -1 : options.filter(option => filter(option, word)).length > 0 ? 0 : -1;
-    setActive(hit);
+    setActive(word === "" ? -1 : edgeEnabled(options.filter(option => filter(option, word)), 1));
   }
 
-  // 開くときは、選んでいる候補を指す。どれも選んでいなければ、矢印の向きで最初か最後を指す
+  // 開くときは、選んでいる候補を指す。どれも選んでいなければ、矢印の向きで、選べる最初か最後の候補を指す
   function showAll(direction: 1 | -1) {
     setQuery("");
-    const index = options.findIndex(option => option.value === selected);
-    show(index >= 0 ? index : direction === 1 ? 0 : options.length - 1);
+    const index = options.findIndex(option => option.value === selected && !option.disabled);
+    show(index >= 0 ? index : edgeEnabled(options, direction));
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
@@ -201,12 +224,12 @@ export function Combobox({
       if (!open) {
         // 入力した語があれば、その語で絞ったまま開く
         if (trimmed === "") showAll(direction);
-        else show(filtered.length === 0 ? -1 : direction === 1 ? 0 : filtered.length - 1);
+        else show(edgeEnabled(filtered, direction));
         return;
       }
-      if (filtered.length === 0) return;
-      // 端では反対の端へ回る
-      setActive((active + direction + filtered.length) % filtered.length);
+      // 選べない候補は飛ばす。端では反対の端へ回る
+      const next = active < 0 ? edgeEnabled(filtered, direction) : stepEnabled(filtered, active, direction);
+      if (next >= 0) setActive(next);
       return;
     }
     if (e.key === "Enter") {
@@ -321,13 +344,16 @@ export function Combobox({
                 // WAI-ARIA の Combobox パターンに沿い、aria-selected は Enter キーで選ぶ候補に付ける。
                 // 選んでいる候補は、入力欄の文字とチェックの印で示す
                 aria-selected={isActive}
+                // 選べない候補も一覧に残し、選べないことを読み上げで伝える（矢印キーでは止まらない）
+                aria-disabled={option.disabled || undefined}
                 data-active={isActive || undefined}
                 onClick={() => choose(option)}
-                // 選択肢は Select の開いたリストの選択肢と同じ高さ、余白、角の丸み、指したときの面にする
-                className="flex min-h-11 cursor-default items-center gap-2 rounded-md px-4 py-2 text-base hover:bg-secondary data-active:bg-secondary"
+                // 選択肢は Select の開いたリストの選択肢と同じ高さ、余白、角の丸み、指したときの面にする。
+                // 選べない候補は、指したときの面を出さず、名前を薄くする（docs/interaction/states.md の押せない状態）
+                className="flex min-h-11 cursor-default items-center gap-2 rounded-md px-4 py-2 text-base hover:bg-secondary data-active:bg-secondary aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent"
               >
                 <CheckIcon aria-hidden="true" className={cn("size-4 shrink-0 text-icon", !isSelected && "invisible")} />
-                <span className="min-w-0 break-words">{option.label}</span>
+                <span className={cn("min-w-0 break-words", option.disabled && "opacity-50")}>{option.label}</span>
               </div>
             );
           })}

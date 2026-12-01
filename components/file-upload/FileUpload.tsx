@@ -45,6 +45,11 @@ export type FileUploadProps = Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, 
     maxFiles?: number;
     /** 必須の項目。`<legend>` の後ろに「必須」と書く。確かめるのは使う側 */
     required?: boolean;
+    /**
+     * 押せなくする。ファイルを選ぶボタンと取り消すボタンを aria-disabled にし（フォーカスは止まる）、落としたファイルも足さない。
+     * 押せない理由を description に書く（docs/interaction/states.md の押せない状態）
+     */
+    disabled?: boolean;
     /** 使う側が確かめたエラー（「ファイルを添付してください。」など）。ないときは省く */
     error?: string;
     /** 受け付ける種類、大きさ、数のような、選ぶ前に知っておくことを書いた補足の説明 */
@@ -85,6 +90,7 @@ export function FileUpload({
   maxSize,
   maxFiles,
   required,
+  disabled = false,
   error,
   description,
   className,
@@ -123,7 +129,7 @@ export function FileUpload({
   const single = maxFiles === 1;
 
   const addFiles = (files: File[]) => {
-    if (files.length === 0) return;
+    if (disabled || files.length === 0) return;
     const accepted: File[] = [];
     const wrongType: File[] = [];
     const tooLarge: File[] = [];
@@ -168,6 +174,7 @@ export function FileUpload({
   };
 
   const remove = (index: number) => {
+    if (disabled) return;
     const item = value[index];
     // 次の件、なければ前の件の取り消すボタンへ。どちらもなければ、ファイルを選ぶボタンへ移す
     focusAfter.current = value[index + 1]?.id ?? value[index - 1]?.id ?? "select";
@@ -186,14 +193,17 @@ export function FileUpload({
   const onDragEnter = (event: DragEvent<HTMLDivElement>) => {
     if (!hasFiles(event)) return;
     event.preventDefault();
+    // 押せない間は、落とせる場所に見せない
+    if (disabled) return;
     dragDepth.current += 1;
     setDragging(true);
   };
   const onDragOver = (event: DragEvent<HTMLDivElement>) => {
     if (!hasFiles(event)) return;
-    // 既定の振る舞い（ブラウザがファイルを開く）を止め、落とせる場所にする
+    // 既定の振る舞い（ブラウザがファイルを開く）を止め、落とせる場所にする。
+    // 押せない間も既定の振る舞いは止め、落とせないこと（none）をカーソルで示す
     event.preventDefault();
-    event.dataTransfer.dropEffect = "copy";
+    event.dataTransfer.dropEffect = disabled ? "none" : "copy";
   };
   const onDragLeave = () => {
     dragDepth.current = Math.max(dragDepth.current - 1, 0);
@@ -210,7 +220,14 @@ export function FileUpload({
   const hasError = errors.length > 0;
 
   return (
-    <fieldset ref={fieldsetRef} className={cn("min-w-0", className)} aria-describedby={describedBy} {...props}>
+    // disabled の属性は付けない。付けると中のボタンのフォーカスが止まらず、押せない理由も読まれない（docs/interaction/states.md）
+    <fieldset
+      ref={fieldsetRef}
+      className={cn("min-w-0", className)}
+      aria-describedby={describedBy}
+      aria-disabled={disabled || undefined}
+      {...props}
+    >
       <legend className="mb-2 text-sm font-medium leading-tight text-foreground">
         {legend}
         {required && <span className="font-normal text-muted-foreground">（必須）</span>}
@@ -224,6 +241,8 @@ export function FileUpload({
         className={cn(
           "flex flex-col items-center gap-2 rounded-lg border border-dashed p-6 text-center pointer-coarse:items-start pointer-coarse:border-0 pointer-coarse:p-0",
           dragging ? "border-primary bg-secondary" : "border-input",
+          // 押せない間は、枠と案内を薄くし、カーソルを禁止の形にする。ボタンは Button が薄くする
+          disabled && "cursor-not-allowed border-input/50",
         )}
       >
         <input
@@ -236,13 +255,16 @@ export function FileUpload({
         />
         <Button
           data-file-upload-target="select"
+          disabled={disabled}
           onClick={() => inputRef.current?.click()}
           // エラー、補足の説明の順に指す（Field と同じ）。エラーを消したら、エラーの id だけを外す
           aria-describedby={cn(hasError && errorId, description && descriptionId) || undefined}
         >
           ファイルを選択する
         </Button>
-        <p className="text-sm leading-relaxed text-muted-foreground pointer-coarse:hidden">ここにドラッグしても追加できます。</p>
+        <p className={cn("text-sm leading-relaxed text-muted-foreground pointer-coarse:hidden", disabled && "opacity-50")}>
+          ここにドラッグしても追加できます。
+        </p>
       </div>
       {/* エラーがないときも、読み上げの領域として置いておく。種類、大きさ、数のエラーは1つずつ行を分ける */}
       <FieldError id={errorId} className="*:mt-2">
@@ -261,7 +283,7 @@ export function FileUpload({
       {value.length > 0 && (
         <ul aria-label="選んだファイル" className="mt-4 divide-y rounded-lg border">
           {value.map((item, index) => (
-            <FileUploadRow key={item.id} item={item} onRemove={() => remove(index)} />
+            <FileUploadRow key={item.id} item={item} disabled={disabled} onRemove={() => remove(index)} />
           ))}
         </ul>
       )}
@@ -274,12 +296,13 @@ export function FileUpload({
 
 interface FileUploadRowProps {
   item: FileUploadItem;
+  disabled: boolean;
   onRemove: () => void;
 }
 
 // 一覧の1行。名前と大きさの行を44pxにし、取り消すボタン（44px）と中央をそろえる。
 // 送っている間とエラーは、名前の行の下に出す
-function FileUploadRow({ item, onRemove }: FileUploadRowProps) {
+function FileUploadRow({ item, disabled, onRemove }: FileUploadRowProps) {
   const { id, file, uploading, progress, error } = item;
   const errorId = `${id}-error`;
   return (
@@ -313,6 +336,7 @@ function FileUploadRow({ item, onRemove }: FileUploadRowProps) {
         data-file-upload-target={id}
         aria-label={`「${file.name}」の選択を取り消す`}
         aria-describedby={error ? errorId : undefined}
+        disabled={disabled}
         onClick={onRemove}
       >
         <XIcon aria-hidden="true" className="size-4" />

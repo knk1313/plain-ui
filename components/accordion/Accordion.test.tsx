@@ -42,6 +42,17 @@ describe("Accordion", () => {
     expect(summaryOf("通知").className).toContain("min-h-11");
   });
 
+  it("名前が折り返しても、アイコンを1行目の高さの枠に入れて、名前の1行目に揃える", () => {
+    render(
+      <Accordion>
+        <AccordionItem label="ゴミ箱に移動したドキュメントは、何日後に完全に削除されますか">中身</AccordionItem>
+      </Accordion>,
+    );
+    const iconBox = summaryOf("ゴミ箱に移動したドキュメントは、何日後に完全に削除されますか").querySelector("svg")!.parentElement!;
+    expect(iconBox.className).toContain("h-lh");
+    expect(iconBox.parentElement!.className).toContain("items-start");
+  });
+
   it("defaultOpen の項目だけを最初に開く", () => {
     render(
       <Accordion>

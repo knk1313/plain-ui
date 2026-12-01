@@ -23,6 +23,7 @@ interface StoryArgs {
   required?: boolean;
   error?: string;
   description?: string;
+  disabled?: boolean;
   /** 初めに選んであるファイル */
   initial?: FileUploadItem[];
 }
@@ -71,6 +72,16 @@ export const Uploading: Story = {
       { id: "diagram", file: diagram, uploading: true },
       { id: "minutes", file: minutes, error: "アップロードできませんでした。時間をおいてもう一度アップロードしてください。" },
     ],
+  },
+};
+
+// 押せない状態。押せない理由を description に書き、ボタンから指す
+export const Disabled: Story = {
+  name: "押せない",
+  args: {
+    disabled: true,
+    description: "承認の依頼を出した後は、添付ファイルを変えられません。変えるには、依頼を取り下げてください。",
+    initial: [{ id: "report", file: report }],
   },
 };
 

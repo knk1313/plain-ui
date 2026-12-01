@@ -1,5 +1,6 @@
 import { Children, createContext, useContext, useEffect, useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
+import { Tooltip } from "../tooltip/Tooltip.js";
 
 // セグメントコントロール。同じデータの見せ方（表と一覧など）を、2〜5個の選択肢から1つ選んで切り替える。
 // WAI-ARIAのRadio Groupのパターンに合わせ、ネイティブの <input type="radio"> で作る。
@@ -74,26 +75,32 @@ export function Segment({ value, children, icon, disabled, ...props }: SegmentPr
     if (unlabeled) console.warn("Segment: 文言を省くアイコンだけの選択肢には、aria-label で名前を付ける");
   }, [unlabeled]);
 
+  const input = (
+    <input
+      type="radio"
+      name={group.name}
+      value={value}
+      checked={selected}
+      disabled={group.disabled || disabled}
+      onChange={() => group.onChange(value)}
+      className="absolute inset-x-0 -inset-y-1 m-0 cursor-pointer appearance-none outline-none disabled:cursor-not-allowed"
+      {...props}
+    />
+  );
+
   return (
     <label
       className={cn(
         "relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-sm text-sm leading-none font-medium",
         "has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:cursor-not-allowed has-disabled:opacity-50",
-        iconOnly ? "w-11" : "min-w-11 px-4",
+        // アイコンだけの選択肢は、名前のツールチップ（Tooltip）を label の中に置く。label の文字の太さと行の高さを受け継がないように戻す
+        iconOnly ? "w-11 [&_[role=tooltip]]:font-normal [&_[role=tooltip]]:[--tw-leading:initial]" : "min-w-11 px-4",
         selected ? "bg-primary text-primary-foreground" : "text-secondary-foreground has-enabled:hover:bg-muted",
       )}
     >
-      {/* 押せる範囲：透明な input を、見た目の高さ（36px）から上下に4pxずつ広げ、44pxにする（docs/layout/hit-area.md の押せる範囲） */}
-      <input
-        type="radio"
-        name={group.name}
-        value={value}
-        checked={selected}
-        disabled={group.disabled || disabled}
-        onChange={() => group.onChange(value)}
-        className="absolute inset-x-0 -inset-y-1 m-0 cursor-pointer appearance-none outline-none disabled:cursor-not-allowed"
-        {...props}
-      />
+      {/* 押せる範囲：透明な input を、見た目の高さ（36px）から上下に4pxずつ広げ、44pxにする（docs/layout/hit-area.md の押せる範囲）。
+          アイコンだけの選択肢は、aria-label の名前を Tooltip で目にも見せる。マウスもフォーカスも input が受けるので、input を包む */}
+      {iconOnly && props["aria-label"] ? <Tooltip content={props["aria-label"]}>{input}</Tooltip> : input}
       {icon && <span className={cn("flex shrink-0", selected ? "text-primary-icon" : "text-secondary-icon")}>{icon}</span>}
       {!iconOnly && <span className="text-trim">{children}</span>}
     </label>

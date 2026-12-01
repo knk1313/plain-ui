@@ -45,7 +45,7 @@ export function FormSteps({ steps, current, level = 2, children, className }: Fo
   const Heading = level === 3 ? "h3" : "h2";
   return (
     <div className={cn("space-y-6", className)}>
-      {/* 今の手順は、色だけでなく、aria-current="step"、文字の太さ、番号の塗り、見出しの「手順2/3」の文字で示す（COMPONENTS-048）。
+      {/* 今の手順は、色だけでなく、aria-current="step"、文字の太さ、番号の塗り、名前の後ろの「（今の手順）」と見出しの「手順2/3」の文字で示す（COMPONENTS-048）。
           狭い幅では、手順の名前を折り返して並べる */}
       <ol aria-label="手順" className="flex flex-wrap gap-x-6 gap-y-2">
         {steps.map((name, i) => {
@@ -62,7 +62,15 @@ export function FormSteps({ steps, current, level = 2, children, className }: Fo
               >
                 {i + 1}
               </span>
-              <span className={isCurrent ? "font-medium text-foreground" : "text-muted-foreground"}>{name}</span>
+              <span className={isCurrent ? "font-medium text-foreground" : "text-muted-foreground"}>
+                {name}
+                {/* 一覧の中でも、今の手順を文字で示す。読み上げでは aria-current="step" で伝わるので、重ねて読ませない */}
+                {isCurrent && (
+                  <span aria-hidden="true" className="font-normal text-muted-foreground">
+                    （今の手順）
+                  </span>
+                )}
+              </span>
             </li>
           );
         })}

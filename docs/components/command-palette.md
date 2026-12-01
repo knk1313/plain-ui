@@ -34,6 +34,25 @@
 
 絞り込みは、名前と `keywords` の部分一致にする（全角と半角、大文字と小文字を区別しない。`Combobox` の既定の絞り方と同じ）。
 
+### 権限のない操作
+
+利用者に権限がなくて実行できない操作は、パレットに出さない。部品は項目を押せなくする形（`disabled`）を持たないので、使う側が、権限で `items` を絞ってから渡す。
+
+画面の中の操作は、権限を得られる見込みがあれば、押せなくして理由と権限の得方を書く（[権限と状態による出し分け](../interaction/permissions.md#権限)）。パレットは、名前で探してすぐ実行する近道なので、実行できない項目を並べると、探した結果が実行できないものばかりになる。押せない理由と権限の得方は、画面に置いた同じ操作（押せないボタンやメニューの項目）が伝える。対象の状態によって使えない操作（ゴミ箱の中のドキュメントの編集など）も、同じくパレットに出さない。
+
+```tsx
+// 権限のない操作は、パレットに渡す前に外す
+const items: CommandPaletteItem[] = [
+  { id: "create", group: "操作", label: "ドキュメントを作成する", onSelect: create, allowed: can("document:create") },
+  { id: "share", group: "操作", label: "ドキュメントを共有する", onSelect: share, allowed: can("document:share") },
+  { id: "trash", group: "画面", label: "ゴミ箱を開く", onSelect: () => navigate("/trash"), allowed: true },
+]
+  .filter(item => item.allowed)
+  .map(({ allowed, ...item }) => item);
+
+<CommandPalette open={open} onClose={() => setOpen(false)} items={items} />
+```
+
 ### ショートカットで開く
 
 ⌘K（Ctrl+K）で開くには、パレットを置く画面で、`useCommandPaletteShortcut` を1回だけ呼ぶ。キーを押すと、渡した関数を呼ぶ。macOSとiOSでは⌘Kだけを、ほかではCtrl+Kだけを受ける。macOSのCtrl+Kは、入力欄で行の後ろを消すOSの操作なので奪わない。
@@ -111,4 +130,22 @@ const shortcut = useCommandPaletteShortcut(() => setOpen(true));
   操作や画面を検索
   <kbd className="font-sans text-sm text-muted-foreground">{shortcut.label}</kbd>
 </Button>
+```
+
+### 権限のない操作をパレットに並べない
+
+決まり：`COMPONENTS-101`、検査：`review`
+
+利用者に権限がなくて実行できない操作を、パレットの項目に入れない。選んでも何も起きないか、エラーになり、近道として使えない。権限で `items` を絞ってから渡す。押せない理由と権限の得方は、画面に置いた同じ操作で伝える。
+
+```tsx
+// NG：共有の権限がない人にも、「ドキュメントを共有する」を出す
+<CommandPalette open={open} onClose={close} items={[{ id: "share", label: "ドキュメントを共有する", onSelect: share }]} />
+
+// OK：権限のある人にだけ出す
+<CommandPalette
+  open={open}
+  onClose={close}
+  items={canShare ? [{ id: "share", label: "ドキュメントを共有する", onSelect: share }] : []}
+/>
 ```

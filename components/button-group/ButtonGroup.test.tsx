@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { installPopoverPolyfill, isPopoverOpen } from "../../test/popover.js";
 import { Button } from "../button/Button.js";
+import { LinkButton } from "../link-button/LinkButton.js";
 import { Menu, MenuItem } from "../menu/Menu.js";
+import { Tooltip } from "../tooltip/Tooltip.js";
 import { ButtonGroup } from "./ButtonGroup.js";
 
 installPopoverPolyfill();
@@ -85,10 +87,10 @@ describe("ButtonGroup", () => {
     const horizontal = screen.getByRole("group").className;
     expect(horizontal).toContain("inline-flex");
     expect(horizontal).not.toContain("flex-col");
-    expect(horizontal).toContain("[&>button:not(:first-of-type)]:rounded-s-none");
-    expect(horizontal).toContain("[&>button:not(:last-of-type)]:rounded-e-none");
+    expect(horizontal).toContain("[&>:is(button,a):not(:first-child)]:rounded-s-none");
+    expect(horizontal).toContain("[&>:is(button,a):has(~:is(button,a))]:rounded-e-none");
     // 線は後ろのボタンの前の辺だけに付け、隣どうしで二重にしない
-    expect(horizontal).toContain("[&>button:not(:first-of-type)]:border-s");
+    expect(horizontal).toContain("[&>:is(button,a):not(:first-child)]:border-s");
     expect(horizontal).not.toContain("border-e");
 
     rerender(
@@ -99,10 +101,34 @@ describe("ButtonGroup", () => {
     );
     const vertical = screen.getByRole("group").className;
     expect(vertical).toContain("flex-col");
-    expect(vertical).toContain("[&>button:not(:first-of-type)]:rounded-t-none");
-    expect(vertical).toContain("[&>button:not(:last-of-type)]:rounded-b-none");
-    expect(vertical).toContain("[&>button:not(:first-of-type)]:border-t");
+    expect(vertical).toContain("[&>:is(button,a):not(:first-child)]:rounded-t-none");
+    expect(vertical).toContain("[&>:is(button,a):has(~:is(button,a))]:rounded-b-none");
+    expect(vertical).toContain("[&>:is(button,a):not(:first-child)]:border-t");
     expect(vertical).not.toContain("border-b");
+  });
+
+  it("Tooltip で包んだボタンと LinkButton も、ボタンとして数え、間の popover を数えない", () => {
+    render(
+      <ButtonGroup aria-label="ページの操作">
+        <Tooltip content="前のページ">
+          <Button size="icon" aria-label="前のページ">‹</Button>
+        </Tooltip>
+        <LinkButton href="/docs">一覧へ</LinkButton>
+        <Tooltip content="次のページ">
+          <Button size="icon" aria-label="次のページ">›</Button>
+        </Tooltip>
+      </ButtonGroup>,
+    );
+    const group = screen.getByRole("group");
+    // ButtonGroup のクラスと同じセレクタで、どの要素に当たるかを確かめる
+    const names = (selector: string) =>
+      Array.from(group.querySelectorAll(":scope > " + selector), el => el.getAttribute("aria-label") ?? el.textContent);
+    // 前の角を丸めず、前の辺に線を引くのは、先頭以外のボタン
+    expect(names(":is(button,a):not(:first-child)")).toEqual(["一覧へ", "次のページ"]);
+    // 後ろの角を丸めないのは、後ろにボタンが続くボタン（末尾のボタンの後ろのツールチップの span は数えない）
+    expect(names(":is(button,a):has(~ :is(button,a))")).toEqual(["前のページ", "一覧へ"]);
+    // ツールチップの span は、ボタンの隣に置かれる
+    expect(group.querySelectorAll(':scope > [role="tooltip"]')).toHaveLength(2);
   });
 
   it("末尾の Menu を開いて Escape で閉じると、開いたボタンへフォーカスを戻す", () => {

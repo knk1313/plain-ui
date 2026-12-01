@@ -104,6 +104,20 @@ describe("SegmentedControl と Segment", () => {
     expect(segment("一覧").closest("label")!.className).toContain("w-11");
   });
 
+  it("アイコンだけの選択肢は、aria-label と同じ名前のツールチップを結ぶ。文言のある選択肢には結ばない", () => {
+    render(
+      <SegmentedControl aria-label="表示の形式" value="table" onChange={() => {}}>
+        <Segment value="table" aria-label="表" icon={<svg aria-hidden="true" />} />
+        <Segment value="list" icon={<svg aria-hidden="true" />}>一覧</Segment>
+      </SegmentedControl>,
+    );
+    const tip = document.getElementById(segment("表").getAttribute("aria-describedby")!);
+    expect(tip?.getAttribute("role")).toBe("tooltip");
+    expect(tip?.textContent).toBe("表");
+    expect(segment("一覧").hasAttribute("aria-describedby")).toBe(false);
+    expect(screen.getAllByRole("tooltip", { hidden: true })).toHaveLength(1);
+  });
+
   it("名前のないグループ、名前のないアイコンだけの選択肢、2〜5個から外れた数を、開発時に知らせる", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     render(

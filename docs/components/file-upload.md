@@ -58,10 +58,9 @@
 | `maxFiles` | 数値 | ファイルの数の上限。1のときは1個だけ選べ、選び直すと入れ替える。省くと数を制限しない |
 | `required` | `true`、`false` | `legend` の後ろに「（必須）」と書く。確かめるのは使う側で、エラーは「ファイルを添付してください。」と書く（[writing.md](../writing.md)） |
 | `error` | 文字列 | 使う側が確かめたエラー。確かめる時機と消す時機は [form/validation-timing.md](../form/validation-timing.md) と [form/clearing-errors.md](../form/clearing-errors.md) に従う。ファイルを足したら、`onChange` の中で確かめ直す |
-| `description` | 文字列 | 受け付ける種類、大きさ、数を書く補足の説明 |
+| `description` | 文字列 | 受け付ける種類、大きさ、数を書く補足の説明。`disabled` のときは、押せない理由も書く |
+| `disabled` | `true`、`false` | 押せなくする（[押せない状態](#押せない状態)） |
 | `className` | 余白と幅のクラス | 外側の `fieldset` に付ける。外側の配置だけに使う |
-
-押せなくする `disabled` は、今は持たない。
 
 ```tsx
 const [files, setFiles] = useState<FileUploadItem[]>([]);
@@ -91,6 +90,15 @@ setFiles(files =>
   ),
 );
 ```
+
+## 押せない状態
+
+`disabled` を渡すと、ファイルを足すことも取り消すこともできなくする。押せない状態の示し方は、[状態](../interaction/states.md)の押せない状態に従う。
+
+- 「ファイルを選択する」のボタンと、一覧の取り消すボタンは、`Button` の `disabled` で押せなくする。`disabled` の属性ではなく `aria-disabled` にするので、フォーカスは止まり、押しても窓を開かず、取り消しもしない
+- `fieldset` には `disabled` の属性を付けず、`aria-disabled="true"` を付ける。`fieldset` の `disabled` の属性は、中のボタンをすべてネイティブの押せない状態にし、フォーカスが止まらず、押せない理由も読まれないためである
+- ドラッグして落とす場所は、枠と案内を薄くし、カーソルを禁止の形（`cursor-not-allowed`）にする。ファイルをドラッグしても枠の色を変えず、落としても足さない。ブラウザがファイルを開く既定の振る舞いは止め、落とせないことをカーソルで示す（`dropEffect` を `none` にする）
+- 押せない理由は、`description` に書く。ボタンの `aria-describedby` から指すので、読み上げでも伝わる。理由を書けないなら、押せるままにする
 
 ## 禁止事項
 
@@ -127,5 +135,27 @@ setFiles(files =>
   acceptLabel="PDF"
   maxSize={10 * 1024 * 1024}
   description="PDFのファイルを、1個10 MBまで添付できます。"
+/>
+```
+
+### 外側の fieldset の disabled で押せなくしない
+
+決まり：`COMPONENTS-100`、検査：`review`
+
+`FileUpload` を押せなくするときに、外側を `<fieldset disabled>` で包まない。中のボタンがネイティブの押せない状態になり、フォーカスが止まらず、押せない理由も読まれない。`FileUpload` の `disabled` を使い、理由を `description` に書く。
+
+```tsx
+// NG：外側の fieldset の disabled で、中のボタンをまとめて押せなくする
+<fieldset disabled>
+  <FileUpload legend="添付ファイル" value={files} onChange={setFiles} />
+</fieldset>
+
+// OK
+<FileUpload
+  legend="添付ファイル"
+  value={files}
+  onChange={setFiles}
+  disabled
+  description="承認の依頼を出した後は、添付ファイルを変えられません。変えるには、依頼を取り下げてください。"
 />
 ```

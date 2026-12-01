@@ -306,6 +306,34 @@ describe("ToastProvider", () => {
       expect(main.hasAttribute("tabindex")).toBe(false);
     });
 
+    it("戻す先の要素がもうなく、main もなければ、トーストを出したときにフォーカスがあった要素へ戻す", () => {
+      const toast = renderToast();
+      const opener = focusOutside();
+      toast("保存しました。");
+      // トーストに移る前に、別の要素へフォーカスを移しておき、その要素を消す
+      const removed = document.createElement("button");
+      document.body.append(removed);
+      act(() => removed.focus());
+      act(() => screen.getByRole("button", { name: "閉じる" }).focus());
+      removed.remove();
+      act(() => fireEvent.click(screen.getByRole("button", { name: "閉じる" })));
+      expect(messages()).toEqual([]);
+      expect(document.activeElement).toBe(opener);
+    });
+
+    it("main がなく、トーストを出したときの要素もなければ、body に残す", () => {
+      const toast = renderToast();
+      const removed = document.createElement("button");
+      document.body.append(removed);
+      act(() => removed.focus());
+      toast("保存しました。");
+      act(() => screen.getByRole("button", { name: "閉じる" }).focus());
+      removed.remove();
+      act(() => fireEvent.click(screen.getByRole("button", { name: "閉じる" })));
+      expect(messages()).toEqual([]);
+      expect(document.activeElement).toBe(document.body);
+    });
+
     it("フォーカスが乗っていないトーストが消えても、フォーカスを動かさない", () => {
       const toast = renderToast();
       const outside = focusOutside();

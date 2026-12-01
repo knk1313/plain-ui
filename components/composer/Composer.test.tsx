@@ -147,4 +147,23 @@ describe("Composer", () => {
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
   });
+
+  it("notice の内容を、入力欄の上に描く（下に置くと、出たときに入力欄とボタンが動く）", () => {
+    render(<Chat notice={<p>アップロードが終わってから送信してください。</p>} />);
+    const note = screen.getByText("アップロードが終わってから送信してください。");
+    expect(textbox().compareDocumentPosition(note) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  });
+
+  it("768px未満では、送信と止めるを、名前の付いたアイコンだけのボタンにする", () => {
+    // 画面の幅の条件（matchMedia）の代わり。どの条件にも当てはまらない（狭い画面）と答える
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+    const { rerender } = render(<Chat />);
+    const send = screen.getByRole("button", { name: "送信する" });
+    expect(send.getAttribute("aria-label")).toBe("送信する");
+    expect(send.textContent).toBe("");
+    rerender(<Chat generating onStop={() => {}} />);
+    // 同じ要素のまま、名前だけが替わる（押したボタンからフォーカスを外さない）
+    expect(screen.getByRole("button", { name: "生成を止める" })).toBe(send);
+    vi.unstubAllGlobals();
+  });
 });

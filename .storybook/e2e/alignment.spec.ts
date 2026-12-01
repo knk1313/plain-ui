@@ -37,7 +37,15 @@ function measureInPage(): Misalignment[] {
     const style = getComputedStyle(element);
     return rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.position !== "absolute" && style.position !== "fixed";
   };
-  const hasText = (element: Element) => Boolean(element.textContent?.trim());
+  // 入力欄（textarea）の中の文章は、アイコンと揃える文字ではないので数えない（コンポーザーの入力欄の横に、アイコンのボタンを縦に並べるときなど）
+  const hasText = (element: Element) => {
+    if (element.matches("textarea")) return false;
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.parentElement?.closest("textarea") && node.textContent?.trim()) return true;
+    }
+    return false;
+  };
   const hasSize = (element: Element) => {
     const rect = element.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0;

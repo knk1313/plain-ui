@@ -1,4 +1,5 @@
-import { useEffect, useRef, type FormEvent, type KeyboardEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { useEffect, useRef, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { ArrowUpIcon, SquareIcon } from "lucide-react";
 import { Button } from "../button/Button.js";
 import { Textarea } from "../textarea/Textarea.js";
 import { cn } from "../../lib/cn.js";
@@ -21,8 +22,14 @@ export interface ComposerProps extends NativeTextareaProps {
   onStop?: () => void;
   /** 入力欄の上に置く内容（添付したファイルのチップなど） */
   above?: ReactNode;
-  /** 入力欄と送信のボタンの間に置く内容（添付するボタン、進行中の表示、パネルを開くボタンなど） */
+  /** 入力欄の横、送信のボタンの前に置く内容（添付するボタン、パネルを開くボタンなど）。狭い画面では、送信のボタンの上に縦に並ぶ。アイコンだけの44pxのボタンを置く */
   beside?: ReactNode;
+  /**
+   * 入力欄のすぐ上に置く、送信の操作全体への知らせ（送信できない理由など）。添付ごとの状態は above の中に置く。
+   * above とは16px離し、入力欄の側に寄せて、別の塊にする（COMPONENTS-081）。
+   * 入力欄の下には置かない。出たときに、入力欄とボタンが押し上げられて動く（COMPONENTS-084）
+   */
+  notice?: ReactNode;
   /** 外側の配置（余白と幅）だけに使う */
   className?: string;
 }
@@ -31,6 +38,23 @@ export interface ComposerProps extends NativeTextareaProps {
 // 最大の8行は、Textarea の最大の高さ（max-h-60、240px）に収まる行数（26px × 8 + 上下の余白と枠線）
 const MIN_ROWS = 3;
 const MAX_ROWS = 8;
+
+// 送信のボタンを文字で示す、広い画面の幅（768px以上。Sidebar のドロワーの境界と同じ）
+const WIDE_QUERY = "(min-width: 48rem)";
+
+// 画面が広いかを返し、幅が変わったら描き直す。matchMedia のない環境（テストなど）では、広い画面として扱う
+function useWide(): boolean {
+  return useSyncExternalStore(
+    onChange => {
+      if (typeof matchMedia !== "function") return () => {};
+      const query = matchMedia(WIDE_QUERY);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => (typeof matchMedia === "function" ? matchMedia(WIDE_QUERY).matches : true),
+    () => true,
+  );
+}
 
 // AI やチャットに送る文章の入力欄。Enter で送信し、Shift+Enter で改行する。
 // 文章は使う側で持ち（value と onChange）、送信と生成を止める処理も使う側で行う
@@ -42,6 +66,7 @@ export function Composer({
   onStop,
   above,
   beside,
+  notice,
   className,
   disabled,
   onKeyDown,
@@ -49,6 +74,7 @@ export function Composer({
 }: ComposerProps) {
   // Textarea は ref を受け取らないため、空で押したときにフォーカスを移す先は、フォームの中から探す
   const formRef = useRef<HTMLFormElement>(null);
+  const wide = useWide();
 
   // 入力欄は見える名前を置かないことが多い。名前のないまま描いたときに、1回だけ知らせる（SearchField と同じ形）
   const unlabeled = !props["aria-label"] && !props["aria-labelledby"] && !props.id;
@@ -90,38 +116,59 @@ export function Composer({
   const rows = Math.min(Math.max(lines, MIN_ROWS), MAX_ROWS);
 
   return (
-    <form ref={formRef} className={cn("flex flex-col gap-2", className)} onSubmit={handleSubmit}>
+    // 添付の一覧（above）と、知らせと入力欄の組は、16px離して別の塊にする
+    <form ref={formRef} className={cn("flex flex-col gap-4", className)} onSubmit={handleSubmit}>
       {above}
-      <div className="flex items-end gap-2">
-        <Textarea
-          rows={rows}
-          enterKeyHint="send"
-          value={value}
-          disabled={disabled}
-          onChange={event => onChange(event.target.value)}
-          onKeyDown={handleKeyDown}
-          className="min-w-0 flex-1"
-          {...props}
-        />
-        {beside}
-        {/* 送信と生成を止めるは、同じボタンの文言と働きを替える。押したボタンからフォーカスを外さないためである。
-            文言が替わっても幅を変えないように、2つの文言を重ね、使わないほうを見えなくする（INTERACTION-014 と同じ形） */}
-        <Button
-          type={generating ? "button" : "submit"}
-          variant="primary"
-          disabled={disabled}
-          onClick={generating ? onStop : undefined}
-          className="shrink-0"
-        >
-          <span className="grid justify-items-center">
-            <span className={cn("col-start-1 row-start-1 text-trim", generating && "invisible")} aria-hidden={generating || undefined}>
-              送信する
-            </span>
-            <span className={cn("col-start-1 row-start-1 text-trim", !generating && "invisible")} aria-hidden={!generating || undefined}>
-              生成を止める
-            </span>
-          </span>
-        </Button>
+      {/* 知らせの側で、入力欄との間（mb-2）を空ける。知らせがないときに、空の読み上げの領域で間が空かないようにする */}
+      <div>
+        {notice}
+        <div className="flex items-end gap-2">
+          <Textarea
+            rows={rows}
+            enterKeyHint="send"
+            value={value}
+            disabled={disabled}
+            onChange={event => onChange(event.target.value)}
+            onKeyDown={handleKeyDown}
+            className="min-w-0 flex-1"
+            {...props}
+          />
+          {/* 狭い画面（768px未満）では、入力欄の右に、添付などのボタンの下へ送信のボタンを縦に並べる。
+              どのボタンも、Button の size="icon"（44px四方）のアイコンだけにそろえる。広い画面では、横に並べて送信は文字で示す */}
+          <div className="flex shrink-0 flex-col items-center justify-end gap-2 md:flex-row">
+            {beside}
+            {/* 送信と生成を止めるは、同じボタンの文言と働きを替える。押したボタンからフォーカスを外さないためである。
+                幅が変わっても同じ要素のまま、size と中身だけを替える */}
+            {wide ? (
+              <Button type={generating ? "button" : "submit"} variant="primary" disabled={disabled} onClick={generating ? onStop : undefined}>
+                {/* 文言が替わっても幅を変えないように、2つの文言を重ね、使わないほうを見えなくする（INTERACTION-014 と同じ形） */}
+                <span className="grid justify-items-center">
+                  <span className={cn("col-start-1 row-start-1 text-trim", generating && "invisible")} aria-hidden={generating || undefined}>
+                    送信する
+                  </span>
+                  <span className={cn("col-start-1 row-start-1 text-trim", !generating && "invisible")} aria-hidden={!generating || undefined}>
+                    生成を止める
+                  </span>
+                </span>
+              </Button>
+            ) : (
+              <Button
+                type={generating ? "button" : "submit"}
+                variant="primary"
+                size="icon"
+                aria-label={generating ? "生成を止める" : "送信する"}
+                disabled={disabled}
+                onClick={generating ? onStop : undefined}
+              >
+                {generating ? (
+                  <SquareIcon aria-hidden="true" className="size-4 fill-current text-primary-icon" />
+                ) : (
+                  <ArrowUpIcon aria-hidden="true" className="size-4 text-primary-icon" />
+                )}
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
     </form>
   );

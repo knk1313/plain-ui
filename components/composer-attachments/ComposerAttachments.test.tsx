@@ -106,4 +106,20 @@ describe("ComposerAttachments", () => {
     render(<ComposerAttachments items={three} onRemove={() => {}} emptyFocusRef={{ current: null }} aria-label="返信に添付したファイル" />);
     expect(screen.getByRole("list", { name: "返信に添付したファイル" })).toBeTruthy();
   });
+
+  it("状態のある添付は1行を使い、状態のない添付は並べる", () => {
+    render(
+      <Harness
+        initial={[
+          { id: "a", name: "報告書.pdf" },
+          { id: "b", name: "録画.mp4", error: "アップロードできませんでした。" },
+          { id: "c", name: "見積もり.xlsx", uploading: true },
+        ]}
+      />,
+    );
+    const items = screen.getAllByRole("listitem");
+    expect(items[0].className).not.toContain("basis-full");
+    expect(items[1].className).toContain("basis-full");
+    expect(items[2].className).toContain("basis-full");
+  });
 });

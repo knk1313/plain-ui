@@ -70,20 +70,24 @@ export function ComposerAttachments({ items, onRemove, emptyFocusRef, className,
       className={cn("flex flex-wrap items-start gap-2", className)}
     >
       {items.map((item, index) => (
-        <li key={item.id} className="flex max-w-full min-w-0 flex-col items-start">
-          <Chip
-            onRemove={() => {
-              pending.current = { id: item.id, index };
-              onRemove(item.id);
-            }}
-            removeLabel={`「${item.name}」の添付を外す`}
-          >
-            {item.name}
-          </Chip>
-          {/* 状態の領域は、状態がないときも置いておく（後から DOM に入った aria-live の領域は、読み上げられないことがある）。
-              中身がないときは高さ0にし、中身の側の mt-1 で、チップとの間を4px空ける */}
-          <div aria-live="polite" className="self-stretch">
-            <AttachmentStatus item={item} />
+        // 状態（アップロード中、エラー）のある添付は、1行を使う。隣の添付のチップの横に状態の文字が並び、別の添付の状態に見えるのを防ぐ（COMPONENTS-081）
+        <li key={item.id} className={cn("max-w-full min-w-0", (item.uploading || item.error) && "basis-full")}>
+          {/* 状態の棒の幅は、行の幅ではなく、チップ（と状態の文）の幅に合わせる */}
+          <div className="flex w-fit max-w-full min-w-0 flex-col items-start">
+            <Chip
+              onRemove={() => {
+                pending.current = { id: item.id, index };
+                onRemove(item.id);
+              }}
+              removeLabel={`「${item.name}」の添付を外す`}
+            >
+              {item.name}
+            </Chip>
+            {/* 状態の領域は、状態がないときも置いておく（後から DOM に入った aria-live の領域は、読み上げられないことがある）。
+                中身がないときは高さ0にし、中身の側の mt-1 で、チップとの間を4px空ける */}
+            <div aria-live="polite" className="self-stretch">
+              <AttachmentStatus item={item} />
+            </div>
           </div>
         </li>
       ))}

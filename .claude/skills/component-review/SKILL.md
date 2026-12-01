@@ -14,7 +14,7 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 レビューを始める前に、次を読む。
 
 - 対象の差分：指定がなければ `git diff` と `git diff --staged`。差分がなければ、指定された部品のディレクトリ全体
-- 差分が触れる部品の決まり：`docs/design.md` のドキュメントの一覧から選ぶ。どの部品でも、索引の `docs/components.md`（共通の props と、部品をまたぐ禁止事項）と、差分が触れる部品の `docs/components/<部品>.md` は読む。入力欄とエラーなら `docs/form.md` の索引から辿る `docs/form/` のファイル、一覧とページ送りなら `docs/list.md` も読む
+- 差分が触れる部品の決まり：`docs/design.md` のドキュメントの一覧から選ぶ。どの部品でも、索引の `docs/components.md` から辿る `docs/components/props.md`（共通の props）と `docs/components/prohibitions.md`（部品をまたぐ禁止事項）と、差分が触れる部品の `docs/components/<部品>.md` は読む。入力欄とエラーなら `docs/form.md` の索引から辿る `docs/form/` のファイル、一覧とページ送りなら `docs/list.md` の索引から辿る `docs/list/` も読む
 - `docs/rules.md`：禁止事項に付いた決まりの名前（`COLOR-003`）と検査の種類の読み方
 - `package.json`：`exports`、`files`、`dependencies`、`peerDependencies`
 - `components/index.ts`、`lib/variant.ts`、`lib/cn.ts`
@@ -28,15 +28,15 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 ### 2.1 YAGNI：頼まれていない機能を足していないか
 
 - 使う場所のない variant、size、props がないか。`playground/`、ストーリー、ほかの部品を `grep` で探し、1か所も使われていなければ指摘する
-- props の値が、`docs/components.md` の props の表にない値を増やしていないか。増やすなら、表とストーリーも一緒に変わっているか
+- props の値が、`docs/components/props.md` の props の表にない値を増やしていないか。増やすなら、表とストーリーも一緒に変わっているか
 - `as` props のような多態の仕組みを、必要になる前に入れていないか
 
 ### 2.2 DRY とトークン：同じ見た目を何か所にも書いていないか
 
 - フォーカスの輪（`focus-visible:ring-2 focus-visible:ring-ring`）、無効の見た目、入力欄の枠のようなクラスの並びが、3つ以上の部品で書き写されていないか。3つ以上なら共通化を提案する。2つなら様子を見る
 - 色を、トークンのクラス（`bg-primary`、`text-danger-text` など、`tokens/tokens.json` にある名前）以外で書いていないか。`#3B82F6`、`text-blue-500`、`bg-[...]` は指摘する
-- 余白が5段階（`docs/spacing.md`：数字の1、2、4、6、8）の中か。`px-3`、`py-3`、`gap-5` は指摘する。セーフエリアの任意値だけは許す
-- 角の丸みが、`docs/spacing.md` の部品ごとの表のとおりか（ボタンと入力欄は `rounded-md`、カードは `rounded-lg`、バッジは `rounded-sm`）
+- 余白が5段階（`docs/spacing/scale.md`：数字の1、2、4、6、8）の中か。`px-3`、`py-3`、`gap-5` は指摘する。セーフエリアの任意値だけは許す
+- 角の丸みが、`docs/spacing/radius.md` の部品ごとの表のとおりか（ボタンと入力欄は `rounded-md`、カードは `rounded-lg`、バッジは `rounded-sm`）
 - 重なり順が、`docs/layout/surface.md` の表の値（`z-10`、`z-50`）か。最前面の層に出すもの（ダイアログ、ドロワー、メニュー、ポップオーバー、ツールチップ、トースト）に `z-` のクラスを付けていないか（`LAYOUT-032`）
 
 ### 2.3 責務の分離：1つの部品が1つの仕事をしているか
@@ -54,9 +54,9 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 
 ### 2.5 拡張の仕方と `className`：見た目を上書きしていないか
 
-- `className` を、外側の配置（余白と幅）以外に使っていないか（`docs/components.md` の props の表）。部品の中で、別の部品の `className` に色、大きさ、角の丸み、文字の太さを渡していたら指摘する。ただし、`Skeleton` の大きさ（高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は例外で、`className` で渡してよい。使う場所ごとに変わり、props にすると数が増えすぎるためである
+- `className` を、外側の配置（余白と幅）以外に使っていないか（`docs/components/props.md` の props の表）。部品の中で、別の部品の `className` に色、大きさ、角の丸み、文字の太さを渡していたら指摘する。ただし、`Skeleton` の大きさ（高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は例外で、`className` で渡してよい。使う場所ごとに変わり、props にすると数が増えすぎるためである
 - `lib/cn.ts` はクラスの競合を解かない。同じ性質のクラス（文字色どうし、高さどうし）が1つの要素に2つ付くと、どちらが効くかはCSSの出力順で決まり、書いた順では決まらない。この形は「直す」にする（例：#24）
-- 新しい種類の見た目は、部品を包んで上書きするのではなく、部品の variant として足す（表の並べ替えの見出しのために、`Button` に `muted` を足した形）。足した variant は、`docs/components.md` の props の表にも書く
+- 新しい種類の見た目は、部品を包んで上書きするのではなく、部品の variant として足す（表の並べ替えの見出しのために、`Button` に `muted` を足した形）。足した variant は、`docs/components/props.md` の props の表にも書く
 
 ### 2.6 Tailwind のクラスの書き方
 
@@ -89,7 +89,7 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 
 - 既存の props、variant、size の名前を消したり、意味を変えたりしていないか
 - 既定値（`variant` を省いたときの `secondary`、`type` を省いたときの `button` など）を変えていないか
-- 見た目の大きさを変えていないか（`size` ごとの高さは `docs/components.md` の props の表で決まっている）
+- 見た目の大きさを変えていないか（`size` ごとの高さは `docs/components/props.md` の props の表で決まっている）
 - 壊す変更なら、`LOG.md` の記録とPRに、使う側の直し方が書かれているか
 
 ### 2.11 入力の扱い：ありうる値の組み合わせで壊れないか
@@ -113,8 +113,8 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 - フォーカスの表示を消していないか。正の `tabIndex` を使っていないか
 - 状態（並べ替えの向き、開閉、現在のページ、エラー）を、`aria-sort`、`aria-expanded`、`aria-current`、`aria-invalid` と `aria-describedby` で伝えているか。ARIAを付けすぎていないか
 - エラーの `aria-invalid` と `aria-describedby` を、`docs/form/validation-timing.md`、`docs/form/clearing-errors.md`、`docs/form/error-announcement.md` の時機（確かめる時機、消す時機）どおりに付け外ししているか
-- 一覧のページの移動が、ボタンではなくリンクか（`docs/list.md`）
-- 一覧と、その上の検索・絞り込み・まとめての操作なら、`docs/list.md` の決まりを守れているか。検索の語が変わるたびにURLを履歴に足さず、置き換えているか（`LIST-005`）。かけている絞り込みを、ポップオーバーの中だけでなく一覧の上にチップで示し、そこから外せるか（`LIST-006`）。見出しのチェックボックスが今のページだけを選び、全件は別の操作にしているか（`LIST-007`）。まとめての破壊的な操作の確認のダイアログのタイトルに件数を書いているか（`LIST-008`）。1ページの件数を、画面ごとに変えず、選択肢を25件、50件、100件、既定を50件にしているか（`LIST-009`）
+- 一覧のページの移動が、ボタンではなくリンクか（`docs/list/paging.md`）
+- 一覧と、その上の検索・絞り込み・まとめての操作なら、`docs/list.md` の索引から辿る `docs/list/` の決まりを守れているか。検索の語が変わるたびにURLを履歴に足さず、置き換えているか（`LIST-005`）。かけている絞り込みを、ポップオーバーの中だけでなく一覧の上にチップで示し、そこから外せるか（`LIST-006`）。見出しのチェックボックスが今のページだけを選び、全件は別の操作にしているか（`LIST-007`）。まとめての破壊的な操作の確認のダイアログのタイトルに件数を書いているか（`LIST-008`）。1ページの件数を、画面ごとに変えず、選択肢を25件、50件、100件、既定を50件にしているか（`LIST-009`）
 - ラベルと同じ意味のアイコンに `aria-hidden="true"` が付いているか。アイコンの色と大きさをクラスで指定しているか（`docs/icon.md`）
 - 動きに `motion-reduce:` の配慮があるか
 

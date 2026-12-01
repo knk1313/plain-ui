@@ -34,7 +34,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | [docs/design.md](./docs/design.md) | デザインの原則と、ドキュメントの一覧 |
 | [docs/components.md](./docs/components.md) | 部品の一覧（索引）。部品ごとの決まりは `docs/components/<部品>.md` に書く |
 | [docs/manual.md](./docs/manual.md) | 導入と使用方法 |
-| [docs/color.md](./docs/color.md) | カラートークン |
+| [docs/color.md](./docs/color.md) | カラートークン。話題ごとの本文と禁止事項は `docs/color/` の中に書く |
 | [docs/log.md](./docs/log.md) | 変更の記録のしかた |
 | [docs/rules.md](./docs/rules.md) | 禁止事項に付ける決まりの名前と、検査の種類 |
 | [tokens/](./tokens/) | デザイントークン |

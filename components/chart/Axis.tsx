@@ -1,5 +1,5 @@
-// 軸と目盛り（docs/chart.md の「軸と目盛り」）。
-// 目盛りの線は border の色で控えめに引き、値は 4.5:1 以上の muted-foreground の文字で、線のすぐ左に書く（docs/color.md の「グラフ、チャート」）
+// 軸と目盛り（docs/chart/axis.md の「軸と目盛り」）。
+// 目盛りの線は border の色で控えめに引き、値は 4.5:1 以上の muted-foreground の文字で、線のすぐ左に書く（docs/color/data-viz.md の「グラフ、チャート」）
 
 import { formatNumber } from "../../lib/number.js";
 import { AXIS_FONT_SIZE, alignedTicks, labelLayout, niceTicks, textWidth, tickCount, truncate } from "./scale.js";
@@ -19,7 +19,7 @@ export interface ValueScale {
   y: (value: number) => number;
 }
 
-// 描く領域の外側（docs/chart.md の「間隔」）。
+// 描く領域の外側（docs/chart/size-and-spacing.md の「間隔」）。
 // 上は、いちばん上の目盛りの値（線の高さの中央に書く）の上半分が収まる分だけあける。軸の名前や凡例との間は、枠の HTML の S で作る。
 // 右はあけず、描く領域の右端を、名前や「表で見る」の右端にそろえる。
 // 下は、項目の名前と描く領域の間（S）と、名前の文字の高さだけにする。グラフの下の余白は、置いた場所（カードの内側など）に任せる
@@ -75,7 +75,7 @@ function valueScale(plot: PlotArea, ticks: number[]): ValueScale {
 }
 
 // 値の軸：目盛りの横線と値。0 の線は、ほかの目盛りの線より濃くする。
-// 目盛りが 0 を含まないとき（0 より上から始めた折れ線）は、0 に近い側の端の線に、省略の印を付ける（docs/chart.md の「軸と目盛り」）
+// 目盛りが 0 を含まないとき（0 より上から始めた折れ線）は、0 に近い側の端の線に、省略の印を付ける（docs/chart/axis.md の「軸と目盛り」）
 export function ValueAxis({ plot, scale }: { plot: PlotArea; scale: ValueScale }) {
   const lo = scale.ticks[0];
   const hi = scale.ticks[scale.ticks.length - 1];
@@ -110,7 +110,7 @@ export function ValueAxis({ plot, scale }: { plot: PlotArea; scale: ValueScale }
 const BREAK_HEIGHT = 8;
 
 // 軸を途中から始めたことを示す、省略の印。端の線の左端に、2本の斜めの線を重ねる。
-// 線の間は XS、描く領域の左端からも XS 離す（docs/chart.md の「間隔」）
+// 線の間は XS、描く領域の左端からも XS 離す（docs/chart/size-and-spacing.md の「間隔」）
 function AxisBreak({ x, y }: { x: number; y: number }) {
   const h = BREAK_HEIGHT / 2;
   return (

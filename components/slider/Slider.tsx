@@ -20,7 +20,7 @@ export interface SliderProps
   className?: string;
 }
 
-// 数値に単位を付けて書く（docs/writing.md の「日付、数値、単位」）。
+// 数値に単位を付けて書く（docs/writing/date-and-number.md の「日付、数値、単位」）。
 // 「12 px」のような英字の単位は半角スペースを挟み、「75%」「12件」のような記号と日本語の助数詞は続けて書く
 export function formatSliderValue(value: number, unit = ""): string {
   const space = /^[A-Za-z]/.test(unit) ? " " : "";

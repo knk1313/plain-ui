@@ -3,7 +3,7 @@ import { Combobox, type ComboboxOption } from "./Combobox.js";
 import { Field } from "../field/Field.js";
 import { Input } from "../input/Input.js";
 
-// 16人以上から、名前で探して選ぶ（docs/components.md の「選ぶ部品の使い分け」）
+// 16人以上から、名前で探して選ぶ（docs/components/choosing.md の「選ぶ部品の使い分け」）
 const members: ComboboxOption[] = [
   "山田 太郎", "佐藤 花子", "鈴木 一郎", "高橋 美咲", "田中 健太", "伊藤 さくら", "渡辺 翔", "中村 葵",
   "小林 大輔", "加藤 結衣", "吉田 拓海", "山本 楓", "松本 蓮", "井上 陽菜", "木村 悠斗", "林 美月",

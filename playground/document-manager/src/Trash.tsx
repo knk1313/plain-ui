@@ -6,9 +6,9 @@ import { formatNumber } from "../../../lib/number.js";
 import { deletePermanently, formatDate, restoreFromTrash, useTrash } from "./data.js";
 import { focusMain } from "./router.js";
 
-// ゴミ箱。docs/scenario.md の「ゴミ箱を片付ける」から、タイトルと削除した日を出し、選んだものをまとめて元に戻すか、完全に削除する。
+// ゴミ箱。docs/scenario.md の「同じ操作をくり返す場面」の、ゴミ箱を片付けるシナリオから、タイトルと削除した日を出し、選んだものをまとめて元に戻すか、完全に削除する。
 // 残りをすべて片付ける手順（シナリオの手順4）には、全件への操作の「ゴミ箱を空にする」を置く。
-// 複数選択とまとめての操作は docs/list.md の「複数選択とまとめての操作」に沿う。
+// 複数選択とまとめての操作は docs/list/toolbar.md の「複数選択とまとめての操作」に沿う。
 // 見本のゴミ箱は1ページ（50件）に収まるので、ページ送りと「すべてのn件を選ぶ」は置かない
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));

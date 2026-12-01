@@ -40,7 +40,7 @@ const items = fields
 
 リンクは `<a>` にし、`href` に入力欄の `id` を `#` 付きで書く。押したときは、`onClick` で移動を止め（`preventDefault`）、`document.getElementById` で探した入力欄の `focus()` を呼ぶ。URLの `#` の後ろで画面を切り替えるアプリでも、押しただけで画面が変わらないようにするためである。
 
-件数は `formatNumber` で書く（[writing.md](../writing.md) の「日付、数値、単位」）。
+件数は `formatNumber` で書く（[writing/date-and-number.md](../writing/date-and-number.md) の「日付、数値、単位」）。
 
 | 分け方 | 内容 |
 | --- | --- |

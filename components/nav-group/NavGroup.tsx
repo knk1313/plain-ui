@@ -10,7 +10,7 @@ export interface NavLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   current?: boolean;
   /**
    * 押せなくする。リンク（href）を外し、aria-disabled を付ける。Tab キーでは止まり、押しても移動しない。
-   * 権限を得られる見込みがあるときに使い、description に押せない理由と権限の得方を書く（docs/navigation.md の「メニュー項目」）
+   * 権限を得られる見込みがあるときに使い、description に押せない理由と権限の得方を書く（docs/navigation/menu-items.md の「メニュー項目」）
    */
   disabled?: boolean;
   /** 項目の下に出す補足。押せない理由と権限の得方など。項目に aria-describedby で結ぶ */

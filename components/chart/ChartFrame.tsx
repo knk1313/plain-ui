@@ -57,7 +57,7 @@ function useWidth(node: HTMLElement | null): number {
 function useSeriesWarning(component: string, count: number, maxSeries: number) {
   const tooMany = count > maxSeries;
   useEffect(() => {
-    if (tooMany) console.warn(`${component}: 系列は${MAX_SERIES}つまでにする。6つ以上は系列を分けるか、表で示す（docs/chart.md の CHART-008）`);
+    if (tooMany) console.warn(`${component}: 系列は${MAX_SERIES}つまでにする。6つ以上は系列を分けるか、表で示す（docs/chart/color.md の CHART-008）`);
   }, [component, tooMany]);
 }
 
@@ -172,7 +172,7 @@ export interface ChartLayoutProps {
 
 // グラフの枠。名前、要点の説明、表への切り替え、凡例、値の軸の名前、図、値の表、値がないときの文を受け持つ。
 // 値の表の中身は、グラフの種類ごとに作って渡す。
-// 幅は置いた場所に合わせ、高さは height で決める（docs/chart.md の「枠と大きさ」）。間隔は docs/chart.md の「間隔」の表に従う
+// 幅は置いた場所に合わせ、高さは height で決める（docs/chart/size-and-spacing.md の「枠と大きさ」）。間隔は docs/chart/size-and-spacing.md の「間隔」の表に従う
 export function ChartLayout({
   component,
   label,
@@ -223,7 +223,7 @@ export function ChartLayout({
       ) : (
         <div className="space-y-4">
           {legend ?? (seriesNames.length > 1 && <Legend items={seriesNames.map((name, i) => ({ name, swatch: swatch(i) }))} />)}
-          {/* 値の軸の名前は、描く領域の一部として S で近づける。凡例は M で離す（docs/chart.md の「間隔」） */}
+          {/* 値の軸の名前は、描く領域の一部として S で近づける。凡例は M で離す（docs/chart/size-and-spacing.md の「間隔」） */}
           <div className="space-y-2">
             {axisTitles ? (
               // 左右の軸の名前は、それぞれの軸の上に置く。並ばない幅では折り返し、右の名前は右端にそろえる

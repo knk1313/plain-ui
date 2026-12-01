@@ -13,10 +13,10 @@ const meta = {
     const [value, setValue] = useState(args.value);
     const [typedError, setTypedError] = useState<string | undefined>();
     // 打ち込んだ文字のエラーを先に見て、なければ必須かどうかを見る
-    const validate = (date: Date | null, nextError?: string) => nextError ?? (args.required && !date ? "公開日を入力してください。" : undefined);
+    const validate = (date: Date | null, nextError?: string) => nextError ?? (args.required && !date ? "期限を入力してください。" : undefined);
     const [error, setError] = useState<string | undefined>(args["aria-invalid"] ? validate(value) : undefined);
     return (
-      <Field id="publish-date" label="公開日" required={args.required} error={error} description="2026/12/1 のように、年、月、日の順に入力します。">
+      <Field id="due-date" label="期限" required={args.required} error={error} description="2026/12/1 のように、年、月、日の順に入力します。">
         <DatePicker
           {...args}
           value={value}
@@ -50,7 +50,7 @@ export const Range: Story = {
   render: function Render(args) {
     const [value, setValue] = useState(args.value);
     return (
-      <Field id="publish-date" label="公開日" description="2026年12月1日から2026年12月20日まで選べます。">
+      <Field id="due-date" label="期限" description="2026年12月1日から2026年12月20日まで選べます。">
         <DatePicker {...args} value={value} onChange={setValue} />
       </Field>
     );

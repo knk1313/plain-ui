@@ -1,5 +1,5 @@
-// 系列の描き分け。色（chart-1〜chart-5）に加えて、線の種類、印の形、棒の模様でも描き分ける（docs/chart.md の CHART-002）。
-// クラス名は組み立てず、系列の順にそのまま書く（docs/color.md の COLOR-002）
+// 系列の描き分け。色（chart-1〜chart-5）に加えて、線の種類、印の形、棒の模様でも描き分ける（docs/chart/color.md の CHART-002）。
+// クラス名は組み立てず、系列の順にそのまま書く（docs/color/foundation.md の COLOR-002）
 
 export const MAX_SERIES = 5;
 
@@ -21,7 +21,7 @@ const SERIES_PATTERN: readonly BarPattern[] = ["solid", "diagonal", "dots", "hor
 export const MARKER_MIN_BAND = 16;
 
 // エリアの面の不透明度。面は、重なった後ろの系列と、目盛りの線が透けて見える薄さにする。
-// 系列の見分けと背景との3:1は、面ではなく、上の縁の線（線の種類）と印で受け持つ（docs/chart.md の「色」）
+// 系列の見分けと背景との3:1は、面ではなく、上の縁の線（線の種類）と印で受け持つ（docs/chart/color.md の「色」）
 export const AREA_OPACITY = 0.2;
 
 // 6つ目からは、同じ描き分けに戻る（6つ以上の系列は CHART-008 で禁止している。開発時に Chart が知らせる）
@@ -43,7 +43,7 @@ interface MarkerProps {
   paint?: "solid" | "translucent";
 }
 
-// 散布図の点の、中の塗りの不透明度。重なった点が、下の点の輪郭を隠さない濃さにする（docs/chart.md の CHART-018）
+// 散布図の点の、中の塗りの不透明度。重なった点が、下の点の輪郭を隠さない濃さにする（docs/chart/drawing.md の CHART-018）
 export const POINT_FILL_OPACITY = 0.3;
 
 // 系列の点の印。折れ線の点と、散布図の点に使う

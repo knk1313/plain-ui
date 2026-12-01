@@ -26,7 +26,7 @@ const initialFilters: TagGroupItem[] = [
   { key: "owner", label: "作成者：近藤" },
 ];
 
-// docs/list.md の「かけている絞り込み」。すべて外したら「絞り込み」のボタンへフォーカスを移す
+// docs/list/search.md の「絞り込み」の、かけている絞り込み。すべて外したら「絞り込み」のボタンへフォーカスを移す
 function ActiveFilters({ initial = initialFilters }: { initial?: TagGroupItem[] }) {
   const [filters, setFilters] = useState(initial);
   // Button は ref を受け取らないので、id でフォーカスを移す

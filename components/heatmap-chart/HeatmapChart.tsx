@@ -22,10 +22,10 @@ export interface HeatmapChartProps extends Omit<ChartProps, "categoryLabel"> {
   seriesLabel?: string;
 }
 
-// 段の数。docs/color.md の「ヒートマップの段」のトークン（heatmap-1〜heatmap-5）と同じ数にする
+// 段の数。docs/color/data-viz.md の「ヒートマップの段」のトークン（heatmap-1〜heatmap-5）と同じ数にする
 const HEATMAP_STEPS = 5;
 
-// 段ごとのセルの面と、セルに書く値の色。クラス名は組み立てず、段の順にそのまま書く（docs/color.md の COLOR-002）
+// 段ごとのセルの面と、セルに書く値の色。クラス名は組み立てず、段の順にそのまま書く（docs/color/foundation.md の COLOR-002）
 const STEP_FILL = ["fill-heatmap-1", "fill-heatmap-2", "fill-heatmap-3", "fill-heatmap-4", "fill-heatmap-5"] as const;
 const STEP_TEXT = [
   "fill-heatmap-1-foreground",
@@ -71,11 +71,11 @@ function HeatmapSwatch({ step }: { step: number | null }) {
   );
 }
 
-// 正と負のある値は、薄い〜濃いの1方向の段では読み違えるので、開発時に知らせる（docs/chart.md の CHART-021）
+// 正と負のある値は、薄い〜濃いの1方向の段では読み違えるので、開発時に知らせる（docs/chart/drawing.md の CHART-021）
 function useNegativeWarning(series: readonly ChartSeries[]) {
   const negative = series.some(s => s.values.some(v => isValue(v) && v < 0));
   useEffect(() => {
-    if (negative) console.warn("HeatmapChart: 負の値は描けない。増減のように正と負のある値は、棒グラフか表で示す（docs/chart.md の CHART-021）");
+    if (negative) console.warn("HeatmapChart: 負の値は描けない。増減のように正と負のある値は、棒グラフか表で示す（docs/chart/drawing.md の CHART-021）");
   }, [negative]);
 }
 
@@ -108,7 +108,7 @@ export function HeatmapChart({ seriesLabel, ...props }: HeatmapChartProps) {
   );
 }
 
-// 描く領域の下：列の名前と描く領域の間（S）と、名前の文字の高さ（docs/chart.md の「間隔」）
+// 描く領域の下：列の名前と描く領域の間（S）と、名前の文字の高さ（docs/chart/size-and-spacing.md の「間隔」）
 const X_AXIS_HEIGHT = LABEL_GAP + AXIS_FONT_SIZE;
 
 function HeatmapPlot({

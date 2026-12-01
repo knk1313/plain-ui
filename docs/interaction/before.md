@@ -28,7 +28,7 @@
 1件の対象に行い、自分にしか影響しない取り消せる操作には、確認を出さない。
 
 ```tsx
-// OK：まとめて行う影響の大きい操作。タイトルに件数を書く（list.md の「複数選択とまとめての操作」）
+// OK：まとめて行う影響の大きい操作。タイトルに件数を書く（list/toolbar.md の「複数選択とまとめての操作」）
 <ConfirmDialog
   open={trashOpen}
   onClose={() => setTrashOpen(false)}

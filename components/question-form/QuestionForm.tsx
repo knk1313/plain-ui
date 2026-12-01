@@ -79,12 +79,12 @@ export interface QuestionFormProps {
   className?: string;
 }
 
-// 1つ選ぶ質問の選択肢の上限（docs/components.md の「選ぶ部品の使い分け」）
+// 1つ選ぶ質問の選択肢の上限（docs/components/choosing.md の「選ぶ部品の使い分け」）
 const MAX_SINGLE_OPTIONS = 5;
 
 const FAILED_MESSAGE = "回答を送信できませんでした。時間をおいてもう一度送信してください。";
 
-// 必須の質問の案内は、操作に合わせて「入力」と「選択」を使い分ける（docs/writing.md の「エラーと空の状態」）
+// 必須の質問の案内は、操作に合わせて「入力」と「選択」を使い分ける（docs/writing/error-and-empty.md の「エラーと空の状態」）
 function validate(question: Question, answer: string | string[]): string | undefined {
   if (!question.required) return undefined;
   if (question.type === "text") return typeof answer === "string" && answer.trim() !== "" ? undefined : "回答を入力してください。";

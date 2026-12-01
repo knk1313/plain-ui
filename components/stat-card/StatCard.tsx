@@ -9,7 +9,7 @@ export interface StatCardProps {
   label: string;
   /** 主役の数値。値がないときは null にし、「値なし」と出す */
   value: number | null;
-  /** 値の単位（「件」「%」「MB」）。値の書き方は docs/writing.md の「日付、数値、単位」に従う */
+  /** 値の単位（「件」「%」「MB」）。値の書き方は docs/writing/date-and-number.md の「日付、数値、単位」に従う */
   unit?: string;
   /** 前の期間との差（今の値から前の期間の値を引いた数）。省いたときと null のときは、差の行を出さない */
   change?: number | null;

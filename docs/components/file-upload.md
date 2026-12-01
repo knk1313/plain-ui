@@ -44,7 +44,7 @@
 | 各件に渡す値 | 描き方 |
 | --- | --- |
 | `uploading: true`、`progress` あり | 名前の行の下に、`Progress` の棒と割合を出す（名前は「「報告書.pdf」のアップロード」） |
-| `uploading: true`、`progress` なし | 名前の行の下に、スピナーと「アップロード中」を出す（[components.md](../components.md) の「処理中の示し方の使い分け」） |
+| `uploading: true`、`progress` なし | 名前の行の下に、スピナーと「アップロード中」を出す（[components/choosing.md](./choosing.md#処理中の示し方の使い分け) の「処理中の示し方の使い分け」） |
 | `error` | 名前の行の下に、`FieldError` でエラーを出し、取り消すボタンの `aria-describedby` から指す。`uploading` より優先する |
 
 | props | 値 | 決まり |

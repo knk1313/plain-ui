@@ -71,7 +71,7 @@ const [opened, setOpened] = useState<CalendarEvent | null>(null);
 | 自作する | 月と週の表、予定を日ごとに分けて並べること、「ほか◯件」と週の表示への移動、狭い幅の一覧への切り替え |
 | 作らない | 予定の追加、ドラッグでの移動と長さの変更、1時間ごとの目盛りの行、日の表示と年の表示、予定の色分け、矢印キーで日を移る操作（`role="grid"`。予定のボタンへは Tab キーで移る）、日付のライブラリと `Temporal` |
 
-日付の計算と書き方は、`Calendar` と同じく `lib/date.ts` の関数（`Date` と `Intl.DateTimeFormat`）で書く。期間の書き方（`formatDateRange`）は、`Intl.DateTimeFormat#formatRange` を使わない。実行する環境によって「2026/11/30～2026/12/06」の形になり、[writing.md](../writing.md) の「日付、数値、単位」の書き方からずれる。
+日付の計算と書き方は、`Calendar` と同じく `lib/date.ts` の関数（`Date` と `Intl.DateTimeFormat`）で書く。期間の書き方（`formatDateRange`）は、`Intl.DateTimeFormat#formatRange` を使わない。実行する環境によって「2026/11/30～2026/12/06」の形になり、[writing/date-and-number.md](../writing/date-and-number.md) の「日付、数値、単位」の書き方からずれる。
 
 ## 禁止事項
 
@@ -79,7 +79,7 @@ const [opened, setOpened] = useState<CalendarEvent | null>(null);
 
 決まり：`COMPONENTS-061`、検査：`review`
 
-`view` と `date` を、`useState` のような画面の中の状態だけに持たない。開き直したり、URLを共有したりしたときに、見ていた月や週が今日の月に戻る。URLのクエリに持ち、そこから読んだ値を渡す（[list.md](../list.md#一覧の状態とurl) と同じ考え方）。
+`view` と `date` を、`useState` のような画面の中の状態だけに持たない。開き直したり、URLを共有したりしたときに、見ていた月や週が今日の月に戻る。URLのクエリに持ち、そこから読んだ値を渡す（[list.md](../list/paging.md#一覧の状態とurl) と同じ考え方）。
 
 ```tsx
 // NG：開き直すと、今日の月に戻る
@@ -94,7 +94,7 @@ const [date, setDate] = useState(new Date());
 
 決まり：`COMPONENTS-062`、検査：`review`
 
-`onEventClick` で、予定の詳しいページへ移らない。予定はボタンで描くため、ボタンでページを移すことになる（[components.md](../components.md) の COMPONENTS-001）。見ていた月や週から離れ、戻ったときに位置を見失う。詳しい内容と編集の操作は、ダイアログかドロワーで開く。
+`onEventClick` で、予定の詳しいページへ移らない。予定はボタンで描くため、ボタンでページを移すことになる（[components/prohibitions.md](./prohibitions.md) の COMPONENTS-001）。見ていた月や週から離れ、戻ったときに位置を見失う。詳しい内容と編集の操作は、ダイアログかドロワーで開く。
 
 ```tsx
 // NG

@@ -58,6 +58,7 @@ import { Button } from "@knk1313/plain-ui/components";
 | `pnpm check:tokens` | `tokens/tokens.json` を検査し、`tokens/tokens.css` が最新かを確かめる |
 | `pnpm build:components` | コンポーネントを `dist/` にビルドする |
 | `pnpm storybook` | Storybookを開き、部品を1つずつ確かめる |
+| `pnpm build:storybook` | Storybookをビルドして `storybook-static/` に出す。公開のワークフロー（`.github/workflows/storybook.yml`）も使う |
 | `pnpm dev:document-manager` | 見本のページ（ドキュメントを管理するアプリ）を開く |
 | `pnpm dev:chat` | 見本のページ（チャットアプリ）を開く |
 | `pnpm screenshot:components` | Storybookをビルドし、部品のストーリーを1つずつ、ライトとダークで `screenshots/components/` に撮る。`--grep "Tabs"` のように title で絞れる。見本のページのストーリー（`見本のページ/`）は、1280pxと390pxの幅でページ全体を撮る。撮る幅は、ストーリーの `parameters: { screenshot: { widths: [390] } }` で替えられる（768px未満でだけ開くドロワーのように、決まった幅でしか意味のない状態に使う）。1280pxのほかの幅の画像は、ファイル名の末尾に幅を付ける（`<ストーリーのid>-390-<モード>.png`）。並べて動かすときは `PW_STORYBOOK_PORT=6201` のようにポートを変える（既定は6007）。入っているChromeを使うときは `PW_CHROME_PATH=/usr/bin/google-chrome` を付ける（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |

@@ -27,7 +27,7 @@ export interface FormSectionProps {
   className?: string;
 }
 
-// まとまりどうしは、親の space-y-8 で離す（docs/spacing.md の「セクションどうしの間」）。
+// まとまりどうしは、親の space-y-8 で離す（docs/spacing/placement.md の「セクションどうしの間」）。
 // section には名前を付けない。名前を付けるとランドマーク（region）になり、まとまりの数だけランドマークが増えて、移動の一覧が埋まるため。
 // 見出しの一覧から、まとまりへ移れる
 export function FormSection({ title, level = 2, children, className }: FormSectionProps) {

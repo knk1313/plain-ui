@@ -29,7 +29,7 @@ const MARKER_MIN_BAND = 16;
 
 // 量（棒）と、それに関わる別の値の推移（折れ線）を、1つの図に重ねて見せる。
 // 単位が同じなら値の軸を1つにし、単位が違うときだけ、折れ線の値の軸を右に置く（#67 の決まったこと）。
-// 系列は、棒を先、折れ線を後の順に並べ、その順で色と描き分けを使う（docs/chart.md の CHART-002）
+// 系列は、棒を先、折れ線を後の順に並べ、その順で色と描き分けを使う（docs/chart/color.md の CHART-002）
 export function ComboChart({ bars, lines, unit, lineUnit, valueLabel, ...rest }: ComboChartProps) {
   const id = safeId(useId());
   const series = [...bars, ...lines];
@@ -96,7 +96,7 @@ function ComboPlot({ id, labels, bars, lines, dual, unitOf, width, height }: Com
   const hover = useChartHover(plot, labels.length);
   const band = plot.width / Math.max(labels.length, 1);
   const x = (i: number) => plot.left + band * (i + 0.5);
-  // 棒の太さと間は BarChart と同じ決め方にする：項目の中の棒どうしは XS、群どうしは帯に合わせた L、M、S（docs/chart.md の「間隔」）
+  // 棒の太さと間は BarChart と同じ決め方にする：項目の中の棒どうしは XS、群どうしは帯に合わせた L、M、S（docs/chart/size-and-spacing.md の「間隔」）
   const count = Math.max(bars.length, 1);
   const barWidth = Math.max(1, Math.min(BAR_MAX, (band - groupGap(band) - BAR_GAP * (count - 1)) / count));
   const groupWidth = barWidth * count + BAR_GAP * (count - 1);

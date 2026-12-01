@@ -62,7 +62,7 @@ interface TaskItemPlainProps extends TaskItemBaseProps {
 
 export type TaskItemProps = TaskItemOpenProps | TaskItemLinkProps | TaskItemPlainProps;
 
-// 名前を押せる要素にするときの見た目。一覧のリンクと同じく interactive の文字にし、下線と訪問済みの色は付けない（docs/color.md の COLOR-003）。
+// 名前を押せる要素にするときの見た目。一覧のリンクと同じく interactive の文字にし、下線と訪問済みの色は付けない（docs/color/state.md の COLOR-003）。
 // 押せる範囲は、見えない領域で上下に12px広げて、1行の名前でも44px以上にする（docs/layout/hit-area.md）
 const openClassName =
   "relative rounded-sm text-left text-interactive-text outline-none after:absolute after:inset-x-0 after:-inset-y-3 focus-visible:ring-2 focus-visible:ring-ring";

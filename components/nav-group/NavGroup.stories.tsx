@@ -25,7 +25,7 @@ export const Menu: Story = {
   ),
 };
 
-// 権限を得られる見込みのある項目は、隠さずに押せなくし、押せない理由と権限の得方を項目の下に書く（docs/navigation.md の「メニュー項目」）
+// 権限を得られる見込みのある項目は、隠さずに押せなくし、押せない理由と権限の得方を項目の下に書く（docs/navigation/menu-items.md の「メニュー項目」）
 export const DisabledWithReason: Story = {
   name: "押せない項目と理由",
   render: args => (

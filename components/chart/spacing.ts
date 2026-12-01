@@ -1,5 +1,5 @@
 // グラフの間隔（px）。SVG の中と、位置を計算で決めるところ（ツールチップ）で使う値を、ここだけに置く。
-// 値は docs/spacing.md の5段階（XS 4px、S 8px、M 16px）から選ぶ。どこにどの段を使うかは docs/chart.md の「間隔」に書く。
+// 値は docs/spacing.md の5段階（XS 4px、S 8px、M 16px）から選ぶ。どこにどの段を使うかは docs/chart/size-and-spacing.md の「間隔」に書く。
 // HTML の部分（枠、凡例、ツールチップの内側）は、同じ段の Tailwind のクラス（gap-1、gap-2、gap-4 など）で書く
 
 /** docs/spacing.md の XS */

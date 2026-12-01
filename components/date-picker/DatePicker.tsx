@@ -91,7 +91,7 @@ export function DatePicker({
   const composingRef = useRef(false);
   const [open, setOpen] = useState(false);
 
-  // 入力欄の文字。選んだ日は「2026年12月1日」の形で書く（docs/writing.md の「日付の書き方を混ぜない」）
+  // 入力欄の文字。選んだ日は「2026年12月1日」の形で書く（docs/writing/date-and-number.md の「日付の書き方を混ぜない」）
   const [text, setText] = useState(value ? formatDate(value) : "");
   // 最後に知らせた日付。親から戻ってきた値で、打ち込んでいる途中の文字を書き換えないために使う
   const valueKey = value ? toDateValue(value) : "";

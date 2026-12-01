@@ -25,7 +25,7 @@ export interface SearchFieldProps extends NativeInputProps {
 }
 
 // 一覧の上に置く検索欄。入力中の語は部品の中に持ち、確定した語だけを onChange で知らせる。
-// URLの書き換えは使う側で行う（docs/list.md の「一覧の状態とURL」）
+// URLの書き換えは使う側で行う（docs/list/paging.md の「一覧の状態とURL」）
 export function SearchField({
   value,
   onChange,

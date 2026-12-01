@@ -14,7 +14,7 @@ import { ChartTooltipContent, useChartHover } from "../chart/useChartHover.js";
 export type BarChartProps = ChartProps;
 
 // 項目ごとの量を、縦の棒の長さで比べる。系列が2つ以上なら、項目ごとに棒を横に並べる。
-// 値の軸は0から始める（docs/chart.md の CHART-003）
+// 値の軸は0から始める（docs/chart/axis.md の CHART-003）
 export function BarChart(props: BarChartProps) {
   const id = safeId(useId());
   return (
@@ -32,7 +32,7 @@ function BarPlot({ id, labels, series, unit, width, height }: BarChartProps & { 
   const hover = useChartHover(plot, labels.length);
   const band = plot.width / Math.max(labels.length, 1);
   const count = Math.max(series.length, 1);
-  // 項目の中の棒どうしは XS、群どうしは帯の幅に合わせた L、M、S をあける（docs/chart.md の「間隔」）。
+  // 項目の中の棒どうしは XS、群どうしは帯の幅に合わせた L、M、S をあける（docs/chart/size-and-spacing.md の「間隔」）。
   // 棒の太さは、帯から群どうしの間を引いた幅を系列の数で分け、棒どうしの間を引いた幅。1px より細くしない
   const barWidth = Math.max(1, Math.min(BAR_MAX, (band - groupGap(band) - BAR_GAP * (count - 1)) / count));
   const groupWidth = barWidth * count + BAR_GAP * (count - 1);

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Pagination } from "./Pagination.js";
 
-// 1ページ目は page をクエリから外す（docs/list.md の「一覧の状態とURL」）
+// 1ページ目は page をクエリから外す（docs/list/paging.md の「一覧の状態とURL」）
 const href = (page: number) => (page === 1 ? "?" : `?page=${page}`);
 
 const meta = {

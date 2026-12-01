@@ -13,7 +13,7 @@
 | アプリの中の移動（ナビゲーションのリンク、パンくずリスト、戻り先のリンク） | 確認のダイアログ（`ConfirmDialog`） | `useUnsavedChanges` の `confirmLeave` |
 | タブやウィンドウを閉じる、再読み込みする、アプリの外へ移る | ブラウザの確認（`beforeunload`） | `useUnsavedChanges` |
 
-確認のダイアログは、次の文言にする（[writing.md](../writing.md) の「ボタンと確認」）。本文は、離れ方に合わせて動詞だけを変える。文言は部品とフックが持つので、使う側では書かない。開いた直後のフォーカスは、`ConfirmDialog` がキャンセルのボタンに置く。キャンセルを押したら、閉じるのや移動をやめ、フォームに留まる。
+確認のダイアログは、次の文言にする（[writing/label-and-button.md](../writing/label-and-button.md#ボタンと確認) の「ボタンと確認」）。本文は、離れ方に合わせて動詞だけを変える。文言は部品とフックが持つので、使う側では書かない。開いた直後のフォーカスは、`ConfirmDialog` がキャンセルのボタンに置く。キャンセルを押したら、閉じるのや移動をやめ、フォームに留まる。
 
 | 位置 | 文言 |
 | --- | --- |
@@ -130,7 +130,7 @@ const { confirmLeave, confirmDialog } = useUnsavedChanges(dirty);
 
 決まり：`FORM-014`、検査：なし（lint の予定）
 
-保存していない変更があるまま移るときの確認を、`window.confirm` で出さない。文言とボタンを決まりどおりにできず、ボタンが「OK」になって、押すと何が起きるかが分からない（[writing.md](../writing.md) の「ボタンと確認」）。見た目もほかの確認のダイアログとそろわない。`confirmLeave` で確認のダイアログを出す。
+保存していない変更があるまま移るときの確認を、`window.confirm` で出さない。文言とボタンを決まりどおりにできず、ボタンが「OK」になって、押すと何が起きるかが分からない（[writing/label-and-button.md](../writing/label-and-button.md#ボタンと確認) の「ボタンと確認」）。見た目もほかの確認のダイアログとそろわない。`confirmLeave` で確認のダイアログを出す。
 
 ```tsx
 // NG：ブラウザの確認のダイアログで、ボタンが「OK」と「キャンセル」になる

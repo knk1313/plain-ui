@@ -16,7 +16,7 @@
 | `side` | `right`、`left` | 出す端。省いたときは `right`。768px未満のナビゲーションは `left` にする |
 | `children` | ナビゲーションや詳細など | 中身 |
 
-768px未満では、メニューをボタンで開く形にしてよい（[ナビゲーション](../navigation.md)の「ヘッダーと画面の移動」）。その形をドロワーで作るときは、左から出す。開くボタンは768px未満だけに出し、768px以上ではメニューを常に表示する。項目を選んだら、ドロワーを閉じる。押せない項目（`href` のない `a`）を押しても閉じないように、`closest("a[href]")` で選んだかを確かめる。メニューのドロワーは、`Header` と `Sidebar` が持っているので、ふつうはそちらを使う（[サイドバー](./sidebar.md)の「Header との使い分け」）。
+768px未満のメニューをドロワーで作るときは、左から出し、開くボタンは768px未満だけに出す（768px以上で常に出す決まりは [navigation/header-and-transition.md](../navigation/header-and-transition.md) の NAVIGATION-016）。項目を選んだら、ドロワーを閉じる。押せない項目（`href` のない `a`）を押しても閉じないように、`closest("a[href]")` で選んだかを確かめる。メニューのドロワーは、`Header` と `Sidebar` が持っているので、ふつうはそちらを使う（[サイドバー](./sidebar.md)の「Header との使い分け」）。
 
 ```tsx
 <nav aria-label="メニュー" className="hidden md:block">{items}</nav>

@@ -3,11 +3,11 @@ import { useState } from "react";
 import { Calendar, type CalendarProps } from "./index.js";
 
 // 選択を外の状態で持つ
-function PublishDate({ initial = null, onChange, ...props }: Partial<CalendarProps> & { initial?: Date | null }) {
+function DueDate({ initial = null, onChange, ...props }: Partial<CalendarProps> & { initial?: Date | null }) {
   const [value, setValue] = useState<Date | null>(initial);
   return (
     <Calendar
-      aria-label="公開日"
+      aria-label="期限"
       value={value}
       onChange={date => {
         setValue(date);
@@ -38,8 +38,8 @@ afterEach(() => {
 
 describe("Calendar", () => {
   it("月の日付を grid に並べ、月の名前で grid に名前を付ける", () => {
-    render(<PublishDate />);
-    expect(screen.getByRole("group", { name: "公開日" })).toBeTruthy();
+    render(<DueDate />);
+    expect(screen.getByRole("group", { name: "期限" })).toBeTruthy();
     expect(monthLabel()).toBe("2026年11月");
     expect(grid().getAttribute("aria-labelledby")).toBeTruthy();
     // 11月の30日分だけ、日のボタンを描く
@@ -48,7 +48,7 @@ describe("Calendar", () => {
   });
 
   it("週の始まりは日曜で、曜日の見出しは1文字にし、abbr に略さない形を付ける", () => {
-    render(<PublishDate />);
+    render(<DueDate />);
     const headers = screen.getAllByRole("columnheader");
     expect(headers.map(h => h.textContent)).toEqual(["日", "月", "火", "水", "木", "金", "土"]);
     expect(headers[0]!.getAttribute("abbr")).toBe("日曜日");
@@ -58,7 +58,7 @@ describe("Calendar", () => {
   });
 
   it("weekStartsOn={1} で、週の始まりを月曜にする", () => {
-    render(<PublishDate weekStartsOn={1} />);
+    render(<DueDate weekStartsOn={1} />);
     expect(screen.getAllByRole("columnheader").map(h => h.textContent)).toEqual(["月", "火", "水", "木", "金", "土", "日"]);
     const firstRow = screen.getAllByRole("row")[1]!;
     // 11月1日（日）は、1行目の最後の列に来る
@@ -66,7 +66,7 @@ describe("Calendar", () => {
   });
 
   it("今日に aria-current=\"date\" を付け、選んだ日のセルに aria-selected を付ける", () => {
-    render(<PublishDate initial={new Date(2026, 10, 12)} />);
+    render(<DueDate initial={new Date(2026, 10, 12)} />);
     expect(day("2026年11月30日").getAttribute("aria-current")).toBe("date");
     expect(day("2026年11月12日").closest("td")!.getAttribute("aria-selected")).toBe("true");
     expect(cells(grid()).filter(cell => cell.getAttribute("aria-selected") === "true")).toHaveLength(1);
@@ -74,23 +74,23 @@ describe("Calendar", () => {
 
   it("日を押すと、その日の 0:00 で onChange を呼び、選択を移す", () => {
     const onChange = vi.fn();
-    render(<PublishDate onChange={onChange} />);
+    render(<DueDate onChange={onChange} />);
     fireEvent.click(day("2026年11月20日"));
     expect(onChange).toHaveBeenCalledWith(new Date(2026, 10, 20));
     expect(day("2026年11月20日").closest("td")!.getAttribute("aria-selected")).toBe("true");
   });
 
   it("Tabキーで止まるのは、選んだ日（なければ今日）の1つだけ", () => {
-    const { unmount } = render(<PublishDate />);
+    const { unmount } = render(<DueDate />);
     const tabbable = () => within(grid()).getAllByRole("button").filter(b => b.tabIndex === 0);
     expect(tabbable().map(b => b.getAttribute("aria-label"))).toEqual(["2026年11月30日"]);
     unmount();
-    render(<PublishDate initial={new Date(2026, 10, 12)} />);
+    render(<DueDate initial={new Date(2026, 10, 12)} />);
     expect(tabbable().map(b => b.getAttribute("aria-label"))).toEqual(["2026年11月12日"]);
   });
 
   it("左右の矢印キーで1日、上下の矢印キーで1週移る", () => {
-    render(<PublishDate initial={new Date(2026, 10, 12)} />);
+    render(<DueDate initial={new Date(2026, 10, 12)} />);
     day("2026年11月12日").focus();
     key("ArrowRight");
     expect(focusedName()).toBe("2026年11月13日");
@@ -107,7 +107,7 @@ describe("Calendar", () => {
   });
 
   it("月の端を越えると、隣の月を出す", () => {
-    render(<PublishDate initial={new Date(2026, 10, 30)} />);
+    render(<DueDate initial={new Date(2026, 10, 30)} />);
     day("2026年11月30日").focus();
     key("ArrowRight");
     expect(monthLabel()).toBe("2026年12月");
@@ -118,7 +118,7 @@ describe("Calendar", () => {
   });
 
   it("Home で週の始まり、End で週の終わりへ移る", () => {
-    render(<PublishDate initial={new Date(2026, 10, 12)} />);
+    render(<DueDate initial={new Date(2026, 10, 12)} />);
     day("2026年11月12日").focus();
     key("Home");
     expect(focusedName()).toBe("2026年11月8日");
@@ -127,7 +127,7 @@ describe("Calendar", () => {
   });
 
   it("週の始まりが月曜なら、Home と End も月曜から日曜で数える", () => {
-    render(<PublishDate initial={new Date(2026, 10, 12)} weekStartsOn={1} />);
+    render(<DueDate initial={new Date(2026, 10, 12)} weekStartsOn={1} />);
     day("2026年11月12日").focus();
     key("Home");
     expect(focusedName()).toBe("2026年11月9日");
@@ -136,7 +136,7 @@ describe("Calendar", () => {
   });
 
   it("PageUp と PageDown で1か月、Shift を押しながらなら1年移り、ない日は月末にそろえる", () => {
-    render(<PublishDate initial={new Date(2027, 0, 31)} />);
+    render(<DueDate initial={new Date(2027, 0, 31)} />);
     day("2027年1月31日").focus();
     key("PageDown");
     expect(focusedName()).toBe("2027年2月28日");
@@ -149,7 +149,7 @@ describe("Calendar", () => {
   });
 
   it("前の月と次の月のボタンで月を移り、フォーカスはボタンに残す", () => {
-    render(<PublishDate initial={new Date(2026, 10, 12)} />);
+    render(<DueDate initial={new Date(2026, 10, 12)} />);
     const next = screen.getByRole("button", { name: "次の月" });
     next.focus();
     fireEvent.click(next);
@@ -164,7 +164,7 @@ describe("Calendar", () => {
 
   it("min と max の外の日は押せず、矢印キーでも範囲の端で止まる", () => {
     const onChange = vi.fn();
-    render(<PublishDate onChange={onChange} initial={new Date(2026, 10, 12)} min={new Date(2026, 10, 10)} max={new Date(2026, 10, 20)} />);
+    render(<DueDate onChange={onChange} initial={new Date(2026, 10, 12)} min={new Date(2026, 10, 10)} max={new Date(2026, 10, 20)} />);
     expect((day("2026年11月9日") as HTMLButtonElement).disabled).toBe(true);
     expect((day("2026年11月21日") as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(day("2026年11月9日"));
@@ -180,7 +180,7 @@ describe("Calendar", () => {
   });
 
   it("選べる日のない月へは移れず、月を移るボタンは aria-disabled にしてフォーカスを保つ", () => {
-    render(<PublishDate initial={new Date(2026, 10, 12)} min={new Date(2026, 10, 1)} max={new Date(2026, 11, 31)} />);
+    render(<DueDate initial={new Date(2026, 10, 12)} min={new Date(2026, 10, 1)} max={new Date(2026, 11, 31)} />);
     const prev = screen.getByRole("button", { name: "前の月" });
     expect(prev.getAttribute("aria-disabled")).toBe("true");
     expect((prev as HTMLButtonElement).disabled).toBe(false);
@@ -195,7 +195,7 @@ describe("Calendar", () => {
   });
 
   it("前の月へ移ると、範囲の端の日へそろえる", () => {
-    render(<PublishDate initial={new Date(2026, 11, 5)} min={new Date(2026, 10, 20)} />);
+    render(<DueDate initial={new Date(2026, 11, 5)} min={new Date(2026, 10, 20)} />);
     fireEvent.click(screen.getByRole("button", { name: "前の月" }));
     expect(monthLabel()).toBe("2026年11月");
     expect(day("2026年11月20日").tabIndex).toBe(0);

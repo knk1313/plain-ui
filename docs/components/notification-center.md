@@ -1,6 +1,6 @@
 # 通知センター
 
-通知センターは `NotificationCenter` で置く。開くボタンを押すと、ポップオーバー（[Popover](./popover.md)）で通知のパネルを開き、通知（[Notification](./notification.md)）を新しい順に並べる。ヘッダーのような、どの画面にもある場所に置く（[navigation.md](../navigation.md) の「ヘッダーと画面の移動」）。
+通知センターは `NotificationCenter` で置く。開くボタンを押すと、ポップオーバー（[Popover](./popover.md)）で通知のパネルを開き、通知（[Notification](./notification.md)）を新しい順に並べる。ヘッダーのような、どの画面にもある場所に置く（[navigation/header-and-transition.md](../navigation/header-and-transition.md) の「ヘッダーと画面の移動」）。
 
 通知と未読・既読の状態は、使う側が持つ。部品は、通知を開いたことと「すべて既読にする」を押したことを知らせるだけで、自分では既読にしない。既読にしたら、その通知の `unread` を `false` にして渡し直す。
 
@@ -21,7 +21,7 @@
 | 状態 | パネルの中身 |
 | --- | --- |
 | 未読がある | 見出し、「すべて既読にする」、通知の一覧 |
-| 未読がない | 見出し、通知の一覧。「すべて既読にする」は、押しても何も変わらないので出さない（[interaction/permissions.md](../interaction/permissions.md) の「その状態では意味のない操作」） |
+| 未読がない | 見出し、通知の一覧。「すべて既読にする」は、押しても何も変わらないので出さない（[interaction/permissions.md](../interaction/permissions.md#その状態で意味のない操作を押せないまま並べない) の INTERACTION-021） |
 | 0件 | 見出しと、空の状態（`EmptyState`）の「まだ通知はありません。」。次の操作はないので、ボタンは置かない |
 
 取得に失敗したときは、0件として見せない（COMPONENTS-011）。通知センターは取得を受け持たないので、失敗したときの見せ方は使う側が決める。
@@ -70,7 +70,7 @@ const [notifications, setNotifications] = useState(initialNotifications);
 
 決まり：`COMPONENTS-075`、検査：`review`
 
-開くボタンに、色の点（赤い丸など）だけを付けて、未読があることを示さない。色の見分けにくい人に伝わらず、読み上げでは何も読まれない。件数を数で見せ、読み上げでも件数を読む（[color.md](../color.md) の「状態を色だけで示さない」）。`NotificationCenter` を使えば、数と読み上げがそろう。
+開くボタンに、色の点（赤い丸など）だけを付けて、未読があることを示さない。色の見分けにくい人に伝わらず、読み上げでは何も読まれない。件数を数で見せ、読み上げでも件数を読む（[color/contrast.md](../color/contrast.md#状態を色だけで示さない) の「状態を色だけで示さない」）。`NotificationCenter` を使えば、数と読み上げがそろう。
 
 ```tsx
 // NG：色の点だけで、読み上げでは「通知」としか読まない

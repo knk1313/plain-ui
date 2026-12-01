@@ -59,7 +59,7 @@ else if (!existsSync(join(root, docPath))) err(`meta.docs.color の「${docPath}
 if (errors.length) stop("meta を直してから、もう一度検査する");
 for (const m of MODES) FIELDS.add(m);
 // 索引（docs/color.md）と、話題ごとに分けたファイル（docs/color/*.md）をつなげて、1つの文書として読む。
-// ファイルの先頭の「# タイトル」を節の始まりと終わりに数えるために、ファイルの間へ印の行を入れる（コードブロックの中の「# 」は数えない）
+// ファイルの終わりを節の終わりに数えるために、ファイルの間へ印の行を入れる（コードブロックの中の「# 」は見出しに数えない）
 const FILE_BREAK = "\n<!--file-break-->\n";
 const colorDocDir = join(root, docPath.replace(/\.md$/, ""));
 const colorDoc = [readFileSync(join(root, docPath), "utf8"),
@@ -220,7 +220,7 @@ for (const [name, t] of Object.entries(all)) {
 
 /* 2b. ヒートマップの段の見分けやすさ */
 // 段（heatmap-1〜heatmap-5）は、段が進むほど面との差が大きくなるように並べ、隣り合う段どうしと、
-// 1段目と置く面（background、card、popover）を、ライトとダークの両方で見分けられる比にする（docs/color.md の「ヒートマップの段」）。
+// 1段目と置く面（background、card、popover）を、ライトとダークの両方で見分けられる比にする（docs/color/data-viz.md の「ヒートマップの段」）。
 // 段の比は 3:1 に届かないので、セルの値は文字でも書く。この比は、色の濃さで大小の見当を付けるためのもの
 const HEATMAP_STEP_MIN = 1.4;
 const HEATMAP_SURFACE_MIN = 1.25;
@@ -247,16 +247,27 @@ for (const mode of MODES) {
 }
 
 /* 3. docs/color.md とのずれ */
-// 見出し「### ニュートラル」「### 操作と状態」の節ごとに、表の行を読む
+// 見出し「ニュートラル」「操作と状態」などの節ごとに、表の行を読む
 const plain = s => s.replaceAll("`", "").trim();
+// コードブロックの中の行は、見出しとして数えない
+const colorLines = (() => {
+  let fence = false;
+  return colorDoc.split("\n").map(line => {
+    if (line.startsWith("```")) fence = !fence;
+    const heading = fence ? null : line.match(/^(#{1,6}) (.*)$/);
+    return { line, level: heading ? heading[1].length : 0, title: heading?.[2], fileBreak: line === FILE_BREAK.trim() };
+  });
+})();
 function section(title) {
-  // 節の見出しは、「## 」「### 」のほか、ファイルの先頭（印の行の直後）の「# 」でもよい
-  const start = colorDoc.search(new RegExp(`\\n(#{2,3} |${FILE_BREAK.slice(1)}# )${title}\\n`));
-  if (start < 0) { err(`color.md に「### ${title}」の節がない`); return ""; }
-  const rest = colorDoc.slice(start + 1);
-  // 節の終わりは、次の「## 」「### 」か、次のファイルの始まり（印の行）
-  const end = rest.slice(1).search(new RegExp(`\\n#{2,3} |${FILE_BREAK.slice(1)}`));
-  return end < 0 ? rest : rest.slice(0, end + 1);
+  // 節の見出しは、「# 」「## 」「### 」のどれでもよい
+  const start = colorLines.findIndex(l => l.level >= 1 && l.level <= 3 && l.title === title);
+  if (start < 0) { err(`color.md と color/ の中に「${title}」の節がない`); return ""; }
+  const level = colorLines[start].level;
+  // 節の終わりは、同じか上の段の次の見出し、「## 禁止事項」、次のファイルの始まり（印の行）のどれか。
+  // 下の段の見出し（「# ニュートラル」の下の「## 面」など）は、節の中に含める
+  const rest = colorLines.slice(start + 1);
+  const end = rest.findIndex(l => l.fileBreak || (l.level >= 1 && (l.level <= level || l.title === "禁止事項")));
+  return [colorLines[start], ...(end < 0 ? rest : rest.slice(0, end))].map(l => l.line).join("\n");
 }
 const rowsOf = text => [...text.matchAll(/^\| `([^`]+)` \|(.*)\|$/gm)]
   .map(m => ({ key: m[1], cells: m[2].split("|").map(plain) }));
@@ -291,7 +302,7 @@ const accentText = section("アクセント");
 const accentRows = rowsOf(accentText);
 const docSwitch = new Map(accentRows.filter(r => !/^\d+$/.test(r.key)).map(r => [r.key, r.cells.slice(1)]));
 const docSteps = new Map(accentRows.filter(r => /^\d+$/.test(r.key)).map(r => [r.key, r.cells]));
-for (const color of ACCENT_NAMES) if (!docSwitch.has(color)) err(`accent の ${color}: color.md の「### アクセント」の切り替えの表にない`);
+for (const color of ACCENT_NAMES) if (!docSwitch.has(color)) err(`accent の ${color}: color/foundation.md の「アクセント」の切り替えの表にない`);
 for (const color of docSwitch.keys()) if (!ACCENT_NAMES.includes(color)) err(`${color}: color.md のアクセントの切り替えの表にあるが tokens.json の accent にない`);
 for (const color of ACCENT_NAMES) {
   if (color === "mono" || !docSwitch.has(color) || !isObject(accents[color])) continue;

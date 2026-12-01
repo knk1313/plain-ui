@@ -15,7 +15,7 @@ import { LABEL_MAX, TOP_LABEL_OFFSET, axisAngle, layoutRadar, nearestAxis, radar
 export type RadarChartProps = ChartProps;
 
 // 複数の項目の値を、中心から伸ばした軸の上の多角形で比べる。軸は、項目（labels）ごとに1本ずつ、真上から時計回りに並べる。
-// 系列は、色に加えて、折れ線と同じ線の種類と印の形で描き分ける（docs/chart.md の CHART-002）。
+// 系列は、色に加えて、折れ線と同じ線の種類と印の形で描き分ける（docs/chart/color.md の CHART-002）。
 // 多角形は塗らない（CHART-023）。値のない項目（null）では線を切り、前後の頂点をつながない
 export function RadarChart(props: RadarChartProps) {
   useRadarWarning(props.labels, props.series);

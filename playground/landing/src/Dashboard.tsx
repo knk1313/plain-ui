@@ -191,7 +191,7 @@ function SidebarCard() {
   return (
     <div className="@container">
       <div className="flex flex-col @lg:flex-row">
-        <Sidebar label="見本のメニュー" open={open} onClose={() => setOpen(false)}>
+        <Sidebar label="見本のメニュー" sticky={false} open={open} onClose={() => setOpen(false)}>
           {items}
         </Sidebar>
         <div className="min-w-0 flex-1 space-y-2 md:pt-4 md:@lg:pt-0 md:@lg:pl-4">

@@ -63,6 +63,33 @@ export const WithDrawer: Story = {
   },
 };
 
+// ページの一部として置くとき（カードの中の見本など）。sticky を false にし、本文をスクロールすると区画も一緒に流れる
+export const NotSticky: Story = {
+  name: "画面に残さない（sticky={false}）",
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <div className="space-y-4 p-4">
+        <div className="flex rounded-lg border">
+          <Sidebar sticky={false} open={open} onClose={() => setOpen(false)}>
+            <Items />
+          </Sidebar>
+          <div className="min-w-0 flex-1 space-y-4 p-4">
+            <div className="md:hidden">
+              <Button variant="ghost" size="icon" aria-label="メニューを開く" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+                <MenuIcon aria-hidden="true" className="size-4" />
+              </Button>
+            </div>
+            <Body />
+          </div>
+        </div>
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">下へスクロールしても、メニューは枠の中に残らず、枠と一緒に流れます。</p>
+        <div aria-hidden="true" className="h-[150vh]" />
+      </div>
+    );
+  },
+};
+
 // Header と組む画面。768px未満のメニューは Header の nav（ヘッダーのボタンから左のドロワーで開く）に任せ、Sidebar には open を渡さない
 export const WithHeader: Story = {
   name: "Header と組む",

@@ -67,5 +67,6 @@ export * from "./funnel-chart/index.js";
 export * from "./scatter-chart/index.js";
 export * from "./combo-chart/index.js";
 export * from "./radar-chart/index.js";
+export * from "./stat-card/index.js";
 export type { ChartSeries } from "./chart/index.js";
 export type { StatusVariant } from "../lib/variant.js";

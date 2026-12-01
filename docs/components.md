@@ -201,6 +201,7 @@
 - [複合チャート](./components/combo-chart.md)（`ComboChart`）
 - [ヒートマップ](./components/heatmap-chart.md)（`HeatmapChart`）
 - [レーダーチャート](./components/radar-chart.md)（`RadarChart`）
+- [統計カード](./components/stat-card.md)（`StatCard`）
 
 ## フォーカスを動かす部品の作り方
 

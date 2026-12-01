@@ -28,6 +28,8 @@
 | `Legend` | 凡例 |
 | `ChartTooltip`、`useChartHover`、`usePointerPick` | マウスを乗せた項目と、タッチの画面で押した項目（ヒートマップでは行と列）の判定と、値のツールチップ。項目を横に並べるグラフは横の位置で、段階を縦に並べるファネルは縦の位置で判定する。項目の帯で決めないグラフ（レーダーチャート）は、`usePointerPick` に判定の関数を渡す |
 | `SeriesMarker`、`SeriesPattern`、`BarSwatch`、`LineSwatch`、`AreaSwatch`、`PointSwatch` | 系列の描き分け（印の形、棒の模様、エリアの面の薄さ、凡例の見本） |
+| `linePath` | 折れ線の線。値のない項目で線を切る |
+| `Sparkline` | 軸、目盛り、凡例、ツールチップのない小さな折れ線。統計カード（[components/stat-card.md](./components/stat-card.md)）で、推移の形だけを見せる。読み上げから外す |
 | `spacing.ts` | SVGの中と、位置を計算で決めるところで使う間隔の値（「間隔」の節） |
 
 ## 色

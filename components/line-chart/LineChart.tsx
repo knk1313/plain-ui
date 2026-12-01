@@ -4,6 +4,7 @@ import { CategoryAxis, HoverGuide, ValueAxis, layoutPlot, type ValueScale } from
 import { ChartFrame } from "../chart/ChartFrame.js";
 import { ChartTooltip } from "../chart/ChartTooltip.js";
 import { formatValue } from "../chart/format.js";
+import { linePath } from "../chart/line.js";
 import { valueRange } from "../chart/scale.js";
 import { LineSwatch, MARKER_MIN_BAND, SERIES_DASH, SERIES_STROKE, SeriesMarker, seriesIndex } from "../chart/series.js";
 import type { ChartProps, ChartSeries } from "../chart/types.js";
@@ -28,21 +29,6 @@ export function LineChart({ includeZero = true, ...props }: LineChartProps) {
   );
 }
 
-// 系列の折れ線の d。値のない項目で線を切る
-function linePath(values: ChartSeries["values"], x: (i: number) => number, scale: ValueScale): string {
-  let d = "";
-  let drawing = false;
-  values.forEach((value, i) => {
-    if (typeof value !== "number" || !Number.isFinite(value)) {
-      drawing = false;
-      return;
-    }
-    d += `${drawing ? "L" : "M"}${x(i)} ${scale.y(value)}`;
-    drawing = true;
-  });
-  return d;
-}
-
 function points(values: ChartSeries["values"], x: (i: number) => number, scale: ValueScale) {
   return values.flatMap((value, i) => (typeof value === "number" && Number.isFinite(value) ? [{ i, x: x(i), y: scale.y(value) }] : []));
 }
@@ -64,7 +50,7 @@ function LinePlot({ labels, series, unit, includeZero, width, height }: LineChar
         {series.map((s, i) => (
           <g key={i}>
             <path
-              d={linePath(s.values, x, scale)}
+              d={linePath(s.values, x, scale.y)}
               fill="none"
               strokeWidth="2"
               strokeLinejoin="round"

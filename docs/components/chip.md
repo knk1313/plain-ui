@@ -8,25 +8,27 @@
 
 文字は折り返さない。チップの幅が親の幅に収まらないときは、末尾を省く（`…`）。外すボタンの名前には、省かない文字を書く。
 
-チップを消すのは使う側で、消した後のフォーカスも使う側で移す。次のチップの外すボタンへ、なければ「絞り込み」のボタンのような、操作を続けられる場所へ移す（[a11y.md](../a11y.md) の A11Y-006）。
+チップを消すのは使う側である。外せるチップを2つ以上並べるときは、[タググループ](./tag-group.md#タググループ)（`TagGroup`）で並べる。矢印キーでの移動と、消した後のフォーカスの移し先（次のチップの外すボタン、なければ「絞り込み」のボタンのような、操作を続けられる場所。[a11y.md](../a11y.md) の A11Y-006）は、`TagGroup` が受け持つ。外せるチップを1つだけ置くときは、消した後のフォーカスを使う側で移す。
 
 | props | 値 | 決まり |
 | --- | --- | --- |
 | `children` | 文字 | チップの文字。絞り込みなら「状態：共有中」のように、項目と値を書く |
 | `onRemove` | `() => void` | 外すボタンを押したときに呼ぶ。省くと、外すボタンを出さない |
 | `removeLabel` | 文字列 | 外すボタンの名前。`onRemove` を渡すときは必ず渡す（型で求める） |
+| `removeTabIndex` | `0`、`-1` | 外すボタンの `tabIndex`。`TagGroup` が、Tabキーで止まる外すボタンを1つにするために使う。ふだんは省く |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
 
 `title`、`id` のような `span` の標準の属性は、そのまま受け取る。
 
 ```tsx
-<ul className="flex flex-wrap items-center gap-2" aria-label="かけている絞り込み">
-  <li>
-    <Chip onRemove={() => removeFilter("status")} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip>
-  </li>
-  <li>
-    <Chip onRemove={() => removeFilter("folder")} removeLabel="「フォルダ：自分のドキュメント」の絞り込みを外す">フォルダ：自分のドキュメント</Chip>
-  </li>
-  <li><Button variant="muted" size="sm" onClick={clearFilters}>すべて解除</Button></li>
-</ul>
+<Chip onRemove={() => removeFilter("status")} removeLabel="「状態：共有中」の絞り込みを外す">状態：共有中</Chip>
+
+// 2つ以上並べるときは TagGroup で並べる（COMPONENTS-035）
+<TagGroup
+  aria-label="かけている絞り込み"
+  items={filters}
+  onRemove={removeFilter}
+  removeLabel={item => `「${item.label}」の絞り込みを外す`}
+  onEmpty={focusFilterButton}
+/>
 ```

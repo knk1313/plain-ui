@@ -1,6 +1,7 @@
 import type { SelectHTMLAttributes } from "react";
 import { ChevronDownIcon } from "lucide-react";
 import { cn } from "../../lib/cn.js";
+import { inputClassName } from "../input/inputStyle.js";
 
 // 複数を選ぶ形（multiple）と、リストを広げて見せる形（size）は、見た目が別物になるので受け取らない
 export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "multiple" | "size"> {
@@ -14,7 +15,7 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
 }
 
 // 決まった選択肢から1つを選ぶ入力欄。ネイティブの <select> のまま使い、キーボードと読み上げはブラウザーに任せる。
-// 閉じた状態の見た目（枠線、高さ、角の丸み、フォーカス、エラー）は Input とそろえ、右端の矢印はアイコンで描く。
+// 閉じた状態の見た目（枠線、高さ、角の丸み、フォーカス、エラー）は inputStyle.ts の picker の形で Input とそろえ、右端の矢印はアイコンで描く。
 // appearance: base-select に対応するブラウザーでだけ、開いたリストの見た目も変える。対応しないブラウザーでは、
 // 開いたリストはOSの既定のまま（docs/components/select.md の「セレクト」）
 //
@@ -28,19 +29,22 @@ export function Select({ className, children, placeholder, ...props }: SelectPro
   return (
     <div className={cn("relative", className)}>
       <select
-        className={cn(
-          // 閉じた状態。右の余白は、矢印（right-2、size-4）との間をSだけ空ける
-          "peer block min-h-11 w-full appearance-none truncate rounded-md border border-input bg-background py-2 pl-4 pr-8 text-base text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger-icon",
-          // 空の選択肢（placeholder）を選んでいる間は、選んだ値と見分けられるよう、文字を muted-foreground にする。
-          // 開いたリストの選択肢は select の色を受け継ぐので、文字の色を戻す（base-select では下で popover-foreground にする）
-          "[&:has(option[data-placeholder]:checked)]:text-muted-foreground not-supports-[appearance:base-select]:[&_option]:text-foreground",
-          // base-select に対応するときだけ。ブラウザーの矢印（::picker-icon）は消し、下の自作のアイコンにそろえる。
-          // 選んだ値の文字は内側の要素に入り、truncate の省略記号が効かないので、長い文字は矢印の手前（内容の箱の端）で切る
-          "supports-[appearance:base-select]:[appearance:base-select] supports-[appearance:base-select]:[&::picker-icon]:hidden supports-[appearance:base-select]:overflow-clip supports-[appearance:base-select]:[overflow-clip-margin:content-box]",
-          // 開いたリスト（::picker(select)）は、メニューと同じ面にする。手前の層に出るので z- は付けない
-          "supports-[appearance:base-select]:[&::picker(select)]:[appearance:base-select] supports-[appearance:base-select]:[&::picker(select)]:my-1 supports-[appearance:base-select]:[&::picker(select)]:rounded-lg supports-[appearance:base-select]:[&::picker(select)]:border supports-[appearance:base-select]:[&::picker(select)]:border-border supports-[appearance:base-select]:[&::picker(select)]:bg-popover supports-[appearance:base-select]:[&::picker(select)]:p-1 supports-[appearance:base-select]:[&::picker(select)]:text-popover-foreground supports-[appearance:base-select]:[&::picker(select)]:shadow-md",
-          // 選択肢は、メニューの項目と同じ高さ、余白、角の丸み、押したときの面にする
-          "supports-[appearance:base-select]:[&_option]:text-popover-foreground supports-[appearance:base-select]:[&_option]:flex supports-[appearance:base-select]:[&_option]:min-h-11 supports-[appearance:base-select]:[&_option]:items-center supports-[appearance:base-select]:[&_option]:gap-2 supports-[appearance:base-select]:[&_option]:rounded-md supports-[appearance:base-select]:[&_option]:px-4 supports-[appearance:base-select]:[&_option]:outline-none supports-[appearance:base-select]:[&_option:hover]:bg-secondary supports-[appearance:base-select]:[&_option:focus-visible]:bg-secondary supports-[appearance:base-select]:[&_option:disabled]:opacity-50",
+        className={inputClassName(
+          "picker",
+          cn(
+            // 閉じた状態。peer は右端の矢印を無効のときに薄くするため
+            "peer appearance-none",
+            // 空の選択肢（placeholder）を選んでいる間は、選んだ値と見分けられるよう、文字を muted-foreground にする。
+            // 開いたリストの選択肢は select の色を受け継ぐので、文字の色を戻す（base-select では下で popover-foreground にする）
+            "[&:has(option[data-placeholder]:checked)]:text-muted-foreground not-supports-[appearance:base-select]:[&_option]:text-foreground",
+            // base-select に対応するときだけ。ブラウザーの矢印（::picker-icon）は消し、下の自作のアイコンにそろえる。
+            // 選んだ値の文字は内側の要素に入り、truncate の省略記号が効かないので、長い文字は矢印の手前（内容の箱の端）で切る
+            "supports-[appearance:base-select]:[appearance:base-select] supports-[appearance:base-select]:[&::picker-icon]:hidden supports-[appearance:base-select]:overflow-clip supports-[appearance:base-select]:[overflow-clip-margin:content-box]",
+            // 開いたリスト（::picker(select)）は、メニューと同じ面にする。手前の層に出るので z- は付けない
+            "supports-[appearance:base-select]:[&::picker(select)]:[appearance:base-select] supports-[appearance:base-select]:[&::picker(select)]:my-1 supports-[appearance:base-select]:[&::picker(select)]:rounded-lg supports-[appearance:base-select]:[&::picker(select)]:border supports-[appearance:base-select]:[&::picker(select)]:border-border supports-[appearance:base-select]:[&::picker(select)]:bg-popover supports-[appearance:base-select]:[&::picker(select)]:p-1 supports-[appearance:base-select]:[&::picker(select)]:text-popover-foreground supports-[appearance:base-select]:[&::picker(select)]:shadow-md",
+            // 選択肢は、メニューの項目と同じ高さ、余白、角の丸み、押したときの面にする
+            "supports-[appearance:base-select]:[&_option]:text-popover-foreground supports-[appearance:base-select]:[&_option]:flex supports-[appearance:base-select]:[&_option]:min-h-11 supports-[appearance:base-select]:[&_option]:items-center supports-[appearance:base-select]:[&_option]:gap-2 supports-[appearance:base-select]:[&_option]:rounded-md supports-[appearance:base-select]:[&_option]:px-4 supports-[appearance:base-select]:[&_option]:outline-none supports-[appearance:base-select]:[&_option:hover]:bg-secondary supports-[appearance:base-select]:[&_option:focus-visible]:bg-secondary supports-[appearance:base-select]:[&_option:disabled]:opacity-50",
+          ),
         )}
         {...initial}
         {...props}

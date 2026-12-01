@@ -34,7 +34,7 @@ export const WithMenu: Story = {
       <Button>共有する</Button>
       <Button>複製する</Button>
       <Menu label="その他">
-        <MenuItem>名前を変更する</MenuItem>
+        <MenuItem>タイトルを変更する</MenuItem>
         <MenuItem>フォルダに移動する</MenuItem>
         <MenuSeparator />
         <MenuItem variant="danger">ゴミ箱に移動する</MenuItem>

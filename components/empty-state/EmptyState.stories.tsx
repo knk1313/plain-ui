@@ -12,3 +12,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const WithoutAction: Story = {
+  name: "次の操作なし",
+  args: { message: "まだ通知はありません。", actionLabel: undefined, onAction: undefined },
+};

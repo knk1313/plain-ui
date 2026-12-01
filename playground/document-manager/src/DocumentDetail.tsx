@@ -32,7 +32,7 @@ export function DocumentDetail({ id }: { id: number }) {
           <h1 className="text-2xl font-semibold leading-normal">{item.title}</h1>
           <Badge variant={statusVariant[item.status]}>{statusLabel[item.status]}</Badge>
         </div>
-        <p className="text-xs text-muted-foreground">最終更新：{formatDate(item.updatedAt)}</p>
+        <p className="text-xs text-muted-foreground">更新日：{formatDate(item.updatedAt)}</p>
       </section>
 
       <div className="flex flex-wrap gap-2">

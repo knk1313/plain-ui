@@ -63,8 +63,9 @@ export function FieldError({ id, className, children, ...props }: FieldErrorProp
     <div ref={regionRef} className={className} {...props} aria-live={quiet ? "off" : "polite"}>
       {hasError && (
         <p id={id} className="flex items-start gap-2 text-sm leading-relaxed text-danger-text">
-          {/* アイコンは、チェックボックスの箱と同じ幅20pxの枠の中央に置く。箱の下に出したとき、アイコンの中央が箱の中央に、文の書き出しがラベルの書き出しに揃う */}
-          <span className="flex h-lh w-5 shrink-0 items-center justify-center">
+          {/* アイコンは、チェックボックスの箱と同じ幅20pxの枠に入れ、左に寄せる。入力欄の下では、アイコンの左端がラベルと入力欄の左端に揃う。
+              箱の下に出したときは、左端が箱の左端に、文の書き出しがラベルの書き出しに揃う */}
+          <span className="flex h-lh w-5 shrink-0 items-center justify-start">
             <CircleAlertIcon aria-hidden="true" className="size-4 text-danger-icon" />
           </span>
           <span>{children}</span>

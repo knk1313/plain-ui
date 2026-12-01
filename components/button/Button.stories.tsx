@@ -19,7 +19,7 @@ export const Primary: Story = { args: { variant: "primary" } };
 export const Secondary: Story = {};
 export const Ghost: Story = { args: { variant: "ghost" } };
 export const Muted: Story = { args: { variant: "muted", size: "sm", children: "更新日" } };
-export const Danger: Story = { args: { variant: "danger", children: "削除する" } };
+export const Danger: Story = { args: { variant: "danger", children: "ゴミ箱に移動する" } };
 
 export const WithIcon: Story = {
   name: "アイコンと文字",

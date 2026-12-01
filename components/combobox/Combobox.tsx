@@ -15,6 +15,7 @@ import {
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { placeBelowAnchor, supportsAnchorPositioning } from "../../lib/anchor.js";
 import { cn } from "../../lib/cn.js";
+import { inputClassName } from "../input/inputStyle.js";
 
 export interface ComboboxOption {
   /** 選んだときに onChange で受け取る値。フォームでは name の値として送る */
@@ -285,8 +286,8 @@ export function Combobox({
         }}
         // anchor positioning で、候補の一覧を入力欄に結ぶ
         style={{ ...style, anchorName } as CSSProperties}
-        // 見た目は Select の閉じた状態とそろえる。右の余白は、矢印（right-2、size-4）との間をSだけ空ける
-        className="peer block min-h-11 w-full truncate rounded-md border border-input bg-background py-2 pl-4 pr-8 text-base text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger-icon"
+        // 見た目は Select の閉じた状態と同じく、inputStyle.ts の picker の形にする。peer は右端の矢印を無効のときに薄くするため
+        className={inputClassName("picker", "peer")}
         {...props}
       />
       <ChevronDownIcon

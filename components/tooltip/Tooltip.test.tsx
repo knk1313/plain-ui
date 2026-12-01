@@ -56,13 +56,13 @@ afterEach(() => {
 function renderTooltip() {
   render(
     <>
-      <Tooltip content="名前を変更する">
-        <Button variant="ghost" size="icon" aria-label="名前を変更する"><PencilIcon aria-hidden="true" className="size-4" /></Button>
+      <Tooltip content="タイトルを変更する">
+        <Button variant="ghost" size="icon" aria-label="タイトルを変更する"><PencilIcon aria-hidden="true" className="size-4" /></Button>
       </Tooltip>
       <button type="button">次の操作</button>
     </>,
   );
-  return screen.getByRole("button", { name: "名前を変更する" });
+  return screen.getByRole("button", { name: "タイトルを変更する" });
 }
 
 function tooltip() {
@@ -82,7 +82,7 @@ describe("Tooltip", () => {
     const button = renderTooltip();
     expect(tooltip().getAttribute("popover")).toBe("manual");
     expect(button.getAttribute("aria-describedby")).toBe(tooltip().id);
-    expect(tooltip().textContent).toBe("名前を変更する");
+    expect(tooltip().textContent).toBe("タイトルを変更する");
   });
 
   it("使う側の aria-describedby とイベントを残す", () => {
@@ -165,12 +165,12 @@ describe("Tooltip", () => {
     const onKeyDown = vi.fn();
     render(
       <div onKeyDown={onKeyDown}>
-        <Tooltip content="名前を変更する">
-          <Button variant="ghost" size="icon" aria-label="名前を変更する"><PencilIcon aria-hidden="true" className="size-4" /></Button>
+        <Tooltip content="タイトルを変更する">
+          <Button variant="ghost" size="icon" aria-label="タイトルを変更する"><PencilIcon aria-hidden="true" className="size-4" /></Button>
         </Tooltip>
       </div>,
     );
-    const button = screen.getByRole("button", { name: "名前を変更する" });
+    const button = screen.getByRole("button", { name: "タイトルを変更する" });
     act(() => button.focus());
     act(() => {
       fireEvent.keyDown(button, { key: "Escape" });

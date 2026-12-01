@@ -50,7 +50,7 @@ export const WithField: Story = {
       <Field id="form-folder-required" label="共有するフォルダ" required error="共有するフォルダを選択してください。">
         <Select placeholder="選択してください">{folders}</Select>
       </Field>
-      <Field id="form-folder-error" label="移動先のフォルダ" error="今と同じフォルダです。別のフォルダを選んでください。">
+      <Field id="form-folder-error" label="移動先のフォルダ" error="今と同じフォルダです。別のフォルダを選択してください。">
         <Select defaultValue="specs">{folders}</Select>
       </Field>
     </form>

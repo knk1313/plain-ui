@@ -23,7 +23,7 @@
   <Button onClick={share}>共有する</Button>
   <Button onClick={duplicate}>複製する</Button>
   <Menu label="その他">
-    <MenuItem onClick={rename}>名前を変更する</MenuItem>
+    <MenuItem onClick={rename}>タイトルを変更する</MenuItem>
     <MenuItem onClick={move}>フォルダに移動する</MenuItem>
     <MenuSeparator />
     <MenuItem variant="danger" onClick={confirmDelete}>ゴミ箱に移動する</MenuItem>

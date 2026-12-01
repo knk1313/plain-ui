@@ -12,14 +12,15 @@ export interface ChartTooltipProps {
 }
 
 // グラフの値を出すツールチップ。見た目は Tooltip（#59）とそろえ、popover="manual" で最前面の層に出す（z- は付けない）。
-// マウスで項目の上に乗せている間だけ、待たずに出す。値を目で追いながら見比べるためである。
+// マウスで項目の上に乗せている間、待たずに出す。値を目で追いながら見比べるためである。
+// タッチの画面では、項目を押したら出し、ほかの所を押したら消す（押し分けは useChartHover が受け持つ）。
 // キーボードと読み上げでは、値の表で同じ値を読めるので、ツールチップは出さない（docs/chart.md の「ツールチップ」）
 export function ChartTooltip({ position, onDismiss, children }: ChartTooltipProps) {
   const ref = useRef<HTMLDivElement>(null);
   const shown = useRef(false);
   const open = position !== null;
 
-  // 出し入れと、マウスの位置に合わせた置き場所。右下に出し、画面に入らなければ左や上に出す
+  // 出し入れと、マウス（タッチでは押した位置）に合わせた置き場所。右下に出し、画面に入らなければ左や上に出す
   useLayoutEffect(() => {
     const tip = ref.current;
     if (!tip) return;

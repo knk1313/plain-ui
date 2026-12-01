@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { CheckIcon, MinusIcon } from "lucide-react";
 import { cn } from "../../lib/cn.js";
+import { inputSurface } from "../input/inputStyle.js";
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "children"> {
   /** ラベルの文字。1行に収まる短い文言にする。省くときは aria-label で名前を付ける（表の行の選択など） */
@@ -52,7 +53,11 @@ export function Checkbox({ children, indeterminate = false, className, onChange,
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none size-5 rounded-sm border border-input bg-background peer-checked:border-primary peer-checked:bg-primary peer-indeterminate:border-primary peer-indeterminate:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-[:not(:checked):not(:indeterminate)[aria-invalid=true]]:border-danger-icon"
+        // 枠線と面は入力欄と同じ（inputStyle.ts）。状態は隣の input から peer で読むので、フォーカスとエラーのクラスはここに書く
+        className={cn(
+          "pointer-events-none size-5 rounded-sm peer-checked:border-primary peer-checked:bg-primary peer-indeterminate:border-primary peer-indeterminate:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-[:not(:checked):not(:indeterminate)[aria-invalid=true]]:border-danger-icon",
+          inputSurface,
+        )}
       />
       {/* 一部だけ選んだ状態では、チェックの代わりに横線を出す */}
       {indeterminate ? (

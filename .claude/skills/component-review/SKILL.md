@@ -37,7 +37,7 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 - 色を、トークンのクラス（`bg-primary`、`text-danger-text` など、`tokens/tokens.json` にある名前）以外で書いていないか。`#3B82F6`、`text-blue-500`、`bg-[...]` は指摘する
 - 余白が5段階（`docs/spacing.md`：数字の1、2、4、6、8）の中か。`px-3`、`py-3`、`gap-5` は指摘する。セーフエリアの任意値だけは許す
 - 角の丸みが、`docs/spacing.md` の部品ごとの表のとおりか（ボタンと入力欄は `rounded-md`、カードは `rounded-lg`、バッジは `rounded-sm`）
-- 重なり順が、`docs/layout/surface.md` の表の値（`z-10`、`z-40`、`z-50`、`z-60`）か
+- 重なり順が、`docs/layout/surface.md` の表の値（`z-10`、`z-50`）か。最前面の層に出すもの（ダイアログ、ドロワー、メニュー、ポップオーバー、ツールチップ、トースト）に `z-` のクラスを付けていないか（`LAYOUT-032`）
 
 ### 2.3 責務の分離：1つの部品が1つの仕事をしているか
 
@@ -114,6 +114,7 @@ description: Plain UIの部品（components/）、共通の関数（lib/）、�
 - 状態（並べ替えの向き、開閉、現在のページ、エラー）を、`aria-sort`、`aria-expanded`、`aria-current`、`aria-invalid` と `aria-describedby` で伝えているか。ARIAを付けすぎていないか
 - エラーの `aria-invalid` と `aria-describedby` を、`docs/form/validation-timing.md`、`docs/form/clearing-errors.md`、`docs/form/error-announcement.md` の時機（確かめる時機、消す時機）どおりに付け外ししているか
 - 一覧のページの移動が、ボタンではなくリンクか（`docs/list.md`）
+- 一覧と、その上の検索・絞り込み・まとめての操作なら、`docs/list.md` の決まりを守れているか。検索の語が変わるたびにURLを履歴に足さず、置き換えているか（`LIST-005`）。かけている絞り込みを、ポップオーバーの中だけでなく一覧の上にチップで示し、そこから外せるか（`LIST-006`）。見出しのチェックボックスが今のページだけを選び、全件は別の操作にしているか（`LIST-007`）。まとめての破壊的な操作の確認のダイアログのタイトルに件数を書いているか（`LIST-008`）。1ページの件数を、画面ごとに変えず、選択肢を25件、50件、100件、既定を50件にしているか（`LIST-009`）
 - ラベルと同じ意味のアイコンに `aria-hidden="true"` が付いているか。アイコンの色と大きさをクラスで指定しているか（`docs/icon.md`）
 - 動きに `motion-reduce:` の配慮があるか
 

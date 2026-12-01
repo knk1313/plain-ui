@@ -111,3 +111,13 @@ test("390pxでは、カードを1列に並べる", async ({ page }, info) => {
   // 横にはみ出さない
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("サイドバーのカードのメニューは、ページをスクロールしても画面に貼り付かない", async ({ page }, info) => {
+  test.skip(info.project.name !== "landing-desktop", "区画を出すのは768px以上だけ");
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "見本のメニュー" });
+  // メニューの上端を画面の上端に合わせてから、さらに下へ送る。貼り付くと、上端が 0 に残る
+  await nav.evaluate(element => element.scrollIntoView({ block: "start" }));
+  await page.mouse.wheel(0, 60);
+  await expect.poll(() => nav.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(-40);
+});

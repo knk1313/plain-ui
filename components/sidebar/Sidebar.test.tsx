@@ -81,6 +81,30 @@ describe("Sidebar", () => {
     expect(nav.className).not.toContain("top-0");
   });
 
+  it("sticky を false にすると、区画を画面に残さない", () => {
+    render(
+      <Sidebar sticky={false}>
+        <NavLink href="#/documents">ドキュメント</NavLink>
+      </Sidebar>,
+    );
+    const nav = screen.getByRole("navigation", { name: "メニュー" });
+    expect(nav.className).not.toMatch(/\bsticky\b/);
+    expect(nav.className).not.toContain("top-0");
+    expect(nav.className).not.toContain("max-h-dvh");
+    expect(nav.className).toContain("md:block");
+  });
+
+  it("sticky を省くと、区画を画面の上端に残す", () => {
+    render(
+      <Sidebar>
+        <NavLink href="#/documents">ドキュメント</NavLink>
+      </Sidebar>,
+    );
+    const nav = screen.getByRole("navigation", { name: "メニュー" });
+    expect(nav.className).toMatch(/\bsticky\b/);
+    expect(nav.className).toContain("top-0");
+  });
+
   it("768px未満では、同じ項目を左から出すドロワーで開く", () => {
     mockMatchMedia(false);
     render(<SidebarExample />);

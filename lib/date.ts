@@ -1,4 +1,4 @@
-// 日付の計算と書き方の小さな関数（Calendar と Notification で使う）。
+// 日付の計算と書き方の小さな関数（Calendar、DatePicker、Notification で使う）。
 // 日付のライブラリは入れず、Date と Intl.DateTimeFormat だけで書く（#65。Temporal は主なブラウザの対応がそろってから移る）。
 // 日付を計算する関数は、端末の時差の日付（年・月・日）だけを見て、時刻は 0:00 にそろえた新しい Date を返す。渡された Date は書き換えない
 
@@ -113,6 +113,36 @@ export function formatMonth(date: Date): string {
 /** 曜日の1文字（「月」）と、略さない形（「月曜日」） */
 export function formatWeekday(date: Date): { narrow: string; long: string } {
   return { narrow: narrowWeekdayFormatter.format(date), long: longWeekdayFormatter.format(date) };
+}
+
+/** parseDate の結果。読めたら date、形が違えば format、その月にない日（2月30日など）なら day と、その月の1日 */
+export type ParsedDate = { date: Date } | { error: "format" } | { error: "day"; month: Date };
+
+// 年、月、日を区切って書いた形（2026/12/1、2026-12-01、2026.12.1、2026年12月1日）。
+// 全角の数字と記号は、NFKC で半角にそろえてから読む。かな漢字の変換中に入りやすい「ー」と「−」も区切りに数える
+const separatedDate = /^([1-9]\d{3})\s*(?:[-/.ー−]|年)\s*(\d{1,2})\s*(?:[-/.ー−]|月)\s*(\d{1,2})\s*日?$/;
+// 区切らずに8桁で書いた形（20261201）
+const compactDate = /^([1-9]\d{3})(\d{2})(\d{2})$/;
+
+/**
+ * 打ち込んだ文字を日付として読む（DatePicker で使う）。年は4桁、月と日は1桁か2桁で、年、月、日の順に書いた形だけを読む。
+ * 前後の空白は無視する。空の文字は読まず、format を返す（空かどうかは使う側で先に見る）
+ */
+export function parseDate(text: string): ParsedDate {
+  const normalized = text.normalize("NFKC").trim();
+  const match = separatedDate.exec(normalized) ?? compactDate.exec(normalized);
+  if (!match) return { error: "format" };
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  if (month < 1 || month > 12 || day < 1) return { error: "format" };
+  const first = new Date(year, month - 1, 1);
+  if (day > daysInMonth(first)) return { error: "day", month: first };
+  return { date: new Date(year, month - 1, day) };
+}
+
+/** フォームで送る形（2026-12-01）。ネイティブの <input type="date"> の値と同じ形にする */
+export function toDateValue(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 // 日付と時刻を「2026年11月24日 14:05」と書く（docs/writing.md の「日付、数値、単位」）

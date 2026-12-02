@@ -85,3 +85,5 @@ npmへの公開の手順は、[docs/publish.md](./docs/publish.md) に書く。
 | `pnpm lint` | 部品と見本のページのコードが、`docs/` の決まりを守っているかを調べる（`pnpm lint:colors` のように分野を選べる）。例外は、理由を付けた `// lint-ignore <決まりの名前> <理由>` で書く。同じルールを、使う側では、パッケージの `plain-ui-lint` で走らせる（`scripts/plain-ui-lint.mjs`） |
 | `pnpm check:docs` | `docs/` の禁止事項の名前の行、名前の重複、`docs/` のサブフォルダを含むリンク切れと、見出しや決まりの名前を挙げた参照が本文のあるファイルを指しているか（部品と見本のページのコメントも含む）を調べる |
 | `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかと、npmに公開できる設定（`private` がない、`publishConfig.access` が `public`、`LICENSE` がある）かと、使う側のフォルダで `plain-ui-lint` が動くかを確かめる |
+| `pnpm check` | PRを出す前の速い検査（トークン、ドキュメント、リント、型、テスト、パッケージ）をまとめて走らせ、結果を並べる |
+| `pnpm check:render` | Storybookを1回ビルドし、`check:alignment` と `check:a11y` を続けて走らせる（PlaywrightのChromiumが要る） |

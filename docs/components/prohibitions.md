@@ -56,3 +56,19 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 <button type="button" popoverTarget="document-menu" aria-haspopup="menu">…</button>
 <div id="document-menu" popover="auto" role="menu">…</div>
 ```
+
+### 部品の見た目を className で上書きしない
+
+決まり：`COMPONENTS-130`、検査：`lint:markup`
+
+部品の `className` に、色（文字、面、枠線、輪、影）、角の丸み、文字の大きさと太さ、不透明度のクラスを渡さない。部品の見た目は `variant` と `size` で選ぶ。`className` には、外側の配置（余白、幅、表示の出し分けなど）だけを渡す（[props.md](./props.md) の `className`）。上書きした色は、部品が持つ色とどちらが効くかがCSSの出力順で決まり、トークンやTailwindを変えたときに変わってしまう。合う見た目がないときは、部品に `variant` を足す。
+
+```tsx
+// NG
+<Button variant="ghost" className="text-muted-foreground">名前</Button>
+<Badge className="rounded-none bg-blue-50">下書き</Badge>
+
+// OK
+<Button variant="muted">名前</Button>
+<Badge variant="inactive" className="ml-2">下書き</Badge>
+```

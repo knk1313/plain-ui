@@ -86,7 +86,10 @@
     "screenshot:components": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts screenshots",
     "check:visual": "node scripts/check-visual.mjs",
     "check:alignment": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts alignment",
-    "check:a11y": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts a11y"
+    "check:a11y": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts a11y",
+    "check": "node scripts/check.mjs",
+    "check:render": "node scripts/check.mjs render",
+    "check:render:run": "storybook build -o storybook-static --quiet && playwright test -c playwright.storybook.config.ts alignment a11y"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "^5.3.1",

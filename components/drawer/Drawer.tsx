@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { CloseButton } from "../close-button/CloseButton.js";
 import { useModalDialog } from "../dialog/useModalDialog.js";
 import { cn } from "../../lib/cn.js";
@@ -48,8 +48,36 @@ export function Drawer({ open, onClose, title, side = "right", children }: Drawe
           <CloseButton onClick={() => ref.current?.close()} />
         </div>
         {/* はみ出す分は、この中だけでスクロールする。下端はホームバーに重ねない */}
-        <div className="flex-1 overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</div>
+        <ScrollableBody title={title}>{children}</ScrollableBody>
       </div>
     </dialog>
+  );
+}
+
+// 中身のスクロールする枠。中身が縦にはみ出したときだけ、名前つきの region にし、Tab で止まれるようにする。
+// 文章だけの長い中身でも、キーボードの矢印キーで読み進められるようにするため（ChartFrame の値の表と同じ形）。
+// 収まっているときは、Tab の止まる所もランドマークも増やさない。中身の高さが変わったときも測り直す
+function ScrollableBody({ title, children }: { title: string; children: ReactNode }) {
+  const [node, setNode] = useState<HTMLDivElement | null>(null);
+  const [overflowing, setOverflowing] = useState(false);
+  useLayoutEffect(() => {
+    if (!node) return;
+    const measure = () => setOverflowing(node.scrollHeight > node.clientHeight);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    // 中身の高さが変わったときも測る
+    if (node.firstElementChild) observer.observe(node.firstElementChild);
+    return () => observer.disconnect();
+  }, [node]);
+  return (
+    <div
+      ref={setNode}
+      {...(overflowing ? { role: "region", "aria-label": `${title}の内容`, tabIndex: 0 } : {})}
+      className="flex-1 overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+    >
+      <div>{children}</div>
+    </div>
   );
 }

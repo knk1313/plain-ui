@@ -23,4 +23,4 @@ Trusted Publisherの設定について、次の2点に気をつける。
 1. `package.json` の `version` を上げるPRを出し、mainに入れる（`pnpm version patch --no-git-tag-version` など）
 2. GitHubで、`v` と `version` を続けたタグ（`v0.1.1` など）のリリースを作って公開する。タグと `version` が合わなければ、公開しない
 
-ワークフローは、`pnpm check:tokens`、`pnpm check:types`、`pnpm test`、`pnpm check:package` が通ってから、`npm publish` で公開する。provenance（どのコミットからビルドしたかの証明）は、npmが自動で付ける。コンポーネントのビルドは、`prepack`（`pnpm build:components`）が行う。配布する中身は、`package.json` の `files` に書いたもの（`tokens/tokens.css`、`icons`、`dist`、`docs`、リントの `scripts/lint.mjs`、`scripts/lint/`、`scripts/plain-ui-lint.mjs`）と、`README.md`、`LICENSE`、`package.json` である。手元で中身を確かめるときは、`npm pack --dry-run` を使う。
+ワークフローは、`pnpm check:tokens`、`pnpm check:types`、`pnpm test`、`pnpm check:package` が通ってから、`npm publish` で公開する。provenance（どのコミットからビルドしたかの証明）は、npmが自動で付ける。コンポーネントのビルドは、`prepack`（`pnpm build:components`）が行う。配布する中身は、`package.json` の `files` に書いたもの（`tokens/tokens.css`、`tokens/tokens.values.json`、`icons`、`dist`、`docs`、リントの `scripts/lint.mjs`、`scripts/lint/`、`scripts/plain-ui-lint.mjs`）と、`README.md`、`LICENSE`、`package.json` である。手元で中身を確かめるときは、`npm pack --dry-run` を使う。

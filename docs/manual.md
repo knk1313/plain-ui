@@ -44,6 +44,37 @@ import { Badge, Button } from "@knk1313/plain-ui/components";
 
 使わない部品は、使う側のバンドラーが本番用のビルドで取り除く。`package.json` の `sideEffects` で、CSS のほかには読み込むだけで働くファイルがないと示している。
 
+### トークンの値（Web以外の画面）
+
+React Nativeのような、CSSを読めない画面では、トークンの値だけを `@knk1313/plain-ui/tokens.values.json` から読み込む。部品とアイコンはWeb（React DOMとTailwind CSS）専用なので、Web以外の画面では作り直し、値だけをそろえる。
+
+```tsx
+import tokens from "@knk1313/plain-ui/tokens.values.json";
+import { Text, View, useColorScheme } from "react-native";
+
+function Card() {
+  const mode = useColorScheme() === "dark" ? "dark" : "light";
+  // アクセントを選ぶときは、color の上に accent の色を重ねる
+  const color = { ...tokens.color[mode], ...tokens.accent.blue[mode] };
+  return (
+    <View style={{ backgroundColor: color.card, borderColor: color.border, borderWidth: 1 }}>
+      <Text style={{ color: color["card-foreground"] }}>保存しました</Text>
+    </View>
+  );
+}
+```
+
+| キー | 中身 |
+| --- | --- |
+| `color.light`、`color.dark` | `tokens.css` と同じ名前（`card-foreground` など）の色。値は `#rrggbb` の16進 |
+| `accent.<色>.light`、`accent.<色>.dark` | アクセントで切り替わる `primary` と `ring` の色。`mono` は白黒で、`color` の値と同じ。アクセントを選ぶときは、`color` の上に重ねる |
+| `font` | `sansFamily` は書体の名前、`sans` はCSSの書体の並び。React Nativeでは、Noto Sans JPを読み込むときに付けた名前を使う |
+| `meta` | モード、既定のモードと既定のアクセント |
+
+アクセントの段（50〜950）は、`tokens.css` と同じく出さない。段を直接使わず、`color` と `accent` のトークンから選ぶ（[color/foundation.md](./color/foundation.md)）。
+
+色の使い分け（どの面の上にどの文字を置くか）は、Webと同じく [color.md](./color.md) に従う。値は `tokens/tokens.json` から生成するので、Plain UIの版を上げれば、色もWebとそろう。
+
 状態を持つ部品（`Header`、`NavGroup`）には `"use client"` が付いているので、Next.jsのApp Routerでも、そのまま読み込める。
 
 ## ダークモード

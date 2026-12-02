@@ -21,7 +21,7 @@ import { FolderIcon } from "@knk1313/plain-ui/icons";
 import { Button } from "@knk1313/plain-ui/components";
 ```
 
-`tokens.css` で色と書体が、`icons` でアイコン（Lucide）が、`components` でコンポーネントが使えるようになる。アイコンとコンポーネントにはReactが要る。詳しくは [docs/manual.md](./docs/manual.md) に書く。
+`tokens.css` で色と書体が、`icons` でアイコン（Lucide）が、`components` でコンポーネントが使えるようになる。アイコンとコンポーネントにはReactが要る。React NativeのようなWeb以外の画面では、`tokens.values.json` から色と書体の値だけを読み込む。詳しくは [docs/manual.md](./docs/manual.md) に書く。
 
 使う側のコードが決まりを守っているかは、パッケージに入っているリントで調べる。
 
@@ -64,8 +64,8 @@ npmへの公開の手順は、[docs/publish.md](./docs/publish.md) に書く。
 | コマンド | 用途 |
 | --- | --- |
 | `pnpm install` | 依存パッケージを入れる |
-| `pnpm build:tokens` | `tokens/tokens.json` を検査してから、`tokens/tokens.css` を生成する |
-| `pnpm check:tokens` | `tokens/tokens.json` を検査し、`tokens/tokens.css` が最新かを確かめる |
+| `pnpm build:tokens` | `tokens/tokens.json` を検査してから、`tokens/tokens.css` と `tokens/tokens.values.json` を生成する |
+| `pnpm check:tokens` | `tokens/tokens.json` を検査し、`tokens/tokens.css` と `tokens/tokens.values.json` が最新かを確かめる |
 | `pnpm build:components` | コンポーネントを `dist/` にビルドする |
 | `pnpm storybook` | Storybookを開き、部品を1つずつ確かめる |
 | `pnpm build:storybook` | Storybookをビルドして `storybook-static/` に出す。公開のワークフロー（`.github/workflows/storybook.yml`）は、同じビルドを `site/storybook/` に出す |

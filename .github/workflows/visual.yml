@@ -2,15 +2,16 @@ name: 見た目の差分
 
 # PR で、画面と部品の見た目がどこ変わったかを、前（main）と後（PR）の画像を同じ環境で撮って比べて知らせる。
 # 知らせるだけで、PR は止めない（見た目を変えること自体が目的の PR があるため）。結果は、ジョブの要約と成果物（前・後・差分の画像）に出す
+# 描いた見た目に関わる変更のときだけ動かす。package.json だけの変更では動かさない（依存パッケージの版が変われば pnpm-lock.yaml が変わる）。
+# トークンは、描くときに読む tokens/tokens.css だけを見る
 on:
   pull_request:
     paths:
-      - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "tsconfig.json"
       - "tsconfig.build.json"
-      - "tokens/**"
+      - "tokens/tokens.css"
       - "icons/**"
       - "components/**"
       - "lib/**"

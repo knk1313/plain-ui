@@ -1,6 +1,7 @@
 name: パッケージの検査
 
-# 配布する中身と、依存パッケージが変わったときだけ動かす
+# 配布する中身と、依存パッケージが変わったときだけ動かす。
+# Storybook を描いて調べる重い検査（アイコンと文字のずれ、アクセシビリティ）は、render.yml に分け、描いた見た目に関わる変更のときだけ動かす
 on:
   push:
     branches: [main]
@@ -80,9 +81,3 @@ jobs:
       - run: pnpm test
       # 使う側と同じ形で、アイコン、コンポーネント、tokens.css を読み込めるかの確認
       - run: pnpm check:package
-      # 横に並べたアイコンと文字が縦にずれていないかを、Storybook を描いて測る
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm check:alignment
-      # すべてのストーリーを axe で調べ、アクセシビリティの違反がないかを確かめる（ライトとダーク、1280px と 390px）
-      # 直前の check:alignment が作った storybook-static/ をそのまま使い、Storybook を2回ビルドしない（手元の pnpm check:a11y は、ビルドしてから動かす）
-      - run: pnpm exec playwright test -c playwright.storybook.config.ts a11y

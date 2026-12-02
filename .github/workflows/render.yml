@@ -1,0 +1,86 @@
+name: 部品の描画の検査
+
+# Storybook のストーリーを実際に描いて、アイコンと文字のずれ（check:alignment）と、アクセシビリティの違反（check:a11y）を調べる。
+# 描いた見た目に関わるファイルが変わったときだけ動かす。package.json だけ、scripts/ だけ、docs/ だけの変更では動かさない。
+# 依存パッケージの版が変わったときは pnpm-lock.yaml が変わるので、それで動く。
+# トークンは、描くときに読む tokens/tokens.css だけを見る（tokens.json を変えれば、tokens.css も変わる。tokens.yml が、ずれていないかを確かめる）
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tokens/tokens.css"
+      - "icons/**"
+      - "components/**"
+      - "lib/**"
+      - ".storybook/**"
+      - "playground/**"
+      - "playwright.storybook.config.ts"
+      - ".nvmrc"
+      - ".github/workflows/render.yml"
+  pull_request:
+    paths:
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tokens/tokens.css"
+      - "icons/**"
+      - "components/**"
+      - "lib/**"
+      - ".storybook/**"
+      - "playground/**"
+      - "playwright.storybook.config.ts"
+      - ".nvmrc"
+      - ".github/workflows/render.yml"
+  # 必要なときに、手で全部を動かせるようにする
+  workflow_dispatch:
+
+# ワークフローの権限は、コードを読むことだけにする（リポジトリの既定が変わっても広がらないように）
+permissions:
+  contents: read
+
+# PR に続けて push したときは、前の実行を止める。main への push は止めずに最後まで確かめる
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # 横に並べたアイコンと文字が縦にずれていないかを、Storybook を描いて測る
+  alignment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # pnpm の版は、package.json の packageManager に合わせる
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm check:alignment
+
+  # すべてのストーリーを axe で調べ、アクセシビリティの違反がないかを確かめる（ライトとダーク、1280px と 390px）。
+  # ストーリーが多く1台では時間がかかるので、Playwright の shard で4台に分けて同時に動かす。
+  # 許す違反（a11y-allowlist.json）の照らし合わせはストーリーごとに行うので、分けても結果は変わらない。
+  # Storybook のビルドは数十秒で終わるので、成果物で受け渡さず、それぞれの台でビルドする（受け渡しのジョブを待つより早い）
+  a11y:
+    runs-on: ubuntu-latest
+    strategy:
+      # 1台が落ちても、ほかの台は最後まで動かし、違反をまとめて見られるようにする
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: a11y (${{ matrix.shard }}/4)
+    steps:
+      - uses: actions/checkout@v7
+      # pnpm の版は、package.json の packageManager に合わせる
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec storybook build -o storybook-static --quiet
+      - run: pnpm exec playwright test -c playwright.storybook.config.ts a11y --shard=${{ matrix.shard }}/4

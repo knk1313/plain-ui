@@ -4,7 +4,7 @@
 // ストーリーも部品の使い方の見本なので、使う側と同じ決まりを守る
 
 import { existsSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { classes, consumer, jsxAttrs, jsxChildrenText, jsxLiteral, jsxTags, lineAt, read, root, sets, splitClass, strings, stripComments } from "./shared.mjs";
 
 // 属性の値が文字か文字だけの式なら、その文字にする（"number"、{"number"}、{1}）
@@ -86,6 +86,39 @@ const rotateClass = value =>
     const { utility } = splitClass(token);
     return /^rotate-(?!0$)|^\[writing-mode:vertical/.test(utility);
   });
+
+
+// ファイルが plain-ui の部品として読み込んだ名前（as で付け替えた名前を含む）。
+// 使う側では @knk1313/plain-ui/components から、plain-ui の中では components/ の下（components/index.js を含む）から読み込んだもの
+const componentsDir = join(root, "components");
+function plainUiImports(file) {
+  const names = new Set();
+  const text = stripComments(read(file));
+  for (const m of text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g)) {
+    const spec = m[2];
+    const fromPlainUi = spec === "@knk1313/plain-ui/components" || (!consumer && spec.startsWith(".") && resolve(dirname(file), spec).startsWith(componentsDir + sep));
+    if (!fromPlainUi) continue;
+    for (const item of m[1].split(",")) {
+      const local = item.replace(/^\s*type\s+/, "").split(/\s+as\s+/).pop().trim();
+      if (/^[A-Z]/.test(local) && !/Icon$/.test(local)) names.add(local);
+    }
+  }
+  return names;
+}
+
+// 部品の見た目を変えるクラスか（ユーティリティの部分で見る。hover: などの前置きは外してある）
+function overridesLook(utility) {
+  if (/^text-(?:left|right|center|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$/.test(utility)) return false;
+  // 枠線と輪と区切り線の太さと向き（border-b、ring-2）、線の太さ（stroke-2）、アウトラインを消すもの（outline-none）は、色ではない
+  if (/^(?:border|ring|divide)(?:-[xytrblse])?(?:-\d+)?$/.test(utility) || /^ring-inset$/.test(utility) || /^stroke-\d+$/.test(utility) || /^outline-(?:none|hidden)$/.test(utility)) return false;
+  return (
+    /^(?:text|bg|border|ring|outline|fill|stroke|divide|from|via|to|decoration|placeholder|caret|accent|shadow)-/.test(utility) ||
+    /^(?:rounded|shadow)$/.test(utility) ||
+    /^rounded-/.test(utility) ||
+    /^font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/.test(utility) ||
+    /^opacity-/.test(utility)
+  );
+}
 
 export const rules = [
   {
@@ -188,6 +221,27 @@ export const rules = [
         return null;
       });
     },
+  },
+  {
+    // plain-ui の部品の className に、部品の見た目を変えるクラスを渡したもの（#24 の SortableHeader が Button の文字色を上書きした形）。
+    // 部品は、ファイルの import で決める：使う側では @knk1313/plain-ui/components から、plain-ui の中では components/ の下から読み込んだ名前。
+    // 同じ名前の自作の部品や、アイコン（〜Icon）は見ない。className は外側の配置（余白、幅、高さ、表示の出し分け、揃え）に使う。
+    // 見た目のクラスは、色（文字、面、枠線、輪、塗り、線、影）、角の丸み、文字の大きさと太さ、不透明度。
+    // 余白（p-*、m-*）は、部品の外との間隔として渡すことがあるので見ない（段階の外の値は SPACING-001 が見る）
+    id: "COMPONENTS-130",
+    check: () =>
+      sets.code.flatMap(file => {
+        const parts = plainUiImports(file);
+        if (parts.size === 0) return [];
+        return eachTag([file], (tag, attrs) => {
+          if (!parts.has(tag.name)) return null;
+          const value = attrs.get("className");
+          if (value === undefined) return null;
+          const texts = String(value).startsWith("{") ? [...String(value).matchAll(/"([^"]*)"|'([^']*)'|`([^`]*)`/g)].map(m => (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, " ")) : [String(value)];
+          const bad = texts.flatMap(t => t.split(/\s+/)).filter(token => token && overridesLook(splitClass(token).utility));
+          return bad.length ? `<${tag.name} className="${bad.join(" ")}">：部品の見た目を className で上書きしない。variant と size で選ぶ` : null;
+        });
+      }),
   },
   {
     // 1行おきに背景の色を変えるクラス（odd:bg-*、even:bg-*、[&:nth-child(even)]:bg-* など）と、CSS の :nth-child(odd/even/2n) の背景。

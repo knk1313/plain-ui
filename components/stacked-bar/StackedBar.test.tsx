@@ -131,4 +131,18 @@ describe("StackedBar", () => {
     render(<StackedBar {...props} items={[...props.items, { name: "e", value: 1 }, { name: "f", value: -1 }]} />);
     expect(warn).toHaveBeenCalledTimes(2);
   });
+
+  it("「表で見る」と「グラフで見る」は同じボタンで、押すたびに名前を替え、フォーカスを残して図と表を切り替える", () => {
+    render(<StackedBar {...props} />);
+    const toggle = screen.getByRole("button", { name: "表で見る" });
+    toggle.focus();
+    fireEvent.click(toggle);
+    expect(screen.getByRole("table", { name: "使っている容量の内訳" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "グラフで見る" })).toBe(toggle);
+    expect(document.activeElement).toBe(toggle);
+    fireEvent.click(toggle);
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(document.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "表で見る" })).toBe(toggle);
+  });
 });

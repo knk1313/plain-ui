@@ -154,4 +154,18 @@ describe("ContributionChart", () => {
     render(<ContributionChart {...props} values={[1, -2]} />);
     expect(warn).toHaveBeenCalledTimes(1);
   });
+
+  it("「表で見る」と「グラフで見る」は同じボタンで、押すたびに名前を替え、フォーカスを残して図と表を切り替える", () => {
+    render(<ContributionChart {...props} />);
+    const toggle = screen.getByRole("button", { name: "表で見る" });
+    toggle.focus();
+    fireEvent.click(toggle);
+    expect(screen.getByRole("table", { name: "日ごとの更新" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "グラフで見る" })).toBe(toggle);
+    expect(document.activeElement).toBe(toggle);
+    fireEvent.click(toggle);
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(document.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "表で見る" })).toBe(toggle);
+  });
 });

@@ -88,4 +88,61 @@ describe("AgentForm", () => {
     render(<AgentForm tools={tools} level={3} onSubmit={() => {}} />);
     expect(screen.getByRole("heading", { level: 3, name: "基本の情報" })).toBeTruthy();
   });
+
+  it("送信中は、ボタンを aria-disabled と aria-busy にし、重ねて送らない", async () => {
+    let resolve: () => void = () => {};
+    const onSubmit = vi.fn(() => new Promise<void>(r => (resolve = r)));
+    render(<AgentForm tools={tools} onSubmit={onSubmit} pendingLabel="保存中" submitLabel="変更を保存する" />);
+    fill(/名前/, "議事録の係");
+    fill(/指示/, "まとめる");
+    fireEvent.click(screen.getByRole("button", { name: "変更を保存する" }));
+    const button = screen.getByRole("button", { name: /保存中/ });
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    fireEvent.submit(button.closest("form")!);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    await act(async () => resolve());
+    expect(screen.getByRole("button", { name: "変更を保存する" }).hasAttribute("aria-disabled")).toBe(false);
+  });
+
+  it("エラーが1つだけなら、まとめを出さずに、その項目へフォーカスを移す", () => {
+    render(<AgentForm tools={tools} onSubmit={() => {}} />);
+    fill(/名前/, "議事録の係");
+    fireEvent.click(screen.getByRole("button", { name: "エージェントを作る" }));
+    expect(screen.queryByText(/件の入力を直してください。/)).toBeNull();
+    const instructions = screen.getByRole("textbox", { name: /指示/ });
+    expect(instructions.getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(instructions);
+  });
+
+  it("名前と指示は「（必須）」を名前に含め、道具は必須にしない", () => {
+    render(<AgentForm tools={tools} onSubmit={() => {}} />);
+    expect(screen.getByRole("textbox", { name: /名前（必須）/ })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: /指示（必須）/ })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "使わせる道具" }).textContent).not.toContain("（必須）");
+  });
+
+  it("サーバーが道具のエラーを返すと、グループから指し、最初の道具へフォーカスを移し、選び直すと消す", async () => {
+    const onSubmit = vi.fn().mockResolvedValue({ tools: "ウェブ検索は、この組織では使えません。外してください。" });
+    render(<AgentForm tools={tools} defaultValues={{ name: "議事録の係", instructions: "まとめる", tools: ["web-search"] }} onSubmit={onSubmit} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "エージェントを作る" })));
+    const group = screen.getByRole("group", { name: "使わせる道具" });
+    const describedBy = group.getAttribute("aria-describedby");
+    expect(document.getElementById(describedBy!)?.textContent).toContain("ウェブ検索は、この組織では使えません。");
+    const checkboxes = screen.getAllByRole("checkbox");
+    for (const box of checkboxes) expect(box.getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(checkboxes[0]);
+    fireEvent.click(screen.getByRole("checkbox", { name: "ウェブ検索" }));
+    expect(group.hasAttribute("aria-describedby")).toBe(false);
+    for (const box of screen.getAllByRole("checkbox")) expect(box.hasAttribute("aria-invalid")).toBe(false);
+  });
+
+  it("通信の失敗のバナーは alert で伝え、送り直すと消す", async () => {
+    const onSubmit = vi.fn().mockRejectedValueOnce(new Error("x")).mockResolvedValueOnce(undefined);
+    render(<AgentForm tools={tools} defaultValues={{ name: "議事録の係", instructions: "まとめる" }} onSubmit={onSubmit} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "エージェントを作る" })));
+    expect(screen.getByRole("alert").textContent).toContain("エージェントを作れませんでした。");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "エージェントを作る" })));
+    expect(screen.queryByText(/エージェントを作れませんでした。/)).toBeNull();
+  });
 });

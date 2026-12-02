@@ -180,4 +180,63 @@ describe("Carousel", () => {
     rerender(<Carousel>{slides}</Carousel>);
     expect(warn).toHaveBeenCalledTimes(1);
   });
+
+  it("前と次のボタンは aria-controls でスライドの並びを指し、見えないスライドは hidden にして Tab で止めない", () => {
+    render(<Carousel aria-label="テンプレート">{slides}</Carousel>);
+    const groups = screen.getAllByRole("group", { hidden: true });
+    expect(groups.map(g => g.hidden)).toEqual([false, true, true]);
+    const listId = groups[0]!.parentElement!.id;
+    expect(listId).not.toBe("");
+    expect(button("前のスライド").getAttribute("aria-controls")).toBe(listId);
+    expect(button("次のスライド").getAttribute("aria-controls")).toBe(listId);
+    fireEvent.click(button("次のスライド"));
+    expect(screen.getAllByRole("group", { hidden: true }).map(g => g.hidden)).toEqual([true, false, true]);
+    expect(visibleSlide()?.getAttribute("aria-label")).toBe("3枚中2枚目");
+  });
+
+  it("今の位置は、印の形と「2 / 3」の文字で示し、スライドの名前と二重に読ませない", () => {
+    render(<Carousel aria-label="テンプレート">{slides}</Carousel>);
+    fireEvent.click(button("次のスライド"));
+    const position = screen.getByText("2 / 3");
+    const indicator = position.parentElement!;
+    expect(indicator.getAttribute("aria-hidden")).toBe("true");
+    // 今のスライドの印だけ横に長い
+    const dots = Array.from(indicator.querySelectorAll("span > span"));
+    expect(dots.map(dot => dot.className.includes("w-4"))).toEqual([false, true, false]);
+  });
+
+  it("スライドが1枚のときは、前と次のボタンを押せなくし、押しても替えない", () => {
+    render(
+      <Carousel aria-label="テンプレート">
+        <p>議事録</p>
+      </Carousel>,
+    );
+    for (const name of ["前のスライド", "次のスライド"]) {
+      expect(button(name).getAttribute("aria-disabled")).toBe("true");
+      fireEvent.click(button(name));
+    }
+    expect(visibleSlide()?.textContent).toBe("議事録");
+    expect(screen.getByText("1 / 1")).toBeTruthy();
+  });
+
+  it("スライドが0枚でも描け、位置を「0 / 0」で示す", () => {
+    render(<Carousel aria-label="テンプレート">{[]}</Carousel>);
+    expect(screen.getByRole("region", { name: "テンプレート" })).toBeTruthy();
+    expect(screen.getByText("0 / 0")).toBeTruthy();
+    expect(button("次のスライド").getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("止めるボタンは、押した後も同じボタンにフォーカスを残し、名前だけを替える。aria-pressed は使わない", () => {
+    render(
+      <Carousel aria-label="テンプレート" autoPlay>
+        {slides}
+      </Carousel>,
+    );
+    const toggle = button("自動の切り替えを止める");
+    toggle.focus();
+    fireEvent.click(toggle);
+    expect(button("自動で切り替える")).toBe(toggle);
+    expect(document.activeElement).toBe(toggle);
+    expect(toggle.hasAttribute("aria-pressed")).toBe(false);
+  });
 });

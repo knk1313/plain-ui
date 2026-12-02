@@ -26,4 +26,26 @@ describe("ImageLoader", () => {
     expect(container.firstElementChild!.className).toContain("aspect-square");
     expect(container.querySelector(".bg-muted[aria-hidden='true']")).not.toBeNull();
   });
+
+  it("割合が進むと、プログレスの値と見える割合を替える", () => {
+    const { rerender } = render(<ImageLoader progress={10} />);
+    rerender(<ImageLoader progress={75} />);
+    expect(screen.getByRole("progressbar", { name: "画像を生成しています" }).getAttribute("value")).toBe("75");
+    expect(screen.getByText("75%")).toBeTruthy();
+    expect(screen.queryByText("10%")).toBeNull();
+  });
+
+  it("割合がまだ分からない形から、分かった形へ切り替えられる", () => {
+    const { rerender } = render(<ImageLoader />);
+    expect(screen.getByRole("progressbar").hasAttribute("value")).toBe(false);
+    rerender(<ImageLoader progress={0} />);
+    expect(screen.getByRole("progressbar").getAttribute("value")).toBe("0");
+    expect(screen.getByText("0%")).toBeTruthy();
+  });
+
+  it("押せる要素も、割り込む読み上げの領域も置かない", () => {
+    render(<ImageLoader progress={40} />);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 });

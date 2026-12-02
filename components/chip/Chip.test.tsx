@@ -62,4 +62,32 @@ describe("Chip", () => {
     render(<Chip data-testid="chip" title="状態：共有中">状態：共有中</Chip>);
     expect(screen.getByTestId("chip").getAttribute("title")).toBe("状態：共有中");
   });
+
+  it("長い文字は折り返さず末尾を省き、外すボタンの名前には省かない文字を渡せる", () => {
+    const label = "「担当者：デザインチームのレビュー担当の全員」の絞り込みを外す";
+    render(
+      <Chip onRemove={() => {}} removeLabel={label}>
+        担当者：デザインチームのレビュー担当の全員
+      </Chip>,
+    );
+    const text = screen.getByText("担当者：デザインチームのレビュー担当の全員");
+    const classes = text.className.split(" ");
+    expect(classes).toContain("whitespace-nowrap");
+    expect(classes).toContain("text-ellipsis");
+    // チップは親の幅を超えない
+    expect(text.parentElement?.className.split(" ")).toContain("max-w-full");
+    expect(screen.getByRole("button", { name: label })).toBeTruthy();
+  });
+
+  it("どちらの形でも、チップ自体は役割もフォーカスも持たず、外すボタンだけが Tab で止まる", () => {
+    const { container, rerender } = render(<Chip>タグ：見積もり</Chip>);
+    const chip = container.firstElementChild!;
+    expect(chip.hasAttribute("role")).toBe(false);
+    expect(chip.hasAttribute("tabindex")).toBe(false);
+    rerender(<Chip onRemove={() => {}} removeLabel="「タグ：見積もり」を外す">タグ：見積もり</Chip>);
+    const button = screen.getByRole("button", { name: "「タグ：見積もり」を外す" });
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    expect(button.className).toContain("focus-visible:ring-2");
+  });
 });

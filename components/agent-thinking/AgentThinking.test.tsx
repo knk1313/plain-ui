@@ -71,4 +71,43 @@ describe("AgentThinking", () => {
     expect(container.querySelector("[aria-live]")).toBeNull();
     expect(container.querySelector("[role='status']")).toBeNull();
   });
+
+  it("もう一度押すとたたみ、開閉の状態はネイティブの details で読み上げに伝える", () => {
+    const { container } = render(
+      <AgentThinking thinking={false} seconds={12}>
+        考えた過程
+      </AgentThinking>,
+    );
+    const details = container.querySelector("details")!;
+    const summary = container.querySelector("summary")!;
+    // 開閉とキーボード（Enter、Space）をブラウザーに任せるため、summary は details の最初の子にする
+    expect(details.firstElementChild).toBe(summary);
+    fireEvent.click(summary);
+    expect(details.open).toBe(true);
+    fireEvent.click(summary);
+    expect(details.open).toBe(false);
+  });
+
+  it("開閉の行にはフォーカスの輪を出し、押せる範囲を44px以上にする。右の印は読み上げから外す", () => {
+    const { container } = render(
+      <AgentThinking thinking={false} seconds={12}>
+        考えた過程
+      </AgentThinking>,
+    );
+    const summary = container.querySelector("summary")!;
+    expect(summary.className).toContain("focus-visible:ring-2");
+    expect(summary.className).toContain("min-h-11");
+    for (const svg of summary.querySelectorAll("svg")) expect(svg.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("考えている間も、開いて過程を読める", () => {
+    const { container } = render(
+      <AgentThinking thinking seconds={5}>
+        関係するページを探している
+      </AgentThinking>,
+    );
+    fireEvent.click(container.querySelector("summary")!);
+    expect(container.querySelector("details")!.open).toBe(true);
+    expect(screen.getByText("関係するページを探している")).toBeTruthy();
+  });
 });

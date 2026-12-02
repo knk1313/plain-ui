@@ -71,4 +71,49 @@ describe("Meter", () => {
     rerender(<Meter value={20} />);
     expect(warn).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ["良い", 10, "bg-success-solid", "text-success-text"],
+    ["注意", 40, "bg-warning-solid", "text-warning-text"],
+    ["悪い", 48, "bg-danger-solid", "text-danger-text"],
+  ] as const)("範囲が「%s」のときは、棒と範囲の文字を同じくくりの色で塗る", (label, value, fill, text) => {
+    render(<Meter value={value} max={50} low={35} high={45} optimum={0} aria-label="容量" />);
+    expect(meter("容量").className).toContain(`[&::-moz-meter-bar]:${fill}`);
+    expect(meter("容量").className).toContain(`[&::-webkit-meter-optimum-value]:${fill}`);
+    expect(screen.getByText(label).className).toContain(text);
+  });
+
+  it("範囲を渡さないときは、棒を primary で塗る", () => {
+    render(<Meter value={40} aria-label="点数" />);
+    expect(meter("点数").className).toContain("[&::-moz-meter-bar]:bg-primary");
+    expect(meter("点数").className).not.toMatch(/success-solid|warning-solid|danger-solid/);
+  });
+
+  it("境目の値は、ネイティブの <meter> と同じく low 以上 high 以下を注意の範囲にする", () => {
+    const props = { max: 50, low: 35, high: 45, optimum: 0 };
+    const { rerender } = render(<Meter {...props} value={35} aria-label="容量" />);
+    expect(screen.getByText("注意")).toBeTruthy();
+    rerender(<Meter {...props} value={45} aria-label="容量" />);
+    expect(screen.getByText("注意")).toBeTruthy();
+  });
+
+  it("min より小さい値と max より大きい値は、端に寄せた割合で出す", () => {
+    const { rerender } = render(<Meter value={-10} aria-label="点数" />);
+    expect(screen.getByText("0%")).toBeTruthy();
+    rerender(<Meter value={130} aria-label="点数" />);
+    expect(screen.getByText("100%")).toBeTruthy();
+  });
+
+  it("使う側の aria-describedby を残したまま、範囲の文字を足して結ぶ", () => {
+    render(
+      <>
+        <p id="storage-hint">50 GB まで使えます。</p>
+        <Meter value={40} max={50} low={35} high={45} optimum={0} aria-label="容量" aria-describedby="storage-hint" />
+      </>,
+    );
+    const ids = meter("容量").getAttribute("aria-describedby")!.split(" ");
+    expect(ids[0]).toBe("storage-hint");
+    expect(ids).toHaveLength(2);
+    expect(document.getElementById(ids[1]!)?.textContent).toBe("注意");
+  });
 });

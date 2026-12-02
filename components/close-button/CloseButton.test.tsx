@@ -57,4 +57,30 @@ describe("CloseButton", () => {
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
   });
+
+  it.each(["md", "sm"] as const)("size=%s でも「閉じる」の名前で見つかり、Tab で止まり、押せる範囲を44pxにする", size => {
+    const onClick = vi.fn();
+    render(<CloseButton size={size} onClick={onClick} />);
+    const button = screen.getByRole("button", { name: "閉じる" });
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    // md は見た目ごと44px、sm は ::after を6pxずつ広げて44px
+    expect(button.className).toMatch(size === "md" ? /(^| )size-11( |$)/ : /size-8 .*after:-inset-1\.5/);
+    // アイコンの大きさは、どちらの size でも同じにする
+    expect(button.querySelector("svg")?.getAttribute("class")).toContain("size-4");
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("disabled と aria-label を一緒に渡しても、言い分けた名前のまま aria-disabled にし、フォーカスは止める", () => {
+    const onClick = vi.fn();
+    render(<CloseButton size="sm" aria-label="検索の文字を消す" disabled onClick={onClick} />);
+    const button = screen.getByRole("button", { name: "検索の文字を消す" });
+    // Button と同じく、disabled の属性ではなく aria-disabled にする
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
 });

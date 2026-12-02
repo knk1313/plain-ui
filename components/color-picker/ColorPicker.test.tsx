@@ -41,4 +41,61 @@ describe("ColorPicker", () => {
     const swatch = screen.getByRole("radio", { name: "グリーン" }).parentElement?.querySelector("[data-accent]");
     expect(swatch?.getAttribute("data-accent")).toBe("green");
   });
+
+  it.each(accentColors.map(c => [c.label, c.value] as const))("%s は名前で見つかり、見本の丸に data-accent=%s を付けて読み上げから外す", (label, value) => {
+    render(<Picker />);
+    const radio = screen.getByRole("radio", { name: label });
+    expect(radio.getAttribute("value")).toBe(value);
+    const swatch = radio.parentElement?.querySelector("[data-accent]");
+    expect(swatch?.getAttribute("data-accent")).toBe(value);
+    expect(swatch?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("選んだ色だけを checked にし、印と名前の文字の色を、選んだ色へ移す", () => {
+    render(<Picker />);
+    const checked = () => screen.getAllByRole<HTMLInputElement>("radio").filter(r => r.checked).map(r => r.value);
+    const nameOf = (label: string) => screen.getByText(label);
+    const markIn = (label: string) => screen.getByRole("radio", { name: label }).parentElement?.querySelector("[data-accent] svg");
+    expect(checked()).toEqual(["mono"]);
+    expect(markIn("白黒")).toBeTruthy();
+    expect(nameOf("白黒").className).toBe("text-foreground");
+    fireEvent.click(screen.getByRole("radio", { name: "レッド" }));
+    expect(checked()).toEqual(["red"]);
+    // 色だけに頼らず、印と文字の色でも示す。前の色からは外す
+    expect(markIn("レッド")).toBeTruthy();
+    expect(markIn("白黒")).toBeFalsy();
+    expect(nameOf("レッド").className).toBe("text-foreground");
+    expect(nameOf("白黒").className).toBe("text-muted-foreground");
+  });
+
+  it("選んだ名前は太くしない", () => {
+    render(<Picker />);
+    expect(screen.getByText("白黒").className).not.toMatch(/font-(medium|semibold|bold)/);
+  });
+
+  it("name を渡すとフォームの名前にし、省いたときは部品ごとに重ならない名前を付ける", () => {
+    render(
+      <>
+        <ColorPicker legend="アクセントの色" value="mono" onChange={() => {}} name="accent" />
+        <ColorPicker legend="ほかの色" value="mono" onChange={() => {}} />
+        <ColorPicker legend="もう1つの色" value="mono" onChange={() => {}} />
+      </>,
+    );
+    const namesIn = (legend: string) =>
+      new Set(Array.from(screen.getByRole("group", { name: legend }).querySelectorAll("input")).map(input => input.name));
+    expect([...namesIn("アクセントの色")]).toEqual(["accent"]);
+    const other = [...namesIn("ほかの色")];
+    const another = [...namesIn("もう1つの色")];
+    expect(other).toHaveLength(1);
+    expect(another).toHaveLength(1);
+    expect(other[0]).not.toBe(another[0]);
+  });
+
+  it("ラジオボタンにはキーボードでフォーカスでき、丸の外にフォーカスの輪を出す", () => {
+    render(<Picker />);
+    const radio = screen.getByRole("radio", { name: "白黒" });
+    radio.focus();
+    expect(document.activeElement).toBe(radio);
+    expect(radio.parentElement?.className).toContain("has-focus-visible:ring-2");
+  });
 });

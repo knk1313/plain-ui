@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "package.json"
+      - "LICENSE"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "tokens/tokens.css"
@@ -20,6 +21,9 @@ on:
       - ".storybook/**"
       - "playground/**"
       - "scripts/check-package.mjs"
+      - "scripts/lint.mjs"
+      - "scripts/lint/**"
+      - "scripts/plain-ui-lint.mjs"
       - "scripts/build-tokens.mjs"
       - "test/**"
       - ".nvmrc"
@@ -27,6 +31,7 @@ on:
   pull_request:
     paths:
       - "package.json"
+      - "LICENSE"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "tokens/tokens.css"
@@ -41,6 +46,9 @@ on:
       - ".storybook/**"
       - "playground/**"
       - "scripts/check-package.mjs"
+      - "scripts/lint.mjs"
+      - "scripts/lint/**"
+      - "scripts/plain-ui-lint.mjs"
       - "scripts/build-tokens.mjs"
       - "test/**"
       - ".nvmrc"

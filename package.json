@@ -1,10 +1,30 @@
 {
   "name": "@knk1313/plain-ui",
   "version": "0.1.0",
-  "private": true,
+  "description": "デザイントークン、デザインの決まりのドキュメント、Reactのコンポーネントとアイコンをまとめたパッケージ",
+  "keywords": [
+    "react",
+    "tailwindcss",
+    "design-system",
+    "design-tokens",
+    "ui",
+    "components",
+    "japanese"
+  ],
+  "homepage": "https://knk1313.github.io/plain-ui/",
+  "bugs": {
+    "url": "https://github.com/knk1313/plain-ui/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/knk1313/plain-ui.git"
+  },
+  "license": "MIT",
+  "author": "knk1313",
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "exports": {
+    "./package.json": "./package.json",
     "./tokens.css": "./tokens/tokens.css",
     "./icons": {
       "types": "./icons/index.d.ts",
@@ -15,6 +35,9 @@
       "default": "./dist/components/index.js"
     }
   },
+  "bin": {
+    "plain-ui-lint": "./scripts/plain-ui-lint.mjs"
+  },
   "sideEffects": [
     "*.css"
   ],
@@ -22,8 +45,14 @@
     "tokens/tokens.css",
     "icons",
     "dist",
-    "docs"
+    "docs",
+    "scripts/lint.mjs",
+    "scripts/lint",
+    "scripts/plain-ui-lint.mjs"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "check:tokens": "node scripts/check-tokens.mjs && node scripts/build-tokens.mjs --check",
     "build:tokens": "node scripts/check-tokens.mjs && node scripts/build-tokens.mjs",

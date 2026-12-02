@@ -96,6 +96,8 @@
 
 ファイル全体の例外は、先頭の20行のどこかに `// lint-ignore-file <決まりの名前> <理由>` で書く。
 
+同じルールを、使う側のプロジェクトでは、パッケージの `plain-ui-lint`（`scripts/plain-ui-lint.mjs`）で走らせる。決まりのドキュメントと `tokens.css` はパッケージの中から、コードと `package.json` は使う側から読む。使い方は [manual.md](./manual.md#使う側のコードを検査する) に書く。Plain UIの中の作り方だけに関わる決まり（`RULES-004` のように、このリポジトリの作り方を決めるもの）は、ルールに `internal: true` を付け、使う側では走らせない。ルールを足すときは、使う側の画面にも当てはまるかを決め、当てはまらなければ `internal: true` を付ける。
+
 lint のルールを足すときは、次の順で決まりの1行を書き換える。
 
 1. `scripts/lint/<分野>.mjs` の `rules` に、決まりの名前（`id`）と、外れた所を返す `check` を足す。新しい分野なら、`package.json` の `scripts` に `lint:<分野>` を足す

@@ -23,6 +23,32 @@ import { Button } from "@knk1313/plain-ui/components";
 
 `tokens.css` で色と書体が、`icons` でアイコン（Lucide）が、`components` でコンポーネントが使えるようになる。アイコンとコンポーネントにはReactが要る。詳しくは [docs/manual.md](./docs/manual.md) に書く。
 
+使う側のコードが決まりを守っているかは、パッケージに入っているリントで調べる。
+
+```bash
+pnpm exec plain-ui-lint src
+```
+
+## npmへの公開
+
+パッケージは、GitHubでリリースを公開すると、ワークフロー（`.github/workflows/publish.yml`）が検査してからnpmに公開する。npmの認証は、トークンではなくtrusted publishing（GitHub ActionsのOIDC）で行うので、Secretsにトークンを置かない。
+
+### 初めの1回
+
+trusted publishingは、npmにあるパッケージに設定するので、初めの1回だけは手元から公開する。
+
+1. npmのアカウントを作り、2段階認証を有効にする。パッケージ名の `@knk1313` は、npmのユーザー名（または組織の名前）が `knk1313` のときだけ使える
+2. 手元で `npm login` を実行してサインインする
+3. mainを取り込んだ手元で、`pnpm install` の後に `pnpm check:package` が通ることを確かめ、`npm publish` を実行する（`publishConfig.access` が `public` なので、公開のパッケージになる。2段階認証のコードを聞かれる）
+4. npmjs.comのパッケージの設定の「Trusted Publisher」で、GitHub Actionsを選び、オーナー `knk1313`、リポジトリ `plain-ui`、ワークフローのファイル名 `publish.yml` を登録する
+
+### 2回目から
+
+1. `package.json` の `version` を上げるPRを出し、mainに入れる（`pnpm version patch --no-git-tag-version` など）
+2. GitHubで、`v` と `version` を続けたタグ（`v0.1.1` など）のリリースを作って公開する。タグと `version` が合わなければ、公開しない
+
+ワークフローは、`pnpm check:tokens`、`pnpm check:types`、`pnpm test`、`pnpm check:package` が通ってから、`npm publish` で公開する。provenance（どのコミットからビルドしたかの証明）は、npmが自動で付ける。コンポーネントのビルドは、`prepack`（`pnpm build:components`）が行う。配布する中身は、`package.json` の `files` に書いたもの（`tokens/tokens.css`、`icons`、`dist`、`docs`）と、`README.md`、`LICENSE`、`package.json` である。手元で中身を確かめるときは、`npm pack --dry-run` を使う。
+
 ## 公開したサイトとStorybook
 
 [公開したサイト](https://knk1313.github.io/plain-ui/)のルートには、Plain UIの部品で組んだランディングページ（`playground/landing/`）を置く。部品と見本のページは、[公開したStorybook](https://knk1313.github.io/plain-ui/storybook/)で、ブラウザから操作して確かめられる。部品で組んだ画面の見本（`playground/screens/`）は、[単独のアプリ](https://knk1313.github.io/plain-ui/screens/)としても開ける。mainに入ったら、ワークフロー（`.github/workflows/storybook.yml`）でこれらをビルドし直し、1つのサイトにまとめて公開する。公開するのはmainの版だけで、PRごとのプレビューは出さない。
@@ -72,6 +98,6 @@ import { Button } from "@knk1313/plain-ui/components";
 | `pnpm check:alignment` | Storybookをビルドし、横に並べたアイコンと文字が縦にずれていないかを測る。ポートとブラウザは `pnpm screenshot:components` と同じ環境変数で変えられる（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
 | `pnpm test` | コンポーネントの振る舞いのテスト、`lib/` の関数のテスト、部品の構成がそろっているかのテスト（`components/structure.test.tsx`）、見本のページの振る舞いのテスト（`playground/*/src/**/*.test.tsx`）を実行する |
 | `pnpm check:a11y` | Storybookをビルドし、すべてのストーリーを、ライトとダーク、1280pxと390pxで描いて、axe（WCAG 2.2 AA）で検査する。直せない違反は、`.storybook/e2e/a11y-allowlist.json` に理由つきで載せる |
-| `pnpm lint` | 部品と見本のページのコードが、`docs/` の決まりを守っているかを調べる（`pnpm lint:colors` のように分野を選べる）。例外は、理由を付けた `// lint-ignore <決まりの名前> <理由>` で書く |
+| `pnpm lint` | 部品と見本のページのコードが、`docs/` の決まりを守っているかを調べる（`pnpm lint:colors` のように分野を選べる）。例外は、理由を付けた `// lint-ignore <決まりの名前> <理由>` で書く。同じルールを、使う側では、パッケージの `plain-ui-lint` で走らせる（`scripts/plain-ui-lint.mjs`） |
 | `pnpm check:docs` | `docs/` の禁止事項の名前の行、名前の重複、`docs/` のサブフォルダを含むリンク切れと、見出しや決まりの名前を挙げた参照が本文のあるファイルを指しているか（部品と見本のページのコメントも含む）を調べる |
-| `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかを確かめる |
+| `pnpm check:package` | コンポーネントをビルドしてから、`pnpm pack` で作ったパッケージを使う側と同じ形で読み込めるかと、npmに公開できる設定（`private` がない、`publishConfig.access` が `public`、`LICENSE` がある）かと、使う側のフォルダで `plain-ui-lint` が動くかを確かめる |

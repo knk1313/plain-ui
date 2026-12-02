@@ -4,14 +4,14 @@
 // テストは、わざと決まりから外れた形を描いて確かめることがあるので、どの組にも入れていない（shared.mjs）。
 
 import { join } from "node:path";
-import { classes, lineAt, read, root, sets, splitClass, stripComments } from "./shared.mjs";
+import { classes, lineAt, packageRoot, read, sets, splitClass, stripComments } from "./shared.mjs";
 
 // Tailwind の生カラーパレットの名前（tokens.css には出していない）
 const palette = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|taupe|mauve|mist|olive";
 const shade = "50|100|200|300|400|500|600|700|800|900|950";
 const rawColor = `(?:(?:${palette})-(?:${shade})|black|white)`;
 // トークンの色の名前（tokens.css の --color-*）。tokens.css は tokens.json から作る生成物なので、ここから引けば足し忘れない
-const tokens = [...read(join(root, "tokens", "tokens.css")).matchAll(/--color-([a-z0-9-]+)\s*:/g)].map(m => m[1]);
+const tokens = [...read(join(packageRoot, "tokens", "tokens.css")).matchAll(/--color-([a-z0-9-]+)\s*:/g)].map(m => m[1]);
 const tokenColor = `(?:${[...new Set(tokens)].sort((a, b) => b.length - a.length).join("|")})`;
 // 色を取るユーティリティの頭（bg-、text-、border-t- など）
 const colorUtility = "(?:bg|text|border(?:-[xytrblse])?|ring(?:-offset)?|inset-ring|outline|divide|fill|stroke|from|via|to|shadow|inset-shadow|drop-shadow|text-shadow|accent|caret|decoration|placeholder)";

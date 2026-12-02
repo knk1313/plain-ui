@@ -1,0 +1,61 @@
+name: npm への公開
+
+# GitHub でリリースを公開したら、パッケージを検査してから npm に公開する。
+# npm の認証は、トークンではなく trusted publishing（GitHub Actions の OIDC）で行う。Secrets にトークンを置かない。
+# 使う前に、npmjs.com のパッケージの設定（Trusted Publisher）で、このリポジトリとこのファイル名（publish.yml）を登録する。
+# trusted publishing は、パッケージが npm にあるときに設定するので、初めの1回は手元から公開する（README の「npmへの公開」）。
+# リリースのタグは、package.json の version に v を付けたもの（v0.1.0 など）にする。違えば公開しない
+on:
+  release:
+    types: [published]
+
+# コードを読むことと、npm の OIDC の認証に使う id-token だけを許す。provenance（どのコミットからビルドしたかの証明）は、npm が自動で付ける
+permissions:
+  contents: read
+  id-token: write
+
+# 同じリリースを2回公開しない
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # pnpm の版は、package.json の packageManager に合わせる
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      # タグと package.json の version が合っているか
+      - name: タグと version を比べる
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$version" ]; then
+            echo "リリースのタグ（$TAG）と package.json の version（$version）が合わない"
+            exit 1
+          fi
+      # trusted publishing には、npm 11.5.1 以上が要る
+      - name: npm の版を確かめる
+        run: |
+          node -e '
+            const [a, b, c] = process.argv[1].split(".").map(Number);
+            if (a < 11 || (a === 11 && (b < 5 || (b === 5 && c < 1)))) {
+              console.error(`npm ${process.argv[1]} では trusted publishing が使えない（11.5.1 以上が要る）`);
+              process.exit(1);
+            }
+          ' "$(npm -v)"
+      # 公開する前に、型、振る舞い、パッケージの形を確かめる
+      - run: pnpm check:tokens
+      - run: pnpm check:types
+      - run: pnpm test
+      - run: pnpm check:package
+      # コンポーネントのビルドは、prepack（pnpm build:components）が行う。トークンは使わず、OIDC で認証する
+      - run: npm publish

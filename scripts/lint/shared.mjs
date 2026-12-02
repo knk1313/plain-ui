@@ -2,37 +2,63 @@
 // 依存パッケージを使わず、Node.js に入っているモジュールだけで読む（RULES-004）。
 // ソースの構文木は作らず、文字列とクラスの並びを、行の番号つきで取り出して調べる。
 
-import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
+import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+// パッケージの場所。決まりのドキュメント（docs/）と tokens/tokens.css は、ここから読む
+export const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+// 使う側のプロジェクトを調べるとき（scripts/plain-ui-lint.mjs）は、調べるフォルダの一覧が PLAIN_UI_LINT_TARGETS に入る
+const targets = process.env.PLAIN_UI_LINT_TARGETS ? JSON.parse(process.env.PLAIN_UI_LINT_TARGETS) : null;
+export const consumer = targets !== null;
+// 調べるコードの場所。package.json もここから読む。使う側では、コマンドを実行したフォルダにする
+export const root = consumer ? process.cwd() : packageRoot;
 export const rel = path => relative(root, path);
 
+// 使う側では、ビルドの出力と、. で始まるフォルダ（.git、.next など）も読まない
+const skipped = name => ["node_modules", "dist", "storybook-static"].includes(name) || (consumer && (["build", "out", "coverage"].includes(name) || name.startsWith(".")));
 function walk(dir, test) {
   if (!existsSync(dir)) return [];
+  if (!statSync(dir).isDirectory()) return test(basename(dir)) ? [dir] : [];
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return ["node_modules", "dist", "storybook-static"].includes(entry.name) ? [] : walk(path, test);
+    if (entry.isDirectory()) return skipped(entry.name) ? [] : walk(path, test);
     return test(entry.name) ? [path] : [];
   });
 }
 
-const isSource = name => /\.(tsx?|mjs)$/.test(name) && !name.endsWith(".d.ts");
-const isTest = path => /\.test\.tsx?$/.test(path);
-const isStory = path => /\.stories\.tsx?$/.test(path);
+// 使う側では、.js と .jsx のコードも読む。設定のファイル（vite.config.ts など）は、画面を描くコードではないので読まない
+const isSource = name =>
+  (consumer ? /\.(tsx?|jsx?|mjs)$/.test(name) && !/\.config\.[cm]?[jt]s$/.test(name) : /\.(tsx?|mjs)$/.test(name)) && !name.endsWith(".d.ts");
+const isTest = path => (consumer ? /\.(test|spec)\.[jt]sx?$/ : /\.test\.tsx?$/).test(path);
+const isStory = path => (consumer ? /\.stories\.[jt]sx?$/ : /\.stories\.tsx?$/).test(path);
+
+// 使う側の組。部品の本体はないので、ストーリーのほかは、すべて画面を描くコードとして調べる
+function consumerSets() {
+  const files = targets.flatMap(dir => walk(dir, name => isSource(name) || name.endsWith(".css") || name.endsWith(".html")));
+  const code = files.filter(p => isSource(basename(p)) && !isTest(p));
+  return {
+    components: [],
+    stories: code.filter(isStory),
+    playground: code.filter(p => !isStory(p)),
+    css: files.filter(p => p.endsWith(".css")),
+    html: files.filter(p => p.endsWith(".html")),
+  };
+}
 
 // 調べるファイルの組。テストは、わざと決まりから外れた形を描いて確かめることがあるので、どの組にも入れない
-export const sets = {
-  // 部品の本体（components/ と lib/）。配る部品なので、決まりをいちばん強く守る
-  components: [...walk(join(root, "components"), isSource), ...walk(join(root, "lib"), isSource)].filter(p => !isTest(p) && !isStory(p)),
-  // ストーリー。部品の使い方の見本なので、使う側と同じ決まりを守る
-  stories: [...walk(join(root, "components"), isSource), ...walk(join(root, "playground"), isSource)].filter(isStory),
-  // 見本のページ（playground/*/src）
-  playground: walk(join(root, "playground"), isSource).filter(p => /\/src\//.test(p) && !isTest(p)),
-  // CSS（部品のスタイルと、見本のページと Storybook のスタイル）。tokens.css は生成物なので入れない
-  css: [...walk(join(root, "playground"), n => n.endsWith(".css")), ...walk(join(root, ".storybook"), n => n.endsWith(".css")), ...walk(join(root, "components"), n => n.endsWith(".css"))],
-};
+export const sets = consumer
+  ? consumerSets()
+  : {
+      // 部品の本体（components/ と lib/）。配る部品なので、決まりをいちばん強く守る
+      components: [...walk(join(root, "components"), isSource), ...walk(join(root, "lib"), isSource)].filter(p => !isTest(p) && !isStory(p)),
+      // ストーリー。部品の使い方の見本なので、使う側と同じ決まりを守る
+      stories: [...walk(join(root, "components"), isSource), ...walk(join(root, "playground"), isSource)].filter(isStory),
+      // 見本のページ（playground/*/src）
+      playground: walk(join(root, "playground"), isSource).filter(p => /\/src\//.test(p) && !isTest(p)),
+      // CSS（部品のスタイルと、見本のページと Storybook のスタイル）。tokens.css は生成物なので入れない
+      css: [...walk(join(root, "playground"), n => n.endsWith(".css")), ...walk(join(root, ".storybook"), n => n.endsWith(".css")), ...walk(join(root, "components"), n => n.endsWith(".css"))],
+    };
 // 画面を描くコードのすべて（部品、ストーリー、見本のページ）
 sets.code = [...sets.components, ...sets.stories, ...sets.playground];
 
@@ -309,5 +335,6 @@ export function jsxTexts(path) {
 }
 
 // package.json
-export const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+// 使う側で package.json のないフォルダを調べるときは、依存パッケージの決まりを調べない
+export const pkg = existsSync(join(root, "package.json")) ? JSON.parse(readFileSync(join(root, "package.json"), "utf8")) : {};
 export const allDependencies = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };

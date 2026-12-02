@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "plain-ui",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Plain UIのトークンの値。tokens.jsonから生成するファイルで、手で編集しない。色は#rrggbbの16進。",
     "modes": [
       "light",

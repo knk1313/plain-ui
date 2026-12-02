@@ -118,4 +118,40 @@ describe("Drawer", () => {
     expect(screen.getByRole("dialog", { name: "メニュー" })).toBeTruthy();
     expect(document.documentElement.style.overflow).toBe("hidden");
   });
+  describe("中身がはみ出したとき", () => {
+    // jsdom はレイアウトを計算しないので、枠の高さと中身の高さを決めて測らせる
+    function mockHeights(scrollHeight: number, clientHeight: number) {
+      const scroll = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(scrollHeight);
+      const client = vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(clientHeight);
+      return () => {
+        scroll.mockRestore();
+        client.mockRestore();
+      };
+    }
+
+    it("はみ出したときだけ、名前つきの region にして Tab で止まれるようにする", () => {
+      const restore = mockHeights(2000, 600);
+      try {
+        render(<DrawerExample />);
+        open();
+        const region = screen.getByRole("region", { name: "メニューの内容" });
+        expect(region.tabIndex).toBe(0);
+        expect(region.textContent).toContain("ドキュメント");
+      } finally {
+        restore();
+      }
+    });
+
+    it("収まっているときは、region にせず、Tab の止まる所を増やさない", () => {
+      const restore = mockHeights(300, 600);
+      try {
+        render(<DrawerExample />);
+        open();
+        expect(screen.queryByRole("region")).toBeNull();
+        expect(screen.getByRole("link", { name: "ドキュメント" }).parentElement?.parentElement?.hasAttribute("tabindex")).toBe(false);
+      } finally {
+        restore();
+      }
+    });
+  });
 });

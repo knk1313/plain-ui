@@ -3,22 +3,22 @@ import { Avatar } from "./Avatar.js";
 
 describe("Avatar", () => {
   it("画像があるときは、名前を代替テキストにして画像を出す", () => {
-    render(<Avatar name="近藤 優太" src="/kondo.png" />);
-    expect(screen.getByRole("img", { name: "近藤 優太" }).tagName).toBe("IMG");
+    render(<Avatar name="山田 太郎" src="/yamada.png" />);
+    expect(screen.getByRole("img", { name: "山田 太郎" }).tagName).toBe("IMG");
   });
 
   it("画像を読み込めないときは、頭文字に切り替え、名前で読み上げる", () => {
-    render(<Avatar name="近藤 優太" src="/broken.png" />);
+    render(<Avatar name="山田 太郎" src="/broken.png" />);
     fireEvent.error(screen.getByRole("img"));
-    const avatar = screen.getByRole("img", { name: "近藤 優太" });
+    const avatar = screen.getByRole("img", { name: "山田 太郎" });
     expect(avatar.tagName).toBe("SPAN");
-    expect(avatar.textContent).toBe("近");
+    expect(avatar.textContent).toBe("山");
   });
 
   it("src が変わったら、もう一度画像を試す", () => {
-    const { rerender } = render(<Avatar name="近藤 優太" src="/broken.png" />);
+    const { rerender } = render(<Avatar name="山田 太郎" src="/broken.png" />);
     fireEvent.error(screen.getByRole("img"));
-    rerender(<Avatar name="近藤 優太" src="/kondo.png" />);
+    rerender(<Avatar name="山田 太郎" src="/yamada.png" />);
     expect(screen.getByRole("img").tagName).toBe("IMG");
   });
 
@@ -28,8 +28,8 @@ describe("Avatar", () => {
   });
 
   it("日本語でない名前は、最初の語と最後の語の1文字目を大文字にする", () => {
-    render(<Avatar name="yuta van kondo" />);
-    expect(screen.getByRole("img", { name: "yuta van kondo" }).textContent).toBe("YK");
+    render(<Avatar name="taro van yamada" />);
+    expect(screen.getByRole("img", { name: "taro van yamada" }).textContent).toBe("TY");
   });
 
   it("1語の名前は、1文字目だけを頭文字にする", () => {
@@ -40,8 +40,8 @@ describe("Avatar", () => {
   it("decorative のときは、画像も頭文字も読み上げから外す", () => {
     const { container } = render(
       <>
-        <Avatar name="近藤 優太" src="/kondo.png" decorative />
-        <Avatar name="近藤 優太" decorative />
+        <Avatar name="山田 太郎" src="/yamada.png" decorative />
+        <Avatar name="山田 太郎" decorative />
       </>,
     );
     expect(screen.queryByRole("img")).toBeNull();

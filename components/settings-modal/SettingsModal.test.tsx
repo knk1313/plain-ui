@@ -239,7 +239,7 @@ describe("SettingsModal", () => {
     const onClose = vi.fn();
     render(<SettingsExample onClose={onClose} />);
     open();
-    fireEvent.change(screen.getByRole("textbox", { name: "表示名" }), { target: { value: "近藤" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "表示名" }), { target: { value: "山田" } });
     const dialog = screen.getByRole("dialog") as HTMLDialogElement;
     attemptClose();
     expect(onClose).not.toHaveBeenCalled();
@@ -253,7 +253,7 @@ describe("SettingsModal", () => {
     const onClose = vi.fn();
     render(<SettingsExample onClose={onClose} />);
     const trigger = open();
-    fireEvent.change(screen.getByRole("textbox", { name: "表示名" }), { target: { value: "近藤" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "表示名" }), { target: { value: "山田" } });
     const close = screen.getByRole("button", { name: "閉じる" });
     close.focus();
     fireEvent.click(close);
@@ -261,7 +261,7 @@ describe("SettingsModal", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(document.activeElement).toBe(close);
-    expect((screen.getByRole("textbox", { name: "表示名" }) as HTMLInputElement).value).toBe("近藤");
+    expect((screen.getByRole("textbox", { name: "表示名" }) as HTMLInputElement).value).toBe("山田");
 
     fireEvent.click(close);
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "変更を破棄する" }));

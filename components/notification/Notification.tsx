@@ -3,7 +3,7 @@ import { cn } from "../../lib/cn.js";
 import { formatRelativeTime } from "../../lib/date.js";
 
 export interface NotificationProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> {
-  /** 通知の題。何が起きたかを、トーストと同じく、です・ます調で句点を付けた1文で書く（例：近藤さんが「週次の定例の議事録」を共有しました。） */
+  /** 通知の題。何が起きたかを、トーストと同じく、です・ます調で句点を付けた1文で書く（例：山田さんが「週次の定例の議事録」を共有しました。） */
   title: ReactNode;
   /** 通知を押したときに開く先。渡すと、題をリンクにし、通知の全体を押せる範囲にする */
   href?: string;

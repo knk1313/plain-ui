@@ -9,7 +9,7 @@ const now = new Date(2026, 11, 1, 15, 0);
 const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60 * 1000);
 
 const items: NotificationCenterItem[] = [
-  { id: "n-3", unread: true, href: "#/documents/42", title: "近藤さんが「議事録」を共有しました。", body: "閲覧と編集ができます。", time: minutesAgo(3) },
+  { id: "n-3", unread: true, href: "#/documents/42", title: "山田さんが「議事録」を共有しました。", body: "閲覧と編集ができます。", time: minutesAgo(3) },
   { id: "n-2", unread: true, href: "#/documents/40", title: "佐藤さんが編集を求めています。", time: minutesAgo(45) },
   { id: "n-1", href: "#/documents/39", title: "コメントが付きました。", time: minutesAgo(5 * 60) },
 ];
@@ -63,7 +63,7 @@ describe("NotificationCenter", () => {
     expect(within(dialog).getByRole("heading", { name: "通知" })).toBeTruthy();
     const list = within(dialog).getByRole("list");
     expect(within(list).getAllByRole("listitem")).toHaveLength(3);
-    expect(within(list).getByRole("link", { name: "未読：近藤さんが「議事録」を共有しました。" })).toBeTruthy();
+    expect(within(list).getByRole("link", { name: "未読：山田さんが「議事録」を共有しました。" })).toBeTruthy();
     expect(within(list).getByRole("link", { name: "コメントが付きました。" })).toBeTruthy();
     expect(within(list).getByText("3分前")).toBeTruthy();
   });

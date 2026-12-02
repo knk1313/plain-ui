@@ -43,7 +43,7 @@ function SettingsExample({ save, initial = "profile" }: { save: () => Promise<un
   const [email, setEmail] = useState(true);
   const [comment, setComment] = useState(false);
   const [theme, setTheme] = useState("system");
-  const [saved, setSaved] = useState({ name: "近藤 優太", email: "kondo@example.com" });
+  const [saved, setSaved] = useState({ name: "山田 太郎", email: "yamada@example.com" });
   const [profile, setProfile] = useState(saved);
   const dirty = profile.name !== saved.name || profile.email !== saved.email;
   return (

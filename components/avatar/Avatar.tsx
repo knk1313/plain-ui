@@ -34,8 +34,8 @@ const iconSizes: Record<AvatarSize, string> = {
 const japanese = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 // 名前から頭文字を取る。
-// 日本語の名前は、先頭の1文字（姓の1文字目。「近藤 優太」なら「近」）にする。漢字を2文字並べると、24pxの丸に収まらない。
-// それ以外の名前は、空白で分けた最初の語と最後の語の1文字目を大文字にして、2文字までにする（「Yuta Kondo」なら「YK」）。
+// 日本語の名前は、先頭の1文字（姓の1文字目。「山田 太郎」なら「山」）にする。漢字を2文字並べると、24pxの丸に収まらない。
+// それ以外の名前は、空白で分けた最初の語と最後の語の1文字目を大文字にして、2文字までにする（「Taro Yamada」なら「TY」）。
 // 空白だけの名前は、空の文字列を返す
 function getInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

@@ -13,7 +13,7 @@ const notifications: NotificationCenterItem[] = [
     id: "n-4",
     unread: true,
     href: "#/documents/42",
-    title: "近藤さんが「週次の定例の議事録」を共有しました。",
+    title: "山田さんが「週次の定例の議事録」を共有しました。",
     body: "閲覧と編集ができます。",
     time: minutesAgo(3),
   },

@@ -10,7 +10,7 @@ const meta = {
   title: "通知と状態/Notification",
   component: Notification,
   args: {
-    title: "近藤さんが「週次の定例の議事録」を共有しました。",
+    title: "山田さんが「週次の定例の議事録」を共有しました。",
     children: "閲覧と編集ができます。",
     time: minutesAgo(3),
     now,
@@ -63,7 +63,7 @@ export const LongText: Story = {
   args: {
     unread: true,
     href: "#/documents/40",
-    title: "近藤さんが「2026年度の営業部の提案書と見積もりの控え（第3版、取引先への送付前の確認用）」を共有しました。",
+    title: "山田さんが「2026年度の営業部の提案書と見積もりの控え（第3版、取引先への送付前の確認用）」を共有しました。",
     children: "共有の相手に開発チームとデザインチームが加わりました。閲覧だけができ、コメントと編集はできません。",
     time: minutesAgo(23 * 60),
   },
@@ -75,7 +75,7 @@ export const List: Story = {
   render: () => (
     <ul aria-label="通知" className="divide-y border-y">
       <li>
-        <Notification unread href="#/documents/42" title="近藤さんが「週次の定例の議事録」を共有しました。" time={minutesAgo(3)} now={now}>
+        <Notification unread href="#/documents/42" title="山田さんが「週次の定例の議事録」を共有しました。" time={minutesAgo(3)} now={now}>
           閲覧と編集ができます。
         </Notification>
       </li>

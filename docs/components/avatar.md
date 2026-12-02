@@ -18,8 +18,8 @@
 
 | 名前 | 取り方 | 例 |
 | --- | --- | --- |
-| 漢字、ひらがな、カタカナで始まる名前 | 先頭の1文字（姓の1文字目） | 「近藤 優太」は「近」 |
-| それ以外の名前 | 空白で分けた最初の語と最後の語の1文字目を、大文字で2文字まで | 「Yuta Kondo」は「YK」、「Plain」は「P」 |
+| 漢字、ひらがな、カタカナで始まる名前 | 先頭の1文字（姓の1文字目） | 「山田 太郎」は「山」 |
+| それ以外の名前 | 空白で分けた最初の語と最後の語の1文字目を、大文字で2文字まで | 「Taro Yamada」は「TY」、「Plain」は「P」 |
 | 空の名前、空白だけの名前 | 頭文字の代わりに人のアイコン | 「 」は人のアイコン |
 
 日本語の名前を1文字にするのは、漢字を2文字並べると、24pxの丸に収まらないためである。
@@ -28,11 +28,11 @@
 
 ```tsx
 // アバターだけで人を示す。名前で読み上げる
-<Avatar name="近藤 優太" src={user.avatarUrl} />
+<Avatar name="山田 太郎" src={user.avatarUrl} />
 
 // 隣に名前があるときは、名前を二度読み上げないように、アバターを読み上げから外す
 <div className="flex items-center gap-2">
-  <Avatar name="近藤 優太" src={user.avatarUrl} size="sm" decorative />
-  <span className="text-sm">近藤 優太</span>
+  <Avatar name="山田 太郎" src={user.avatarUrl} size="sm" decorative />
+  <span className="text-sm">山田 太郎</span>
 </div>
 ```

@@ -23,8 +23,8 @@ interface Task {
 // 期限切れと期限内を見せるため、期限はストーリーを開いた日から数える
 const today = new Date();
 const initialTasks: Task[] = [
-  { id: 1, title: "週次の定例の議事録を共有する", completed: false, due: addDays(today, -2), assignee: { name: "近藤 優太" } },
-  { id: 2, title: "デザインの決まりの見直しにコメントを返す", completed: false, due: addDays(today, 3), assignee: { name: "Yuta Kondo" } },
+  { id: 1, title: "週次の定例の議事録を共有する", completed: false, due: addDays(today, -2), assignee: { name: "山田 太郎" } },
+  { id: 2, title: "デザインの決まりの見直しにコメントを返す", completed: false, due: addDays(today, 3), assignee: { name: "Taro Yamada" } },
   { id: 3, title: "11月の請求書をフォルダに移す", completed: true, due: addDays(today, -5), assignee: { name: "佐藤 花子" } },
   { id: 4, title: "見積もりの控えを確かめる", completed: false },
 ];
@@ -105,7 +105,7 @@ export const LongTitle: Story = {
         title: "2026年度の営業部の提案書と見積もりの控えを、チームの共有フォルダに移してから、関係する人に共有の設定を確かめてもらう",
         completed: false,
         due: addDays(today, -1),
-        assignee: { name: "近藤 優太" },
+        assignee: { name: "山田 太郎" },
       },
     ]);
     return (

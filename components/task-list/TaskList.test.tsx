@@ -57,9 +57,9 @@ describe("TaskList", () => {
   });
 
   it("担当は、読み上げから外したアバターと、名前の文字で示す", () => {
-    const { container } = render(<TaskItem title="議事録を共有する" completed={false} onCompletedChange={() => {}} assignee={{ name: "近藤 優太" }} />);
+    const { container } = render(<TaskItem title="議事録を共有する" completed={false} onCompletedChange={() => {}} assignee={{ name: "山田 太郎" }} />);
     expect(screen.getByText("担当：")).toBeTruthy();
-    expect(screen.getByText("近藤 優太")).toBeTruthy();
+    expect(screen.getByText("山田 太郎")).toBeTruthy();
     expect(container.querySelector("[aria-hidden='true'].rounded-full")).not.toBeNull();
     expect(screen.queryByRole("img")).toBeNull();
   });

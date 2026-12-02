@@ -92,7 +92,7 @@ function LoginScreen(props: ScreenProps) {
   const filled = !props.initialErrors;
   const form = useAuthForm(
     fields,
-    { "login-username": filled ? "kondo" : "", "login-password": filled ? "correct-horse-battery" : "" },
+    { "login-username": filled ? "yamada" : "", "login-password": filled ? "correct-horse-battery" : "" },
     (id, value) => {
       if (value !== "") return undefined;
       return id === "login-username" ? "ユーザー名かメールアドレスを入力してください。" : "パスワードを入力してください。";
@@ -183,13 +183,13 @@ function ResetScreen(props: ScreenProps) {
   return (
     <AuthCard
       title="パスワードの再設定"
-      description="kondo のアカウントに、新しいパスワードを設定します。"
+      description="yamada のアカウントに、新しいパスワードを設定します。"
       footer={<p>再設定をやめる場合は、<TextLink href="#login">ログインの画面</TextLink>に戻ってください。</p>}
     >
       <form noValidate onSubmit={form.submit} className="space-y-6">
         {form.failed && <Banner variant="danger">再設定のリンクの期限が切れています。もう一度、再設定のメールを送ってください。</Banner>}
         {/* パスワードの管理ツールが、どのアカウントのパスワードかを分かるように、ユーザー名を見えない入力欄で置く */}
-        <input type="text" name="username" autoComplete="username" value="kondo" readOnly hidden />
+        <input type="text" name="username" autoComplete="username" value="yamada" readOnly hidden />
         <Field id="reset-password" label="新しいパスワード" error={form.errors["reset-password"]} description="12文字以上で入力してください。">
           <PasswordInput name="new-password" autoComplete="new-password" {...form.bind("reset-password")} />
         </Field>
@@ -212,7 +212,7 @@ function VerifyScreen(props: ScreenProps) {
   return (
     <AuthCard
       title="確認のコードの入力"
-      description="kondo@example.com に、6桁の確認のコードを送りました。"
+      description="yamada@example.com に、6桁の確認のコードを送りました。"
       footer={<p>メールが届かない場合は、<TextLink href="#register">登録したメールアドレス</TextLink>を確かめてください。</p>}
     >
       <form noValidate onSubmit={form.submit} className="space-y-6">

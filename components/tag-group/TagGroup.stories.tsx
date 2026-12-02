@@ -23,7 +23,7 @@ export const Default: Story = { name: "外すボタンなし" };
 const initialFilters: TagGroupItem[] = [
   { key: "status", label: "状態：共有中" },
   { key: "folder", label: "フォルダ：自分のドキュメント" },
-  { key: "owner", label: "作成者：近藤" },
+  { key: "owner", label: "作成者：山田" },
 ];
 
 // docs/list/search.md の「絞り込み」の、かけている絞り込み。すべて外したら「絞り込み」のボタンへフォーカスを移す

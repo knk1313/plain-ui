@@ -26,7 +26,7 @@ export const Details: Story = {
           <dl className="space-y-4 text-sm">
             <div className="space-y-1">
               <dt className="text-muted-foreground">作成者</dt>
-              <dd>近藤 優太</dd>
+              <dd>山田 太郎</dd>
             </div>
             <div className="space-y-1">
               <dt className="text-muted-foreground">更新日</dt>
@@ -89,7 +89,7 @@ export const LongContent: Story = {
         <Drawer open={open} onClose={() => setOpen(false)} title="変更の履歴">
           <ol className="space-y-4">
             {Array.from({ length: 30 }, (_, i) => (
-              <li key={i} className="text-sm leading-relaxed">11月{30 - (i % 30)}日　近藤 優太が本文を編集しました。</li>
+              <li key={i} className="text-sm leading-relaxed">11月{30 - (i % 30)}日　山田 太郎が本文を編集しました。</li>
             ))}
           </ol>
         </Drawer>

@@ -186,7 +186,7 @@
 
 ```tsx
 // OK：24pxのアバターの頭文字は、部品が text-xs で描く
-<Avatar name="Yuta Kondo" size="sm" />
+<Avatar name="Taro Yamada" size="sm" />
 ```
 
 ### 表の外の大きさと太さを使わない

@@ -13,7 +13,7 @@ const sizes = ["sm", "md", "lg"] as const;
 const meta = {
   title: "表示/Avatar",
   component: Avatar,
-  args: { name: "近藤 優太", size: "md" },
+  args: { name: "山田 太郎", size: "md" },
   argTypes: { size: { control: "select", options: sizes } },
 } satisfies Meta<typeof Avatar>;
 
@@ -22,7 +22,7 @@ type Story = StoryObj<typeof meta>;
 
 export const WithImage: Story = { name: "画像", args: { src: photo } };
 export const Initials: Story = { name: "画像がないときは頭文字（日本語の名前）" };
-export const LatinInitials: Story = { name: "画像がないときは頭文字（日本語でない名前）", args: { name: "Yuta Kondo" } };
+export const LatinInitials: Story = { name: "画像がないときは頭文字（日本語でない名前）", args: { name: "Taro Yamada" } };
 export const Broken: Story = { name: "画像を読み込めないときは頭文字", args: { src: "/not-found.png" } };
 
 export const AllSizes: Story = {
@@ -33,7 +33,7 @@ export const AllSizes: Story = {
         <div key={size} className="flex items-center gap-2">
           <Avatar {...args} size={size} src={photo} />
           <Avatar {...args} size={size} />
-          <Avatar {...args} size={size} name="Yuta Kondo" />
+          <Avatar {...args} size={size} name="Taro Yamada" />
         </div>
       ))}
     </div>

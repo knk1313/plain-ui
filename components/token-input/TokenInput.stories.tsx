@@ -52,13 +52,13 @@ export const WithValues: Story = { name: "値あり", render: () => <Tags initia
 
 export const Email: Story = {
   name: "メールアドレス（確かめる）",
-  render: () => <ShareTo initial={["kondo@example.com", "sato@example.com"]} />,
+  render: () => <ShareTo initial={["yamada@example.com", "sato@example.com"]} />,
 };
 
 export const Invalid: Story = {
   name: "エラー",
   render: () => (
-    <ShareTo initial={["kondo@example.com"]} initialError="メールアドレスの形で入力してください（例：name@example.com）。" />
+    <ShareTo initial={["yamada@example.com"]} initialError="メールアドレスの形で入力してください（例：name@example.com）。" />
   ),
 };
 

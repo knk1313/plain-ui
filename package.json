@@ -26,6 +26,7 @@
   "exports": {
     "./package.json": "./package.json",
     "./tokens.css": "./tokens/tokens.css",
+    "./tokens.values.json": "./tokens/tokens.values.json",
     "./icons": {
       "types": "./icons/index.d.ts",
       "default": "./icons/index.js"
@@ -43,6 +44,7 @@
   ],
   "files": [
     "tokens/tokens.css",
+    "tokens/tokens.values.json",
     "icons",
     "dist",
     "docs",

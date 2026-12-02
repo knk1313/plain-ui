@@ -3,6 +3,7 @@
 // - @knk1313/plain-ui/icons からアイコンを読み込める
 // - @knk1313/plain-ui/components からコンポーネントを読み込んで描ける。状態を持つ部品に "use client" が付いている
 // - @knk1313/plain-ui/tokens.css を Tailwind CSS v4 で読み込み、トークンのクラスと書体、コンポーネントのクラスが生成される
+// - @knk1313/plain-ui/tokens.values.json を読み込め、tokens.css と同じトークンの色が、ライトとダークで #rrggbb の形でそろっている
 // - docs/ のドキュメントが、サブフォルダの中まですべて入っていて、相対リンクの先がパッケージの中にある
 // - package.json の sideEffects が ["*.css"] である（CSS だけを副作用ありとし、使わない部品を使う側のバンドラーが取り除けるようにする）
 // - npm に公開できる形である（private がない、publishConfig.access が public、license と LICENSE がある、ストーリーとテストが入っていない）
@@ -77,6 +78,37 @@ const expect = [
 ];
 for (const [needle, label] of expect) if (!css.includes(needle)) errors.push(`生成した CSS に ${label}（${needle}）がない`);
 
+/* 3.5 tokens.values.json。React Native のような、CSS を読めない画面が値だけを引く */
+const valuesPath = exportsOf["./tokens.values.json"];
+if (!valuesPath) errors.push('package.json の exports に "./tokens.values.json" がない');
+else {
+  const values = await import(pkg(valuesPath), { with: { type: "json" } }).then(m => m.default, e => {
+    errors.push(`@knk1313/plain-ui/tokens.values.json を読み込めない（${e.message}）`);
+    return null;
+  });
+  if (values) checkValues(values);
+}
+function checkValues(values) {
+  const isHex = v => typeof v === "string" && /^#[0-9a-f]{6}$/.test(v);
+  // tokens.css の --color-* と、同じ名前がそろっているか
+  const cssNames = [...readFileSync(join(pkgDir, "tokens/tokens.css"), "utf8").matchAll(/--color-([a-z0-9-]+)\s*:/g)].map(m => m[1]).sort();
+  for (const mode of ["light", "dark"]) {
+    const colors = values.color?.[mode] ?? {};
+    const names = Object.keys(colors).sort();
+    if (JSON.stringify(names) !== JSON.stringify(cssNames)) {
+      const missing = cssNames.filter(n => !(n in colors)), extra = names.filter(n => !cssNames.includes(n));
+      errors.push(`tokens.values.json の color.${mode} が tokens.css のトークンと合わない（足りない：${missing.join("、") || "なし"}、余分：${extra.join("、") || "なし"}）`);
+    }
+    for (const [name, v] of Object.entries(colors)) if (!isHex(v)) errors.push(`tokens.values.json の color.${mode}.${name} が #rrggbb の形でない（${v}）`);
+    for (const [accent, modes] of Object.entries(values.accent ?? {})) {
+      for (const name of ["primary", "ring"]) if (!isHex(modes?.[mode]?.[name])) errors.push(`tokens.values.json の accent.${accent}.${mode}.${name} が #rrggbb の形でない`);
+    }
+  }
+  const defaultAccent = values.meta?.defaultAccent;
+  if (!values.accent?.[defaultAccent]) errors.push(`tokens.values.json の accent に、既定のアクセント（${defaultAccent}）がない`);
+  if (!values.font?.sansFamily) errors.push("tokens.values.json に font.sansFamily がない");
+}
+
 /* 4. ドキュメント。使う側のAIのエージェントが node_modules の中から読む。サブフォルダ（docs/components/ など）の中も見る */
 const listDocs = (dir, prefix = "") =>
   existsSync(dir)
@@ -149,4 +181,4 @@ if (errors.length) {
   for (const e of errors) console.error(`- ${e}`);
   process.exit(1);
 }
-console.log("パッケージの検査：問題なし（アイコンとコンポーネントの読み込み、tokens.css の生成、sideEffects、ドキュメント、公開の設定、使う側のリント）");
+console.log("パッケージの検査：問題なし（アイコンとコンポーネントの読み込み、tokens.css の生成、tokens.values.json の読み込み、sideEffects、ドキュメント、公開の設定、使う側のリント）");

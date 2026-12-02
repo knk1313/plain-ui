@@ -16,8 +16,8 @@
 | コマンド | 用途 | 実行する場所 |
 | --- | --- | --- |
 | `pnpm install` | 依存パッケージを入れる | リポジトリのルート |
-| `pnpm build:tokens` | `tokens/tokens.json` を検査してから、`tokens/tokens.css` を生成する | リポジトリのルート |
-| `pnpm check:tokens` | `tokens/tokens.json` の形、コントラスト比、`docs/color.md` と `docs/color/` とのずれを検査し、`tokens/tokens.css` が最新かを確かめる | リポジトリのルート |
+| `pnpm build:tokens` | `tokens/tokens.json` を検査してから、`tokens/tokens.css` と `tokens/tokens.values.json` を生成する | リポジトリのルート |
+| `pnpm check:tokens` | `tokens/tokens.json` の形、コントラスト比、`docs/color.md` と `docs/color/` とのずれを検査し、`tokens/tokens.css` と `tokens/tokens.values.json` が最新かを確かめる | リポジトリのルート |
 | `pnpm build:components` | コンポーネントを `dist/` にビルドする | リポジトリのルート |
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） | リポジトリのルート |
 | `pnpm storybook` | Storybookを開く。部品を変えたときは、ここで確かめる | リポジトリのルート |
@@ -36,11 +36,11 @@
 | `pnpm check:a11y` | Storybookをビルドし、すべてのストーリーを、ライトとダーク、1280pxと390pxで描いて、axe（WCAG 2.2 AA）で検査する。違反があれば、ストーリー、規則、場所を出して落とす。直せない違反は、`.storybook/e2e/a11y-allowlist.json` に、理由つきで載せる（理由のないもの、使われていないものは落ちる）。部品や画面を変えたときに実行する。ポートとブラウザは `pnpm check:alignment` と同じ環境変数で変えられる | リポジトリのルート |
 | `pnpm lint` | 部品と見本のページのコードが、`docs/` の決まりを守っているかを調べる。エラーには、決まりの名前、題、ドキュメントの場所を出す。分野ごとに `pnpm lint:colors` のように選べる。決まりの例外は、その行かすぐ上の行に、理由を付けた `// lint-ignore <決まりの名前> <理由>` で書く。部品や画面を変えたときに実行する。使う側では、同じルールをパッケージの `plain-ui-lint`（`scripts/plain-ui-lint.mjs`）で走らせる。plain-ui の中の作り方だけの決まりは、ルールに `internal: true` を付け、使う側では走らせない | リポジトリのルート |
 | `pnpm check:docs` | `docs/` の禁止事項に、決まりの名前と検査の1行があるか、名前の接頭辞がファイルの場所に合うか、同じ名前が2か所にないか、`docs/` のサブフォルダを含むリンクの先のファイルと見出しがあるか、`x.md の「見出し」` と `x.md の COLOR-002` の形の参照が、索引ではなく本文のあるファイルを指しているか（部品と見本のページのコメントも含む）を調べる。ドキュメントを変えたときに実行する。成功すると、接頭辞ごとのいちばん大きい番号を出す | リポジトリのルート |
-| `pnpm check:package` | コンポーネントをビルドしてから、使う側と同じ形で、`@knk1313/plain-ui/icons`、`@knk1313/plain-ui/components`、`tokens.css` を読み込めるかを確かめる。`docs/` がサブフォルダの中まで入り、リンクの先がパッケージの中にあるか、npmに公開できる設定（`private` がない、`publishConfig.access` が `public`、`LICENSE` がある）かと、使う側に見立てたフォルダで `plain-ui-lint` が決まりから外れたコードを落とすかも確かめる（`pnpm install` の後） | リポジトリのルート |
+| `pnpm check:package` | コンポーネントをビルドしてから、使う側と同じ形で、`@knk1313/plain-ui/icons`、`@knk1313/plain-ui/components`、`tokens.css`、`tokens.values.json` を読み込めるかを確かめる。`docs/` がサブフォルダの中まで入り、リンクの先がパッケージの中にあるか、npmに公開できる設定（`private` がない、`publishConfig.access` が `public`、`LICENSE` がある）かと、使う側に見立てたフォルダで `plain-ui-lint` が決まりから外れたコードを落とすかも確かめる（`pnpm install` の後） | リポジトリのルート |
 
 ## 生成物
 
-`tokens/tokens.css` は `tokens/tokens.json` から生成するファイルである。手で編集しない。値を変えるときは `tokens.json` を編集してからビルドし、checkを通す。
+`tokens/tokens.css` と `tokens/tokens.values.json` は `tokens/tokens.json` から生成するファイルである。手で編集しない。値を変えるときは `tokens.json` を編集してからビルドし、checkを通す。
 
 ## 完了の前に確かめる
 

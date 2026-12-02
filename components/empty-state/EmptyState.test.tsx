@@ -15,4 +15,25 @@ describe("EmptyState", () => {
     expect(screen.getByText("まだ通知はありません。")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
+
+  it("actionLabel だけ、onAction だけを渡したときは、押しても何も起きないボタンを出さない", () => {
+    const { unmount } = render(<EmptyState message="まだドキュメントがありません。" actionLabel="ドキュメントを作成する" />);
+    expect(screen.queryByRole("button")).toBeNull();
+    unmount();
+    render(<EmptyState message="まだドキュメントがありません。" onAction={() => {}} />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("取得の失敗ではないので、alert で割り込んで読み上げない", () => {
+    render(<EmptyState message="まだドキュメントがありません。" actionLabel="ドキュメントを作成する" onAction={() => {}} />);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("次の操作のボタンは type=button の button で、キーボードでフォーカスできる", () => {
+    render(<EmptyState message="まだドキュメントがありません。" actionLabel="ドキュメントを作成する" onAction={() => {}} />);
+    const button = screen.getByRole("button", { name: "ドキュメントを作成する" });
+    expect(button.getAttribute("type")).toBe("button");
+    button.focus();
+    expect(document.activeElement).toBe(button);
+  });
 });

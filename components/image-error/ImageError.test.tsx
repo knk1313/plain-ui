@@ -39,4 +39,39 @@ describe("ImageError", () => {
     expect(container.querySelector(".bg-muted[aria-hidden='true']")).not.toBeNull();
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
+
+  it("label を省くと「画像を生成できませんでした」を出し、ボタンの説明に結ぶ", () => {
+    render(<ImageError message={message} onRetry={() => {}} />);
+    const label = screen.getByText("画像を生成できませんでした");
+    expect(screen.getByRole("button", { name: "もう一度生成する" }).getAttribute("aria-describedby")).toBe(label.id);
+  });
+
+  it("ボタンは type=button で、キーボードでフォーカスでき、フォームを送信しない", () => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    const onRetry = vi.fn();
+    render(
+      <form onSubmit={onSubmit}>
+        <ImageError message={message} onRetry={onRetry} />
+      </form>,
+    );
+    const button = screen.getByRole("button", { name: "もう一度生成する" });
+    expect(button.getAttribute("type")).toBe("button");
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    fireEvent.click(button);
+    expect(onRetry).toHaveBeenCalledOnce();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("並べて置いても、それぞれのボタンを、それぞれの失敗の文に結ぶ", () => {
+    render(
+      <>
+        <ImageError label="1枚目の画像を生成できませんでした" message={message} onRetry={() => {}} />
+        <ImageError label="2枚目の画像を生成できませんでした" message={message} onRetry={() => {}} />
+      </>,
+    );
+    const [first, second] = screen.getAllByRole("button", { name: "もう一度生成する" });
+    expect(document.getElementById(first!.getAttribute("aria-describedby")!)?.textContent).toBe("1枚目の画像を生成できませんでした");
+    expect(document.getElementById(second!.getAttribute("aria-describedby")!)?.textContent).toBe("2枚目の画像を生成できませんでした");
+  });
 });

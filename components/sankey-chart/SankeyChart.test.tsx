@@ -155,4 +155,18 @@ describe("SankeyChart", () => {
     render(<SankeyChart {...props} links={["a", "b", "c", "d", "e", "f"].map(name => ({ source: name, target: "合計", value: 1 }))} />);
     expect(warn).toHaveBeenCalledTimes(1);
   });
+
+  it("「表で見る」と「グラフで見る」は同じボタンで、押すたびに名前を替え、フォーカスを残して図と表を切り替える", () => {
+    render(<SankeyChart {...props} />);
+    const toggle = screen.getByRole("button", { name: "表で見る" });
+    toggle.focus();
+    fireEvent.click(toggle);
+    expect(screen.getByRole("table", { name: "申し込みまでの経路" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "グラフで見る" })).toBe(toggle);
+    expect(document.activeElement).toBe(toggle);
+    fireEvent.click(toggle);
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(document.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "表で見る" })).toBe(toggle);
+  });
 });

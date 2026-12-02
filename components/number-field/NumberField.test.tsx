@@ -186,4 +186,34 @@ describe("NumberField のカウンター（buttons=\"sides\"）", () => {
     // ボタンは Spinbutton パターンのとおり Tab の順に入れない
     expect(decrease.tabIndex).toBe(-1);
   });
+
+  it("矢印キー、Home、End、打って入れる操作は、ふつうの NumberField と同じに動き、aria-valuenow を替える", () => {
+    const onChange = vi.fn();
+    render(<NumberField aria-label="人数" buttons="sides" min={1} max={10} defaultValue={2} unit="人" onChange={onChange} />);
+    const field = screen.getByRole<HTMLInputElement>("spinbutton", { name: "人数" });
+    fireEvent.keyDown(field, { key: "ArrowUp" });
+    expect(onChange).toHaveBeenLastCalledWith(3);
+    expect(field.getAttribute("aria-valuenow")).toBe("3");
+    fireEvent.keyDown(field, { key: "End" });
+    expect(field.getAttribute("aria-valuenow")).toBe("10");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "増やす" }).disabled).toBe(true);
+    fireEvent.keyDown(field, { key: "Home" });
+    expect(field.getAttribute("aria-valuenow")).toBe("1");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "減らす" }).disabled).toBe(true);
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: "５" } });
+    fireEvent.blur(field);
+    expect(onChange).toHaveBeenLastCalledWith(5);
+    // 単位も読み上げに含める
+    expect(field.getAttribute("aria-valuetext")).toBe("5人");
+  });
+
+  it("disabled のときは、両方のボタンを押せなくし、キーでも値を変えない", () => {
+    render(<NumberField aria-label="人数" buttons="sides" defaultValue={2} disabled />);
+    const field = screen.getByRole<HTMLInputElement>("spinbutton", { name: "人数" });
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "減らす" }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "増やす" }).disabled).toBe(true);
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    expect(field.value).toBe("2");
+  });
 });

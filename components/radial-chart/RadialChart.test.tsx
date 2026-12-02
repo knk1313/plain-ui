@@ -131,4 +131,31 @@ describe("RadialChart", () => {
     render(<RadialChart {...props} items={[...props.items, { name: "d", value: -1 }]} />);
     expect(warn).toHaveBeenCalledTimes(2);
   });
+
+  it("「表で見る」と「グラフで見る」は同じボタンで、押すたびに名前を替え、フォーカスを残して図と表を切り替える", () => {
+    render(<RadialChart {...props} />);
+    const toggle = screen.getByRole("button", { name: "表で見る" });
+    toggle.focus();
+    fireEvent.click(toggle);
+    expect(screen.getByRole("table", { name: "今日の活動" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "グラフで見る" })).toBe(toggle);
+    expect(document.activeElement).toBe(toggle);
+    fireEvent.click(toggle);
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(document.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "表で見る" })).toBe(toggle);
+  });
+
+  it.each([
+    ["full", "240"],
+    ["half", "160"],
+  ] as const)("shape=%s でも、名前の付いた図として見つかり、省いた高さを %spx にする", (shape, height) => {
+    render(<RadialChart {...props} shape={shape} />);
+    expect(screen.getByRole("figure", { name: "今日の活動" })).not.toBeNull();
+    const svg = document.querySelector("svg[width]")!;
+    expect(svg.getAttribute("aria-hidden")).toBe("true");
+    expect(svg.getAttribute("height")).toBe(height);
+    // 値のある2つのリングを、どちらの形でも描く
+    expect(arcs().length).toBeGreaterThan(0);
+  });
 });

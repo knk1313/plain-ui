@@ -56,4 +56,57 @@ describe("AgentSteps", () => {
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
   });
+
+  it.each([
+    ["done", "済み", "text-success-icon", "text-muted-foreground"],
+    ["pending", "待ち", "text-icon", "text-muted-foreground"],
+    ["failed", "失敗", "text-danger-icon", "text-danger-text"],
+  ] as const)("status=%s は「%s」の文字と、その意味の色の印で示す", (status, label, iconColor, textColor) => {
+    render(<AgentStep title="検索する" status={status} />);
+    const item = screen.getByRole("listitem");
+    expect(screen.getByText(label).className).toBe(textColor);
+    const svg = item.querySelector("svg")!;
+    expect(svg.getAttribute("class")).toContain(iconColor);
+    expect(svg.getAttribute("aria-hidden")).toBe("true");
+    expect(svg.getAttribute("class")).not.toContain("animate-spin");
+  });
+
+  it("status=running は、回る印（動きを減らす設定では止まる）と「実行中」の文字で示す", () => {
+    render(<AgentStep title="読む" status="running" />);
+    const svg = screen.getByRole("listitem").querySelector("svg")!;
+    expect(svg.getAttribute("class")).toContain("animate-spin");
+    expect(svg.getAttribute("class")).toContain("motion-reduce:animate-none");
+    expect(screen.getByText("実行中").className).toBe("text-foreground");
+  });
+
+  it("状態が進むと、aria-current=step を今の手順へ移す", () => {
+    const { rerender } = render(
+      <AgentSteps aria-label="作業の手順">
+        <AgentStep title="検索する" status="running" />
+        <AgentStep title="まとめる" status="pending" />
+      </AgentSteps>,
+    );
+    const current = () => screen.getAllByRole("listitem").map(item => item.getAttribute("aria-current"));
+    expect(current()).toEqual(["step", null]);
+    rerender(
+      <AgentSteps aria-label="作業の手順">
+        <AgentStep title="検索する" status="done" />
+        <AgentStep title="まとめる" status="running" />
+      </AgentSteps>,
+    );
+    expect(current()).toEqual([null, "step"]);
+    rerender(
+      <AgentSteps aria-label="作業の手順">
+        <AgentStep title="検索する" status="done" />
+        <AgentStep title="まとめる" status="done" />
+      </AgentSteps>,
+    );
+    expect(current()).toEqual([null, null]);
+  });
+
+  it("長い名前は、幅を超えずに折り返す", () => {
+    const title = "社内のドキュメントの中から、先月の定例の議事録と、それに関係する企画書と見積もりを探す";
+    render(<AgentStep title={title} status="pending" />);
+    expect(screen.getByText(title).className).toContain("break-words");
+  });
 });

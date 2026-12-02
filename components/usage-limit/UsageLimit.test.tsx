@@ -38,4 +38,33 @@ describe("UsageLimit", () => {
     render(<UsageLimit title="今月の画像の生成" remaining={120} max={500} valueText="残り 120回 / 500回" resetsAt={resetsAt} />);
     expect(screen.getByRole("meter").getAttribute("aria-valuetext")).toBe("残り 120回 / 500回");
   });
+
+  it("範囲の境目は、上限の10%と30%を「少なめ」に含める", () => {
+    const { rerender } = render(<UsageLimit title="今週の利用" remaining={31} resetsAt={resetsAt} />);
+    expect(screen.getByText("余裕あり")).toBeTruthy();
+    rerender(<UsageLimit title="今週の利用" remaining={30} resetsAt={resetsAt} />);
+    expect(screen.getByText("少なめ")).toBeTruthy();
+    rerender(<UsageLimit title="今週の利用" remaining={10} resetsAt={resetsAt} />);
+    expect(screen.getByText("少なめ")).toBeTruthy();
+    rerender(<UsageLimit title="今週の利用" remaining={9} resetsAt={resetsAt} />);
+    expect(screen.getByText("残りわずか")).toBeTruthy();
+  });
+
+  it.each([
+    [64, "余裕あり", "text-success-text"],
+    [20, "少なめ", "text-warning-text"],
+    [5, "残りわずか", "text-danger-text"],
+    [0, "上限に達した", "text-danger-text"],
+  ] as const)("残り %s のときは「%s」を、その範囲の色の文字で書く", (remaining, label, color) => {
+    render(<UsageLimit title="今週の利用" remaining={remaining} resetsAt={resetsAt} />);
+    expect(screen.getByText(label).className).toContain(color);
+  });
+
+  it("0より小さい残りは0として描き、上限に達したと書く", () => {
+    render(<UsageLimit title="今週の利用" remaining={-3} resetsAt={resetsAt} />);
+    const meter = screen.getByRole("meter", { name: "今週の利用" });
+    expect(meter.getAttribute("value")).toBe("0");
+    expect(meter.getAttribute("aria-valuetext")).toBe("残り0%");
+    expect(screen.getByText("上限に達した")).toBeTruthy();
+  });
 });

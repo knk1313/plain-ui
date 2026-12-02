@@ -27,6 +27,31 @@
 3. その部品だけの禁止事項は、部品のファイルの `## 禁止事項` に書く。名前は `COMPONENTS-<番号>` にし、番号は `docs/components.md` と `docs/components/` を合わせた中で一番大きい番号の次にする（[rules.md](./rules.md)）。`pnpm check:docs` で、名前の行と重複を確かめる
 4. 部品をまたぐ禁止事項だけを、[部品をまたぐ禁止事項](./components/prohibitions.md)の `## 禁止事項` に足す
 
+### 部品のテストを足すとき
+
+部品のテスト（`components/<部品>/<部品>.test.tsx`）は、次の4つの観点で書く。
+
+| 観点 | 確かめること |
+| --- | --- |
+| 1. 見た目の値と役割 | `variant` と `size` のすべての値で描き、どの値でも `getByRole` で役割と名前から見つかる |
+| 2. キーボード | Tab、Enter、Space、Esc、矢印キーで、ドキュメントに書いた操作ができる |
+| 3. 状態の属性 | `aria-expanded`、`aria-selected`、`aria-current`、`aria-invalid`、`aria-disabled` のような状態の属性が、操作や props に合わせて切り替わる |
+| 4. 組み合わせと端の値 | `disabled` と `pending` を一緒に渡す、項目が0件、長い文字のような組み合わせで、ドキュメントのとおりに振る舞う |
+
+部品の種類ごとに、次の観点を必ず書く。2つ以上の種類に当てはまる部品は、当てはまるすべての観点を書く。
+
+| 部品の種類 | 例 | 必ず書く観点 |
+| --- | --- | --- |
+| `variant` か `size` を持つ部品 | `Button`、`Badge`、`Banner` | 1を、すべての値の組み合わせで |
+| 操作できる部品 | `Combobox`、`TreeView`、`Carousel` | 2と3 |
+| 表示だけの部品 | `Skeleton`、`Spinner`、`Separator` | 1と、読み上げでの扱い（役割、`aria-hidden`、名前）。2と3は要らない |
+
+4は、その部品のドキュメントが振る舞いを決めているとき（「0件なら出さない」「長い文字は末尾を省く」など）に書く。ドキュメントに書いていない振る舞いは、テストで決めない。クラスの名前は、`variant` と `size` の見た目と、ドキュメントに書いた見た目（押せる範囲の44pxなど）だけを確かめる。
+
+見た目を選ぶ表（`variants`、`sizes`、`itemVariants`、`surfaces` の名前の `Record`）のどの値もテストで描いているかは、`pnpm test` の `components/structure.test.tsx` が確かめる。ほかの部品の表を借りる部品（`LinkButton`、`CloseButton`）は確かめないので、テストで値を並べる。
+
+jsdom では、`fireEvent.click` が、`disabled` のチェックボックスでも `onChange` を呼ぶ。このような、ブラウザーと振る舞いの違うところでは、属性（`disabled`、`aria-disabled`）だけを確かめる。
+
 ## 操作と入力
 
 ボタンは操作の実行に、リンクはページの移動に使う。1つの画面やダイアログで最も重要な操作を1つ決め、主要なボタン（`bg-primary`）で示す。

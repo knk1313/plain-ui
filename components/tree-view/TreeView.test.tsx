@@ -103,4 +103,61 @@ describe("TreeView", () => {
     rerender(<TreeView items={items} />);
     expect(warn).toHaveBeenCalledTimes(1);
   });
+
+  it("選択がないときは、最初の項目だけを Tab で止まる項目にし、矢印キーで移った項目へ移す", () => {
+    render(<TreeView aria-label="フォルダ" items={items} />);
+    const tabStops = () => screen.getAllByRole("treeitem").filter(el => el.tabIndex === 0);
+    expect(tabStops()).toEqual([item("プロジェクト")]);
+    item("プロジェクト").focus();
+    press("ArrowDown");
+    expect(tabStops()).toEqual([item("はじめに")]);
+  });
+
+  it("子のない項目では → で何もせず、端の項目では ↓、↑ で外へ出ない", () => {
+    render(<TreeView aria-label="フォルダ" items={items} />);
+    item("はじめに").focus();
+    press("ArrowRight");
+    expect(focused()).toBe("はじめに");
+    expect(item("はじめに").hasAttribute("aria-expanded")).toBe(false);
+    press("ArrowDown");
+    expect(focused()).toBe("はじめに");
+    press("Home");
+    press("ArrowUp");
+    expect(focused()).toBe("プロジェクト");
+  });
+
+  it("閉じた項目の子は描かず、開くと group の中に、1つ深い階層で描く", () => {
+    render(<TreeView aria-label="フォルダ" items={items} />);
+    expect(screen.queryByRole("treeitem", { name: /^採用/ })).toBeNull();
+    expect(screen.queryByRole("group")).toBeNull();
+    item("プロジェクト").focus();
+    press("ArrowRight");
+    const group = screen.getByRole("group");
+    expect(group.contains(item("採用"))).toBe(true);
+    expect(item("採用").getAttribute("aria-level")).toBe("2");
+  });
+
+  it("選択中の項目をもう一度選んでも、onChange を呼ばない", () => {
+    const onChange = vi.fn();
+    render(<TreeView aria-label="フォルダ" items={items} defaultValue="readme" onChange={onChange} />);
+    item("はじめに").focus();
+    press("Enter");
+    press(" ");
+    fireEvent.click(screen.getByText("はじめに"));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("開閉の印は読み上げから外し、押せる要素にしない", () => {
+    render(<TreeView aria-label="フォルダ" items={items} />);
+    const toggle = item("プロジェクト").querySelector("[data-tree-toggle]")!;
+    expect(toggle.getAttribute("aria-hidden")).toBe("true");
+    expect(item("プロジェクト").querySelector("button, a, [tabindex='0']:not([role='treeitem'])")).toBeNull();
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("項目が0件でも、名前の付いた tree を描く", () => {
+    render(<TreeView aria-label="フォルダ" items={[]} />);
+    expect(screen.getByRole("tree", { name: "フォルダ" })).toBeTruthy();
+    expect(screen.queryAllByRole("treeitem")).toHaveLength(0);
+  });
 });

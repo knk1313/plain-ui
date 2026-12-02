@@ -44,4 +44,30 @@ describe("TextLink", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.querySelector("a")).toBeNull();
   });
+
+  it("キーボードでフォーカスでき、フォーカスの輪を出す", () => {
+    render(<TextLink href="/help/share">共有の設定について</TextLink>);
+    const link = screen.getByRole("link", { name: "共有の設定について" });
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    expect(link.className).toContain("focus-visible:ring-2");
+  });
+
+  it("文字の大きさを決めず、周りの本文に合わせる。押せる範囲も広げない", () => {
+    render(<TextLink href="/help/share">共有の設定について</TextLink>);
+    const { className } = screen.getByRole("link");
+    expect(className).not.toMatch(/(^| )text-(xs|sm|base|lg)( |$)/);
+    expect(className).not.toContain("min-h-11");
+  });
+
+  it("asChild で external を付けないときは、新しいタブで開かず、読み上げの文言も足さない", () => {
+    render(
+      <TextLink asChild>
+        <RouterLink href="/trash">ゴミ箱</RouterLink>
+      </TextLink>,
+    );
+    const link = screen.getByRole("link", { name: "ゴミ箱" });
+    expect(link.hasAttribute("target")).toBe(false);
+    expect(link.querySelector("svg")).toBeNull();
+  });
 });

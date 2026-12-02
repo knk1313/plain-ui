@@ -156,3 +156,48 @@ describe("部品のドキュメント", () => {
     expectNoProblems(problems, "索引から結んでいないドキュメントがある。docs/components.md の分類の一覧に足す");
   });
 });
+
+// 見た目を選ぶ表（variant と size の値ごとのクラス）の値が、すべてテストで描かれているかを確かめる（#184）。
+// 部品のディレクトリの本体のファイルで、行頭に `const variants|sizes|itemVariants|surfaces: Record<…> = {` と書いた表だけを読む。
+// 表の名前を変えたものや、ほかの部品の表を借りるもの（LinkButton、CloseButton は Button の表）は、ここでは見ない。
+// テストに、その値の文字列（"lg"）か、オブジェクトのキー（lg:）があれば、描いたとみなす。
+// 省いたときの値（size = "md"）は、props を省いたテストで描くので、本体に既定の値として書いてあれば、テストに名前がなくてもよい
+const variantTables = ["variants", "sizes", "itemVariants", "surfaces"];
+
+function tableKeys(body: string): string[] {
+  return [...body.matchAll(/^\s*(?:"([^"]+)"|([A-Za-z][\w-]*))\s*:/gm)].map(match => match[1] ?? match[2]!);
+}
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+describe("部品のテストの観点", () => {
+  it("見た目を選ぶ表のどの値も、テストで描いている（docs/components.md の「部品のテストを足すとき」）", () => {
+    const problems: string[] = [];
+    let tables = 0;
+    for (const name of names) {
+      const list = files(name);
+      const tests = list.filter(file => file.endsWith(".test.tsx")).map(file => readFileSync(join(components, name, file), "utf8")).join("\n");
+      for (const file of list.filter(file => file.endsWith(".tsx") && !file.endsWith(".test.tsx") && !file.endsWith(".stories.tsx"))) {
+        const source = readFileSync(join(components, name, file), "utf8");
+        const pattern = new RegExp(`^const (${variantTables.join("|")}): Record<.*?>\\s*=\\s*\\{\\n([\\s\\S]*?)^\\};`, "gm");
+        for (const [, table, body] of source.matchAll(pattern)) {
+          tables++;
+          const keys = tableKeys(body!);
+          if (keys.length === 0) {
+            problems.push(`${name}/${file}：表 ${table} の値を読めない`);
+            continue;
+          }
+          for (const key of keys) {
+            const k = escapeRegExp(key);
+            const inTest = new RegExp(`["'\`]${k}["'\`]|(^|[^\\w-])${k}\\s*:`, "m").test(tests);
+            const isDefault = new RegExp(`\\b\\w+\\s*=\\s*"${k}"`).test(source);
+            if (!inTest && !isDefault) problems.push(`${name}/${file}：表 ${table} の ${key} を、テストで描いていない`);
+          }
+        }
+      }
+    }
+    // 表を1つも読めなくなったら、読み方が古くなっている
+    expect(tables).toBeGreaterThan(0);
+    expectNoProblems(problems, "見た目の値の中に、テストで描いていないものがある。値ごとに、役割で見つかることを確かめるテストを足す");
+  });
+});

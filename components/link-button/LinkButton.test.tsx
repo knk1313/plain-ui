@@ -81,4 +81,38 @@ describe("LinkButton", () => {
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
   });
+
+  it.each([
+    ["primary", "bg-primary"],
+    ["secondary", "bg-secondary"],
+    ["ghost", "text-foreground"],
+    ["muted", "text-muted-foreground"],
+    ["danger", "text-danger-text"],
+  ] as const)("variant=%s は、名前の付いたリンクとして見つかり、%s で描く", (variant, expected) => {
+    render(
+      <LinkButton href="/documents/new" variant={variant}>
+        ドキュメントを作成する
+      </LinkButton>,
+    );
+    const link = screen.getByRole("link", { name: "ドキュメントを作成する" });
+    expect(link.className.split(" ")).toContain(expected);
+  });
+
+  it.each(["sm", "md", "lg", "icon", "icon-sm"] as const)("size=%s でも、押せる範囲を44px以上にし、Tab で止まる", size => {
+    render(
+      <LinkButton href="/documents/new" size={size} aria-label="ドキュメントを作成する">
+        作成
+      </LinkButton>,
+    );
+    const link = screen.getByRole("link", { name: "ドキュメントを作成する" });
+    expect(link.className).toMatch(/min-h-11|min-h-12|size-11|h-8 .*after:-inset-y-1\.5|size-8 .*after:-inset-1\.5/);
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    expect(link.className).toContain("focus-visible:ring-2");
+  });
+
+  it("名前の長い文言は、折り返さずに1行で描く", () => {
+    render(<LinkButton href="/">ワークスペースのメンバーをまとめて招待する</LinkButton>);
+    expect(screen.getByRole("link").className).toContain("whitespace-nowrap");
+  });
 });

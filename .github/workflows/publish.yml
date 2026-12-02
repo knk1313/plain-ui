@@ -3,7 +3,7 @@ name: npm への公開
 # GitHub でリリースを公開したら、パッケージを検査してから npm に公開する。
 # npm の認証は、トークンではなく trusted publishing（GitHub Actions の OIDC）で行う。Secrets にトークンを置かない。
 # 使う前に、npmjs.com のパッケージの設定（Trusted Publisher）で、このリポジトリとこのファイル名（publish.yml）を登録し、Allowed actions で npm publish を許す（既定は npm stage publish だけ）。
-# trusted publishing は、パッケージが npm にあるときに設定するので、初めの1回は手元から公開する（README の「npmへの公開」）。
+# trusted publishing は、パッケージが npm にあるときに設定するので、初めの1回は手元から公開する（docs/publish.md）。
 # リリースのタグは、package.json の version に v を付けたもの（v0.1.0 など）にする。違えば公開しない
 on:
   release:

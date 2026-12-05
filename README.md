@@ -51,7 +51,7 @@ trusted publishingは、npmにあるパッケージに設定するので、初�
 
 ## 公開したサイトとStorybook
 
-[公開したサイト](https://knk1313.github.io/plain-ui/)のルートには、名前と説明、Storybook・GitHub・npm・ドキュメントへのリンクだけを置いたランディングページ（`playground/landing/`）を置く。部品と見本のページは、[公開したStorybook](https://knk1313.github.io/plain-ui/storybook/)で、ブラウザから操作して確かめられる。部品で組んだ画面の見本（`playground/screens/`）は、[単独のアプリ](https://knk1313.github.io/plain-ui/screens/)としても開ける。mainに入ったら、ワークフロー（`.github/workflows/storybook.yml`）でこれらをビルドし直し、1つのサイトにまとめて公開する。公開するのはmainの版だけで、PRごとのプレビューは出さない。
+[公開したサイト](https://knk1313.github.io/plain-ui/)のルートには、Plain UIの紹介とリンクを載せたランディングページ（`playground/landing/`）を置く。部品と見本のページは、[公開したStorybook](https://knk1313.github.io/plain-ui/storybook/)で、ブラウザから操作して確かめられる。部品で組んだ画面の見本（`playground/screens/`）は、[単独のアプリ](https://knk1313.github.io/plain-ui/screens/)としても開ける。mainに入ったら、ワークフロー（`.github/workflows/storybook.yml`）でこれらをビルドし直し、1つのサイトにまとめて公開する。公開するのはmainの版だけで、PRごとのプレビューは出さない。
 
 ## 中身
 

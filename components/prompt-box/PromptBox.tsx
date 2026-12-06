@@ -3,12 +3,15 @@ import { ArrowUpIcon, FolderIcon, GitBranchIcon, SquareIcon } from "lucide-react
 import { Button } from "../button/Button.js";
 import { cn } from "../../lib/cn.js";
 import { inputDisabled, inputPlaceholder, inputSurface } from "../input/inputStyle.js";
-import { textareaRows, useComposerSend, useWarnUnlabeled } from "../composer/useComposerInput.js";
+import { useComposerSend, useWarnUnlabeled } from "../composer/useComposerInput.js";
 
 type NativeTextareaProps = Omit<
   TextareaHTMLAttributes<HTMLTextAreaElement>,
   "value" | "defaultValue" | "onChange" | "onSubmit" | "className" | "rows"
 >;
+
+/** 入力欄の行数。内容の行数によらず、いつもこの高さにする */
+const PROMPT_ROWS = 4;
 
 export interface PromptBoxProps extends NativeTextareaProps {
   /** 入力中の指示。使う側で持つ */
@@ -91,7 +94,8 @@ export const PromptBox = forwardRef<HTMLTextAreaElement, PromptBoxProps>(functio
         {above && <div className="px-4 pt-2">{above}</div>}
         <textarea
           ref={inputRef}
-          rows={textareaRows(value)}
+          // 高さは4行で固定し、5行目からは中をスクロールする。行数で伸び縮みすると、書くたびに足元の行が動く
+          rows={PROMPT_ROWS}
           // 画面のキーボードの Enter キーの表示を、押したときの働きに合わせる（タッチの画面では改行）
           enterKeyHint={coarse ? "enter" : "send"}
           value={value}
@@ -99,7 +103,7 @@ export const PromptBox = forwardRef<HTMLTextAreaElement, PromptBoxProps>(functio
           onChange={event => onChange(event.target.value)}
           onKeyDown={event => handleKeyDown(event, onKeyDown)}
           className={cn(
-            "block max-h-60 w-full resize-none field-sizing-content bg-transparent px-4 py-2 text-base leading-relaxed outline-none",
+            "block w-full resize-none overflow-y-auto bg-transparent px-4 py-2 text-base leading-relaxed outline-none",
             inputDisabled,
             inputPlaceholder,
           )}

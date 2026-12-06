@@ -126,13 +126,16 @@ describe("PromptBox", () => {
     expect(container.querySelector("p")!.textContent).toBe("ブランチ：mainフォルダ：plain-ui");
   });
 
-  it("入力の行数に合わせて、行数（3〜8行）を決める", () => {
+  it("入力の行数によらず、高さを4行に固定し、超えたら中をスクロールする", () => {
     const { rerender } = render(<PromptBox aria-label="指示" value="" onChange={() => {}} onSubmit={() => {}} />);
-    expect(textbox().getAttribute("rows")).toBe("3");
+    expect(textbox().getAttribute("rows")).toBe("4");
     rerender(<PromptBox aria-label="指示" value={"1\n2\n3\n4\n5"} onChange={() => {}} onSubmit={() => {}} />);
-    expect(textbox().getAttribute("rows")).toBe("5");
+    expect(textbox().getAttribute("rows")).toBe("4");
     rerender(<PromptBox aria-label="指示" value={Array(20).fill("a").join("\n")} onChange={() => {}} onSubmit={() => {}} />);
-    expect(textbox().getAttribute("rows")).toBe("8");
+    expect(textbox().getAttribute("rows")).toBe("4");
+    expect(textbox().className).toContain("overflow-y-auto");
+    expect(textbox().className).not.toContain("field-sizing-content");
+    expect(textbox().className).not.toContain("max-h-60");
   });
 
   it("ref で入力欄を受け取る", () => {

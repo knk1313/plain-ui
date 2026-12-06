@@ -22,6 +22,17 @@ export const Default: Story = {
   ),
 };
 
+// 長い名前の項目。メニューが画面の幅を超えて外に出ず、項目の文字が折り返す（幅の狭い画面で確かめる）
+export const LongLabel: Story = {
+  name: "長い名前の項目",
+  render: args => (
+    <Menu {...args}>
+      <MenuItem>hf.co/ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M に切り替えて、これまでの会話を引き継ぐ</MenuItem>
+      <MenuItem>複製する</MenuItem>
+    </Menu>
+  ),
+};
+
 export const WithDanger: Story = {
   name: "破壊的な項目を末尾に置く",
   render: args => (

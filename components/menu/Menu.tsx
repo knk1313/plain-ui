@@ -146,7 +146,7 @@ export function Menu({ label, icon, variant = "secondary", children, className }
         onClickCapture={handleClickCapture}
         // 手前の層に出るので z- は付けない。anchor positioning では、ボタンの真下・左端そろえに置き、
         // 下に入らなければ上に出す。popover の既定の inset と margin を外して、置き場所の既定の揃えを使う
-        className="inset-auto mx-0 my-1 min-w-48 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md [position-area:block-end_span-inline-end] [position-try-fallbacks:flip-block]"
+        className="inset-auto mx-0 my-1 min-w-48 max-w-[calc(100vw-2rem)] rounded-lg border bg-popover p-1 text-popover-foreground shadow-md [position-area:block-end_span-inline-end] [position-try-fallbacks:flip-block]"
       >
         {children}
       </div>
@@ -199,7 +199,7 @@ export function MenuItem({ variant = "ghost", type = "button", disabled, descrip
       }}
     >
       {/* 押せないときに薄くするのは名前だけにする。理由は読めるように、薄くしない */}
-      <span className={cn("flex items-center gap-2 whitespace-nowrap", disabled && "opacity-50")}>{children}</span>
+      <span className={cn("flex min-w-0 items-center gap-2 [overflow-wrap:anywhere]", disabled && "opacity-50")}>{children}</span>
       {description && (
         // 項目の名前に混ぜないように読み上げから外し、aria-describedby で説明として読ませる
         <span id={descriptionId} aria-hidden="true" className="max-w-56 text-muted-foreground">

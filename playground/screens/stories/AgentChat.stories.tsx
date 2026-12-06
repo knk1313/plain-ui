@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "会話" };
 
-// 最後の返答が作業中。考えている秒数、見つかった分の検索の結果、実行中の手順を出し、送信のボタンを「生成を止める」に替える
+// 最後の返答が作業中。考えている秒数、見つかった分の検索の結果、実行中の手順を出し、送信のボタンを「停止」に替える
 export const Working: Story = {
   name: "作業中",
   args: { agentMessages: workingAgentMessages },

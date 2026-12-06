@@ -14,11 +14,9 @@
 - [共通のprops](./components/props.md)：見た目を選ぶ props の名前と値
 - [フォーカスを動かす部品の作り方](./components/focus.md)：フォーカスを動かす部品の一覧と作り方
 - [部品をまたぐ禁止事項](./components/prohibitions.md)：1つの部品に限らない禁止事項
-- [チャットのメッセージ](./components/chat-message.md)：チャットのメッセージの並べ方と書き方。部品（`components/chat-message/`）はなく、見本のページのチャットアプリで組んだ並びの決まりである
+- [チャットのメッセージ](./components/chat-message.md)：チャットのメッセージの並べ方と書き方。部品はなく、見本のチャットアプリの並びの決まりである
 
-決まりの名前（`COMPONENTS-012` など）は、ファイルを分けた後も変えていない。名前で探すときは、`docs/components/` の中を探す。
-
-部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書く。ナビゲーションの部品は、部品のファイルのあるもの（`NavGroup`、`Sidebar`）も含めて、この索引の「ナビゲーション」に挙げる。
+部品のファイルのない `Card` と `Label` の決まりは、この索引の本文（「まとめ方と切り替え」と「操作と入力」）に書く。ナビゲーションの部品（`Breadcrumb`、`Header`、`NavGroup`）の決まりは [navigation.md](./navigation.md) に書く。
 
 ### 部品のドキュメントを足すとき
 
@@ -232,9 +230,7 @@ jsdom では、`fireEvent.click` が、`disabled` のチェックボックスで
 
 この見出しには、部品を組み合わせた、画面の区画になる部品（ブロック）をまとめる（[#66](https://github.com/knk1313/plain-ui/issues/66)）。並べ方、余白、状態の出し方を、画面ごとに組み立てずにそろえる。ブロックも、部品と同じく `components/` から配る。
 
-ブロックのうち、サイドバー（`Sidebar`）は「ナビゲーション」に、データテーブル（`DataTable`）とデータグリッド（`DataGrid`）は「表」に挙げる。役割の見出しのほうが探しやすく、同じ見出しのほかの部品と使い分けを比べるためである。
-
-コンポーザー（`Composer`、`ComposerAttachments`、`ComposerPanel`）は、AIやチャットに送る文章の入力欄と、そのまわりの区画である。チャットのメッセージの並べ方と書き方は、[チャットのメッセージ](./components/chat-message.md)に書く。
+コンポーザー（`Composer`、`ComposerAttachments`、`ComposerPanel`）とプロンプトボックス（`PromptBox`）は、AIに送る文章の入力欄と、そのまわりの区画である。
 
 部品の決まりは、次のファイルに書く。
 
@@ -246,7 +242,13 @@ jsdom では、`fireEvent.click` が、`disabled` のチェックボックスで
 - [コンポーザー](./components/composer.md)（`Composer`）
 - [コンポーザーの添付ファイル](./components/composer-attachments.md)（`ComposerAttachments`）
 - [コンポーザーパネル](./components/composer-panel.md)（`ComposerPanel`）
+- [差分のレビュー](./components/diff-review.md)（`DiffReview`）
+- [抽出結果のレビュー](./components/extraction-review.md)（`ExtractionReview`）
+- [モデルと推論強度](./components/model-effort.md)（`ModelEffort`）
 - [通知センター](./components/notification-center.md)（`NotificationCenter`）
+- [プロンプトボックス](./components/prompt-box.md)（`PromptBox`）
+- [巻き戻し](./components/rewind.md)（`Rewind`）
+- [実行のウォーターフォール](./components/run-waterfall.md)（`RunWaterfall`）
 - [質問フォーム](./components/question-form.md)（`QuestionForm`）
 - [設定モーダル](./components/settings-modal.md)（`SettingsModal`、`SettingsSection`）
 - [統計カード](./components/stat-card.md)（`StatCard`）

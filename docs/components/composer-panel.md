@@ -39,7 +39,7 @@ const query = text.startsWith("/") && !/\s/.test(text) ? text.slice(1) : null;
 
 ## モデルの選択
 
-使うモデルのように、選んだ1つを残して見せる選択は、`ComposerPanel` ではなく、`Popover` と `RadioGroup` で組む（COMPONENTS-070）。開くボタンの名前に、選んでいるモデルを書く。新しい部品は作らない。
+使うモデルのように、選んだ1つを残して見せる選択は、`ComposerPanel` ではなく、`Popover` と `RadioGroup` で組む（COMPONENTS-070）。開くボタンの名前に、選んでいるモデルを書く。モデルと推論強度を選ぶ組み立ては、[ModelEffort](./model-effort.md) にまとめてある。
 
 ```tsx
 <Popover label={`モデル：${current.label}`}>

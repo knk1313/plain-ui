@@ -184,7 +184,7 @@ export function Tooltip({ content, children }: TooltipProps) {
         style={{ positionAnchor: anchorName } as CSSProperties}
         // 手前の層に出るので z- は付けない。anchor positioning では、対象の真下・中央に置き、
         // 下に入らなければ上に出す。popover の既定の inset と margin を外して、置き場所の既定の揃えを使う
-        className="inset-auto mx-0 my-1 max-w-xs rounded-sm border bg-popover px-2 py-1 text-sm text-popover-foreground shadow-md [position-area:block-end] [position-try-fallbacks:flip-block]"
+        className="inset-auto mx-0 my-1 max-w-[min(20rem,calc(100vw-2rem))] rounded-sm border bg-popover px-2 py-1 text-sm text-popover-foreground shadow-md [position-area:block-end] [position-try-fallbacks:flip-block]"
       >
         {content}
       </span>

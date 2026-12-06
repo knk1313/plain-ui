@@ -11,9 +11,9 @@ export const COARSE_QUERY = "(pointer: coarse)";
 const MIN_ROWS = 3;
 const MAX_ROWS = 8;
 
-/** 改行の数から、入力欄の行数（3〜8行）を決める */
-export function textareaRows(value: string): number {
-  return Math.min(Math.max(value.split("\n").length, MIN_ROWS), MAX_ROWS);
+/** 改行の数から、入力欄の行数を決める。既定は3〜8行 */
+export function textareaRows(value: string, min = MIN_ROWS, max = MAX_ROWS): number {
+  return Math.min(Math.max(value.split("\n").length, min), max);
 }
 
 /** 画面の条件に合うかを返し、変わったら描き直す。matchMedia のない環境（テストなど）とサーバーでは、fallback を返す */

@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from "react";
+import { PaperclipIcon } from "lucide-react";
 import {
   AgentStep,
   AgentSteps,
   AgentThinking,
   Avatar,
-  Composer,
+  Button,
+  ComposerAttachments,
   Field,
+  ModelEffort,
+  PromptBox,
   ReplyLoader,
   Select,
   Spinner,
   WebSearchResults,
+  type ComposerAttachment,
+  type ModelOption,
 } from "../../../components/index.js";
 // 返答の本文の Markdown は、チャットの見本（playground/chat/）と同じ描き方にする（docs/components/chat-message.md の「返答の書き方」）
 import { Markdown, toPlainText } from "../../chat/src/Markdown.js";
@@ -25,6 +31,19 @@ import {
 // 複数のエージェントとのチャット。メッセージの並べ方、読み上げ、生成を止めた後は、チャットの見本（playground/chat/）にそろえる
 // （docs/components/chat-message.md）。返答は、どのエージェントが送ったかを、見える見出し（アバターと名前）で分ける（COMPONENTS-127）。
 // 返答の中には、考えた過程（AgentThinking）、ウェブ検索の結果（WebSearchResults）、作業の手順（AgentSteps）を、本文の上に置く
+
+// 使うモデルと推論強度の選択肢。提供元ごとに、選べる推論強度が違う
+const levels = [
+  { value: "low", label: "低" },
+  { value: "medium", label: "中" },
+  { value: "high", label: "高" },
+];
+const models: ModelOption[] = [
+  { value: "claude-opus", label: "Claude Opus", provider: "Claude", efforts: levels, defaultEffort: "high" },
+  { value: "claude-sonnet", label: "Claude Sonnet", provider: "Claude", efforts: levels, defaultEffort: "medium" },
+  { value: "codex-max", label: "Codex Max", provider: "Codex", efforts: [...levels, { value: "xhigh", label: "最高" }], defaultEffort: "medium" },
+  { value: "qwen-coder", label: "Qwen3 Coder", provider: "Qwen" },
+];
 
 const agentName = (id: AgentId) => agents.find(agent => agent.id === id)?.name ?? id;
 
@@ -97,6 +116,11 @@ export function AgentChat({ initial = initialAgentMessages }: AgentChatProps) {
   const [messages, setMessages] = useState(initial);
   const [text, setText] = useState("");
   const [to, setTo] = useState<AgentId>("writer");
+  const [model, setModel] = useState<string | undefined>("claude-opus");
+  const [effort, setEffort] = useState<string | undefined>("high");
+  // 見本では、資料を1つ添えた状態から始める
+  const [attachments, setAttachments] = useState<ComposerAttachment[]>([{ id: "q3", name: "Q3 board update.pdf" }]);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   // 生成が終わった返答の全文。置いたままの読み上げの領域に入れ、一度だけ読ませる（docs/components/chat-message.md の「読み上げ」）
   const [announcement, setAnnouncement] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -113,6 +137,7 @@ export function AgentChat({ initial = initialAgentMessages }: AgentChatProps) {
     setAnnouncement("");
     setMessages(list => [...list, { id, role: "user", text: value.trim(), to: agent, status: "sending" }]);
     setText("");
+    setAttachments([]);
     timer.current = setTimeout(() => {
       const reply = dummyAgentReply(value.trim());
       setMessages(list => [
@@ -173,7 +198,8 @@ export function AgentChat({ initial = initialAgentMessages }: AgentChatProps) {
             ))}
           </Select>
         </Field>
-        <Composer
+        <PromptBox
+          ref={inputRef}
           aria-label="メッセージ"
           placeholder="メッセージを入力"
           value={text}
@@ -181,6 +207,17 @@ export function AgentChat({ initial = initialAgentMessages }: AgentChatProps) {
           onSubmit={send}
           generating={generating}
           onStop={stop}
+          above={<ComposerAttachments items={attachments} onRemove={id => setAttachments(list => list.filter(a => a.id !== id))} emptyFocusRef={inputRef} />}
+          actions={
+            <>
+              <Button variant="ghost" size="icon" aria-label="ファイルを添付する">
+                <PaperclipIcon aria-hidden="true" className="size-4 text-icon" />
+              </Button>
+              <ModelEffort models={models} model={model} onModelChange={setModel} effort={effort} onEffortChange={setEffort} />
+            </>
+          }
+          branch="main"
+          folder="winter-campaign"
         />
       </div>
       <div aria-live="polite" className="sr-only">

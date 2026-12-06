@@ -92,7 +92,7 @@ describe("AgentChat", () => {
     render(<AgentChat />);
     fireEvent.change(screen.getByRole("combobox", { name: "送る相手" }), { target: { value: "review" } });
     fireEvent.change(screen.getByRole("textbox", { name: "メッセージ" }), { target: { value: "件名を確かめてください" } });
-    fireEvent.click(screen.getByRole("button", { name: "送信する" }));
+    fireEvent.click(screen.getByRole("button", { name: "送信" }));
     expect(screen.getByText("レビューへ、送信中")).toBeTruthy();
     act(() => vi.advanceTimersByTime(1000));
     const list = screen.getByRole("list", { name: "メッセージ" });
@@ -103,9 +103,9 @@ describe("AgentChat", () => {
 
   it("作業中の返答を止めると、手順と考えを残したまま「生成を止めました」と書く", () => {
     render(<AgentChat initial={workingAgentMessages} />);
-    fireEvent.click(screen.getByRole("button", { name: "生成を止める" }));
+    fireEvent.click(screen.getByRole("button", { name: "停止" }));
     expect(within(screen.getByRole("list", { name: "メッセージ" })).getByText("生成を止めました")).toBeTruthy();
     expect(screen.getByRole("list", { name: "レビューの作業の手順" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "送信する" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "送信" })).toBeTruthy();
   });
 });

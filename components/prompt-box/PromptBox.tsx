@@ -39,6 +39,11 @@ export interface PromptBoxProps extends NativeTextareaProps {
   branch?: string;
   /** 作業しているフォルダ（プロジェクト）の名前。入力欄の上の行に、アイコンと並べて出す */
   folder?: string;
+  /**
+   * 入力が空か空白だけのあいだ、送信のボタンを押せなくする。既定は false で、押せるままにして、押したときに入力欄へフォーカスを移す。
+   * 押せない理由が入力欄の placeholder で伝わるときに使う。生成中の「停止」には効かない
+   */
+  sendDisabledWhenEmpty?: boolean;
   /** 外側の配置（余白と幅）だけに使う */
   className?: string;
 }
@@ -47,7 +52,7 @@ export interface PromptBoxProps extends NativeTextareaProps {
 // 送信の約束事（Enter と Shift+Enter、かな漢字の変換中、タッチの画面、二重の送信、空のとき）は Composer と同じ（useComposerInput.ts）。
 // ref は入力欄（textarea）に渡す。送信を押したボタンのフォーカスは、停止に替わっても残す
 export const PromptBox = forwardRef<HTMLTextAreaElement, PromptBoxProps>(function PromptBox(
-  { value, onChange, onSubmit, generating = false, onStop, above, actions, notice, branch, folder, className, disabled, onKeyDown, ...props },
+  { value, onChange, onSubmit, generating = false, onStop, above, actions, notice, branch, folder, sendDisabledWhenEmpty = false, className, disabled, onKeyDown, ...props },
   ref,
 ) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -119,7 +124,7 @@ export const PromptBox = forwardRef<HTMLTextAreaElement, PromptBoxProps>(functio
             size="icon"
             aria-label={generating ? "停止" : "送信"}
             // 実行中は、入力を止めていても、停止だけは押せるようにする
-            disabled={disabled && !generating}
+            disabled={generating ? false : Boolean(disabled) || (sendDisabledWhenEmpty && value.trim() === "")}
             onClick={generating ? onStop : undefined}
             className="shrink-0"
           >

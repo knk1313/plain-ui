@@ -101,3 +101,8 @@ export const WithNotice: Story = {
   render: args => <Session {...args} />,
 };
 export const Disabled: Story = { name: "押せない", args: { disabled: true, value: "ログイン画面のテストを直してください。" } };
+export const SendDisabledWhenEmpty: Story = {
+  name: "空のあいだは送信を押せない",
+  args: { value: "", sendDisabledWhenEmpty: true, placeholder: "指示を入力してください" },
+  render: args => <Session {...args} />,
+};

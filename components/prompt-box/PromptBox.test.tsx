@@ -156,3 +156,40 @@ describe("PromptBox", () => {
     warn.mockRestore();
   });
 });
+
+describe("PromptBox: sendDisabledWhenEmpty", () => {
+  const send = () => screen.getByRole("button", { name: "送信" });
+
+  it("指定しないときは、空でも送信のボタンを押せるままにする", () => {
+    render(<Session initial="" />);
+    expect(send().getAttribute("aria-disabled")).not.toBe("true");
+  });
+
+  it("指定すると、空と空白だけのあいだ、送信のボタンを押せなくする", () => {
+    const onSend = vi.fn();
+    render(<Session sendDisabledWhenEmpty onSend={onSend} initial={"  \n "} />);
+    expect(send().getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(send());
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it("指定すると、入力した途端に押せて、送って空に戻るとまた押せなくなる", () => {
+    const onSend = vi.fn();
+    render(<Session sendDisabledWhenEmpty onSend={onSend} />);
+    expect(send().getAttribute("aria-disabled")).toBe("true");
+    fireEvent.change(textbox(), { target: { value: "直して" } });
+    expect(send().getAttribute("aria-disabled")).not.toBe("true");
+    fireEvent.click(send());
+    expect(onSend).toHaveBeenCalledWith("直して");
+    expect(send().getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("指定しても、生成中の「停止」は、入力が空でも押せる", () => {
+    const onStop = vi.fn();
+    render(<PromptBox aria-label="指示" value="" onChange={() => {}} onSubmit={() => {}} generating onStop={onStop} sendDisabledWhenEmpty />);
+    const stop = screen.getByRole("button", { name: "停止" });
+    expect(stop.getAttribute("aria-disabled")).not.toBe("true");
+    fireEvent.click(stop);
+    expect(onStop).toHaveBeenCalled();
+  });
+});

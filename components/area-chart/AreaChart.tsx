@@ -6,7 +6,7 @@ import { ChartFrame } from "../chart/ChartFrame.js";
 import { ChartTooltip } from "../chart/ChartTooltip.js";
 import { formatValue } from "../chart/format.js";
 import { valueRange } from "../chart/scale.js";
-import { AREA_OPACITY, AreaSwatch, MARKER_MIN_BAND, SERIES_DASH, SERIES_FILL, SERIES_STROKE, SeriesMarker, seriesIndex } from "../chart/series.js";
+import { AREA_OPACITY, AreaSwatch, MARKER_MIN_BAND, SERIES_DASH, SERIES_FILL, SERIES_STROKE, SeriesMarker, emphasisIndex, isDeemphasized, seriesIndex } from "../chart/series.js";
 import type { ChartProps, ChartSeries } from "../chart/types.js";
 import { ChartTooltipContent, useChartHover } from "../chart/useChartHover.js";
 
@@ -17,6 +17,11 @@ export interface AreaChartProps extends ChartProps {
    * 足し合わせて意味のある、0 以上の量だけを積み上げる（docs/chart/drawing.md の CHART-010、CHART-011）
    */
   stacked?: boolean;
+  /**
+   * 強調したい系列の名前（series の name と一致させる）。指定すると、その系列だけ通常の面と線（色・線の種類・印）で描き、
+   * ほかの系列はグレー（muted-foreground）の実線と面にする。凡例・ツールチップ・値の表は、系列の数によらず全系列分出す
+   */
+  emphasis?: string;
 }
 
 // 時間に沿った推移と量を、折れ線の下を塗った面で示す。値の軸は、量を面で見せるので、いつも 0 から始める（CHART-003）。
@@ -82,7 +87,7 @@ function runs(layer: Layer): Array<Array<{ i: number; base: number; top: number 
   return out;
 }
 
-function AreaPlot({ labels, series, unit, stacked = false, width, height }: AreaChartProps & { width: number; height: number }) {
+function AreaPlot({ labels, series, unit, stacked = false, emphasis, width, height }: AreaChartProps & { width: number; height: number }) {
   const all = layers(series, labels.length, stacked);
   const { plot, scale } = layoutPlot(layerRange(series, all, stacked), width, height);
   const hover = useChartHover(plot, labels.length);
@@ -91,6 +96,7 @@ function AreaPlot({ labels, series, unit, stacked = false, width, height }: Area
   const active = hover.index;
   const allMarkers = band >= MARKER_MIN_BAND;
   const segments = all.map(runs);
+  const emphasized = emphasisIndex(series, emphasis);
 
   // 面の d：上の縁を左から右へ、下の縁を右から左へ引いて閉じる
   const areaPath = (run: ReturnType<typeof runs>[number]) =>
@@ -105,26 +111,34 @@ function AreaPlot({ labels, series, unit, stacked = false, width, height }: Area
         <ValueAxis plot={plot} scale={scale} />
         {/* 面を先にすべて塗り、その上に線と印を描く。後の系列の面で、前の系列の線を隠さない */}
         {segments.map((runList, i) => (
-          <path key={i} d={runList.map(areaPath).join("")} fillOpacity={AREA_OPACITY} className={SERIES_FILL[seriesIndex(i)]} />
+          <path
+            key={i}
+            d={runList.map(areaPath).join("")}
+            fillOpacity={AREA_OPACITY}
+            className={isDeemphasized(i, emphasized) ? "fill-muted-foreground" : SERIES_FILL[seriesIndex(i)]}
+          />
         ))}
         {active !== null && <HoverGuide plot={plot} x={x(active)} />}
-        {segments.map((runList, i) => (
-          <g key={i}>
-            <path
-              d={runList.map(linePath).join("")}
-              fill="none"
-              strokeWidth="2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              strokeDasharray={SERIES_DASH[seriesIndex(i)]}
-              className={SERIES_STROKE[seriesIndex(i)]}
-            />
-            {runList
-              .flat()
-              .filter(p => allMarkers || p.i === active)
-              .map(p => <SeriesMarker key={p.i} index={i} x={x(p.i)} y={scale.y(p.top)} size={p.i === active ? 10 : 8} />)}
-          </g>
-        ))}
+        {segments.map((runList, i) => {
+          const muted = isDeemphasized(i, emphasized);
+          return (
+            <g key={i}>
+              <path
+                d={runList.map(linePath).join("")}
+                fill="none"
+                strokeWidth="2"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                strokeDasharray={muted ? undefined : SERIES_DASH[seriesIndex(i)]}
+                className={muted ? "stroke-muted-foreground" : SERIES_STROKE[seriesIndex(i)]}
+              />
+              {runList
+                .flat()
+                .filter(p => allMarkers || p.i === active)
+                .map(p => <SeriesMarker key={p.i} index={i} x={x(p.i)} y={scale.y(p.top)} size={p.i === active ? 10 : 8} muted={muted} />)}
+            </g>
+          );
+        })}
         <CategoryAxis plot={plot} labels={labels} />
         {/* マウスの位置と、タッチで押した位置を受け取る、透明な受け皿 */}
         <rect x={plot.left} y={plot.top} width={plot.width} height={plot.height} fill="transparent" {...hover.handlers} />

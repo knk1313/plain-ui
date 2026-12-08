@@ -18,6 +18,7 @@
 | props | 値 | 決まり |
 | --- | --- | --- |
 | `stacked` | 真偽値 | 系列を積み上げるか。省いたときは `false`。`true` にすると、1つ目の系列を下にして順に積み上げ、いちばん上の縁が合計になる。足し合わせて意味のある、0以上の量だけを積み上げる（[chart/drawing.md](../chart/drawing.md) の CHART-010、CHART-011） |
+| `emphasis` | 文字列 | 強調したい系列の名前（`series` の `name` と一致させる）。指定すると、その系列だけ通常の面と線で描き、ほかの系列は実線のグレー（`muted-foreground`）の面と線にする（[chart.md](./chart.md) の「強調表示（emphasis）」） |
 
 値の軸は、量を面の大きさで見せるので、いつも0から始める。`LineChart` の `includeZero` は受け取らない（[chart/axis.md](../chart/axis.md) の CHART-003）。
 

@@ -41,19 +41,23 @@ interface MarkerProps {
    * translucent は、中を半透明に塗り、輪郭を系列の色の線で描く（散布図の点）。重なった点が透けて見え、輪郭は背景と3:1以上に保つ
    */
   paint?: "solid" | "translucent";
+  /** 強調表示（emphasis）で、ほかの系列をグレーにするときに true にする。形は系列のまま、色だけ muted-foreground にする */
+  muted?: boolean;
 }
 
 // 散布図の点の、中の塗りの不透明度。重なった点が、下の点の輪郭を隠さない濃さにする（docs/chart/drawing.md の CHART-018）
 export const POINT_FILL_OPACITY = 0.3;
 
 // 系列の点の印。折れ線の点と、散布図の点に使う
-export function SeriesMarker({ index, x, y, size = 8, paint = "solid" }: MarkerProps) {
+export function SeriesMarker({ index, x, y, size = 8, paint = "solid", muted = false }: MarkerProps) {
   const i = seriesIndex(index);
   const r = size / 2;
+  const fillClass = muted ? "fill-muted-foreground" : SERIES_FILL[i];
+  const strokeClass = muted ? "stroke-muted-foreground" : SERIES_STROKE[i];
   const shape =
     paint === "solid"
-      ? { className: SERIES_FILL[i] }
-      : { className: `${SERIES_FILL[i]} ${SERIES_STROKE[i]}`, fillOpacity: POINT_FILL_OPACITY, strokeWidth: 1.5 };
+      ? { className: fillClass }
+      : { className: `${fillClass} ${strokeClass}`, fillOpacity: POINT_FILL_OPACITY, strokeWidth: 1.5 };
   switch (SERIES_MARKER[i]) {
     case "circle":
       return <circle cx={x} cy={y} r={r} {...shape} />;
@@ -104,11 +108,31 @@ export function SeriesPattern({ id, index }: { id: string; index: number }) {
   }
 }
 
-// 棒の塗り。塗りつぶしの系列はクラスで、模様の系列は url(#id) で塗り、模様の周りを系列の色の線で囲む
-export function barPaint(patternId: string, index: number): { fill?: string; className: string } {
+// 棒の塗り。塗りつぶしの系列はクラスで、模様の系列は url(#id) で塗り、模様の周りを系列の色の線で囲む。
+// muted にすると、強調表示（emphasis）でほかの系列をグレーにする。模様では見分けさせない背景の棒なので、模様は使わず muted-foreground で塗りつぶす
+export function barPaint(patternId: string, index: number, muted = false): { fill?: string; className: string } {
+  if (muted) return { className: "fill-muted-foreground" };
   const i = seriesIndex(index);
   if (SERIES_PATTERN[i] === "solid") return { className: SERIES_FILL[i] };
   return { fill: `url(#${patternId})`, className: SERIES_STROKE[i] };
+}
+
+/**
+ * 強調表示（emphasis）で選んだ系列の番号。emphasis の名前と一致する系列を探す。
+ * emphasis を渡さないか、一致する系列がなければ null（強調なし。すべての系列を通常どおり描く）
+ */
+export function emphasisIndex(series: readonly { name: string }[], emphasis?: string): number | null {
+  if (emphasis === undefined) return null;
+  const i = series.findIndex(s => s.name === emphasis);
+  return i === -1 ? null : i;
+}
+
+/**
+ * 強調表示で、この系列をグレー（de-emphasis）にするか。
+ * 強調する系列を選んでいて（active が null でない）、かつこの系列がそれでないときに true
+ */
+export function isDeemphasized(index: number, active: number | null): boolean {
+  return active !== null && index !== active;
 }
 
 // 凡例とツールチップに出す、棒の見本。模様は見本の中に持つ（グラフの svg を表に切り替えても使えるように）

@@ -118,3 +118,13 @@ export const Hovered: Story = {
     hoverChartBand(canvasElement, 5, 8);
   },
 };
+
+// emphasis で、伝えたい1系列だけをアクセント色にし、残りを実線のグレーにする
+export const Emphasis: Story = {
+  name: "強調表示（emphasis）",
+  args: {
+    ...Overlapping.args,
+    description: "チャットだけが、6月にかけて増えています。",
+    emphasis: "チャット",
+  },
+};

@@ -119,3 +119,13 @@ export const Hovered: Story = {
   },
 };
 
+// emphasis で、伝えたい1系列だけをアクセント色にし、残りをグレーにする
+export const Emphasis: Story = {
+  name: "強調表示（emphasis）",
+  args: {
+    ...MultipleSeries.args,
+    description: "チャットだけが、6月にかけて増え続けています。",
+    emphasis: "チャット",
+  },
+};
+

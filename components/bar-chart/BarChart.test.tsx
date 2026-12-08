@@ -137,4 +137,41 @@ describe("BarChart", () => {
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0][0]).toContain("CHART-008");
   });
+
+  it("diverging は、基準値より大きい値をブルー、小さい値をオレンジで塗り分ける", () => {
+    render(
+      <BarChart
+        label="賛否"
+        description="賛成が反対を上回っています。"
+        labels={["設問1", "設問2", "設問3"]}
+        series={[{ name: "差", values: [20, -10, 5] }]}
+        diverging
+      />,
+    );
+    expect(document.querySelectorAll("svg[width] > rect.stroke-chart-2")).toHaveLength(2);
+    expect(document.querySelectorAll("svg[width] > rect.stroke-chart-3")).toHaveLength(1);
+  });
+
+  it("diverging で baseline を渡すと、その値を起点に棒を伸ばし、破線の基準線を引く", () => {
+    render(
+      <BarChart
+        label="得点"
+        description="基準の60点を上回る生徒がほとんどです。"
+        labels={["Aさん", "Bさん"]}
+        series={[{ name: "得点", values: [80, 40] }]}
+        diverging
+        baseline={60}
+      />,
+    );
+    expect(document.querySelector("svg[width] > line.stroke-muted-foreground")).not.toBeNull();
+    expect(document.querySelectorAll("svg[width] > rect.stroke-chart-2")).toHaveLength(1);
+    expect(document.querySelectorAll("svg[width] > rect.stroke-chart-3")).toHaveLength(1);
+  });
+
+  it("diverging を系列が2つ以上のグラフで使うと、開発時に知らせる", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<BarChart {...props} diverging />);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain("diverging");
+  });
 });

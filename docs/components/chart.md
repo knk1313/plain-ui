@@ -43,3 +43,25 @@
   categoryLabel="月"
 />
 ```
+
+## 基準値からの発散（BarChart の diverging）
+
+ゼロや基準値に対する正負の大きさ（増減の内訳、Likertスケールのアンケート結果の賛成/反対など）は、`BarChart` に `diverging` を渡して描く。系列は1つにする（2つ以上を渡すと、1つ目の系列だけを発散で描き、残りはいつもどおり描く。開発時に知らせる）。
+
+| props | 値 | 決まり |
+| --- | --- | --- |
+| `diverging` | 真偽値 | `BarChart` だけが受け取る。true にすると、基準値（`baseline`）より大きい値を `chart-2`（ブルー）、小さい値を `chart-3`（オレンジ）で塗り分け、棒を基準値から伸ばす |
+| `baseline` | 数値 | `diverging` が true のときの基準値。省いたときは0。0以外を指定すると、基準の位置に破線の線を引く |
+
+```tsx
+<BarChart
+  label="設問ごとの賛否の差"
+  description="設問2だけ、反対が賛成を上回っています。"
+  labels={["設問1", "設問2", "設問3"]}
+  series={[{ name: "賛成 - 反対", values: [32, -12, 8] }]}
+  unit="pt"
+  valueLabel="賛成と反対の差"
+  categoryLabel="設問"
+  diverging
+/>
+```

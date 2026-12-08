@@ -37,6 +37,11 @@ export interface ChartFrameProps extends ChartProps {
   legend?: ReactNode;
   /** 系列の数の上限。超えたら開発時に知らせる。省いたときは5（CHART-008） */
   maxSeries?: number;
+  /**
+   * 値の表に出す行の数の上限。行は seriesAsRows なら系列、省いたときは項目にする。
+   * 超えたときは、新しいほうから残して古い行を省き、表の下に「直近n件を表示」と書く。図（children）には使わない
+   */
+  tableRowLimit?: number;
 }
 
 // 置いた場所の幅を測る。幅が変わったら測り直す。描く前（サーバーでの描画）は0を返し、図を描かない
@@ -96,9 +101,29 @@ function useValuesWarning(component: string, labels: readonly string[], series: 
   }, [component, mismatch]);
 }
 
+// 行の数の上限を適用した、表示する行の添え字（新しいほうから残す）と、省いた行があるかを返す
+function tableRows(total: number, limit: number | undefined): { first: number; shown: number } {
+  const shown = limit !== undefined ? Math.min(total, Math.max(0, limit)) : total;
+  return { first: total - shown, shown };
+}
+
 // 項目の軸を持つグラフ（棒、折れ線）の枠。値の表と、値があるかどうかを、項目（labels）と系列（series）から作る
-export function ChartFrame({ labels, series, unit, valueLabel, categoryLabel = "項目", extraColumns = [], valueAxis = true, seriesUnit = () => unit, axisTitles, seriesAsRows = false, ...rest }: ChartFrameProps) {
+export function ChartFrame({
+  labels,
+  series,
+  unit,
+  valueLabel,
+  categoryLabel = "項目",
+  extraColumns = [],
+  valueAxis = true,
+  seriesUnit = () => unit,
+  axisTitles,
+  seriesAsRows = false,
+  tableRowLimit,
+  ...rest
+}: ChartFrameProps) {
   useValuesWarning(rest.component, labels, series);
+  const { first, shown } = tableRows(seriesAsRows ? series.length : labels.length, tableRowLimit);
   return (
     <ChartLayout
       {...rest}
@@ -107,58 +132,64 @@ export function ChartFrame({ labels, series, unit, valueLabel, categoryLabel = "
       valueTitle={valueAxis ? axisTitle(valueLabel, unit) : undefined}
       axisTitles={axisTitles}
       table={
-        <Table>
-          <caption className="sr-only">{rest.label}</caption>
-          {seriesAsRows ? (
-            <>
-              <TableHead>
-                <TableRow>
-                  <TableHeaderCell>{categoryLabel}</TableHeaderCell>
-                  {labels.map((name, i) => (
-                    <TableHeaderCell key={i} className="text-right">{name}</TableHeaderCell>
-                  ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {series.map((s, i) => (
-                  <TableRow key={i}>
-                    <TableHeaderCell scope="row">{s.name}</TableHeaderCell>
-                    {labels.map((_, col) => (
-                      <TableCell key={col} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[col] ?? null, seriesUnit(i))}</TableCell>
+        <>
+          <Table>
+            <caption className="sr-only">{rest.label}</caption>
+            {seriesAsRows ? (
+              <>
+                <TableHead>
+                  <TableRow>
+                    <TableHeaderCell>{categoryLabel}</TableHeaderCell>
+                    {labels.map((name, i) => (
+                      <TableHeaderCell key={i} className="text-right">{name}</TableHeaderCell>
                     ))}
                   </TableRow>
-                ))}
-              </TableBody>
-            </>
-          ) : (
-            <>
-              <TableHead>
-                <TableRow>
-                  <TableHeaderCell>{categoryLabel}</TableHeaderCell>
-                  {series.map((s, i) => (
-                    <TableHeaderCell key={i} className="text-right">{s.name}</TableHeaderCell>
+                </TableHead>
+                <TableBody>
+                  {series.slice(first).map((s, i) => (
+                    <TableRow key={first + i}>
+                      <TableHeaderCell scope="row">{s.name}</TableHeaderCell>
+                      {labels.map((_, col) => (
+                        <TableCell key={col} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[col] ?? null, seriesUnit(first + i))}</TableCell>
+                      ))}
+                    </TableRow>
                   ))}
-                  {extraColumns.map((column, i) => (
-                    <TableHeaderCell key={`extra-${i}`} className="text-right">{column.name}</TableHeaderCell>
-                  ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {labels.map((name, row) => (
-                  <TableRow key={row}>
-                    <TableHeaderCell scope="row">{name}</TableHeaderCell>
+                </TableBody>
+              </>
+            ) : (
+              <>
+                <TableHead>
+                  <TableRow>
+                    <TableHeaderCell>{categoryLabel}</TableHeaderCell>
                     {series.map((s, i) => (
-                      <TableCell key={i} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, seriesUnit(i))}</TableCell>
+                      <TableHeaderCell key={i} className="text-right">{s.name}</TableHeaderCell>
                     ))}
                     {extraColumns.map((column, i) => (
-                      <TableCell key={`extra-${i}`} className="whitespace-nowrap text-right tabular-nums">{column.cells[row] ?? ""}</TableCell>
+                      <TableHeaderCell key={`extra-${i}`} className="text-right">{column.name}</TableHeaderCell>
                     ))}
                   </TableRow>
-                ))}
-              </TableBody>
-            </>
-          )}
-        </Table>
+                </TableHead>
+                <TableBody>
+                  {labels.slice(first).map((name, i) => {
+                    const row = first + i;
+                    return (
+                      <TableRow key={row}>
+                        <TableHeaderCell scope="row">{name}</TableHeaderCell>
+                        {series.map((s, col) => (
+                          <TableCell key={col} className="whitespace-nowrap text-right tabular-nums">{formatValue(s.values[row] ?? null, seriesUnit(col))}</TableCell>
+                        ))}
+                        {extraColumns.map((column, col) => (
+                          <TableCell key={`extra-${col}`} className="whitespace-nowrap text-right tabular-nums">{column.cells[row] ?? ""}</TableCell>
+                        ))}
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </>
+            )}
+          </Table>
+          {first > 0 && <p className="text-xs text-muted-foreground">{`直近${shown}件を表示`}</p>}
+        </>
       }
     />
   );
@@ -195,6 +226,16 @@ export interface ChartLayoutProps {
   legend?: ReactNode;
   /** 系列の数の上限。超えたら開発時に知らせる。省いたときは5（CHART-008） */
   maxSeries?: number;
+  /**
+   * 「表で見る」ボタンを出すか。省いたときは true。
+   * false にすると、ボタンを出さず図だけを出し続ける。値の表は、見られない人のために sr-only で残したままにする（CHART-004）
+   */
+  tableToggle?: boolean;
+  /**
+   * 図の上の名前（label）と要点の説明（description）を見た目に出すか。省いたときは true。
+   * false にすると見た目からは消すが、figure の aria-labelledby・aria-describedby へは結んだまま、sr-only で読み上げに残す（CHART-004）
+   */
+  title?: boolean;
 }
 
 // グラフの枠。名前、要点の説明、表への切り替え、凡例、値の軸の名前、図、値の表、値がないときの文を受け持つ。
@@ -217,6 +258,8 @@ export function ChartLayout({
   children,
   legend,
   maxSeries = MAX_SERIES,
+  tableToggle = true,
+  title = true,
 }: ChartLayoutProps) {
   const id = useId();
   const labelId = `${id}-label`;
@@ -225,50 +268,63 @@ export function ChartLayout({
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   const width = useWidth(node);
   useSeriesWarning(component, seriesNames.length, maxSeries);
+  // ボタンを出さないときは、図を見られない人のために値の表を sr-only で出し続ける。
+  // ボタンを出すときは、今までどおり showTable で図と表を切り替える
+  const showTableAlways = !empty && !tableToggle;
+
+  const plot =
+    // 文が折り返しても枠からはみ出さないように、高さは最小の高さにする
+    empty ? (
+      <div style={{ minHeight: height }} className="flex items-center justify-center rounded-md bg-muted px-4 text-center text-sm text-muted-foreground">
+        <p>{emptyMessage}</p>
+      </div>
+    ) : typeof children !== "function" ? (
+      children
+    ) : (
+      <div className="space-y-4">
+        {legend ?? (seriesNames.length > 1 && <Legend items={seriesNames.map((name, i) => ({ name, swatch: swatch(i) }))} />)}
+        {/* 値の軸の名前は、描く領域の一部として S で近づける。凡例は M で離す（docs/chart/size-and-spacing.md の「間隔」） */}
+        <div className="space-y-2">
+          {axisTitles ? (
+            // 左右の軸の名前は、それぞれの軸の上に置く。並ばない幅では折り返し、右の名前は右端にそろえる
+            <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 text-xs text-muted-foreground">
+              <p>{axisTitles.left}</p>
+              <p className="ml-auto text-right">{axisTitles.right}</p>
+            </div>
+          ) : (
+            valueTitle && <p className="text-xs text-muted-foreground">{valueTitle}</p>
+          )}
+          <div ref={setNode} style={{ height }} className="w-full">
+            {width > 0 && children({ width, height })}
+          </div>
+          {horizontalValueTitle && <p className="text-right text-xs text-muted-foreground">{horizontalValueTitle}</p>}
+        </div>
+      </div>
+    );
 
   return (
     <figure aria-labelledby={labelId} aria-describedby={descriptionId} className={cn("min-w-0 space-y-4", className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0 space-y-2">
-          <p id={labelId} className="font-medium">{label}</p>
-          <p id={descriptionId} className="text-sm text-muted-foreground">{description}</p>
+          <p id={labelId} className={cn("font-medium", !title && "sr-only")}>{label}</p>
+          <p id={descriptionId} className={cn("text-sm text-muted-foreground", !title && "sr-only")}>{description}</p>
         </div>
-        {!empty && (
+        {!empty && tableToggle && (
           <Button size="sm" onClick={() => setShowTable(v => !v)}>
             {showTable ? "グラフで見る" : "表で見る"}
           </Button>
         )}
       </div>
-      {empty ? (
-        // 文が折り返しても枠からはみ出さないように、高さは最小の高さにする
-        <div style={{ minHeight: height }} className="flex items-center justify-center rounded-md bg-muted px-4 text-center text-sm text-muted-foreground">
-          <p>{emptyMessage}</p>
-        </div>
-      ) : showTable ? (
+      {showTableAlways ? (
+        <>
+          {plot}
+          <div className="sr-only">{table}</div>
+        </>
+      ) : !empty && showTable ? (
         // 幅が狭くて横にスクロールするときだけ、キーボードでも動かせるように、フォーカスできるようにする
         <ScrollableTable label={label}>{table}</ScrollableTable>
-      ) : typeof children !== "function" ? (
-        children
       ) : (
-        <div className="space-y-4">
-          {legend ?? (seriesNames.length > 1 && <Legend items={seriesNames.map((name, i) => ({ name, swatch: swatch(i) }))} />)}
-          {/* 値の軸の名前は、描く領域の一部として S で近づける。凡例は M で離す（docs/chart/size-and-spacing.md の「間隔」） */}
-          <div className="space-y-2">
-            {axisTitles ? (
-              // 左右の軸の名前は、それぞれの軸の上に置く。並ばない幅では折り返し、右の名前は右端にそろえる
-              <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 text-xs text-muted-foreground">
-                <p>{axisTitles.left}</p>
-                <p className="ml-auto text-right">{axisTitles.right}</p>
-              </div>
-            ) : (
-              valueTitle && <p className="text-xs text-muted-foreground">{valueTitle}</p>
-            )}
-            <div ref={setNode} style={{ height }} className="w-full">
-              {width > 0 && children({ width, height })}
-            </div>
-            {horizontalValueTitle && <p className="text-right text-xs text-muted-foreground">{horizontalValueTitle}</p>}
-          </div>
-        </div>
+        plot
       )}
     </figure>
   );

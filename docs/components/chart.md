@@ -14,6 +14,8 @@
 | `emptyMessage` | 文字列 | 値が1つもないときの文。データがまだないときと、絞り込みの結果が0件のときで書き分ける。省いたときは「まだデータがありません。」 |
 | `height` | 数値（px） | 図の高さ。省いたときは240。幅は置いた場所に合わせる |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
+| `tableToggle` | 真偽値 | 「表で見る」ボタンを出すか。省いたときは `true`。`false` にすると、ボタンを出さず図だけを出し続ける。値の表は、見られない人のために sr-only で残したままにする（[chart/reading.md](../chart/reading.md) の CHART-004） |
+| `title` | 真偽値 | 図の上の名前（`label`）と要点の説明（`description`）を見た目に出すか。省いたときは `true`。`false` にすると見た目からは消すが、`figure` の `aria-labelledby`・`aria-describedby` へは結んだまま、sr-only で読み上げに残す（[chart/reading.md](../chart/reading.md) の CHART-004） |
 | `includeZero` | 真偽値 | `LineChart` だけが受け取る。値の軸を0から始めるか。省いたときは `true`。`false` にすると値の範囲に合わせて0より上から始め、端の目盛りの線に省略の印を付ける。量ではなく変化の形を読ませたいときだけに使う（[chart/axis.md](../chart/axis.md) の CHART-003） |
 | `emphasis` | 文字列 | `BarChart`、`LineChart`、`AreaChart` が受け取る。強調したい系列の名前（`series` の `name` と一致させる）。指定すると、その系列だけ通常の色・線の種類・印で描き、ほかの系列は実線のグレー（`muted-foreground`）にする。系列は、「伝えたい1系列の話」を示す主役と、沈めてよい背景とに分かれるので、グレーにした系列どうしは、線の種類や模様で互いを見分けさせなくてよい。凡例・ツールチップ・値の表は、系列の数によらず全系列分出す。一致する系列がなければ、強調なしと同じに描く |
 
@@ -63,6 +65,24 @@
   valueLabel="使っている容量"
   categoryLabel="月"
   emphasis="画像"
+/>
+```
+
+## 表への切り替えと名前・説明の表示（tableToggle・title）
+
+「表で見る」のボタンや、図の上の名前・説明が、画面の作りの中で不要なとき（ダッシュボードに小さく並べる、名前を外側の見出しで出しているときなど）は、`tableToggle` と `title` をそれぞれ `false` にする。見た目から消すだけで、値の表そのものと `figure` の `aria-labelledby`・`aria-describedby` は残すので、読み上げでは名前・説明・値の表のどれも読める（CHART-004）。
+
+```tsx
+<BarChart
+  label="窓口ごとの問い合わせ"
+  description="どの月もメールがいちばん多く、チャットは6月から増えています。"
+  labels={["4月", "5月", "6月"]}
+  series={[{ name: "メール", values: [80, 112, 140] }]}
+  unit="件"
+  valueLabel="問い合わせの数"
+  categoryLabel="月"
+  tableToggle={false}
+  title={false}
 />
 ```
 

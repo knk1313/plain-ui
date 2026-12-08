@@ -100,3 +100,30 @@ export const Hovered: Story = {
     hoverChartCell(canvasElement, 3, 8, 0, 7);
   },
 };
+
+// integer を指定すると、段の幅を整数にする。会話の件数のように、値が整数だけを取るときに使う
+export const Integer: Story = {
+  name: "段を整数にする（integer）",
+  args: {
+    label: "部署ごとの対応件数",
+    description: "営業部が、どの日も対応件数がいちばん多くなっています。",
+    labels: ["月", "火", "水", "木", "金"],
+    series: [
+      { name: "営業部", values: [0, 1, 2, 1, 2] },
+      { name: "開発部", values: [1, 0, 1, 2, 1] },
+    ],
+    unit: "件",
+    valueLabel: "対応件数",
+    seriesLabel: "部署",
+    integer: true,
+  },
+};
+
+// tableRowLimit を指定すると、値の表に新しい行だけを残し、省いた数を書く
+export const TableRowLimit: Story = {
+  name: "表の行数の上限（tableRowLimit）",
+  args: { tableRowLimit: 3 },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "表で見る" }));
+  },
+};

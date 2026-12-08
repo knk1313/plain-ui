@@ -116,6 +116,40 @@ describe("ContributionChart", () => {
     ]);
   });
 
+  it("tableRowLimit を指定すると、値の表に新しい週だけを残し、省いた数を書く", () => {
+    // 3週にまたがる21日分のデータ（2026年11月1日は日曜日）
+    render(<ContributionChart {...props} start={new Date(2026, 10, 1)} values={Array.from({ length: 21 }, (_, i) => i)} tableRowLimit={2} />);
+    fireEvent.click(screen.getByRole("button", { name: "表で見る" }));
+    const { rows } = tableRows("日ごとの更新");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.[0]).toBe("2026年11月8日〜");
+    expect(rows[1]?.[0]).toBe("2026年11月15日〜");
+    expect(screen.getByText("直近2週を表示")).not.toBeNull();
+  });
+
+  it("integer を指定すると、段の幅を整数にする", () => {
+    render(<ContributionChart {...props} integer values={[0, 1, 2]} />);
+    const legend = screen.getByRole("list", { name: "凡例" });
+    expect(within(legend).getAllByRole("listitem").map(item => item.textContent)).toEqual(["0", "1", "2"]);
+  });
+
+  it("tableToggle を false にすると、ボタンを出さず図のまま、値の表は sr-only で残す", () => {
+    render(<ContributionChart {...props} tableToggle={false} />);
+    expect(screen.queryByRole("button", { name: "表で見る" })).toBeNull();
+    expect(document.querySelector("svg[width]")).not.toBeNull();
+    const table = screen.getByRole("table", { name: "日ごとの更新" });
+    expect(table.closest(".sr-only")).not.toBeNull();
+  });
+
+  it("title を false にすると、名前と説明を見た目から消す", () => {
+    render(<ContributionChart {...props} title={false} />);
+    const label = screen.getByText("日ごとの更新");
+    expect(label.className).toContain("sr-only");
+    const figure = screen.getByRole("figure", { name: "日ごとの更新" });
+    const description = document.getElementById(figure.getAttribute("aria-describedby") ?? "");
+    expect(description?.className).toContain("sr-only");
+  });
+
   it("週の始まりを月曜にできる", () => {
     render(<ContributionChart {...props} weekStartsOn={1} />);
     // 水曜日は、月曜始まりの週では3行目

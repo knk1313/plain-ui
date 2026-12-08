@@ -28,14 +28,45 @@ export function heatmapStepSize(max: number): number {
   return max > 0 ? niceStep(max / HEATMAP_STEPS) : 1;
 }
 
-/** 値が入る段の番号（0〜4）。段は下の値を含み、上の値を含まない。最後の段だけは上の値も含む */
-export function heatmapStepOf(value: number, size: number): number {
-  // 小数の誤差（0.3 / 0.1 = 2.999…）で、1つ下の段に入らないようにする
-  return Math.min(HEATMAP_STEPS - 1, Math.max(0, Math.floor(value / size + 1e-9)));
+/** 段の幅と数 */
+export interface HeatmapSteps {
+  /** 1段の幅 */
+  size: number;
+  /** 段の数。5（HEATMAP_STEPS）以下 */
+  count: number;
 }
 
-// 段の範囲の文字（「0〜50」）。単位は値の名前の側（「問い合わせの数（件）」）に書くので、ここには付けない
+// 1、2、5、10 に10の累乗を掛けた、区切りのよい整数の間隔。raw 以上で最も小さい値を返す（niceStep と違い、2.5 の段は選ばない）
+function niceIntegerStep(raw: number): number {
+  const exp = Math.max(0, Math.floor(Math.log10(raw)));
+  const base = 10 ** exp;
+  const f = raw / base;
+  const nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+  return nice * base;
+}
+
+/**
+ * 値が整数だけを取るとき（integer）の、段の幅と数。
+ * 最大値が HEATMAP_STEPS（5）に満たないときは、幅を1にし、段の数を「0」から最大値までの整数の数（最大値+1）に減らす。
+ * 5以上のときは、幅を1・2・5・10…の整数にし、段の数は HEATMAP_STEPS のままにする
+ */
+export function heatmapSteps(max: number, integer = false): HeatmapSteps {
+  if (!integer) return { size: heatmapStepSize(max), count: HEATMAP_STEPS };
+  if (max <= 0) return { size: 1, count: 1 };
+  if (max < HEATMAP_STEPS) return { size: 1, count: Math.round(max) + 1 };
+  return { size: niceIntegerStep(max / HEATMAP_STEPS), count: HEATMAP_STEPS };
+}
+
+/** 値が入る段の番号（0〜count-1）。段は下の値を含み、上の値を含まない。最後の段だけは上の値も含む */
+export function heatmapStepOf(value: number, size: number, count: number = HEATMAP_STEPS): number {
+  // 小数の誤差（0.3 / 0.1 = 2.999…）で、1つ下の段に入らないようにする
+  return Math.min(count - 1, Math.max(0, Math.floor(value / size + 1e-9)));
+}
+
+// 段の範囲の文字（「0〜50」）。単位は値の名前の側（「問い合わせの数（件）」）に書くので、ここには付けない。
+// 幅が1のとき（整数の値を1刻みの段にしたとき）は、範囲ではなく段1つの値をそのまま書く（「0〜1」ではなく「0」）
 function stepRange(step: number, size: number): string {
+  if (size === 1) return formatNumber(step);
   const lo = Number((step * size).toPrecision(12));
   const hi = Number(((step + 1) * size).toPrecision(12));
   return `${formatNumber(lo)}〜${formatNumber(hi)}`;
@@ -55,11 +86,11 @@ export function HeatmapSwatch({ step }: { step: number | null }) {
 }
 
 // 段の凡例。段の見本と値の範囲を、薄い段から順にいつも出す。値のないセルがあるときは、最後に「値なし」を足す
-export function HeatmapLegend({ stepSize, hasNull }: { stepSize: number; hasNull: boolean }) {
+export function HeatmapLegend({ stepSize, stepCount = HEATMAP_STEPS, hasNull }: { stepSize: number; stepCount?: number; hasNull: boolean }) {
   return (
     <Legend
       items={[
-        ...Array.from({ length: HEATMAP_STEPS }, (_, step) => ({ name: stepRange(step, stepSize), swatch: <HeatmapSwatch step={step} /> })),
+        ...Array.from({ length: stepCount }, (_, step) => ({ name: stepRange(step, stepSize), swatch: <HeatmapSwatch step={step} /> })),
         ...(hasNull ? [{ name: "値なし", swatch: <HeatmapSwatch step={null} /> }] : []),
       ]}
     />

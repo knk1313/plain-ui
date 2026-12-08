@@ -175,6 +175,36 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it("アイコンだけのボタンに pending を渡しても、文字を重ねず、大きさを変えない", () => {
+    render(
+      <Button size="icon" variant="ghost" aria-label="フォルダを選ぶ" pending>
+        <span aria-hidden="true">📁</span>
+      </Button>,
+    );
+    // 名前は aria-label のままで、pendingLabel（「処理中」）に変わらない
+    const button = screen.getByRole("button", { name: "フォルダを選ぶ" });
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.className).toContain("size-11");
+    // 2つの文言を重ねる .grid は、アイコンだけのボタンには要らない
+    expect(button.querySelector(".grid")).toBeNull();
+    // pendingLabel は見えない文字として残る
+    const hiddenLabel = screen.getByText("処理中");
+    expect(hiddenLabel.className).toContain("sr-only");
+  });
+
+  it("アイコンだけのボタンの pending が false のときは、ふだんどおりアイコンを描く", () => {
+    render(
+      <Button size="icon-sm" variant="ghost" aria-label="閉じる" pending={false}>
+        <span aria-hidden="true">✕</span>
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "閉じる" });
+    expect(button.hasAttribute("aria-busy")).toBe(false);
+    expect(button.hasAttribute("aria-disabled")).toBe(false);
+    expect(screen.queryByText("処理中")).toBeNull();
+  });
+
   it("ひどく長い文言でも、名前をそのまま持つ", () => {
     const long = "とても長い名前のドキュメントを、チームのメンバー全員と共有して、あとから編集できるようにする".repeat(3);
     render(<Button>{long}</Button>);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import { CategoryAxis, ValueAxis, layoutPlot } from "../chart/Axis.js";
 import { ChartFrame } from "../chart/ChartFrame.js";
 import { ChartTooltip } from "../chart/ChartTooltip.js";
@@ -17,12 +17,20 @@ export interface BarChartProps extends ChartProps {
    * ほかの系列はグレー（muted-foreground）にする。凡例・ツールチップ・値の表は、系列の数によらず全系列分出す
    */
   emphasis?: string;
+  /**
+   * 基準値（baseline）からの発散で描くか。省いたときは false（いつもどおり0から積む棒）。
+   * true にすると、系列を1つとして扱い、baseline より大きい値を chart-2（ブルー）、小さい値を chart-3（オレンジ）で塗り分け、
+   * 棒を baseline から伸ばす。系列が2つ以上のときは、1つ目の系列だけを発散で描き、残りはいつもどおり描く。
+   * Likertスケールのアンケート結果（賛成/反対）のような、基準に対する正負を見せたいときに使う
+   */
+  diverging?: boolean;
+  /** diverging が true のときの基準値。省いたときは0 */
+  baseline?: number;
 }
 
-// 項目ごとの量を、縦の棒の長さで比べる。系列が2つ以上なら、項目ごとに棒を横に並べる。
-// 値の軸は0から始める（docs/chart/axis.md の CHART-003）
 export function BarChart(props: BarChartProps) {
   const id = safeId(useId());
+  useDivergingWarning(props.diverging, props.series.length);
   return (
     <ChartFrame {...props} component="BarChart" swatch={i => <BarSwatch id={`${id}-legend-${i}`} index={i} />}>
       {size => <BarPlot {...props} id={id} {...size} />}
@@ -30,11 +38,20 @@ export function BarChart(props: BarChartProps) {
   );
 }
 
+function useDivergingWarning(diverging: boolean | undefined, count: number) {
+  const tooMany = (diverging ?? false) && count > 1;
+  useEffect(() => {
+    if (tooMany) console.warn("BarChart: diverging は、系列が1つのグラフで使う。2つ以上の系列は、1つ目だけを発散で描く");
+  }, [tooMany]);
+}
+
 // 棒の太さの上限（px）。上限に達したら、残りの幅は群どうしの間に回す
 const BAR_MAX = 40;
 
-function BarPlot({ id, labels, series, unit, emphasis, width, height }: BarChartProps & { id: string; width: number; height: number }) {
-  const { plot, scale } = layoutPlot(valueRange(series), width, height);
+function BarPlot({ id, labels, series, unit, emphasis, diverging = false, baseline = 0, width, height }: BarChartProps & { id: string; width: number; height: number }) {
+  const baseRange = valueRange(series);
+  const range: [number, number] = diverging ? [Math.min(baseRange[0], baseline), Math.max(baseRange[1], baseline)] : baseRange;
+  const { plot, scale } = layoutPlot(range, width, height);
   const hover = useChartHover(plot, labels.length);
   const band = plot.width / Math.max(labels.length, 1);
   const count = Math.max(series.length, 1);
@@ -43,9 +60,12 @@ function BarPlot({ id, labels, series, unit, emphasis, width, height }: BarChart
   const barWidth = Math.max(1, Math.min(BAR_MAX, (band - groupGap(band) - BAR_GAP * (count - 1)) / count));
   const groupWidth = barWidth * count + BAR_GAP * (count - 1);
   const zero = scale.y(0);
+  const base = scale.y(baseline);
   const patternId = (i: number) => `${id}-bar-${i}`;
   const active = hover.index;
   const emphasized = emphasisIndex(series, emphasis);
+  const edgeValue = (i: number) => (diverging && i === 0 ? baseline : 0);
+  const edgeY = (i: number) => (diverging && i === 0 ? base : zero);
 
   return (
     <>
@@ -58,20 +78,25 @@ function BarPlot({ id, labels, series, unit, emphasis, width, height }: BarChart
           <rect x={plot.left + band * active} y={plot.top} width={band} height={plot.height} className="fill-muted" />
         )}
         <ValueAxis plot={plot} scale={scale} />
+        {diverging && baseline !== 0 && (
+          <line x1={plot.left} x2={plot.left + plot.width} y1={base} y2={base} strokeWidth="1.5" strokeDasharray="4 2" className="stroke-muted-foreground" />
+        )}
         {labels.map((_, row) => {
           const start = plot.left + band * row + (band - groupWidth) / 2;
           return series.map((s, i) => {
             const value = s.values[row];
-            if (typeof value !== "number" || !Number.isFinite(value) || value === 0) return null;
+            if (typeof value !== "number" || !Number.isFinite(value) || value === edgeValue(i)) return null;
             const y = scale.y(value);
-            const paint = barPaint(patternId(i), i, isDeemphasized(i, emphasized));
+            const paint =
+              diverging && i === 0 ? barPaint(patternId(i), value >= baseline ? 1 : 2) : barPaint(patternId(i), i, isDeemphasized(i, emphasized));
+            const edge = edgeY(i);
             return (
               <rect
                 key={`${row}-${i}`}
                 x={start + i * (barWidth + BAR_GAP)}
-                y={Math.min(y, zero)}
+                y={Math.min(y, edge)}
                 width={barWidth}
-                height={Math.abs(zero - y)}
+                height={Math.abs(edge - y)}
                 fill={paint.fill}
                 strokeWidth={paint.fill ? 1.5 : undefined}
                 className={paint.className}

@@ -129,3 +129,34 @@ export const Emphasis: Story = {
   },
 };
 
+// diverging で、基準値（省いたときは0）からの正負を2色で塗り分ける
+export const Diverging: Story = {
+  name: "基準値からの発散（diverging）",
+  args: {
+    label: "設問ごとの賛否の差",
+    description: "設問2だけ、反対が賛成を上回っています。",
+    labels: ["設問1", "設問2", "設問3", "設問4"],
+    series: [{ name: "賛成 - 反対", values: [32, -12, 8, 4] }],
+    unit: "pt",
+    valueLabel: "賛成と反対の差",
+    categoryLabel: "設問",
+    diverging: true,
+  },
+};
+
+// diverging に baseline を渡すと、0ではなくその値を基準にして発散で描く
+export const DivergingWithBaseline: Story = {
+  name: "基準値を指定した発散",
+  args: {
+    label: "生徒ごとの得点",
+    description: "合格ライン（60点）を下回っているのは、Dさんだけです。",
+    labels: ["Aさん", "Bさん", "Cさん", "Dさん"],
+    series: [{ name: "得点", values: [82, 68, 61, 45] }],
+    unit: "点",
+    valueLabel: "得点",
+    categoryLabel: "生徒",
+    diverging: true,
+    baseline: 60,
+  },
+};
+

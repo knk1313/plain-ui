@@ -172,14 +172,15 @@ export interface HorizontalValueScale {
   x: (value: number) => number;
 }
 
-// 横の値の軸の目盛りを決める。目盛りの数は幅48pxに1つ、2〜6つを目安にし、隣り合う目盛りの値の間が LABEL_GAP（S）より狭くなるなら減らす
-function horizontalTicks(range: [number, number], plotWidth: number): number[] {
+// 横の値の軸の目盛りを決める。目盛りの数は幅48pxに1つ、2〜6つを目安にし、隣り合う目盛りの値の間が LABEL_GAP（S）より狭くなるなら減らす。
+// includeZero を false にすると、0 を含めずに値の範囲で分ける（DumbbellChart が、変化の形を読ませたいときに使う。CHART-003）
+export function horizontalTicks(range: [number, number], plotWidth: number, includeZero = true): number[] {
   for (let count = tickCount(plotWidth); count >= 1; count--) {
-    const ticks = niceTicks(range[0], range[1], count);
+    const ticks = niceTicks(range[0], range[1], count, includeZero);
     const widest = Math.max(...ticks.map(t => textWidth(formatNumber(t))));
     if (count === 1 || plotWidth / (ticks.length - 1) >= widest + LABEL_GAP) return ticks;
   }
-  return niceTicks(range[0], range[1], 1);
+  return niceTicks(range[0], range[1], 1, includeZero);
 }
 
 // 横と縦の両方が値の軸のグラフ（散布図）の、描く範囲と2つの値の軸を決める。

@@ -6,12 +6,18 @@ import { ChartFrame } from "../chart/ChartFrame.js";
 import { ChartTooltip } from "../chart/ChartTooltip.js";
 import { formatValue } from "../chart/format.js";
 import { valueRange } from "../chart/scale.js";
-import { BarSwatch, SeriesPattern, barPaint, safeId } from "../chart/series.js";
+import { BarSwatch, SeriesPattern, barPaint, emphasisIndex, isDeemphasized, safeId } from "../chart/series.js";
 import { BAR_GAP, groupGap } from "../chart/spacing.js";
 import type { ChartProps } from "../chart/types.js";
 import { ChartTooltipContent, useChartHover } from "../chart/useChartHover.js";
 
-export type BarChartProps = ChartProps;
+export interface BarChartProps extends ChartProps {
+  /**
+   * 強調したい系列の名前（series の name と一致させる）。指定すると、その系列だけ通常の色で描き、
+   * ほかの系列はグレー（muted-foreground）にする。凡例・ツールチップ・値の表は、系列の数によらず全系列分出す
+   */
+  emphasis?: string;
+}
 
 // 項目ごとの量を、縦の棒の長さで比べる。系列が2つ以上なら、項目ごとに棒を横に並べる。
 // 値の軸は0から始める（docs/chart/axis.md の CHART-003）
@@ -27,7 +33,7 @@ export function BarChart(props: BarChartProps) {
 // 棒の太さの上限（px）。上限に達したら、残りの幅は群どうしの間に回す
 const BAR_MAX = 40;
 
-function BarPlot({ id, labels, series, unit, width, height }: BarChartProps & { id: string; width: number; height: number }) {
+function BarPlot({ id, labels, series, unit, emphasis, width, height }: BarChartProps & { id: string; width: number; height: number }) {
   const { plot, scale } = layoutPlot(valueRange(series), width, height);
   const hover = useChartHover(plot, labels.length);
   const band = plot.width / Math.max(labels.length, 1);
@@ -39,6 +45,7 @@ function BarPlot({ id, labels, series, unit, width, height }: BarChartProps & { 
   const zero = scale.y(0);
   const patternId = (i: number) => `${id}-bar-${i}`;
   const active = hover.index;
+  const emphasized = emphasisIndex(series, emphasis);
 
   return (
     <>
@@ -57,7 +64,7 @@ function BarPlot({ id, labels, series, unit, width, height }: BarChartProps & { 
             const value = s.values[row];
             if (typeof value !== "number" || !Number.isFinite(value) || value === 0) return null;
             const y = scale.y(value);
-            const paint = barPaint(patternId(i), i);
+            const paint = barPaint(patternId(i), i, isDeemphasized(i, emphasized));
             return (
               <rect
                 key={`${row}-${i}`}

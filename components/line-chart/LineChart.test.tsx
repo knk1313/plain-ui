@@ -87,4 +87,13 @@ describe("LineChart", () => {
     expect(ticks[0]).toBe("420");
     expect(document.querySelector("[data-axis-break]")).not.toBeNull();
   });
+
+  it("emphasis で選んだ系列だけ通常の線で描き、ほかは実線のグレーにする", () => {
+    render(<LineChart {...props} emphasis="動画" />);
+    expect(document.querySelector("svg[width] path.stroke-chart-2")).not.toBeNull();
+    const muted = document.querySelector("svg[width] path.stroke-muted-foreground");
+    expect(muted).not.toBeNull();
+    expect(muted?.getAttribute("stroke-dasharray")).toBeNull();
+    expect(document.querySelector("svg[width] path.stroke-chart-1")).toBeNull();
+  });
 });

@@ -6,12 +6,17 @@ import { ChartFrame } from "../chart/ChartFrame.js";
 import { ChartTooltip } from "../chart/ChartTooltip.js";
 import { formatValue } from "../chart/format.js";
 import { valueRange } from "../chart/scale.js";
-import { BarSwatch, SeriesPattern, barPaint, safeId } from "../chart/series.js";
+import { BarSwatch, SeriesPattern, barPaint, emphasisIndex, isDeemphasized, safeId } from "../chart/series.js";
 import { BAR_GAP, groupGap } from "../chart/spacing.js";
 import type { ChartProps } from "../chart/types.js";
 import { ChartTooltipContent, useChartHover } from "../chart/useChartHover.js";
 
 export interface BarChartProps extends ChartProps {
+  /**
+   * 強調したい系列の名前（series の name と一致させる）。指定すると、その系列だけ通常の色で描き、
+   * ほかの系列はグレー（muted-foreground）にする。凡例・ツールチップ・値の表は、系列の数によらず全系列分出す
+   */
+  emphasis?: string;
   /**
    * 基準値（baseline）からの発散で描くか。省いたときは false（いつもどおり0から積む棒）。
    * true にすると、系列を1つとして扱い、baseline より大きい値を chart-2（ブルー）、小さい値を chart-3（オレンジ）で塗り分け、
@@ -43,7 +48,7 @@ function useDivergingWarning(diverging: boolean | undefined, count: number) {
 // 棒の太さの上限（px）。上限に達したら、残りの幅は群どうしの間に回す
 const BAR_MAX = 40;
 
-function BarPlot({ id, labels, series, unit, diverging = false, baseline = 0, width, height }: BarChartProps & { id: string; width: number; height: number }) {
+function BarPlot({ id, labels, series, unit, emphasis, diverging = false, baseline = 0, width, height }: BarChartProps & { id: string; width: number; height: number }) {
   const baseRange = valueRange(series);
   const range: [number, number] = diverging ? [Math.min(baseRange[0], baseline), Math.max(baseRange[1], baseline)] : baseRange;
   const { plot, scale } = layoutPlot(range, width, height);
@@ -58,6 +63,7 @@ function BarPlot({ id, labels, series, unit, diverging = false, baseline = 0, wi
   const base = scale.y(baseline);
   const patternId = (i: number) => `${id}-bar-${i}`;
   const active = hover.index;
+  const emphasized = emphasisIndex(series, emphasis);
   const edgeValue = (i: number) => (diverging && i === 0 ? baseline : 0);
   const edgeY = (i: number) => (diverging && i === 0 ? base : zero);
 
@@ -81,7 +87,8 @@ function BarPlot({ id, labels, series, unit, diverging = false, baseline = 0, wi
             const value = s.values[row];
             if (typeof value !== "number" || !Number.isFinite(value) || value === edgeValue(i)) return null;
             const y = scale.y(value);
-            const paint = diverging && i === 0 ? barPaint(patternId(i), value >= baseline ? 1 : 2) : barPaint(patternId(i), i);
+            const paint =
+              diverging && i === 0 ? barPaint(patternId(i), value >= baseline ? 1 : 2) : barPaint(patternId(i), i, isDeemphasized(i, emphasized));
             const edge = edgeY(i);
             return (
               <rect

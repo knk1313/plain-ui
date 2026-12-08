@@ -113,4 +113,14 @@ describe("AreaChart", () => {
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0][0]).toContain("CHART-011");
   });
+
+  it("emphasis で選んだ系列だけ通常の面と線で描き、ほかは実線のグレーにする", () => {
+    render(<AreaChart {...props} emphasis="画像" />);
+    expect(document.querySelector("svg[width] path.fill-chart-2")).not.toBeNull();
+    expect(document.querySelector("svg[width] path.stroke-chart-2")).not.toBeNull();
+    expect(document.querySelector("svg[width] path.fill-muted-foreground")).not.toBeNull();
+    const mutedLine = document.querySelector("svg[width] path.stroke-muted-foreground");
+    expect(mutedLine).not.toBeNull();
+    expect(mutedLine?.getAttribute("stroke-dasharray")).toBeNull();
+  });
 });

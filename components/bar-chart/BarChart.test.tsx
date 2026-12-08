@@ -138,6 +138,22 @@ describe("BarChart", () => {
     expect(warn.mock.calls[0][0]).toContain("CHART-008");
   });
 
+  it("emphasis で選んだ系列だけ通常の色で描き、ほかはグレーにする。凡例は全系列分出す", () => {
+    render(<BarChart {...props} emphasis="電話" />);
+    // 強調した「電話」は通常どおり stroke-chart-2（模様つき）、「メール」はグレーの塗りつぶしになる
+    expect(document.querySelectorAll("svg[width] > rect.stroke-chart-2")).toHaveLength(2);
+    expect(document.querySelectorAll("svg[width] > rect.fill-muted-foreground")).toHaveLength(3);
+    expect(document.querySelectorAll("svg[width] > rect.fill-chart-1")).toHaveLength(0);
+    const legend = screen.getByRole("list", { name: "凡例" });
+    expect(within(legend).getAllByRole("listitem").map(item => item.textContent)).toEqual(["メール", "電話"]);
+  });
+
+  it("emphasis に一致する系列がないときは、強調なしと同じに描く", () => {
+    render(<BarChart {...props} emphasis="存在しない系列" />);
+    expect(document.querySelectorAll("svg[width] > rect.fill-chart-1")).toHaveLength(3);
+    expect(document.querySelectorAll("svg[width] > rect.fill-muted-foreground")).toHaveLength(0);
+  });
+
   it("diverging は、基準値より大きい値をブルー、小さい値をオレンジで塗り分ける", () => {
     render(
       <BarChart

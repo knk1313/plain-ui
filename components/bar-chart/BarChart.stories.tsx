@@ -119,6 +119,16 @@ export const Hovered: Story = {
   },
 };
 
+// emphasis で、伝えたい1系列だけをアクセント色にし、残りをグレーにする
+export const Emphasis: Story = {
+  name: "強調表示（emphasis）",
+  args: {
+    ...MultipleSeries.args,
+    description: "チャットだけが、6月にかけて増え続けています。",
+    emphasis: "チャット",
+  },
+};
+
 // diverging で、基準値（省いたときは0）からの正負を2色で塗り分ける
 export const Diverging: Story = {
   name: "基準値からの発散（diverging）",

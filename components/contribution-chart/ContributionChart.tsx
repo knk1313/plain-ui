@@ -7,7 +7,7 @@ import type { PlotArea } from "../chart/Axis.js";
 import { ChartLayout } from "../chart/ChartFrame.js";
 import { ChartTooltip } from "../chart/ChartTooltip.js";
 import { axisTitle, formatValue } from "../chart/format.js";
-import { HeatmapLegend, HeatmapSwatch, STEP_FILL, heatmapStepOf, heatmapStepSize, isValue } from "../chart/heatmap.js";
+import { HeatmapLegend, HeatmapSwatch, STEP_FILL, heatmapStepOf, heatmapSteps, isValue } from "../chart/heatmap.js";
 import { AXIS_FONT_SIZE, textWidth } from "../chart/scale.js";
 import { CELL_GAP, LABEL_GAP } from "../chart/spacing.js";
 import { ChartTooltipContent, useChartHover } from "../chart/useChartHover.js";
@@ -34,6 +34,24 @@ export interface ContributionChartProps {
   emptyMessage?: string;
   /** 外側の配置（余白と幅）だけに使う */
   className?: string;
+  /**
+   * 段の幅を整数にするか。省いたときは false（今までどおりの5段）。
+   * true にすると、最大値が5に満たないときは段の数を最大値+1に減らし、幅はいつも1にする（例：最大2なら「0」「1」「2」の3段）。
+   * 会話の件数のように、値が整数だけを取るときに指定する
+   */
+  integer?: boolean;
+  /** 値の表に出す行（週）の数の上限。超えたときは、新しい週から残し、表の下に「直近n件を表示」と書く */
+  tableRowLimit?: number;
+  /**
+   * 「表で見る」ボタンを出すか。省いたときは true。
+   * false にすると、ボタンを出さず図だけを出し続ける。値の表は、見られない人のために sr-only で残したままにする（CHART-004）
+   */
+  tableToggle?: boolean;
+  /**
+   * 図の上の名前（label）と要点の説明（description）を見た目に出すか。省いたときは true。
+   * false にすると見た目からは消すが、figure の aria-labelledby・aria-describedby へは結んだまま、sr-only で読み上げに残す（CHART-004）
+   */
+  title?: boolean;
 }
 
 // セルの大きさ（px）。間隔ではなく形の値（docs/chart/size-and-spacing.md の「間隔」の表の外）。
@@ -90,13 +108,18 @@ export function ContributionChart({
   unit,
   valueLabel = "値",
   weekStartsOn = 0,
+  integer = false,
+  tableRowLimit,
   ...props
 }: ContributionChartProps) {
   useNegativeWarning(values);
   const layout = layoutDays(start, values.length, weekStartsOn);
-  const stepSize = heatmapStepSize(Math.max(0, ...values.filter(isValue)));
+  const { size: stepSize, count: stepCount } = heatmapSteps(Math.max(0, ...values.filter(isValue)), integer);
   const hasNull = values.some(v => !isValue(v));
   const days = weekDays(weekStartsOn).map(formatWeekday);
+  // 表の行（週）の数の上限。超えたときは、新しい週（配列の後ろ）から残す（図の側で古い週を省くときと同じ向き）
+  const shownWeeks = tableRowLimit !== undefined ? Math.min(layout.weeks, Math.max(0, tableRowLimit)) : layout.weeks;
+  const firstTableWeek = layout.weeks - shownWeeks;
 
   return (
     <ChartLayout
@@ -107,36 +130,42 @@ export function ContributionChart({
       valueTitle={axisTitle(valueLabel, unit)}
       height={PLOT_HEIGHT}
       swatch={() => null}
-      legend={<HeatmapLegend stepSize={stepSize} hasNull={hasNull} />}
+      legend={<HeatmapLegend stepSize={stepSize} stepCount={stepCount} hasNull={hasNull} />}
       table={
         // 図と同じ向き（週を列）にすると、1年で53列になり横に長くなりすぎるので、週を行、曜日を列にする
-        <Table>
-          <caption className="sr-only">{props.label}</caption>
-          <TableHead>
-            <TableRow>
-              <TableHeaderCell>週</TableHeaderCell>
-              {days.map((day, i) => (
-                <TableHeaderCell key={i} className="text-right">{day.long}</TableHeaderCell>
-              ))}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {Array.from({ length: layout.weeks }, (_, week) => (
-              <TableRow key={week}>
-                <TableHeaderCell scope="row">{`${formatDate(layout.weekStart(week))}〜`}</TableHeaderCell>
-                {days.map((_, row) => {
-                  const day = layout.dayAt(week, row);
-                  // 範囲の外の日は、値の当てはまらないセルなので「—」と書く。記録していない日（null）は「値なし」と書き、2つを混ぜない
-                  return (
-                    <TableCell key={row} className="whitespace-nowrap text-right tabular-nums">
-                      {day === null ? "—" : formatValue(values[day] ?? null, unit)}
-                    </TableCell>
-                  );
-                })}
+        <>
+          <Table>
+            <caption className="sr-only">{props.label}</caption>
+            <TableHead>
+              <TableRow>
+                <TableHeaderCell>週</TableHeaderCell>
+                {days.map((day, i) => (
+                  <TableHeaderCell key={i} className="text-right">{day.long}</TableHeaderCell>
+                ))}
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHead>
+            <TableBody>
+              {Array.from({ length: shownWeeks }, (_, i) => {
+                const week = firstTableWeek + i;
+                return (
+                  <TableRow key={week}>
+                    <TableHeaderCell scope="row">{`${formatDate(layout.weekStart(week))}〜`}</TableHeaderCell>
+                    {days.map((_, row) => {
+                      const day = layout.dayAt(week, row);
+                      // 範囲の外の日は、値の当てはまらないセルなので「—」と書く。記録していない日（null）は「値なし」と書き、2つを混ぜない
+                      return (
+                        <TableCell key={row} className="whitespace-nowrap text-right tabular-nums">
+                          {day === null ? "—" : formatValue(values[day] ?? null, unit)}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+          {firstTableWeek > 0 && <p className="text-xs text-muted-foreground">{`直近${shownWeeks}週を表示`}</p>}
+        </>
       }
     >
       {size => (
@@ -147,6 +176,7 @@ export function ContributionChart({
           valueLabel={valueLabel}
           layout={layout}
           stepSize={stepSize}
+          stepCount={stepCount}
           dayNames={days.map(day => day.narrow)}
           width={size.width}
         />
@@ -162,11 +192,12 @@ interface ContributionPlotProps {
   valueLabel: string;
   layout: Layout;
   stepSize: number;
+  stepCount: number;
   dayNames: readonly string[];
   width: number;
 }
 
-function ContributionPlot({ start, values, unit, valueLabel, layout, stepSize, dayNames, width }: ContributionPlotProps) {
+function ContributionPlot({ start, values, unit, valueLabel, layout, stepSize, stepCount, dayNames, width }: ContributionPlotProps) {
   // 曜日の名前の幅（1文字）と、描く領域の間（S）
   const left = Math.ceil(Math.max(...dayNames.map(name => textWidth(name)))) + LABEL_GAP;
   // 幅に収まる週の数。収まらない週は、古いほうから省き、新しい週を残す
@@ -235,7 +266,7 @@ function ContributionPlot({ start, values, unit, valueLabel, layout, stepSize, d
             if (!isValue(value)) {
               return <rect key={`${col}-${row}`} x={x + 0.5} y={y + 0.5} width={CELL_SIZE - 1} height={CELL_SIZE - 1} fill="none" strokeWidth="1" className="stroke-muted-foreground" />;
             }
-            return <rect key={`${col}-${row}`} x={x} y={y} width={CELL_SIZE} height={CELL_SIZE} className={STEP_FILL[heatmapStepOf(value, stepSize)]} />;
+            return <rect key={`${col}-${row}`} x={x} y={y} width={CELL_SIZE} height={CELL_SIZE} className={STEP_FILL[heatmapStepOf(value, stepSize, stepCount)]} />;
           }),
         )}
         {/* マウスを乗せている日を、外側の線で示す。線はセルの間（XS）に描き、セルの面に重ねない */}
@@ -268,7 +299,7 @@ function ContributionPlot({ start, values, unit, valueLabel, layout, stepSize, d
             rows={[
               {
                 name: valueLabel,
-                swatch: <HeatmapSwatch step={isValue(values[activeDay]) ? heatmapStepOf(values[activeDay] as number, stepSize) : null} />,
+                swatch: <HeatmapSwatch step={isValue(values[activeDay]) ? heatmapStepOf(values[activeDay] as number, stepSize, stepCount) : null} />,
                 value: formatValue(values[activeDay] ?? null, unit),
               },
             ]}

@@ -144,6 +144,18 @@ export const Diverging: Story = {
   },
 };
 
+// tableToggle を false にすると、「表で見る」ボタンを出さず、図だけを出し続ける
+export const TableToggleOff: Story = {
+  name: "表への切り替えをオフ（tableToggle）",
+  args: { ...MultipleSeries.args, tableToggle: false },
+};
+
+// title を false にすると、図の上の名前と説明を見た目から消す（画面の見出しで名前を出しているときなど）
+export const TitleOff: Story = {
+  name: "名前・説明の表示をオフ（title）",
+  args: { ...MultipleSeries.args, title: false },
+};
+
 // diverging に baseline を渡すと、0ではなくその値を基準にして発散で描く
 export const DivergingWithBaseline: Story = {
   name: "基準値を指定した発散",

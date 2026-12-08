@@ -24,6 +24,8 @@
 | `emptyMessage` | 文字列 | 描ける点が1つもないときの文。データがまだないときと、絞り込みの結果が0件のときで書き分ける。省いたときは「まだデータがありません。」 |
 | `height` | 数値（px） | 図の高さ。省いたときは240。幅は置いた場所に合わせる |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
+| `tableToggle` | 真偽値 | 「表で見る」ボタンを出すか。省いたときは `true`（[components/chart.md](./chart.md) の `tableToggle`） |
+| `title` | 真偽値 | 図の上の名前・説明を見た目に出すか。省いたときは `true`（[components/chart.md](./chart.md) の `title`） |
 
 ```tsx
 <ScatterChart

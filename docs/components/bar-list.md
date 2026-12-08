@@ -30,6 +30,8 @@
 | `categoryLabel` | 文字列 | 項目の名前の見出し（「フォルダ」）。値の表の1列目の見出しにする。省いたときは「項目」 |
 | `emptyMessage` | 文字列 | 値が1つもないときの文。データがまだないときと、絞り込みの結果が0件のときで書き分ける。省いたときは「まだデータがありません。」 |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
+| `tableToggle` | 真偽値 | 「表で見る」ボタンを出すか。省いたときは `true`（[components/chart.md](./chart.md) の `tableToggle`） |
+| `title` | 真偽値 | 図の上の名前・説明を見た目に出すか。省いたときは `true`（[components/chart.md](./chart.md) の `title`） |
 
 `BarChart` と違い、`height` は受け取らない。高さは項目の数で決まる。値が1つもないときの文は、ほかのグラフと同じ240pxの高さで出す。
 

@@ -49,6 +49,16 @@ export interface RadialChartProps {
   height?: number;
   /** 外側の配置（余白と幅）だけに使う */
   className?: string;
+  /**
+   * 「表で見る」ボタンを出すか。省いたときは true。
+   * false にすると、ボタンを出さず図だけを出し続ける。値の表は、見られない人のために sr-only で残したままにする（CHART-004）
+   */
+  tableToggle?: boolean;
+  /**
+   * 図の上の名前（label）と要点の説明（description）を見た目に出すか。省いたときは true。
+   * false にすると見た目からは消すが、figure の aria-labelledby・aria-describedby へは結んだまま、sr-only で読み上げに残す（CHART-004）
+   */
+  title?: boolean;
 }
 
 // リングの数の上限（docs/chart/drawing.md の CHART-024）。内側のリングほど短くなり、4つ目からは弧の長さを見比べられない

@@ -72,6 +72,24 @@ describe("BarChart", () => {
     expect(document.querySelector("svg")).toBeNull();
   });
 
+  it("tableToggle を false にすると、ボタンを出さず図のまま、値の表は sr-only で残す", () => {
+    render(<BarChart {...props} tableToggle={false} />);
+    expect(screen.queryByRole("button", { name: "表で見る" })).toBeNull();
+    expect(document.querySelector("svg")).not.toBeNull();
+    const table = screen.getByRole("table", { name: "窓口ごとの問い合わせ" });
+    expect(table.closest(".sr-only")).not.toBeNull();
+    expect(within(table).getByRole("rowheader", { name: "5月" })).not.toBeNull();
+  });
+
+  it("title を false にすると、名前と説明は見た目から消し、figure の名前付けは残す", () => {
+    render(<BarChart {...props} title={false} />);
+    const figure = screen.getByRole("figure", { name: "窓口ごとの問い合わせ" });
+    const label = screen.getByText("窓口ごとの問い合わせ");
+    expect(label.className).toContain("sr-only");
+    const description = document.getElementById(figure.getAttribute("aria-describedby") ?? "");
+    expect(description?.className).toContain("sr-only");
+  });
+
   it("マウスを乗せた項目の値をツールチップに出し、離すと Esc キーで消す", () => {
     render(<BarChart {...props} />);
     const target = document.querySelector<SVGRectElement>('svg rect[fill="transparent"]')!;

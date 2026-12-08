@@ -76,6 +76,42 @@ describe("HeatmapChart", () => {
     expect(screen.getByText("問い合わせの数（件）")).not.toBeNull();
   });
 
+  it("integer を指定すると、段の幅を整数にし、最大値が5未満なら段の数を減らす", () => {
+    render(<HeatmapChart {...props} integer series={[{ name: "平日", values: [0, 1, 2] }]} />);
+    // 最大2、整数指定なので幅は1、段は0・1・2の3段
+    expect(cells(1)).toHaveLength(1);
+    expect(cells(2)).toHaveLength(1);
+    expect(cells(3)).toHaveLength(1);
+    const legend = screen.getByRole("list", { name: "凡例" });
+    expect(within(legend).getAllByRole("listitem").map(item => item.textContent)).toEqual(["0", "1", "2"]);
+  });
+
+  it("integer を省いたときは、値がすべて整数でも、いつもどおりの5段のまま変わらない", () => {
+    render(<HeatmapChart {...props} />);
+    expect(cells(1)).toHaveLength(4);
+    expect(cells(5)).toHaveLength(1);
+  });
+
+  it("tableRowLimit を指定すると、値の表に新しい行だけを残し、省いた数を書く", () => {
+    render(
+      <HeatmapChart
+        {...props}
+        series={[
+          { name: "月曜日", values: [1, 2, 3] },
+          { name: "火曜日", values: [4, 5, 6] },
+          { name: "水曜日", values: [7, 8, 9] },
+        ]}
+        tableRowLimit={2}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "表で見る" }));
+    const table = screen.getByRole("table", { name: "曜日と時間帯ごとの問い合わせ" });
+    expect(within(table).queryByRole("rowheader", { name: "月曜日" })).toBeNull();
+    expect(within(table).getByRole("rowheader", { name: "火曜日" })).not.toBeNull();
+    expect(within(table).getByRole("rowheader", { name: "水曜日" })).not.toBeNull();
+    expect(screen.getByText("直近2件を表示")).not.toBeNull();
+  });
+
   it("小数の値も、段の境目の値を上の段に入れる", () => {
     render(<HeatmapChart {...props} unit="%" series={[{ name: "平日", values: [0.3, 0.5, 0.1] }]} />);
     // 最大 0.5 を5段に分けると1段は0.1。0.1 は2段目、0.3 は4段目、0.5 は5段目

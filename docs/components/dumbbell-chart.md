@@ -24,6 +24,8 @@
 | `includeZero` | 真偽値 | 値の軸を0から始めるか。省いたときは `true`。`false` にすると、値の範囲に合わせて0より上から始め、端の目盛りの線に省略の印を付ける（CHART-003） |
 | `emptyMessage` | 文字列 | 値が1つもないときの文。データがまだないときと、絞り込みの結果が0件のときで書き分ける。省いたときは「まだデータがありません。」 |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
+| `tableToggle` | 真偽値 | 「表で見る」ボタンを出すか。省いたときは `true`（[components/chart.md](./chart.md) の `tableToggle`） |
+| `title` | 真偽値 | 図の上の名前・説明を見た目に出すか。省いたときは `true`（[components/chart.md](./chart.md) の `title`） |
 
 図の高さは、項目の数に合わせて決まるので、`height` は受け取らない。
 

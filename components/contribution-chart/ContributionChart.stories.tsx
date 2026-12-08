@@ -94,3 +94,24 @@ export const Hovered: Story = {
     hoverChartAt(canvasElement, 0.7, 0.4);
   },
 };
+
+// integer を指定すると、段の幅を整数にする。会話の件数のように、値が整数だけを取るときに使う
+export const Integer: Story = {
+  name: "段を整数にする（integer）",
+  args: {
+    description: "月の後半にかけて、対応した件数が増えています。",
+    start: new Date(2026, 10, 1),
+    values: sampleValues(new Date(2026, 10, 1), 30).map(v => v % 3),
+    valueLabel: "対応件数",
+    integer: true,
+  },
+};
+
+// tableRowLimit を指定すると、値の表に新しい週だけを残し、省いた数を書く
+export const TableRowLimit: Story = {
+  name: "表の行数の上限（tableRowLimit）",
+  args: { ...MondayStart.args, tableRowLimit: 4 },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "表で見る" }));
+  },
+};

@@ -7,7 +7,7 @@ import { CategoryAxis, type PlotArea } from "../chart/Axis.js";
 import { ChartFrame } from "../chart/ChartFrame.js";
 import { ChartTooltip } from "../chart/ChartTooltip.js";
 import { formatValue } from "../chart/format.js";
-import { HeatmapLegend, HeatmapSwatch, STEP_FILL, STEP_TEXT, heatmapStepOf, heatmapStepSize, isValue } from "../chart/heatmap.js";
+import { HeatmapLegend, HeatmapSwatch, STEP_FILL, STEP_TEXT, heatmapStepOf, heatmapSteps, isValue } from "../chart/heatmap.js";
 import { AXIS_FONT_SIZE, LABEL_MAX, textWidth, truncate, valueRange } from "../chart/scale.js";
 import { CELL_GAP, LABEL_GAP } from "../chart/spacing.js";
 import type { ChartProps, ChartSeries } from "../chart/types.js";
@@ -20,6 +20,14 @@ export interface HeatmapChartProps extends Omit<ChartProps, "categoryLabel"> {
   series: readonly ChartSeries[];
   /** 縦の軸の名前（「曜日」）。値の表の1列目の見出しにする。省いたときは「項目」 */
   seriesLabel?: string;
+  /**
+   * 段の幅を整数にするか。省いたときは false（今までどおりの5段）。
+   * true にすると、最大値が5に満たないときは段の数を最大値+1に減らし、幅はいつも1にする（例：最大2なら「0」「1」「2」の3段）。
+   * 値が件数のように整数だけを取るときに指定する（渡した値から自動では判定しない。値がすべて整数というだけでは、連続した量である場合もあるため）
+   */
+  integer?: boolean;
+  /** 値の表に出す行の数の上限。超えたときは、新しい行から残し、表の下に「直近n件を表示」と書く */
+  tableRowLimit?: number;
 }
 
 // 正と負のある値は、薄い〜濃いの1方向の段では読み違えるので、開発時に知らせる（docs/chart/drawing.md の CHART-021）
@@ -32,11 +40,11 @@ function useNegativeWarning(series: readonly ChartSeries[]) {
 
 // 2つの軸の組み合わせ（行と列）ごとの量を、セルの濃さで示す。
 // 色の濃さだけで読ませず、セルに値を書き、凡例に段と値の範囲を出し、値の表とツールチップでも同じ値を読めるようにする
-export function HeatmapChart({ seriesLabel, ...props }: HeatmapChartProps) {
+export function HeatmapChart({ seriesLabel, integer = false, ...props }: HeatmapChartProps) {
   useNegativeWarning(props.series);
-  const size = heatmapStepSize(Math.max(0, valueRange(props.series)[1]));
+  const { size, count } = heatmapSteps(Math.max(0, valueRange(props.series)[1]), integer);
   const hasNull = props.series.some(s => props.labels.some((_, i) => !isValue(s.values[i])));
-  const legend = <HeatmapLegend stepSize={size} hasNull={hasNull} />;
+  const legend = <HeatmapLegend stepSize={size} stepCount={count} hasNull={hasNull} />;
   return (
     <ChartFrame
       {...props}
@@ -47,7 +55,7 @@ export function HeatmapChart({ seriesLabel, ...props }: HeatmapChartProps) {
       maxSeries={Infinity}
       seriesAsRows
     >
-      {box => <HeatmapPlot {...props} stepSize={size} {...box} />}
+      {box => <HeatmapPlot {...props} stepSize={size} stepCount={count} {...box} />}
     </ChartFrame>
   );
 }
@@ -60,9 +68,10 @@ function HeatmapPlot({
   series,
   unit,
   stepSize,
+  stepCount,
   width,
   height,
-}: Omit<HeatmapChartProps, "label" | "description"> & { stepSize: number; width: number; height: number }) {
+}: Omit<HeatmapChartProps, "label" | "description"> & { stepSize: number; stepCount: number; width: number; height: number }) {
   const cols = Math.max(labels.length, 1);
   const rows = Math.max(series.length, 1);
   // 行の名前の幅は、いちばん長い名前に合わせ、上限（96px）を超える名前は「…」で切り詰める
@@ -116,7 +125,7 @@ function HeatmapPlot({
                     <rect key={col} x={x + 0.5} y={y + 0.5} width={cellWidth - 1} height={cellHeight - 1} fill="none" strokeWidth="1" className="stroke-muted-foreground" />
                   );
                 }
-                const step = heatmapStepOf(value, stepSize);
+                const step = heatmapStepOf(value, stepSize, stepCount);
                 return (
                   <g key={col}>
                     <rect x={x} y={y} width={cellWidth} height={cellHeight} className={STEP_FILL[step]} />
@@ -160,7 +169,7 @@ function HeatmapPlot({
             rows={[
               {
                 name: series[activeRow]?.name ?? "",
-                swatch: <HeatmapSwatch step={isValue(activeValue) ? heatmapStepOf(activeValue, stepSize) : null} />,
+                swatch: <HeatmapSwatch step={isValue(activeValue) ? heatmapStepOf(activeValue, stepSize, stepCount) : null} />,
                 value: formatValue(activeValue ?? null, unit),
               },
             ]}

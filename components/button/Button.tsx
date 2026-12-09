@@ -65,6 +65,19 @@ export function Button({
     return <button {...common}>{trimText(children)}</button>;
   }
 
+  // アイコンだけのボタン（size="icon"・"icon-sm"）は、もともと文字を持たず大きさも変わらないので、
+  // 2つの文言を重ねる必要がない。スピナーに差し替えるだけにし、ボタンの大きさを変えない
+  // （docs/interaction/states.md の INTERACTION-014）。名前は aria-label のままにし、
+  // pendingLabel を渡したときだけ sr-only の文字で読み上げに伝える
+  if (size === "icon" || size === "icon-sm") {
+    return (
+      <button {...common} aria-busy={pending || undefined}>
+        {pending ? <Spinner /> : trimText(children)}
+        {pending && <span className="sr-only">{pendingLabel}</span>}
+      </button>
+    );
+  }
+
   return (
     <button {...common} aria-busy={pending || undefined}>
       {/* 文言が変わっても幅を変えないように、2つの文言を重ね、使わないほうを見えなくする（docs/interaction/states.md の INTERACTION-014） */}

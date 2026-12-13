@@ -1,3 +1,5 @@
+"use client";
+
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Banner } from "../banner/Banner.js";
 import { Button } from "../button/Button.js";

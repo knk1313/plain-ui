@@ -1,3 +1,5 @@
+"use client";
+
 import { useId, useState, type KeyboardEvent } from "react";
 import { CheckIcon, ChevronDownIcon, FileCodeIcon, XIcon } from "lucide-react";
 import { Badge } from "../badge/Badge.js";

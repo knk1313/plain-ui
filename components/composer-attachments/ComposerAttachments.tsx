@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, type HTMLAttributes, type RefObject } from "react";
 import { CircleAlertIcon } from "lucide-react";
 import { Chip } from "../chip/Chip.js";

@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { CircleAlertIcon } from "lucide-react";
 import { IconMessage } from "../../lib/icon-message.js";

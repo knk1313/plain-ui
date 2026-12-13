@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { Button } from "../button/Button.js";

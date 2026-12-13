@@ -1,7 +1,7 @@
 // パッケージを、使う側と同じ形で読み込めるかを確かめる。
 // 公開するまでは、pnpm pack で作った tgz を test/fixture/.pack/node_modules に展開し、そこから読み込む。
 // - @knk1313/plain-ui/icons からアイコンを読み込める
-// - @knk1313/plain-ui/components からコンポーネントを読み込んで描ける。状態を持つ部品に "use client" が付いている
+// - @knk1313/plain-ui/components からコンポーネントを読み込んで描ける。フックや createContext を使うファイルに "use client" が付いている
 // - @knk1313/plain-ui/tokens.css を Tailwind CSS v4 で読み込み、トークンのクラスと書体、コンポーネントのクラスが生成される
 // - @knk1313/plain-ui/tokens.values.json を読み込め、tokens.css と同じトークンの色が、ライトとダークで #rrggbb の形でそろっている
 // - docs/ のドキュメントが、サブフォルダの中まですべて入っていて、相対リンクの先がパッケージの中にある
@@ -47,8 +47,44 @@ if (components.Button) {
   const html = renderToStaticMarkup(createElement(components.Button, { variant: "primary" }, "保存する"));
   if (!html.includes("bg-primary") || !html.includes('type="button"')) errors.push(`Button を描けない（${html}）`);
 }
-for (const file of ["dist/components/header/Header.js", "dist/components/nav-group/NavGroup.js"]) {
-  if (!readFileSync(join(pkgDir, file), "utf8").startsWith('"use client"')) errors.push(`${file} に "use client" がない`);
+checkUseClient(join(pkgDir, exportsOf["./components"].default));
+
+// Next.js の App Router では、サーバーコンポーネントが書き出し口を読み込むと、"use client" の付いたファイルに当たるまでの
+// ファイルをすべてサーバー用の react で読み込む。サーバー用の react には createContext や、useState・useEffect などのフックがない。
+// そこで、書き出し口から "use client" を越えずにたどれるファイルが、それらを呼んでいないかを調べる。
+// 自作のフック（use で始まる関数）を呼ぶファイルも、中で useEffect などを呼ぶので落とす。
+// "use client" の付いたファイルだけから読み込まれる内部のファイル（buttonStyle.js など）は、たどらないので調べない
+function checkUseClient(entry) {
+  // サーバー用の react にもあるもの
+  const serverSafe = new Set(["use", "useId", "useMemo", "useCallback", "useDebugValue"]);
+  const isClient = text => /^(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*["']use client["']/.test(text);
+  const seen = new Set();
+  const visit = file => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    if (!existsSync(file)) {
+      errors.push(`${file.slice(pkgDir.length + 1)} がない（読み込み先をたどれない）`);
+      return;
+    }
+    const text = readFileSync(file, "utf8");
+    if (isClient(text)) return;
+    // コメントの中の名前を拾わない
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    // フックを定義する行（function useXxx(）は、呼び出しに数えない
+    const defined = new Set([...code.matchAll(/function\s+(use[A-Z]\w*)/g)].map(m => m[1]));
+    const used = new Set();
+    for (const [, name] of code.matchAll(/\b(use[A-Z]\w*|createContext)\s*\(/g)) {
+      if (!serverSafe.has(name) && !defined.has(name)) used.add(name);
+    }
+    if (used.size) {
+      errors.push(`${file.slice(pkgDir.length + 1)} はサーバーコンポーネントから読み込まれうるのに、${[...used].join("、")} を使う。先頭に "use client" を付けるか、"use client" の付いたファイルだけから読み込む`);
+    }
+    for (const [, spec] of code.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)) visit(join(dirname(file), spec));
+  };
+  visit(entry);
+  // たどれていなければ、検査が効いていない。Badge は "use client" の要らない部品
+  const badge = join(pkgDir, "dist/components/badge/Badge.js");
+  if (!seen.has(badge)) errors.push(`"use client" の検査で、書き出し口から ${badge.slice(pkgDir.length + 1)} をたどれなかった`);
 }
 
 /* 3. tokens.css を Tailwind CSS v4 で読み込む */

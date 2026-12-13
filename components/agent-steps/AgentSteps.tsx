@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, type OlHTMLAttributes, type ReactNode } from "react";
 import { CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, type LucideIcon } from "lucide-react";
 import { cn } from "../../lib/cn.js";

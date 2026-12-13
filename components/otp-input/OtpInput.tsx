@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState, type ClipboardEvent, type InputHTMLAttributes, type SyntheticEvent } from "react";
 import { cn } from "../../lib/cn.js";
 

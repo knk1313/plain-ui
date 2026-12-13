@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useId, useRef, type MeterHTMLAttributes } from "react";
 import { cn } from "../../lib/cn.js";
 import { formatNumber } from "../../lib/number.js";

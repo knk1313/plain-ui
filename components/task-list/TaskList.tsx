@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useId, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
 import { compareDays, formatDate, startOfDay } from "../../lib/date.js";

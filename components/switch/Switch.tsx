@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, type ButtonHTMLAttributes, type MouseEvent } from "react";
 import { cn } from "../../lib/cn.js";
 

@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { HistoryIcon } from "lucide-react";
 import { Badge } from "../badge/Badge.js";

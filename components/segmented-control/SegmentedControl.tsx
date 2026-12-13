@@ -1,3 +1,5 @@
+"use client";
+
 import { Children, createContext, useContext, useEffect, useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
 import { Tooltip } from "../tooltip/Tooltip.js";

@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { DialogFrame } from "./DialogFrame.js";
 import { useDiscardOnClose } from "./useDiscardOnClose.js";

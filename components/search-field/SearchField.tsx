@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState, type InputHTMLAttributes, type KeyboardEvent } from "react";
 import { SearchIcon } from "lucide-react";
 import { CloseButton } from "../close-button/CloseButton.js";

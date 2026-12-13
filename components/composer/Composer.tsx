@@ -1,3 +1,5 @@
+"use client";
+
 import { forwardRef, useImperativeHandle, useRef, type FormEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { ArrowUpIcon, SquareIcon } from "lucide-react";
 import { Button } from "../button/Button.js";

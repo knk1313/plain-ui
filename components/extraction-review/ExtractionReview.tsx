@@ -1,3 +1,5 @@
+"use client";
+
 import { useId, useState, type ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon, PencilIcon, XIcon } from "lucide-react";
 import { Badge } from "../badge/Badge.js";

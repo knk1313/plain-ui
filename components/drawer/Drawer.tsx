@@ -1,3 +1,5 @@
+"use client";
+
 import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { CloseButton } from "../close-button/CloseButton.js";
 import { useModalDialog } from "../dialog/useModalDialog.js";

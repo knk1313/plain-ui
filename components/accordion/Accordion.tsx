@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useContext, useId, type DetailsHTMLAttributes, type ReactNode } from "react";
 import { ChevronDownIcon } from "lucide-react";
 import { cn } from "../../lib/cn.js";

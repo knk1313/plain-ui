@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useContext, useId, type FieldsetHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { FieldError } from "../field-error/FieldError.js";
 import { cn } from "../../lib/cn.js";

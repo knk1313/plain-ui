@@ -1,3 +1,5 @@
+"use client";
+
 import { cloneElement, forwardRef, isValidElement, type AnchorHTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { Slot } from "../../lib/slot.js";
 import { buttonClassName, trimText, useIconLabelWarning, type ButtonSize, type ButtonVariant } from "../button/buttonStyle.js";

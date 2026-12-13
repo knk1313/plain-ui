@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { CheckIcon, MinusIcon } from "lucide-react";
 import { cn } from "../../lib/cn.js";

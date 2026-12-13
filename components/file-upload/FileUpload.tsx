@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent, type FieldsetHTMLAttributes } from "react";
 import { FileIcon, XIcon } from "lucide-react";
 import { Button } from "../button/Button.js";

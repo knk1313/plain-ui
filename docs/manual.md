@@ -75,7 +75,7 @@ function Card() {
 
 色の使い分け（どの面の上にどの文字を置くか）は、Webと同じく [color.md](./color.md) に従う。値は `tokens/tokens.json` から生成するので、Plain UIの版を上げれば、色もWebとそろう。
 
-状態を持つ部品（`Header`、`NavGroup`）には `"use client"` が付いているので、Next.jsのApp Routerでも、そのまま読み込める。
+フックを使う部品（`Button` など）には `"use client"` が付いているので、Next.jsのApp Routerでも、そのまま読み込める。
 
 ## ダークモード
 

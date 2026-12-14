@@ -1,11 +1,16 @@
 name: npm への公開
 
-# GitHub でリリースを公開したら、パッケージを検査してから npm に公開する。
+# package.json の version を上げた PR を main に入れたら、その版が npm になければ、パッケージを検査してから npm に公開する。
+# GitHub でリリースを公開したときも動く（その版がもう npm にあれば何もしない）。
 # npm の認証は、トークンではなく trusted publishing（GitHub Actions の OIDC）で行う。Secrets にトークンを置かない。
 # 使う前に、npmjs.com のパッケージの設定（Trusted Publisher）で、このリポジトリとこのファイル名（publish.yml）を登録し、Allowed actions で npm publish を許す（既定は npm stage publish だけ）。
 # trusted publishing は、パッケージが npm にあるときに設定するので、初めの1回は手元から公開する（docs/publish.md）。
-# リリースのタグは、package.json の version に v を付けたもの（v0.1.0 など）にする。違えば公開しない
+# リリースから動かすときは、タグを package.json の version に v を付けたもの（v0.1.0 など）にする。違えば公開しない
 on:
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
   release:
     types: [published]
 
@@ -14,9 +19,9 @@ permissions:
   contents: read
   id-token: write
 
-# 同じリリースを2回公開しない
+# 公開は1つずつ行う。main への push とリリースが重なっても、後の実行は、先に公開した版を見て何もしない
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}
   cancel-in-progress: false
 
 jobs:
@@ -31,9 +36,24 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
           registry-url: https://registry.npmjs.org
-      - run: pnpm install --frozen-lockfile
-      # タグと package.json の version が合っているか
+      # package.json の version が、もう npm にあるか。あれば、ここで止める（version を変えずに package.json だけを変えた push と、公開した後のリリース）
+      - name: 公開する版かを確かめる
+        id: target
+        run: |
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          published="$(npm view "$name@$version" version 2>/dev/null || true)"
+          if [ "$published" = "$version" ]; then
+            echo "$name@$version は npm に公開済みなので、公開しない"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.target.outputs.publish == 'true'
+        run: pnpm install --frozen-lockfile
+      # リリースから動かすときは、タグと package.json の version が合っているか
       - name: タグと version を比べる
+        if: steps.target.outputs.publish == 'true' && github.event_name == 'release'
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
@@ -44,6 +64,7 @@ jobs:
           fi
       # trusted publishing には、npm 11.5.1 以上が要る
       - name: npm の版を確かめる
+        if: steps.target.outputs.publish == 'true'
         run: |
           node -e '
             const [a, b, c] = process.argv[1].split(".").map(Number);
@@ -53,9 +74,14 @@ jobs:
             }
           ' "$(npm -v)"
       # 公開する前に、型、振る舞い、パッケージの形を確かめる
-      - run: pnpm check:tokens
-      - run: pnpm check:types
-      - run: pnpm test
-      - run: pnpm check:package
+      - if: steps.target.outputs.publish == 'true'
+        run: pnpm check:tokens
+      - if: steps.target.outputs.publish == 'true'
+        run: pnpm check:types
+      - if: steps.target.outputs.publish == 'true'
+        run: pnpm test
+      - if: steps.target.outputs.publish == 'true'
+        run: pnpm check:package
       # コンポーネントのビルドは、prepack（pnpm build:components）が行う。トークンは使わず、OIDC で認証する
-      - run: npm publish
+      - if: steps.target.outputs.publish == 'true'
+        run: npm publish

@@ -28,7 +28,7 @@ export interface NotificationCenterItem {
 export interface NotificationCenterProps {
   /** 並べる通知。新しい順に渡す。未読と既読の状態は使う側が持ち、既読にしたら unread を false にして渡し直す */
   notifications: NotificationCenterItem[];
-  /** 今からの時間を数える基準の時刻。全部の通知に同じ値を渡す。省くと描いた時点の時刻 */
+  /** 今からの時間を数える基準の時刻。全部の通知に同じ値を渡す。省くとブラウザで描いた時点の時刻 */
   now?: Date;
   /**
    * 通知を押して開いたときに呼ぶ。その通知を既読にする処理や、ルーターで画面を移すとき（event.preventDefault() してから移す）に使う。

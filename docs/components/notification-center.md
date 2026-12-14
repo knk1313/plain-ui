@@ -40,7 +40,7 @@
 | props | 値 | 決まり |
 | --- | --- | --- |
 | `notifications` | 通知の配列 | 新しい順に渡す。1件は `id`、`title`、`body`、`time`、`unread`、`href`、`actions` を持つ。`id` 以外の意味は `Notification` の同じ名前の props と同じ（`body` は `Notification` の `children`） |
-| `now` | `Date` | 今からの時間を数える基準。全部の通知に同じ値を渡す。省くと描いた時点の時刻 |
+| `now` | `Date` | 今からの時間を数える基準。全部の通知に同じ値を渡す。省くとブラウザで描いた時点の時刻 |
 | `onOpen` | `(notification, event) => void` | 通知を押して開いたときに呼ぶ。呼んだ後にパネルを閉じる |
 | `onMarkAllAsRead` | `() => void` | 「すべて既読にする」を押したときに呼ぶ |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う。開くボタンに付く |

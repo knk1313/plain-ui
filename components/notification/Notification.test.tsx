@@ -1,4 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { formatRelativeTime } from "../../lib/date.js";
 import { Button } from "../button/Button.js";
 import { Notification } from "./Notification.js";
@@ -35,6 +37,35 @@ describe("Notification", () => {
     expect(formatRelativeTime(new Date(2026, 10, 24, 9, 5), now)).toBe("2026年11月24日 9:05");
     // 端末の時計のずれで now より後になっても、「-1分前」にしない
     expect(formatRelativeTime(minutesAgo(-5), now)).toBe("たった今");
+  });
+
+  it("サーバーでは時刻の文字を空にし、ハイドレーションで食い違わずに、ブラウザの時刻で書き直す", async () => {
+    // サーバーとブラウザで今の時刻（と時差）が違う場合に見立てる。サーバーで書いた文字を、ハイドレーションで残さない
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const time = minutesAgo(3);
+    const element = <Notification title="書き出しが終わりました。" time={time} />;
+    vi.setSystemTime(minutesAgo(1));
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(element);
+    document.body.appendChild(container);
+    const timeElement = container.querySelector("time");
+    expect(timeElement?.textContent).toBe("");
+    expect(timeElement?.getAttribute("datetime")).toBe(time.toISOString());
+
+    vi.setSystemTime(now);
+    const onRecoverableError = vi.fn();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => {
+      root = hydrateRoot(container, element, { onRecoverableError });
+    });
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    expect(container.querySelector("time")?.textContent).toBe("3分前");
+    act(() => root?.unmount());
+    container.remove();
+    error.mockRestore();
+    vi.useRealTimers();
   });
 
   it("未読は、印の点と太い題に加え、読み上げで題の前に「未読」と読む", () => {

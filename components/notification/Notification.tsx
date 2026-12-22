@@ -1,4 +1,6 @@
-import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
+"use client";
+
+import { useSyncExternalStore, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
 import { formatRelativeTime } from "../../lib/date.js";
 
@@ -16,7 +18,10 @@ export interface NotificationProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   children?: ReactNode;
   /** 通知が届いた時刻。24時間以内は「3分前」、それより前は「2026年11月24日 14:05」と書く */
   time: Date;
-  /** 今からの時間を数える基準の時刻。省くと描いた時点の時刻。並べる側で1つの値を渡すと、一覧の中で数え方がそろう */
+  /**
+   * 今からの時間を数える基準の時刻。省くとブラウザで描いた時点の時刻。並べる側で1つの値を渡すと、一覧の中で数え方がそろう。
+   * 時刻の文字はブラウザの時差で書く。サーバーで描くときは文字を空にし、ハイドレーションの後にブラウザで書く
+   */
   now?: Date;
   /** 未読か。未読の印（点）と太い題に加え、読み上げでは題の前に「未読」と読む */
   unread?: boolean;
@@ -25,6 +30,14 @@ export interface NotificationProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   /** 外側の配置（余白と幅）だけに使う。部品の見た目は上書きしない */
   className?: string;
 }
+
+// 時刻の文字は、利用者のブラウザの時刻と時差で書く。サーバーで書くと、サーバーの時刻と時差（UTC など）の文字になり、
+// ハイドレーションでブラウザの文字と食い違う。サーバーの描画とハイドレーションの最初の描画では、どちらも文字を空にしてそろえ、
+// その直後にブラウザで書き直す（useSyncExternalStore は、ハイドレーションでは getServerSnapshot の値で描き、その後に getSnapshot の値で描き直す）。
+// ブラウザだけで描くときは、最初から書く
+const subscribeNothing = () => () => {};
+const inBrowser = () => true;
+const onServer = () => false;
 
 // 通知センターに並べる1件の通知。トースト（一時的な知らせ）と違い、消えずに残る記録として並べる。
 // href を渡すと、題をリンクにし、その ::after を通知の全体に広げて、全体を押せる範囲にする。
@@ -42,6 +55,7 @@ export function Notification({
   className,
   ...props
 }: NotificationProps) {
+  const canWriteTime = useSyncExternalStore(subscribeNothing, inBrowser, onServer);
   const titleContent = (
     <>
       {unread && <span className="sr-only">未読：</span>}
@@ -78,7 +92,7 @@ export function Notification({
             )}
           </p>
           <time dateTime={time.toISOString()} className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
-            {formatRelativeTime(time, now ?? new Date())}
+            {canWriteTime ? formatRelativeTime(time, now ?? new Date()) : null}
           </time>
         </div>
         {children && <div className="text-sm leading-relaxed text-muted-foreground break-words">{children}</div>}

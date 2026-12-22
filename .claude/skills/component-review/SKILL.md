@@ -3,141 +3,44 @@ name: component-review
 description: Plain UIの部品（components/）、共通の関数（lib/）、見本のページ（playground/）の差分やコードを、設計の観点と docs/ の決まりでレビューするときに使う。「部品をレビューして」「このコンポーネントの設計を見て」「決まりを守れているか見て」と頼まれたとき、部品を足す・直すPRを出す前に使う。
 ---
 
-# 部品のレビュー
+# Component review
 
-部品を使う側の開発者が、決まりどおりに、迷わず、壊れずに部品を使えるかを確かめる。指摘は、実際に起きる問題を、ファイルと行で示せるものに限る。好みの違いは指摘しない。
+Check that developers who use a component can use it as the rules intend, without hesitation and without breakage. Report only real problems you can point to by file and line. Do not report differences of taste.
 
-レビューの中でコードやドキュメントを直さない（`AGENTS.md` の決まり）。直すのは、人間に頼まれてからにする。
+Write the review in Japanese.
 
-## 1. 前提を集める
+Do not fix code or documentation during the review (a rule in `AGENTS.md`). Fix only after a human asks.
 
-レビューを始める前に、次を読む。
+## 1. Gather the premises
 
-- 対象の差分：指定がなければ `git diff` と `git diff --staged`。差分がなければ、指定された部品のディレクトリ全体
-- 差分が触れる部品の決まり：`docs/design.md` のドキュメントの一覧から選ぶ。どの部品でも、索引の `docs/components.md` から辿る `docs/components/props.md`（共通の props）と `docs/components/prohibitions.md`（部品をまたぐ禁止事項）と、差分が触れる部品の `docs/components/<部品>.md` は読む。入力欄とエラーなら `docs/form.md` の索引から辿る `docs/form/` のファイル、一覧とページ送りなら `docs/list.md` の索引から辿る `docs/list/` も読む
-- `docs/rules.md`：禁止事項に付いた決まりの名前（`COLOR-003`）と検査の種類の読み方
-- `package.json`：`exports`、`files`、`dependencies`、`peerDependencies`
-- `components/index.ts`、`lib/variant.ts`、`lib/cn.ts`
+Before reviewing, read the following.
 
-ドキュメントと既存のコードが食い違うときは、コードを正とする（`AGENTS.md`）。食い違いは指摘とは分け、最後の「ドキュメントとの食い違い」に挙げる。
+- The target diff: if none is specified, `git diff` and `git diff --staged`. If there is no diff, the whole directory of the specified component
+- Rules for the components the diff touches: choose from the document list in `docs/design.md`. For any component, read `docs/components/props.md` (common props) and `docs/components/prohibitions.md` (prohibitions spanning components), reached from the index `docs/components.md`, plus `docs/components/<部品>.md` (`<部品>` is the component) for each component the diff touches. For inputs and errors, also read the `docs/form/` files reached from the index `docs/form.md`; for lists and paging, `docs/list/` reached from the index `docs/list.md`
+- `docs/rules.md`: how to read the rule names attached to prohibitions (`COLOR-003`) and the check types
+- `package.json`: `exports`, `files`, `dependencies`, `peerDependencies`
+- `components/index.ts`, `lib/variant.ts`, `lib/cn.ts`
 
-## 2. 観点ごとに確かめる
+When documentation and existing code disagree, the code is right (`AGENTS.md`). Keep disagreements apart from findings and list them at the end under 「ドキュメントとの食い違い」 (mismatches with documentation).
 
-観点は14個ある。差分に当てはまらない観点は飛ばす。各観点の参照先の決まりと食い違うときは、決まりを優先する。
+## 2. Check each viewpoint
 
-### 2.1 YAGNI：頼まれていない機能を足していないか
+There are 14 viewpoints. Skip those that do not apply to the diff. When one conflicts with the rule it refers to, the rule wins.
 
-- 使う場所のない variant、size、props がないか。`playground/`、ストーリー、ほかの部品を `grep` で探し、1か所も使われていなければ指摘する
-- props の値が、`docs/components/props.md` の props の表にない値を増やしていないか。増やすなら、表とストーリーも一緒に変わっているか
-- `as` props のような多態の仕組みを、必要になる前に入れていないか
+Read both files before checking, and keep the numbers when naming a viewpoint in a finding.
 
-### 2.2 DRY とトークン：同じ見た目を何か所にも書いていないか
+- `references/design.md`: 2.1 YAGNI, 2.2 DRY and tokens, 2.3 separation of concerns, 2.4 coupling, 2.5 extension and `className`, 2.6 how Tailwind classes are written, 2.7 naming
+- `references/behavior.md`: 2.8 conventions, 2.9 dependencies and bundle, 2.10 backward compatibility, 2.11 input handling, 2.12 side effects, 2.13 accessibility and interaction, 2.14 documented prohibitions
 
-- フォーカスの輪（`focus-visible:ring-2 focus-visible:ring-ring`）、無効の見た目、入力欄の枠のようなクラスの並びが、3つ以上の部品で書き写されていないか。3つ以上なら共通化を提案する。2つなら様子を見る
-- 色を、トークンのクラス（`bg-primary`、`text-danger-text` など、`tokens/tokens.json` にある名前）以外で書いていないか。`#3B82F6`、`text-blue-500`、`bg-[...]` は指摘する
-- 余白が5段階（`docs/spacing/scale.md`：数字の1、2、4、6、8）の中か。`px-3`、`py-3`、`gap-5` は指摘する。セーフエリアの任意値だけは許す
-- 角の丸みが、`docs/spacing/radius.md` の部品ごとの表のとおりか（ボタンと入力欄は `rounded-md`、カードは `rounded-lg`、バッジは `rounded-sm`）
-- 重なり順が、`docs/layout/surface.md` の表の値（`z-10`、`z-50`）か。最前面の層に出すもの（ダイアログ、ドロワー、メニュー、ポップオーバー、ツールチップ、トースト）に `z-` のクラスを付けていないか（`LAYOUT-032`）
+## 3. Check the log and tests
 
-### 2.3 責務の分離：1つの部品が1つの仕事をしているか
+- For a diff that changes a component or rule, is one row added at the end of the table in `LOG.md`? Does it follow `docs/log.md` (is the reason for the change from the user's viewpoint; is the date and time when the change was actually finished, not later than when the entry was written)?
+- For a diff that changes behavior, were tests added? Do they get elements by role (`getByRole`) and check keyboard operation and `aria-*` toggling?
+- For a diff that changes the look, was a story added? If a sample page screen changed, does the PR include `pnpm screenshot` images?
 
-- 部品が、データの取得、送信、入力値の検証、ルーティングまで持っていないか
-- 状態を部品の中に閉じ込めて、使う側から制御できなくなっていないか。並べ替えの向き（`SortableHeader` の `direction` と `onSort`）のように、次の状態は使う側で決める形になっているか
-- 中身を、`children` か props で受け取れるか。`docs/components/<部品>.md` の使い方の例と同じ渡し方か
+## 4. Run the checks
 
-### 2.4 結合：部品どうし、部品と外のライブラリが強くつながりすぎていないか
-
-- 部品が、ルーター、状態管理、データ取得のライブラリを `import` していないか。部品が使ってよい外のライブラリは、`package.json` の `dependencies` にあるもののうち `lucide-react` と、`peerDependencies`（React）だけ。`@fontsource-variable/noto-sans-jp` は `tokens.css` が書体を読み込むためのもので、部品からは `import` しない
-- 部品が `document.body` やグローバルな値を直接触っていないか
-- 部品が、別の部品の内部（クラス名、DOMの構造）に頼っていないか
-- 逆に、いつも一緒に使う部品（`Label`、`Input`、`FieldError` と、それをまとめる `Field`）の組み合わせ方を、使う側に任せきりにしていないか
-
-### 2.5 拡張の仕方と `className`：見た目を上書きしていないか
-
-- `className` を、外側の配置（余白と幅）以外に使っていないか（`docs/components/props.md` の props の表）。部品の中で、別の部品の `className` に色、大きさ、角の丸み、文字の太さを渡していたら指摘する。ただし、`Skeleton` の大きさ（高さと幅）と、表のセルの揃えと折り返し（`text-center`、`whitespace-nowrap` など）は例外で、`className` で渡してよい。使う場所ごとに変わり、props にすると数が増えすぎるためである
-- `lib/cn.ts` はクラスの競合を解かない。同じ性質のクラス（文字色どうし、高さどうし）が1つの要素に2つ付くと、どちらが効くかはCSSの出力順で決まり、書いた順では決まらない。この形は「直す」にする（例：#24）
-- 新しい種類の見た目は、部品を包んで上書きするのではなく、部品の variant として足す（表の並べ替えの見出しのために、`Button` に `muted` を足した形）。足した variant は、`docs/components/props.md` の props の表にも書く
-
-### 2.6 Tailwind のクラスの書き方
-
-- クラス名を文字列の連結やテンプレート文字列で組み立てていないか（`` `bg-${color}` ``）。Tailwind がクラスを読み取れず、CSSが出力されない。variant ごとのクラスは、`Record` にそのまま書く（`components/button/Button.tsx` の形）
-- `tokens.css` が `@source` でビルド結果を読むため、`dist/` に出る `.js` にクラス名がそのまま残る書き方か
-
-### 2.7 命名：名前で中身と使い方がわかるか
-
-- 部品名、props 名、variant 名が、既存の部品と同じ規則か。リポジトリの既存の書き方を正とし、一般論（「`isOpen` より `isModalOpen`」など）で書き換えを求めない
-- バナーとバッジの `variant` が、`lib/variant.ts` の `StatusVariant` を使っているか。同じ意味の型を部品ごとに書き直していないか
-- 目的に届いていない状態（下書きなど）を、目的に届いた状態と同じ色で塗っていないか。`inactive` を使う（`docs/components/badge.md` の `COMPONENTS-007`）
-
-### 2.8 規約：ファイルの置き方と書き出し方が揃っているか
-
-- `components/<部品名のケバブケース>/` の中に、本体（`<Name>.tsx`）、`index.ts`、ストーリー（`<Name>.stories.tsx`）、テスト（`<Name>.test.tsx`）が揃っているか
-- `index.ts` が `export * from "./<Name>.js";` の形か。相対の `import` に `.js` が付いているか（付いていないと、ビルドした `dist/` を使う側で読み込めない）
-- 新しい部品を `components/index.ts` に足しているか
-- 新しい部品の決まりを `docs/components/<部品のディレクトリ名>.md` に書き、索引の `docs/components.md` の一覧に1行足しているか（足し方は索引の「部品のドキュメントを足すとき」）
-- ストーリーの `title` が `<分類>/<Name>` の形で、分類が、その部品の決まりを書いたドキュメントの見出しと同じか（`README.md` の `.storybook/` の行）。`docs/components.md` の見出し（`操作と入力`、`通知と状態`、`まとめ方と切り替え`、`表` など）か、`docs/navigation.md` の部品なら `ナビゲーション` にする。状態ごとのストーリーに日本語の `name` を付けているか
-- コードのコメントとドキュメント文字列が日本語か。props の説明を `/** */` で書いているか
-
-### 2.9 依存とバンドル：使う側に余計なものを背負わせていないか
-
-- `dependencies` を足していないか。足すなら、要る理由がPRに書かれているか。React と Tailwind は `peerDependencies` に置く
-- アイコンを、名前つきの `import` で1つずつ読んでいるか（`import * as Icons`、名前で動的に引く形は避ける）
-- 書き出しが名前つきの `export` か。`export default` を使っていないか
-- `package.json` の `files` と `exports` に、使う側が読む物がすべて入っているか。`pnpm check:package` で確かめる
-
-### 2.10 後方互換：今の使い方が動き続けるか
-
-- 既存の props、variant、size の名前を消したり、意味を変えたりしていないか
-- 既定値（`variant` を省いたときの `secondary`、`type` を省いたときの `button` など）を変えていないか
-- 見た目の大きさを変えていないか（`size` ごとの高さは `docs/components/props.md` の props の表で決まっている）
-- 壊す変更なら、`LOG.md` の記録とPRに、使う側の直し方が書かれているか
-
-### 2.11 入力の扱い：ありうる値の組み合わせで壊れないか
-
-- 空の文字列、0件の配列、長い文字列、省いた任意の props で、落ちたり崩れたりしないか。長い文字列では、表の見出し、バッジ、ボタンの文言を折り返さない決まり（`docs/layout/mobile.md`、`docs/layout/alignment.md`）を守れているか
-- `disabled` と処理中（`aria-busy`）、選択中と無効、のような組み合わせで、押せてしまう、見た目が矛盾する、などが起きないか
-- 型で防げる誤用は型で防いでいるか。型で防げない誤用（アイコンだけのボタンに名前がない、など）は、開発時の `console.warn` で、描くたびではなく1回だけ知らせているか（`Button` の形）
-
-### 2.12 副作用：描画が純粋か
-
-- クラスの組み立てを、描画の中で純粋に書いているか
-- `useEffect` の中で、DOMを直接書き換えたり、グローバルな状態を変えたりしていないか。している場合、外す処理があるか
-
-### 2.13 アクセシビリティと操作：キーボードと支援技術で使えるか
-
-参照先は `docs/a11y.md`、`docs/interaction/` のファイル（索引は `docs/interaction.md`）、`docs/layout/hit-area.md`（押せる範囲）。
-
-- 押せる要素が `button` か `a` か。`div` に `onClick` を付けていないか。操作はボタン、ページの移動はリンクか
-- `type` を省いた `button` が、フォームの送信にならないか（`Button` は既定で `type="button"`）
-- 押せる範囲が44×44px以上か。見た目が小さい場合、見えない領域で広げているか
-- フォーカスの表示を消していないか。正の `tabIndex` を使っていないか
-- 状態（並べ替えの向き、開閉、現在のページ、エラー）を、`aria-sort`、`aria-expanded`、`aria-current`、`aria-invalid` と `aria-describedby` で伝えているか。ARIAを付けすぎていないか
-- エラーの `aria-invalid` と `aria-describedby` を、`docs/form/validation-timing.md`、`docs/form/clearing-errors.md`、`docs/form/error-announcement.md` の時機（確かめる時機、消す時機）どおりに付け外ししているか
-- 一覧のページの移動が、ボタンではなくリンクか（`docs/list/paging.md`）
-- 一覧と、その上の検索・絞り込み・まとめての操作なら、`docs/list.md` の索引から辿る `docs/list/` の決まりを守れているか。検索の語が変わるたびにURLを履歴に足さず、置き換えているか（`LIST-005`）。かけている絞り込みを、ポップオーバーの中だけでなく一覧の上にチップで示し、そこから外せるか（`LIST-006`）。見出しのチェックボックスが今のページだけを選び、全件は別の操作にしているか（`LIST-007`）。まとめての破壊的な操作の確認のダイアログのタイトルに件数を書いているか（`LIST-008`）。1ページの件数を、画面ごとに変えず、選択肢を25件、50件、100件、既定を50件にしているか（`LIST-009`）
-- ラベルと同じ意味のアイコンに `aria-hidden="true"` が付いているか。アイコンの色と大きさをクラスで指定しているか（`docs/icon.md`）
-- 動きに `motion-reduce:` の配慮があるか
-
-### 2.14 ドキュメントの禁止事項：名前の付いた決まりを1つずつ守れているか
-
-参照先は `docs/rules.md`。
-
-- 「1. 前提を集める」で読んだドキュメントの禁止事項を、見出しのすぐ下の `` 決まり：`<名前>`、検査：<検査> `` の行の検査で分け、次のように確かめる
-  - `` `review` ``：1つずつ差分と照らす
-  - `なし`、`なし（lint の予定）`：検査のコマンドがまだないので、`review` と同じく1つずつ差分と照らす
-  - `` `check:tokens` `` のようなコマンド名：照らさず、「4. 検査を実行する」のコマンドの結果で確かめる。コマンドが「4.」の一覧になければ、そのコマンドも実行する
-- 禁止事項の見出しに、名前と検査の1行がなければ、「直す」で指摘する（`docs/rules.md` の `RULES-005`）。検査にコマンド名を書いているのに、そのコマンドが `package.json` の `scripts` になければ、同じく指摘する（`RULES-006`）
-- 守れていなければ、指摘の「決まり」の欄に、名前を書く
-
-## 3. 記録とテストを確かめる
-
-- 部品や決まりを変えた差分なら、`LOG.md` の表の末尾に1行が足されているか。書き方は `docs/log.md` に従っているか（変えた理由が利用者の視点か、日時が実際に変更を終えた時刻で、記録を書いた時点より後になっていないか）
-- 振る舞いを変えた差分なら、テストが足されているか。テストは役割（`getByRole`）で要素を取り、キーボードの操作と `aria-*` の切り替えを確かめているか
-- 見た目を変えた差分なら、ストーリーが足されているか。見本のページの画面を変えたなら、PRに `pnpm screenshot` の画像が載っているか
-
-## 4. 検査を実行する
-
-`AGENTS.md` のコマンドのうち、次をリポジトリのルートで実行し、結果を返答に書く。実行できなかった検査は、実行できなかったと書く。
+Run these commands from `AGENTS.md` at the repository root and write the results in the reply. Say so for any check you could not run.
 
 ```bash
 pnpm check:tokens
@@ -146,27 +49,27 @@ pnpm test
 pnpm check:package
 ```
 
-`pnpm storybook`、`pnpm dev:document-manager`、`pnpm screenshot` は、見た目を確かめる必要があるときだけ使う。
+Use `pnpm storybook`, `pnpm dev:document-manager`, and `pnpm screenshot` only when the look needs checking.
 
-## 5. 指摘を確かめる
+## 5. Verify the findings
 
-指摘を書く前に、1件ずつ次を確かめ、満たさないものは捨てる。
+Before writing findings, check each one against the following and drop any that fail.
 
-- ファイルと行を示せる
-- 起きる問題を、具体的な使い方か入力で書ける（「将来困るかも」だけでは指摘にしない）
-- `docs/` の決まりと矛盾しない。決まりそのものに問題があると考えるときは、指摘とは分けて「決まりへの提案」に書く
+- You can point to the file and line
+- You can describe the problem with a concrete usage or input ("may cause trouble later", 「将来困るかも」, alone is not a finding)
+- It does not contradict the `docs/` rules. If you think a rule itself has a problem, write it apart from findings under 「決まりへの提案」 (proposals on rules)
 
-## 6. 返す形
+## 6. Response format
 
-重い順に並べる。重さは次の3段階にする。
+Order by severity, heaviest first. Use these 3 levels.
 
-| 重さ | 基準 |
+| Severity | Criterion |
 | --- | --- |
-| 直す | 誤った見た目や振る舞い、使う側の破損、`docs/` の決まりへの違反 |
-| 直したほうがよい | 今は動くが、次の変更で壊れやすい、使う側が迷う |
-| 好みに近い | 直さなくても困らない。3件までに絞る |
+| 直す (fix) | Wrong look or behavior, breakage for consumers, violation of a `docs/` rule |
+| 直したほうがよい (should fix) | Works now but breaks easily on the next change, or consumers will hesitate |
+| 好みに近い (near taste) | Fine without fixing. Limit to 3 |
 
-1件ごとに、次の形で書く。
+Write each finding in this form.
 
 ```md
 ### <重さ>：<一行の要約>
@@ -178,24 +81,24 @@ pnpm check:package
 - 直し方：<案。複数あれば比べて、おすすめを1つ選ぶ>
 ```
 
-指摘の後に、次を書く。
+After the findings, write:
 
-- 実行した検査のコマンドと結果、実行できなかった検査
-- ドキュメントとの食い違い（なければ省く）
-- 決まりへの提案（なければ省く）
+- The check commands run with their results, and the checks that could not be run
+- ドキュメントとの食い違い (omit if none)
+- 決まりへの提案 (omit if none)
 
-指摘が0件なら、0件と書く。
+If there are 0 findings, say there are 0.
 
-## 禁止事項
+## Prohibitions
 
-### 観点の一覧を埋めるために書かない
+### Do not write just to fill the list of viewpoints
 
-問題のない観点について、「問題なし」と1つずつ書かない。指摘の数が増えて、読む人が本当の問題を見落とす。
+Do not write 「問題なし」 (no problem) for each viewpoint without one. It inflates the output and readers miss the real problems.
 
-### 一般論だけで既存の書き方を変えさせない
+### Do not make existing style change on general advice alone
 
-リポジトリの既存の書き方や `docs/` の決まりと違う一般論を、指摘の根拠にしない。決まりを変えるべきだと考えるときは、「決まりへの提案」に書き、人間が決める。
+Do not base a finding on general advice that differs from the repository's existing style or the `docs/` rules. If you think a rule should change, write it under 「決まりへの提案」 and let a human decide.
 
-### レビューの中で直さない
+### Do not fix during the review
 
-指摘を見つけても、コードやドキュメントを直さない。git の操作もしない（`AGENTS.md`）。
+Even when you find a problem, do not fix code or documentation. Do no git operations either (`AGENTS.md`).

@@ -37,7 +37,7 @@
 | `validate` | `(text: string) => string \| undefined` | 1つの値を確かめる。どう直せばよいかを書いたエラーを返し、問題がなければ `undefined` を返す。省くと確かめない |
 | `onErrorChange` | `(error: string \| undefined) => void` | エラーが出た・変わった・消えたときに呼ぶ。`Field` の `error` に渡す。`validate` を渡すときは必ず渡す（型で求める） |
 | `type` | `text`、`email` | 入力欄の種類。メールアドレスなら `email` にする（[入力欄](./input.md) の COMPONENTS-019）。省いたときは `text` |
-| `disabled` | `true`、`false` | 入力欄を押せなくし、チップの外すボタンを出さない |
+| `disabled`、`readOnly` | `true`、`false` | 入力欄を押せなく（書き換えられなく）し、チップの外すボタンを出さない |
 | `className` | 余白と幅のクラス | 外側の配置だけに使う |
 
 `placeholder`、`autoComplete`、`inputMode` のような `input` の標準の属性は、入力欄にそのまま渡す。`name` は受け取らない。入力欄の文字は値になる前の文字で、ネイティブのフォームで送っても入れた値にならないためである。

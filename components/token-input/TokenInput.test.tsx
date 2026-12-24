@@ -89,6 +89,18 @@ describe("TokenInput", () => {
     expect(chips()).toEqual(["a@example.com"]);
   });
 
+  it("readOnly のときは、Backspace キー、貼り付け、チップのどれでも値を変えない", () => {
+    const onChange = vi.fn();
+    render(<TokenInput aria-label="タグ" readOnly value={["見積もり"]} onChange={onChange} listLabel="付けたタグ" removeLabel={value => `「${value}」を外す`} />);
+    const field = screen.getByRole("textbox", { name: "タグ" });
+    expect(field).toHaveProperty("readOnly", true);
+    fireEvent.keyDown(field, { key: "Backspace" });
+    fireEvent.paste(field, { clipboardData: { getData: () => "請求, 契約" } });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(chips()).toEqual(["見積もり"]);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("貼り付けた文字を、区切りの文字と改行で分けてすべて値にする", () => {
     render(<ShareTo />);
     fireEvent.paste(input(), { clipboardData: { getData: () => "a@example.com, b@example.com\nc@example.com" } });

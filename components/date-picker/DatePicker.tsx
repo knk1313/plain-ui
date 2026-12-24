@@ -75,6 +75,7 @@ export function DatePicker({
   className,
   name,
   disabled,
+  readOnly,
   autoComplete = "off",
   onCompositionStart,
   onCompositionEnd,
@@ -190,6 +191,7 @@ export function DatePicker({
         type="text"
         value={text}
         disabled={disabled}
+        readOnly={readOnly}
         autoComplete={autoComplete}
         onChange={e => {
           const next = e.target.value;
@@ -220,9 +222,9 @@ export function DatePicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={popoverId}
-        // 押せないときは開かない。Button は disabled を aria-disabled で描き、押しても何もしない
-        popoverTarget={disabled ? undefined : popoverId}
-        disabled={disabled}
+        // 押せないときと書き換えられないときは開かない。Button は disabled を aria-disabled で描き、押しても何もしない
+        popoverTarget={disabled || readOnly ? undefined : popoverId}
+        disabled={disabled || readOnly}
         // 押したときに入力欄からフォーカスを外さない。押したボタンにフォーカスを移さないブラウザ（Safari）で、
         // 開く前に部品から離れたとみなして onBlur を呼ばないようにする。開くとフォーカスはカレンダーの日へ移る
         onMouseDown={e => e.preventDefault()}

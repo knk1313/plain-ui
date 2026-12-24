@@ -213,6 +213,21 @@ describe("Combobox", () => {
     expect(input().value).toBe("田中 ABC");
   });
 
+  it("readOnly のときは、押しても矢印キーでも一覧を開かず、値を変えない", () => {
+    const onChange = vi.fn();
+    render(<Combobox aria-label="担当者" readOnly options={members} defaultValue="sato" onChange={onChange} />);
+    expect(input().readOnly).toBe(true);
+    act(() => {
+      input().focus();
+      fireEvent.click(input());
+    });
+    key("ArrowDown");
+    key("Enter");
+    expect(isOpen()).toBe(false);
+    expect(input().value).toBe("佐藤 花子");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   describe("選べない候補（disabled）", () => {
     // 先頭と3つ目を選べなくする
     const withDisabled: ComboboxOption[] = [

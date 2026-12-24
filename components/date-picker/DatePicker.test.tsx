@@ -243,6 +243,14 @@ describe("DatePicker", () => {
     expect(new FormData(form).get("publishDate")).toBe("");
   });
 
+  it("readOnly のときは、入力欄を書き換えられなくし、ボタンを押してもカレンダーを開かない", () => {
+    render(<PublishDate readOnly initial={new Date(2026, 11, 1)} />);
+    expect(input().readOnly).toBe(true);
+    expect(trigger().getAttribute("aria-disabled")).toBe("true");
+    openCalendar();
+    expect(isPopoverOpen(popover())).toBe(false);
+  });
+
   it("disabled のときは、入力欄を押せなくし、ボタンを押しても開かない", () => {
     render(<PublishDate disabled />);
     expect(input().disabled).toBe(true);

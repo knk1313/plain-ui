@@ -15,7 +15,7 @@
 | `aria-label`、`aria-labelledby` | 文字列 | 名前。`Field` で包まないときに付ける。名前がないと、開発時に `console.warn` で1回だけ知らせる |
 | `className` | 余白と幅のクラス | 入力欄ではなく、矢印のアイコンを含む外側の要素に付く |
 
-`placeholder`、`disabled`、`required`、`aria-*` のような `input` の標準の属性は、そのまま入力欄に渡す。ラベルとエラーは、`Input` と同じく `Field` で組にする。
+`placeholder`、`disabled`、`required`、`aria-*` のような `input` の標準の属性は、そのまま入力欄に渡す。`readOnly` のときは、一覧も開かない。ラベルとエラーは、`Input` と同じく `Field` で組にする。
 
 ```tsx
 <Field id="assignee" label="担当者" required error={assigneeError}>

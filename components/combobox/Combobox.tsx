@@ -92,6 +92,7 @@ export function Combobox({
   className,
   name,
   disabled,
+  readOnly,
   onKeyDown,
   onBlur,
   onClick,
@@ -150,6 +151,8 @@ export function Combobox({
   }, [activeOption]);
 
   function show(nextActive: number) {
+    // 書き換えられない入力欄でも、押したときと矢印キーのイベントは届く。一覧を開かず、選び直せないようにする
+    if (readOnly) return;
     setActive(nextActive);
     const popover = popoverRef.current;
     if (!popover || open) return;
@@ -288,6 +291,7 @@ export function Combobox({
         autoComplete="off"
         value={text}
         disabled={disabled}
+        readOnly={readOnly}
         onChange={e => {
           const next = e.target.value;
           setText(next);

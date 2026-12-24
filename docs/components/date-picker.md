@@ -45,7 +45,7 @@
 | `aria-label`、`aria-labelledby` | 文字列 | 名前。`Field` で包まないときに付ける。名前がないと、開発時に `console.warn` で1回だけ知らせる |
 | `className` | 余白と幅のクラス | 入力欄ではなく、ボタンを含む外側の枠に付く |
 
-`required`、`aria-invalid`、`aria-describedby` のような `input` の標準の属性は、そのまま入力欄に渡す。ラベルとエラーは、`Input` と同じく `Field` で組にする。
+`required`、`aria-invalid`、`aria-describedby` のような `input` の標準の属性は、そのまま入力欄に渡す。`readOnly` のときは、カレンダーを開くボタンも押せなくする。ラベルとエラーは、`Input` と同じく `Field` で組にする。
 
 ```tsx
 const [dueDate, setDueDate] = useState<Date | null>(document.dueDate);

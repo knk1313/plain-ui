@@ -71,6 +71,7 @@ export function TokenInput({
   type = "text",
   required,
   disabled,
+  readOnly,
   className,
   onKeyDown,
   onBlur,
@@ -82,6 +83,8 @@ export function TokenInput({
   const inputRef = useRef<HTMLInputElement>(null);
   const tagsRef = useRef<HTMLDivElement>(null);
   const composingRef = useRef(false);
+  // 値を変えられないとき。チップの外すボタンを出さない
+  const locked = Boolean(disabled || readOnly);
   // 値になる前の、入力中の文字
   const [draft, setDraft] = useState("");
   // 入れた・外したことを読み上げる文。領域は空のときも置いておく（docs/a11y.md の A11Y-011）
@@ -148,10 +151,10 @@ export function TokenInput({
       // フォームを送信せずに、入力中の文字を値にする。空のときの Enter は、ネイティブのまま送信させる
       event.preventDefault();
       add(split(draft, TYPED_SEPARATOR), "");
-    } else if (event.key === "Backspace" && draft === "" && value.length > 0) {
+    } else if (event.key === "Backspace" && draft === "" && value.length > 0 && !locked) {
       event.preventDefault();
       removeValue(value[value.length - 1]!);
-    } else if (event.key === "ArrowLeft" && draft === "" && value.length > 0 && !disabled) {
+    } else if (event.key === "ArrowLeft" && draft === "" && value.length > 0 && !locked) {
       // 空のときだけ、末尾のチップへ移る。文字があるときは、カーソルの移動に使う
       event.preventDefault();
       const buttons = tagsRef.current?.querySelectorAll("button");
@@ -168,7 +171,8 @@ export function TokenInput({
   // 区切りの文字か改行を含む文字を貼り付けたら、分けてすべて値にする。含まないときは、ネイティブのまま貼り付ける
   function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
     onPaste?.(event);
-    if (event.defaultPrevented) return;
+    // 貼り付けのイベントは、readOnly の入力欄にも届く
+    if (event.defaultPrevented || locked) return;
     const pasted = event.clipboardData.getData("text");
     if (!PASTED_SEPARATOR.test(pasted)) return;
     event.preventDefault();
@@ -199,7 +203,7 @@ export function TokenInput({
       {/* チップは入力欄と同じ行に混ぜず、入力欄の上の行に並べる（docs/components/token-input.md）。
           TagGroup は、最後のチップを外した後に onEmpty を呼ぶため、0件のときも置いておく。中が空のときは隠す */}
       <div ref={tagsRef} onKeyDown={handleTagsKeyDown} className="px-4 pt-2 empty:hidden">
-        {disabled ? (
+        {locked ? (
           <TagGroup aria-label={listLabel} items={items} />
         ) : (
           <TagGroup
@@ -216,6 +220,7 @@ export function TokenInput({
         type={type}
         value={draft}
         disabled={disabled}
+        readOnly={readOnly}
         // 値が1つもないときだけ、ネイティブの required で送信を止める。値があるときに空の入力欄で止めない
         required={required ? value.length === 0 : undefined}
         aria-required={required || undefined}

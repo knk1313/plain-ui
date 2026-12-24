@@ -65,6 +65,16 @@ describe("DiffReview", () => {
     expect(within(hunk(/refund\(order\)/)).getByText("却下済み")).toBeTruthy();
   });
 
+  it("塊のボタンで判断を変えても、フォーカスを失わず、替わった別のボタンにも残さず、塊へ移す", () => {
+    render(<Review />);
+    for (const name of [/承認/, /取り消す/, /却下/, /取り消す/]) {
+      const button = within(hunk(/LIMITS/)).getByRole("button", { name });
+      button.focus();
+      fireEvent.click(button);
+      expect(document.activeElement).toBe(hunk(/LIMITS/));
+    }
+  });
+
   it("変換中と、中のボタンからのキーでは判断しない", () => {
     render(<Review />);
     fireEvent.keyDown(hunk(/LIMITS/), { key: "a", isComposing: true });

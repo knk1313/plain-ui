@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon, PencilIcon, XIcon } from "lucide-react";
 import { Badge } from "../badge/Badge.js";
 import { Button } from "../button/Button.js";
@@ -62,6 +62,21 @@ function Row({ item, decision, selected, low, onDecide, onSelect }: {
   const [emptyError, setEmptyError] = useState(false);
   const value = decision?.status === "edited" ? decision.value : item.value;
   const badge = decision ? statusBadges[decision.status] : undefined;
+  const rowRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // 「値を直す」を押すとボタンが消えるので、直す入力欄へフォーカスを移す
+  useEffect(() => {
+    if (editing) inputRef.current?.focus();
+  }, [editing]);
+
+  // 判断を変えたときと、直し終えたときは、押したボタンが消えるか別のボタンに替わる。フォーカスを失わないように、
+  // 先に項目の行へ移す（docs/a11y.md の A11Y-006）。行の名前には、新しい値と状態が入る
+  const focusRow = () => rowRef.current?.focus({ preventScroll: true });
+  const decide = (next: ExtractionDecision | undefined) => {
+    focusRow();
+    onDecide(item.id, next);
+  };
 
   const save = () => {
     const next = draft.trim();
@@ -70,13 +85,14 @@ function Row({ item, decision, selected, low, onDecide, onSelect }: {
       return;
     }
     setEmptyError(false);
-    onDecide(item.id, { status: "edited", value: next });
+    decide({ status: "edited", value: next });
     setEditing(false);
   };
 
   return (
     <li>
       <button
+        ref={rowRef}
         type="button"
         aria-expanded={selected}
         aria-controls={bodyId}
@@ -117,22 +133,22 @@ function Row({ item, decision, selected, low, onDecide, onSelect }: {
               save();
             }}
           >
-            <Input aria-label={`${item.label}の値`} aria-invalid={emptyError || undefined} aria-describedby={emptyError ? `${bodyId}-error` : undefined} value={draft} onChange={event => { setDraft(event.target.value); setEmptyError(false); }} className="min-w-0 flex-1" />
+            <Input ref={inputRef} aria-label={`${item.label}の値`} aria-invalid={emptyError || undefined} aria-describedby={emptyError ? `${bodyId}-error` : undefined} value={draft} onChange={event => { setDraft(event.target.value); setEmptyError(false); }} className="min-w-0 flex-1" />
             <Button type="submit" variant="primary">保存</Button>
             <p id={`${bodyId}-error`} role="alert" className="w-full text-sm text-danger-text empty:hidden">{emptyError && "値を入力してください。"}</p>
-            <Button onClick={() => { setEditing(false); setDraft(value); }}>やめる</Button>
+            <Button onClick={() => { focusRow(); setEditing(false); setDraft(value); }}>やめる</Button>
           </form>
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             {decision ? (
-              <Button variant="ghost" onClick={() => onDecide(item.id, undefined)}>取り消す</Button>
+              <Button variant="ghost" onClick={() => decide(undefined)}>取り消す</Button>
             ) : (
               <>
-                <Button variant="primary" onClick={() => onDecide(item.id, { status: "accepted" })}>
+                <Button variant="primary" onClick={() => decide({ status: "accepted" })}>
                   <CheckIcon aria-hidden="true" className="size-4 text-primary-icon" />
                   承認
                 </Button>
-                <Button onClick={() => onDecide(item.id, { status: "rejected" })}>
+                <Button onClick={() => decide({ status: "rejected" })}>
                   <XIcon aria-hidden="true" className="size-4 text-icon" />
                   要修正
                 </Button>

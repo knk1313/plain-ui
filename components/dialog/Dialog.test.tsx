@@ -441,3 +441,65 @@ describe("ConfirmDialog", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+// 編集のダイアログの中のボタンから確認のダイアログを開き、実行したら両方を閉じる画面。
+// 確認を編集の後ろに置くと、React の後片付けは編集（下）が先になる
+function StackedExample({ confirmFirst = false }: { confirmFirst?: boolean }) {
+  const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const confirm = (
+    <ConfirmDialog
+      open={confirming}
+      onClose={() => setConfirming(false)}
+      title="このドキュメントを完全に削除しますか？"
+      description="元に戻せません。"
+      confirmLabel="完全に削除する"
+      confirmVariant="danger"
+      onConfirm={() => setEditing(false)}
+    />
+  );
+  return (
+    <>
+      <Button onClick={() => setEditing(true)}>編集する</Button>
+      {confirmFirst && confirm}
+      <Dialog open={editing} onClose={() => setEditing(false)} title="ドキュメントを編集する">
+        <Button onClick={() => setConfirming(true)}>削除する</Button>
+        <Button onClick={() => setEditing(false)}>編集だけを閉じる</Button>
+      </Dialog>
+      {!confirmFirst && confirm}
+    </>
+  );
+}
+
+describe("重ねて開いたダイアログ", () => {
+  const press = (name: string) => {
+    const button = screen.getByRole("button", { name });
+    act(() => button.focus());
+    fireEvent.click(button);
+  };
+
+  it.each([
+    ["下のダイアログの後ろ", false],
+    ["下のダイアログの前", true],
+  ])("確認を%sに置いて両方を同時に閉じても、後ろのスクロールを戻し、初めに開いた要素へフォーカスを戻す", (_, confirmFirst) => {
+    render(<StackedExample confirmFirst={confirmFirst} />);
+    press("編集する");
+    press("削除する");
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    press("完全に削除する");
+    expect(document.querySelector("dialog[open]")).toBeNull();
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "編集する" }));
+  });
+
+  it("下のダイアログが先に閉じても、上が開いている間は後ろのスクロールを止めたままにし、上を閉じたら戻す", () => {
+    render(<StackedExample />);
+    press("編集する");
+    press("削除する");
+    fireEvent.click(screen.getByText("編集だけを閉じる"));
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    press("キャンセル");
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "編集する" }));
+  });
+});

@@ -162,6 +162,22 @@ describe("DataGrid", () => {
     expect(cell(0, 0).tabIndex).toBe(0);
   });
 
+  it("編集中に上に行が足されても、同じセルを直し続け、確定したらそのセルへフォーカスを戻す", () => {
+    const onChange = vi.fn();
+    const grid = (rows: DataGridRow[]) => <DataGrid aria-label="注文" columns={columns} rows={rows} onChange={onChange} />;
+    const { rerender } = render(grid(initialRows));
+    focusCell(cell(0, 1));
+    key("Enter");
+    fireEvent.change(editor(), { target: { value: "5" } });
+    rerender(grid([{ id: "c", item: "ぶどう", quantity: "1", unit: "房" }, ...initialRows]));
+    expect(document.activeElement).toBe(editor());
+    expect(editor().closest("tr")).toBe(cell(1, 0).closest("tr"));
+    key("Enter");
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith("a", "quantity", "5");
+    expect(document.activeElement).toBe(cell(1, 1));
+  });
+
   it("編集中は、セルを Tab キーの止まる位置から外す", () => {
     render(<Order />);
     focusCell(cell(0, 0));

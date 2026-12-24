@@ -47,12 +47,13 @@ interface Position {
   col: number;
 }
 
-interface Editing extends Position {
+// 編集中のセル。編集の間に行や列が足されたり並べ替えられたりしても、同じセルを直し続けるように、番号ではなく id と key で覚える
+interface Editing {
+  rowId: string;
+  columnKey: string;
   /** 編集中の値。確定するまで onChange では知らせない */
   draft: string;
 }
-
-const cellKey = ({ row, col }: Position) => `${row}-${col}`;
 
 // セル。編集していないときの今のセルは、フォーカスの輪を内側に描いて示す（隣のセルの線に重ねない）
 const cellClass = "align-middle font-normal text-foreground outline-none focus:ring-2 focus:ring-inset focus:ring-ring";
@@ -80,11 +81,16 @@ export function DataGrid({ columns, rows, onChange, className, ...props }: DataG
   const focusCell = useRef(false);
   const composingRef = useRef(false);
 
-  // 行や列が減っても、今のセルを表の中に保つ
-  const current: Position = {
-    row: Math.max(0, Math.min(active.row, rows.length - 1)),
-    col: Math.max(0, Math.min(active.col, columns.length - 1)),
-  };
+  const editingRow = editing ? rows.findIndex(row => row.id === editing.rowId) : -1;
+  const editingCol = editing ? columns.findIndex(column => column.key === editing.columnKey) : -1;
+  // 編集中は、編集しているセルを今のセルにする。行や列が減っても、今のセルを表の中に保つ
+  const current: Position =
+    editingRow >= 0 && editingCol >= 0
+      ? { row: editingRow, col: editingCol }
+      : {
+          row: Math.max(0, Math.min(active.row, rows.length - 1)),
+          col: Math.max(0, Math.min(active.col, columns.length - 1)),
+        };
 
   useEffect(() => {
     if (!focusCell.current) return;
@@ -93,7 +99,7 @@ export function DataGrid({ columns, rows, onChange, className, ...props }: DataG
   });
 
   // 編集を始めたら、入力欄へフォーカスを移し、文字の末尾に入力の位置を置く（値を消さない）
-  const editingKey = editing ? cellKey(editing) : null;
+  const editingKey = editing ? `${editing.rowId}\n${editing.columnKey}` : null;
   useEffect(() => {
     if (!editingKey) return;
     const input = inputRef.current;
@@ -106,7 +112,7 @@ export function DataGrid({ columns, rows, onChange, className, ...props }: DataG
     const column = columns[position.col];
     const row = rows[position.row];
     if (!column || !row || column.readOnly) return;
-    const next = { ...position, draft: row[column.key] ?? "" };
+    const next = { rowId: row.id, columnKey: column.key, draft: row[column.key] ?? "" };
     editingRef.current = next;
     setEditing(next);
   }
@@ -117,10 +123,10 @@ export function DataGrid({ columns, rows, onChange, className, ...props }: DataG
     if (!edit) return;
     editingRef.current = null;
     composingRef.current = false;
-    const column = columns[edit.col];
-    const row = rows[edit.row];
-    if (commit && column && row && edit.draft !== (row[column.key] ?? "")) onChange(row.id, column.key, edit.draft);
+    const row = rows.find(r => r.id === edit.rowId);
+    if (commit && row && edit.draft !== (row[edit.columnKey] ?? "")) onChange(edit.rowId, edit.columnKey, edit.draft);
     setEditing(null);
+    setActive(current);
     if (returnFocus) focusCell.current = true;
   }
 
@@ -195,7 +201,7 @@ export function DataGrid({ columns, rows, onChange, className, ...props }: DataG
               {columns.map((column, col) => {
                 const position = { row: rowIndex, col };
                 const isCurrent = rowIndex === current.row && col === current.col;
-                const isEditing = editing !== null && editing.row === rowIndex && editing.col === col;
+                const isEditing = editing !== null && rowIndex === editingRow && col === editingCol;
                 // 最初の列は行の見出しにし、ほかの列へ移ったときも、どの行かを読み上げで伝える
                 const Cell = col === 0 ? "th" : "td";
                 return (

@@ -127,8 +127,10 @@ export function NumberField({
     onChange?.(normalized);
   }
 
-  // 打った文字を確定する。読めない文字なら、前の値に戻す
+  // 打った文字を確定する。読めない文字なら、前の値に戻す。
+  // 文字を変えていなければ、何もしない。Tab キーで通っただけで、刻みに合わない値や範囲の外の値を書き換えない
   function commitText(): number | null {
+    if (text === format(current, decimals)) return current;
     const parsed = parse(text);
     const next = parsed === undefined ? current : parsed;
     commit(next);

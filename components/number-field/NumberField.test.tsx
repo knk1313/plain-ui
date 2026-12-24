@@ -219,6 +219,20 @@ describe("NumberField のカウンター（buttons=\"sides\"）", () => {
     expect(field.getAttribute("aria-valuetext")).toBe("5人");
   });
 
+  it.each<[string, Partial<NumberFieldProps>]>([
+    ["刻みに合わない値", { value: 1500, step: 1000, min: 0 }],
+    ["刻みより細かい小数", { value: 12.5 }],
+    ["最大を超えた値", { value: 120, max: 100 }],
+    ["書き換えられない欄の、刻みに合わない値", { value: 1500, step: 1000, min: 0, readOnly: true }],
+  ])("%sは、文字を変えずに通り過ぎても、Enter を押しても、書き換えない", (_, props) => {
+    const onChange = vi.fn();
+    render(<NumberField aria-label="予算" onChange={onChange} {...props} />);
+    fireEvent.focus(input());
+    fireEvent.keyDown(input(), { key: "Enter" });
+    fireEvent.blur(input());
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("disabled のときは、両方のボタンを押せなくし、キーでも値を変えない", () => {
     render(<NumberField aria-label="人数" buttons="sides" defaultValue={2} disabled />);
     const field = screen.getByRole<HTMLInputElement>("spinbutton", { name: "人数" });

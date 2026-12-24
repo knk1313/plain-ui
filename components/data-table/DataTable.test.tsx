@@ -111,6 +111,18 @@ describe("DataTable", () => {
     expect(screen.getByRole("link", { name: "前のページ" }).getAttribute("href")).toBe(`/documents?${new URLSearchParams("q=議事録&per_page=25")}`);
   });
 
+  it("検索の語を打ってすぐに絞り込みや並べ替えを変えても、どちらもクエリに残す", () => {
+    vi.useFakeTimers();
+    const onNavigate = vi.fn<Navigate>();
+    render(<Harness onNavigate={onNavigate} />);
+    fireEvent.change(screen.getByRole("searchbox", { name: "ドキュメントを検索" }), { target: { value: "1" } });
+    fireEvent.click(within(table()).getByRole("button", { name: "タイトル" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "状態" }), { target: { value: "shared" } });
+    act(() => vi.advanceTimersByTime(300));
+    vi.useRealTimers();
+    expect(onNavigate.mock.lastCall![0].toString()).toBe("q=1&status=shared&sort=title&order=asc");
+  });
+
   it("検索は履歴に足さずに置き換え、1ページ目に戻す", () => {
     vi.useFakeTimers();
     const onNavigate = vi.fn<Navigate>();

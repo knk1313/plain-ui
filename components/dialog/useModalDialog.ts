@@ -18,6 +18,17 @@ export interface UseModalDialogOptions {
   onCloseRequest?: () => void;
 }
 
+// 開いているダイアログと、それを開いたときにフォーカスのあった要素。重ねて開いたダイアログは、下から順とは限らずに閉じる
+// （下のダイアログの操作を上の確認で実行して、両方を同時に閉じるときなど）。1つずつ元の値を覚えて戻すと、
+// 下が先に閉じたときに、後ろのスクロールが止まったままになり、フォーカスも閉じたダイアログの中へ戻るので、まとめて数える
+interface OpenDialog {
+  dialog: HTMLDialogElement;
+  opener: HTMLElement | null;
+}
+const openDialogs: OpenDialog[] = [];
+// 1つ目のダイアログを開く前の、ページのスクロールの値
+let pageOverflow = "";
+
 type DialogHandlers = Pick<DialogHTMLAttributes<HTMLDialogElement>, "onCancel" | "onClose" | "onPointerDown" | "onClick">;
 
 // ネイティブの <dialog> を showModal() で開く（docs/components/dialog.md の「ダイアログの作り方」）。
@@ -43,14 +54,23 @@ export function useModalDialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!open || !dialog) return;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    // 開いている間は、後ろのページのスクロールを止める。閉じたら元の値に戻す
+    const entry: OpenDialog = { dialog, opener: document.activeElement instanceof HTMLElement ? document.activeElement : null };
+    // 1つでも開いている間は、後ろのページのスクロールを止める。すべて閉じたら元の値に戻す
     const root = document.documentElement;
-    const overflow = root.style.overflow;
-    root.style.overflow = "hidden";
+    if (openDialogs.length === 0) {
+      pageOverflow = root.style.overflow;
+      root.style.overflow = "hidden";
+    }
+    openDialogs.push(entry);
     if (!dialog.open) dialog.showModal();
     return () => {
-      root.style.overflow = overflow;
+      openDialogs.splice(openDialogs.indexOf(entry), 1);
+      if (openDialogs.length === 0) root.style.overflow = pageOverflow;
+      // このダイアログの中から開いたダイアログが残っていれば、戻す先を、このダイアログを開いた要素に引き継ぐ
+      for (const other of openDialogs) {
+        if (other.opener && dialog.contains(other.opener)) other.opener = entry.opener;
+      }
+      const { opener } = entry;
       if (dialog.open) dialog.close();
       // フォーカスがダイアログの中か body に残っているときだけ、開いた要素へ戻す。
       // 使う側が別の場所へフォーカスを移したときは、それを優先する

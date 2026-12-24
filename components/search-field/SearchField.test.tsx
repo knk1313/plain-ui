@@ -164,6 +164,28 @@ describe("SearchField", () => {
     warn.mockRestore();
   });
 
+  it("待っている間に onChange が替わったら、新しい onChange で知らせる", () => {
+    const before = vi.fn();
+    const after = vi.fn();
+    const { rerender } = render(<SearchField aria-label="ドキュメントを検索" value="" onChange={before} />);
+    fireEvent.change(input(), { target: { value: "議事録" } });
+    rerender(<SearchField aria-label="ドキュメントを検索" value="" onChange={after} />);
+    act(() => vi.advanceTimersByTime(300));
+    expect(before).not.toHaveBeenCalled();
+    expect(after).toHaveBeenCalledWith("議事録");
+  });
+
+  it("待っている間に外から値が変わったら（戻るボタンなど）、前に打った語を知らせない", () => {
+    const onChange = vi.fn();
+    render(<DocumentSearch onChange={onChange} />);
+    fireEvent.change(input(), { target: { value: "議事録" } });
+    fireEvent.click(screen.getByRole("button", { name: "戻る" }));
+    expect(input().value).toBe("戻った語");
+    act(() => vi.advanceTimersByTime(1000));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input().value).toBe("戻った語");
+  });
+
   it("消えた後に、待っている知らせを呼ばない", () => {
     const onChange = vi.fn();
     const { unmount } = render(<DocumentSearch onChange={onChange} />);

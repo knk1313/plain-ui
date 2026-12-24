@@ -48,6 +48,8 @@ export function SearchField({
   const composingRef = useRef(false);
   const [draft, setDraft] = useState(value);
   const [prevValue, setPrevValue] = useState(value);
+  // 外から値が変わった回数。変わったら、その前に打った語の待っている知らせを取りやめる
+  const [resets, setResets] = useState(0);
 
   // 戻るボタンのように、外から値が変わったときは、入力中の語をその値にそろえる。
   // 自分が知らせた語が戻ってきただけなら、その間に打った文字を消さない
@@ -55,6 +57,7 @@ export function SearchField({
     setPrevValue(value);
     if (value !== sentRef.current) {
       setDraft(value);
+      setResets(resets + 1);
       // 外から来た値を、知らせ済みの語として覚える。前に知らせた語をもう一度探したときに、同じ語として捨てないようにする
       sentRef.current = value;
     }
@@ -66,14 +69,21 @@ export function SearchField({
     if (unlabeled) console.warn("SearchField: aria-label か aria-labelledby で名前を付ける");
   }, [unlabeled]);
 
-  // 消えた後に、待っている知らせを残さない
-  useEffect(() => () => clearTimeout(timerRef.current), []);
+  // 消えた後と、外から値が変わった後に、待っている知らせを残さない
+  useEffect(() => () => clearTimeout(timerRef.current), [resets]);
+
+  // 待っている間に親が描き直したら、新しい onChange で知らせる。打ったときの onChange で知らせると、
+  // その間に変えた絞り込みや並べ替えを、古いクエリで上書きする
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
 
   const notify = (next: string) => {
     clearTimeout(timerRef.current);
     if (next === sentRef.current) return;
     sentRef.current = next;
-    onChange(next);
+    onChangeRef.current(next);
   };
 
   const schedule = (next: string) => {

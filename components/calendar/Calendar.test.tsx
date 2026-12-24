@@ -162,6 +162,13 @@ describe("Calendar", () => {
     expect(monthLabel()).toBe("2026年10月");
   });
 
+  it("Alt+← のような修飾キーつきの矢印キーは、ブラウザの「戻る」に任せる", () => {
+    render(<DueDate initial={new Date(2026, 10, 12)} />);
+    day("2026年11月12日").focus();
+    expect(fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft", altKey: true })).toBe(true);
+    expect(focusedName()).toBe("2026年11月12日");
+  });
+
   it("min と max の外の日は押せず、矢印キーでも範囲の端で止まる", () => {
     const onChange = vi.fn();
     render(<DueDate onChange={onChange} initial={new Date(2026, 10, 12)} min={new Date(2026, 10, 10)} max={new Date(2026, 10, 20)} />);

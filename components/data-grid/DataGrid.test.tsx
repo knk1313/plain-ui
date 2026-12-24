@@ -73,6 +73,13 @@ describe("DataGrid", () => {
     expect(cell(1, 0).tabIndex).toBe(-1);
   });
 
+  it("Alt+← は、ブラウザの「戻る」に任せる", () => {
+    render(<Order />);
+    focusCell(cell(0, 1));
+    expect(fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft", altKey: true })).toBe(true);
+    expect(document.activeElement).toBe(cell(0, 1));
+  });
+
   it("Home、End で行の端へ、Ctrl を押しながらなら表の端へ移る", () => {
     render(<Order />);
     focusCell(cell(0, 1));

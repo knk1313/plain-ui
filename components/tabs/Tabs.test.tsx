@@ -80,6 +80,17 @@ describe("Tabs", () => {
     expect(selected()).toEqual(["内容"]);
   });
 
+  it("Alt+← のような修飾キーつきの矢印キーは、ブラウザの「戻る」に任せる", () => {
+    const onChange = vi.fn();
+    render(<DocumentTabs onChange={onChange} />);
+    tab("内容").focus();
+    for (const modifier of [{ altKey: true }, { metaKey: true }, { ctrlKey: true }]) {
+      // fireEvent は、preventDefault されなければ true を返す
+      expect(fireEvent.keyDown(tab("内容"), { key: "ArrowLeft", ...modifier })).toBe(true);
+    }
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("端では反対の端へ回る", () => {
     render(<DocumentTabs />);
     fireEvent.keyDown(tab("内容"), { key: "ArrowLeft" });

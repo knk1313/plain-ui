@@ -97,6 +97,8 @@ export function Calendar({ value, onChange, min, max, weekStartsOn = 0, classNam
 
   function onKeyDown(event: KeyboardEvent<HTMLTableElement>) {
     if (!(event.target instanceof HTMLButtonElement)) return;
+    // Alt+← や ⌘← は、ブラウザの「戻る」に使う（TagGroup と同じ）
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const years = event.shiftKey ? 12 : 1;
     const next = {
       ArrowLeft: () => addDays(focused, -1),

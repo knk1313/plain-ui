@@ -36,7 +36,7 @@ function Order({ onChange }: { onChange?: (rowId: string, columnKey: string, val
 const grid = () => screen.getByRole("grid", { name: "注文" });
 // 見出しの行（rows[0]）の次から、本体の行を数える
 const cell = (row: number, col: number) => (grid() as HTMLTableElement).rows[row + 1]!.cells[col]!;
-const key = (name: string, options: { ctrlKey?: boolean; isComposing?: boolean } = {}) =>
+const key = (name: string, options: KeyboardEventInit = {}) =>
   fireEvent.keyDown(document.activeElement!, { key: name, ...options });
 const focusCell = (el: HTMLElement) => act(() => el.focus());
 const editor = () => within(grid()).getByRole("textbox") as HTMLInputElement;
@@ -141,6 +141,9 @@ describe("DataGrid", () => {
     fireEvent.change(editor(), { target: { value: "ぶどう" } });
     key("Enter", { isComposing: true });
     key("Escape", { isComposing: true });
+    // Safari は、変換を終えたキーの keydown を compositionend の後に、keyCode 229 で送る
+    key("Enter", { keyCode: 229 });
+    key("Escape", { keyCode: 229 });
     expect(document.activeElement).toBe(editor());
     expect(onChange).not.toHaveBeenCalled();
   });

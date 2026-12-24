@@ -109,6 +109,8 @@ describe("Popover", () => {
     open(renderFilter());
     act(() => {
       fireEvent.keyDown(document.activeElement!, { key: "Escape", isComposing: true });
+      // Safari は、変換を取り消した Esc の keydown を compositionend の後に、keyCode 229 で送る
+      fireEvent.keyDown(document.activeElement!, { key: "Escape", keyCode: 229 });
     });
     expect(isPopoverOpen(popover())).toBe(true);
   });

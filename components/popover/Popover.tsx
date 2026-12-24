@@ -6,6 +6,7 @@ import { Button } from "../button/Button.js";
 import { Tooltip } from "../tooltip/Tooltip.js";
 import { placeBelowAnchor } from "../../lib/anchor.js";
 import { cn } from "../../lib/cn.js";
+import { isImeKey } from "../../lib/ime.js";
 
 export type PopoverSize = "md" | "lg";
 
@@ -97,7 +98,7 @@ export function Popover({ label, children, badge, icon, size = "md", className }
 
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     // 変換中の Esc キーは変換の取り消しに使う。中のメニューが先に Esc キーを受けたときも閉じない
-    if (e.key !== "Escape" || e.nativeEvent.isComposing || e.defaultPrevented) return;
+    if (e.key !== "Escape" || isImeKey(e.nativeEvent) || e.defaultPrevented) return;
     e.preventDefault();
     popoverRef.current?.hidePopover();
   }

@@ -15,6 +15,7 @@ import {
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { placeBelowAnchor, supportsAnchorPositioning } from "../../lib/anchor.js";
 import { cn } from "../../lib/cn.js";
+import { isImeKey } from "../../lib/ime.js";
 import { inputClassName } from "../input/inputStyle.js";
 
 export interface ComboboxOption {
@@ -217,7 +218,7 @@ export function Combobox({
     onKeyDown?.(e);
     if (e.defaultPrevented) return;
     // かな漢字の変換中の矢印キー、Enter キー、Esc キーは、変換の操作に使う
-    if (e.nativeEvent.isComposing || composingRef.current) return;
+    if (isImeKey(e.nativeEvent) || composingRef.current) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       const direction = e.key === "ArrowDown" ? 1 : -1;

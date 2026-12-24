@@ -11,6 +11,7 @@ import {
 } from "react";
 import { TagGroup } from "../tag-group/TagGroup.js";
 import { cn } from "../../lib/cn.js";
+import { isImeKey } from "../../lib/ime.js";
 
 // トークン入力。メールアドレスやタグのような複数の値を、1つの枠の中の入力欄に入れ、チップで並べる
 // （docs/components/token-input.md の「トークン入力の作り方」）。
@@ -141,7 +142,7 @@ export function TokenInput({
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
     // かな漢字の変換を確定する Enter と Backspace では、値を入れず、外さない
-    if (event.nativeEvent.isComposing || composingRef.current) return;
+    if (isImeKey(event.nativeEvent) || composingRef.current) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "Enter" && draft.trim() !== "") {
       // フォームを送信せずに、入力中の文字を値にする。空のときの Enter は、ネイティブのまま送信させる

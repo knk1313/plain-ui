@@ -170,6 +170,11 @@ describe("Combobox", () => {
       fireEvent.compositionEnd(input());
     });
     expect(optionNames()).toEqual(["佐藤 花子"]);
+    // Safari は、変換を終えたキーの keydown を compositionend の後に、keyCode 229 で送る
+    key("Enter", { keyCode: 229 });
+    key("Escape", { keyCode: 229 });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(isOpen()).toBe(true);
     key("Enter");
     expect(onChange).toHaveBeenCalledWith("sato");
   });

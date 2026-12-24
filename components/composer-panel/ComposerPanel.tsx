@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { placeAboveAnchor, supportsAnchorPositioning } from "../../lib/anchor.js";
+import { isImeKey } from "../../lib/ime.js";
 
 export interface ComposerPanelOption {
   /** 選んだときに onSelect で受け取る値。コマンドの名前など */
@@ -134,7 +135,7 @@ export function ComposerPanel({
     if (!open || !input) return;
     function handleKeyDown(e: KeyboardEvent) {
       // かな漢字の変換中の矢印キー、Enter キー、Esc キーは、変換の操作に使う
-      if (e.isComposing || composingRef.current) return;
+      if (isImeKey(e) || composingRef.current) return;
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         // 候補がなければ、入力欄の中のカーソルの移動に任せる
         if (options.length === 0) return;

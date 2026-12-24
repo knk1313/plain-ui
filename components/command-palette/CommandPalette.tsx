@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { SearchIcon } from "lucide-react";
 import { useModalDialog } from "../dialog/useModalDialog.js";
+import { isImeKey } from "../../lib/ime.js";
 
 export interface CommandPaletteItem {
   /** 項目を見分ける値。items の中で重ねない */
@@ -124,7 +125,7 @@ export function CommandPalette({
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     // かな漢字の変換中の矢印キー、Enterキー、Escキーは、変換の操作に使う。Escキーでパレットを閉じない
-    if (e.nativeEvent.isComposing || composingRef.current) {
+    if (isImeKey(e.nativeEvent) || composingRef.current) {
       if (e.key === "Escape") e.preventDefault();
       return;
     }

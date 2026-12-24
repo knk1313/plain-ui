@@ -37,6 +37,17 @@ describe("NumberField", () => {
     expect(input().getAttribute("inputmode")).toBe("decimal");
   });
 
+  it("かな漢字の変換を確定する Enter（isComposing と keyCode 229）では、値を確定しない", () => {
+    const onChange = vi.fn();
+    render(<NumberField aria-label="予算" onChange={onChange} />);
+    fireEvent.change(input(), { target: { value: "１２" } });
+    fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input(), { key: "Enter", keyCode: 229 });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(input(), { key: "Enter" });
+    expect(onChange).toHaveBeenCalledWith(12);
+  });
+
   it("入力中は知らせず、離れたときに確定して知らせる", () => {
     const onChange = vi.fn();
     render(<NumberField aria-label="予算" onChange={onChange} />);

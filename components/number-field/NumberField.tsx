@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent } from "react";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { cn } from "../../lib/cn.js";
+import { isImeKey } from "../../lib/ime.js";
 
 type NativeInputProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -153,7 +154,7 @@ export function NumberField({
     onKeyDown?.(event);
     if (event.defaultPrevented || inactive) return;
     // かな漢字の変換を確定する Enter では、確定しない
-    if (event.nativeEvent.isComposing) return;
+    if (isImeKey(event.nativeEvent)) return;
     // PageUp と PageDown は、刻みの10倍を動かす（WAI-ARIA の Spinbutton パターンの任意のキー）
     const moves: Record<string, number> = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 };
     if (event.key in moves) {

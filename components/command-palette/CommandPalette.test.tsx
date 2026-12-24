@@ -134,6 +134,8 @@ describe("CommandPalette", () => {
     render(<Example onSelect={onSelect} />);
     open();
     key("Enter", { isComposing: true });
+    // Safari は、確定した Enter の keydown を compositionend の後に、keyCode 229 で送る
+    key("Enter", { keyCode: 229 });
     expect(onSelect).not.toHaveBeenCalled();
   });
 

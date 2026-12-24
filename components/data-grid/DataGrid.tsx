@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
 import { cn } from "../../lib/cn.js";
+import { isImeKey } from "../../lib/ime.js";
 import { Input } from "../input/Input.js";
 import { Table, TableBody, TableHead, TableHeaderCell, TableRow } from "../table/Table.js";
 import { headerAlign } from "../table/align.js";
@@ -156,7 +157,7 @@ export function DataGrid({ columns, rows, onChange, className, ...props }: DataG
 
   function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     // かな漢字の変換を確定する Enter と Esc では、編集を終えない
-    if (event.nativeEvent.isComposing || composingRef.current) return;
+    if (isImeKey(event.nativeEvent) || composingRef.current) return;
     if (event.key === "Enter") {
       // フォームの中に置いても、送信しない
       event.preventDefault();

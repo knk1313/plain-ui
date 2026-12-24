@@ -94,6 +94,11 @@ describe("SearchField", () => {
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.change(input(), { target: { value: "議事録" } });
     fireEvent.compositionEnd(input());
+    // Safari は、確定した Enter の keydown を compositionend の後に、keyCode 229 で送る
+    fireEvent.keyDown(input(), { key: "Enter", keyCode: 229 });
+    fireEvent.keyDown(input(), { key: "Escape", keyCode: 229 });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input().value).toBe("議事録");
     act(() => vi.advanceTimersByTime(300));
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith("議事録");

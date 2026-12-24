@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type InputHTMLAttributes, type KeyboardEve
 import { SearchIcon } from "lucide-react";
 import { CloseButton } from "../close-button/CloseButton.js";
 import { cn } from "../../lib/cn.js";
+import { isImeKey } from "../../lib/ime.js";
 import { inputFieldClassName, inputFrameClassName } from "../input/inputStyle.js";
 
 export type SearchFieldSearchOn = "input" | "enter";
@@ -91,7 +92,7 @@ export function SearchField({
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
     // かな漢字の変換を確定する Enter と Esc では、検索しない
-    if (event.nativeEvent.isComposing || composingRef.current) return;
+    if (isImeKey(event.nativeEvent) || composingRef.current) return;
     if (event.key === "Enter") {
       // フォームの送信でページを読み込み直さないよう、送信を止めてから知らせる
       event.preventDefault();

@@ -80,6 +80,27 @@ describe("ExtractionReview", () => {
     expect(row(/合計/).textContent).toContain("修正して承認");
   });
 
+  it("押したボタンが消えても、フォーカスを項目の行か、直す入力欄へ移す", () => {
+    render(<Review />);
+    fireEvent.click(row(/請求日/));
+    const press = (name: string) => {
+      const button = screen.getAllByRole("button", { name })[0]!;
+      button.focus();
+      fireEvent.click(button);
+    };
+    for (const name of ["承認", "取り消す", "要修正", "取り消す"]) {
+      press(name);
+      expect(document.activeElement).toBe(row(/請求日/));
+    }
+    press("値を直す");
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "請求日の値" }));
+    press("やめる");
+    expect(document.activeElement).toBe(row(/請求日/));
+    press("値を直す");
+    press("保存");
+    expect(document.activeElement).toBe(row(/請求日/));
+  });
+
   it("項目がないときは文だけを出す", () => {
     render(<ExtractionReview items={[]} decisions={{}} onDecide={() => {}} onSelect={() => {}} />);
     expect(screen.getByText("抽出した項目はありません。")).toBeTruthy();

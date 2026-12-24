@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { CheckIcon, ChevronDownIcon, FileCodeIcon, XIcon } from "lucide-react";
 import { Badge } from "../badge/Badge.js";
 import { Button } from "../button/Button.js";
@@ -131,6 +131,14 @@ function HunkView({
 }) {
   const titleId = useId();
   const label = [hunk.title, range(hunk.lines)].filter(Boolean).join("　");
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // 判断を変えると、押したボタンが「取り消す」やバッジに替わる。フォーカスを失ったり、替わった別のボタンに残ったりしないように、
+  // 先に塊へ移す（docs/a11y.md の A11Y-006）。塊からは、A と R でも、Tab キーで中のボタンへ移っても、判断を直せる
+  const decide = (next: DiffDecision | undefined) => {
+    sectionRef.current?.focus({ preventScroll: true });
+    onDecide(next);
+  };
 
   // 塊にフォーカスがあるとき、A で承認、R で却下する。変換中と、修飾キーつきは使わない
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -144,6 +152,7 @@ function HunkView({
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby={titleId}
       tabIndex={0}
       onKeyDown={handleKeyDown}
@@ -153,16 +162,16 @@ function HunkView({
         <h4 id={titleId} className="min-w-0 truncate font-medium">{label}</h4>
         {decision ? (
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="ghost" onClick={() => onDecide(undefined)}>取り消す</Button>
+            <Button size="sm" variant="ghost" onClick={() => decide(undefined)}>取り消す</Button>
             <Badge variant={decision === "accepted" ? "success" : "danger"}>{decision === "accepted" ? "承認済み" : "却下済み"}</Badge>
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="ghost" aria-keyshortcuts="R" onClick={() => onDecide("rejected")}>
+            <Button size="sm" variant="ghost" aria-keyshortcuts="R" onClick={() => decide("rejected")}>
               <XIcon aria-hidden="true" className="size-4 text-icon" />
               却下
             </Button>
-            <Button size="sm" variant="secondary" aria-keyshortcuts="A" onClick={() => onDecide("accepted")}>
+            <Button size="sm" variant="secondary" aria-keyshortcuts="A" onClick={() => decide("accepted")}>
               <CheckIcon aria-hidden="true" className="size-4 text-icon" />
               承認
             </Button>

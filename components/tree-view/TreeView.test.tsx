@@ -104,6 +104,13 @@ describe("TreeView", () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
+  it("Alt+← のような修飾キーつきの矢印キーは、ブラウザの「戻る」に任せる", () => {
+    render(<TreeView aria-label="フォルダ" items={items} defaultExpanded={["projects"]} />);
+    item("プロジェクト").focus();
+    expect(fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft", altKey: true })).toBe(true);
+    expect(item("プロジェクト").getAttribute("aria-expanded")).toBe("true");
+  });
+
   it("選択がないときは、最初の項目だけを Tab で止まる項目にし、矢印キーで移った項目へ移す", () => {
     render(<TreeView aria-label="フォルダ" items={items} />);
     const tabStops = () => screen.getAllByRole("treeitem").filter(el => el.tabIndex === 0);

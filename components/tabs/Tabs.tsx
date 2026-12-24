@@ -148,6 +148,8 @@ export function TabList({ children, className, ...props }: TabListProps) {
   }, [value, baseId]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    // Alt+← や ⌘← は、ブラウザの「戻る」に使う（TagGroup と同じ）
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     // メニューにまとめたタブ（hidden）は飛ばし、並びに見えているタブだけで回る
     const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([hidden])'));
     const current = tabs.indexOf(event.target as HTMLButtonElement);

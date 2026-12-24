@@ -133,8 +133,8 @@ export function DataGrid({ columns, rows, onChange, className, ...props }: DataG
 
   // from はキーを押したセル。state の今のセルではなく、フォーカスのあるセルから移る
   function onCellKeyDown(from: Position, event: KeyboardEvent<HTMLElement>) {
-    // 編集中の入力欄のキーは、入力欄の側で受ける
-    if (event.target !== event.currentTarget) return;
+    // 編集中の入力欄のキーは、入力欄の側で受ける。Alt+← は、ブラウザの「戻る」に使う
+    if (event.target !== event.currentTarget || event.altKey) return;
     if (event.key === "Enter" || event.key === "F2") {
       event.preventDefault();
       startEdit(from);

@@ -98,6 +98,8 @@ export function TreeView({ items, value, defaultValue = null, onChange, defaultE
   const handleKeyDown = (event: KeyboardEvent<HTMLLIElement>, { item, parentId }: VisibleItem) => {
     // 入れ子の項目のキーは、その項目だけで受ける。親の項目へ伝わらないようにする
     if (event.target !== event.currentTarget) return;
+    // Alt+← や ⌘← は、ブラウザの「戻る」に使う（TagGroup と同じ）
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const position = visible.findIndex(v => v.item.id === item.id);
     const open = expanded.has(item.id);
     let handled = true;

@@ -195,6 +195,21 @@ describe("QuestionForm", () => {
     expect(document.activeElement).toBe(screen.getByRole("radio", { name: "毎日" }));
   });
 
+  it("サーバーが返したエラーは、答えを変えずに質問から離れても残し、答えを変えたら消す", async () => {
+    setup({ onSubmit: async () => ({ comment: "1000文字以内で入力してください。", frequency: "選択肢から選び直してください。" }) });
+    answerAll();
+    await act(async () => send());
+    const comment = screen.getByRole("textbox", { name: /改善してほしいこと/ });
+    // まとめのリンクから、もう1つのエラーの質問へ移る。元の質問からは、答えを変えずに離れる
+    act(() => comment.focus());
+    act(() => submitButton().focus());
+    expect(screen.getByRole("alert").textContent).toContain("2件の回答を直してください。");
+    expect(comment.getAttribute("aria-invalid")).toBe("true");
+    fireEvent.change(comment, { target: { value: "検索を速く" } });
+    expect(comment.getAttribute("aria-invalid")).toBeNull();
+    expect(screen.getByRole("alert").textContent).toContain("1件の回答を直してください。");
+  });
+
   it("送信に失敗したら、入力を残したまま、もう一度送信できることを書いたバナーを出す", async () => {
     setup({ onSubmit: async () => Promise.reject(new Error("network")) });
     answerAll();

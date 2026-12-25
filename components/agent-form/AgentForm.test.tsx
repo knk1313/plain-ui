@@ -84,6 +84,20 @@ describe("AgentForm", () => {
     expect(screen.getByText("エージェントを作れませんでした。時間をおいてもう一度送信してください。")).toBeTruthy();
   });
 
+  it("サーバーの返したエラーは、値を変えずに項目から離れても残し、値を変えたら消す", async () => {
+    render(<AgentForm tools={tools} onSubmit={async () => ({ name: "同じ名前のエージェントがあります。別の名前を入力してください。" })} />);
+    fill(/名前/, "議事録の係");
+    fill(/指示/, "まとめる");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "エージェントを作る" })));
+    const name = screen.getByRole("textbox", { name: /名前/ });
+    expect(document.activeElement).toBe(name);
+    act(() => screen.getByRole("textbox", { name: /指示/ }).focus());
+    expect(name.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByText("同じ名前のエージェントがあります。別の名前を入力してください。")).toBeTruthy();
+    fill(/名前/, "議事録の係2");
+    expect(name.getAttribute("aria-invalid")).toBeNull();
+  });
+
   it("level で見出しの階層を替える", () => {
     render(<AgentForm tools={tools} level={3} onSubmit={() => {}} />);
     expect(screen.getByRole("heading", { level: 3, name: "基本の情報" })).toBeTruthy();

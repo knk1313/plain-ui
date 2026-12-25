@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { installPopoverPolyfill } from "../../test/popover.js";
 import { installDialogPolyfill } from "../../test/dialog.js";
@@ -56,6 +57,66 @@ describe("Rewind", () => {
       fireEvent.click(screen.getByRole("button", { name: "戻す" }));
     });
     expect(screen.getByRole("alert").textContent).toContain("戻せませんでした");
+  });
+
+  it("失敗した後に開き直した確認には、前の失敗のエラーを出さない", async () => {
+    const onRewind = vi.fn().mockRejectedValue(new Error("x"));
+    render(<Rewind checkpoints={checkpoints} currentId="c" onRewind={onRewind} />);
+    fireEvent.click(screen.getAllByRole("button", { name: "ここに戻す" })[0]!);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "戻す" }));
+    });
+    fireEvent.click(screen.getByRole("button", { name: "やめる" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "ここに戻す" })[1]!);
+    expect(screen.getByText("「途中」の時点に戻します。")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  describe("戻した後のフォーカス", () => {
+    // 押した「ここに戻す」は「現在」に替わって消えるので、戻した地点の行へ移す
+    async function rewindTo(index: number, onRewind: (set: (id: string) => void) => (id: string) => void | Promise<void>) {
+      function Example() {
+        const [currentId, setCurrentId] = useState("c");
+        return <Rewind checkpoints={checkpoints} currentId={currentId} onRewind={onRewind(setCurrentId)} />;
+      }
+      render(<Example />);
+      const button = screen.getAllByRole("button", { name: "ここに戻す" })[index]!;
+      button.focus();
+      fireEvent.click(button);
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "戻す" }));
+      });
+    }
+
+    it("使う側が currentId を変えてから終わったとき、戻した地点の行へ移す", async () => {
+      await rewindTo(0, set => async id => set(id));
+      expect(document.activeElement).toBe(screen.getAllByRole("listitem")[0]);
+      expect(document.activeElement?.getAttribute("aria-current")).toBe("step");
+    });
+
+    it("使う側が後から currentId を変えたときも、戻した地点の行へ移す", async () => {
+      let later = () => {};
+      await rewindTo(1, set => id => {
+        later = () => set(id);
+      });
+      expect(document.activeElement).toBe(screen.getAllByRole("button", { name: "ここに戻す" })[1]);
+      act(() => later());
+      expect(document.activeElement).toBe(screen.getAllByRole("listitem")[1]);
+    });
+
+    it("使う側がほかの場所へ移したフォーカスは、奪わない", async () => {
+      render(<button type="button">入力欄の代わり</button>);
+      const other = screen.getByRole("button", { name: "入力欄の代わり" });
+      let later = () => {};
+      await rewindTo(0, set => id => {
+        later = () => set(id);
+      });
+      act(() => {
+        other.focus();
+        later();
+      });
+      expect(document.activeElement).toBe(other);
+    });
   });
 
   it("disabled のときは、戻すボタンを押せない", () => {

@@ -122,16 +122,67 @@ export function stripComments(text) {
 }
 
 // 文字列の値を、行の番号つきで返す（"…"、'…'、`…` の固定の部分）。コメントの中は見ない。
-// テンプレートの ${…} の中は、空白に置き換えて、前後の固定の部分だけを1つの文字列として返す。
 // index は、ファイルの中の開きの引用符の位置（文字の番号）。jsxTags の index と end と比べて、どの要素の中かを調べられる
 export function strings(path) {
   const text = stripComments(read(path));
+  return stringsIn(text).map(({ value, index, outer }) => ({ value, line: lineAt(text, index), quote: text[index], index, outer }));
+}
+
+// 文字列の値と、開きの引用符の位置を、出てくる順に返す。
+// テンプレートの ${…} は、空白に置き換えて、前後の固定の部分だけを1つの文字列として返す。
+// ${…} の中の文字列（`p-4 ${open ? "bg-card" : ""}` の "bg-card"）は、別の文字列として、その後に返す。
+// outer は、その文字列を ${…} の中に持つ、いちばん外側のテンプレートの位置（なければ undefined）
+const plainString = /"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'/gsy;
+export function stringsIn(text) {
   const result = [];
-  const re = /"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/gs;
-  for (const m of text.matchAll(re)) {
-    const value = (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, " ");
-    result.push({ value, line: lineAt(text, m.index), quote: m[0][0], index: m.index });
-  }
+  const unclosed = new Set(); // 閉じていないと分かった ` の位置。読み直すたびに、終わりまで調べ直さない
+  // i の位置から読み、読み終わりの次の位置を返す。closer を渡すと、対になる closer（} か `）で止まり、見つからなければ -1 を返す
+  const scanCode = (i, closer) => {
+    let depth = 0;
+    while (i < text.length) {
+      const c = text[i];
+      if (c === '"' || c === "'") {
+        plainString.lastIndex = i;
+        const m = plainString.exec(text);
+        if (m) result.push({ value: m[1] ?? m[2], index: i });
+        i += m ? m[0].length : 1;
+      } else if (c === "`") i = scanTemplate(i);
+      else if (closer && c === closer && depth-- === 0) return i + 1;
+      else {
+        if (c === "{") depth++;
+        i++;
+      }
+    }
+    return -1;
+  };
+  const scanTemplate = start => {
+    if (unclosed.has(start)) return start + 1;
+    const at = result.length;
+    result.push({ value: "", index: start });
+    let value = "";
+    let i = start + 1;
+    while (i < text.length && text[i] !== "`") {
+      if (text[i] === "$" && text[i + 1] === "{") {
+        value += " ";
+        i = scanCode(i + 2, "}");
+        if (i < 0) break;
+      } else {
+        const length = text[i] === "\\" ? 2 : 1;
+        value += text.slice(i, i + length);
+        i += length;
+      }
+    }
+    if (i >= 0 && i < text.length) {
+      result[at].value = value;
+      for (let k = at + 1; k < result.length; k++) result[k].outer = start;
+      return i + 1;
+    }
+    // 閉じていない ` は、文字列の始まりではない（JSX の文の中の ` など）。読みかけたものを捨て、次の文字から読み直す
+    result.length = at;
+    unclosed.add(start);
+    return start + 1;
+  };
+  scanCode(0, null);
   return result;
 }
 
@@ -171,7 +222,8 @@ function classSites(text) {
   return sites;
 }
 
-const classShape = /^!?-?(?:[a-z0-9@*[\]]+[a-z0-9@*[\]().%#/_,='"&>~+-]*:)*!?-?[a-z@[][a-z0-9[\]().%#/_,:='"&>~+-]*$/;
+// !important は、頭（!bg-card）にも、Tailwind CSS v4 の書き方で終わり（bg-card!）にも付く
+const classShape = /^!?-?(?:[a-z0-9@*[\]]+[a-z0-9@*[\]().%#/_,='"&>~+-]*:)*!?-?[a-z@[][a-z0-9[\]().%#/_,:='"&>~+-]*!?$/;
 export function classes(path, { bare = false } = {}) {
   const result = [];
   const sites = bare ? classSites(stripComments(read(path))) : [];
@@ -197,8 +249,8 @@ export function splitClass(token) {
     variants.push(m[1]);
     rest = m[2];
   }
-  const important = rest.startsWith("!");
-  if (important) rest = rest.slice(1);
+  const important = rest.startsWith("!") || rest.endsWith("!");
+  if (important) rest = rest.replace(/^!|!$/g, "");
   const negative = rest.startsWith("-");
   if (negative) rest = rest.slice(1);
   return { variants, utility: rest, important, negative };

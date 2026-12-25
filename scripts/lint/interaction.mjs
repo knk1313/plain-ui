@@ -2,7 +2,7 @@
 // 調べるのは、画面を描くコードのすべて（sets.code：部品、ストーリー、見本のページ）と、CSS（sets.css）。
 // 1つの要素に付けたクラスの組（要素のまとまり）は、次のように作る。
 //   - JSX の開きタグの中の文字列は、そのタグの属性の文字列をまとめて1つの組にする（cn(…) で分けて書いても1つ）
-//   - タグの外の文字列（const base = "…" のような変数）は、その文字列だけで1つの組にする
+//   - タグの外の文字列（const base = "…" のような変数）は、その文字列だけで1つの組にする。テンプレートの ${…} の中の文字列は、そのテンプレートの組に入れる
 // 変数に分けたクラスを、別の変数と組み合わせて要素に付けるときは、組を正しく作れない。
 // そのときは、行に lint-ignore を書き、どこで補っているかを理由に書く
 
@@ -12,6 +12,7 @@ import { sets, read, jsxTags, strings, splitClass, stripComments, lineAt } from 
 function groups(path) {
   const tags = jsxTags(path);
   const byTag = new Map();
+  const byTemplate = new Map();
   const result = [];
   for (const s of strings(path)) {
     // 文字列を含む、いちばん内側のタグ
@@ -19,7 +20,14 @@ function groups(path) {
     for (const tag of tags) if (tag.index < s.index && s.index < tag.end && (!owner || tag.index > owner.index)) owner = tag;
     const tokens = s.value.split(/\s+/).filter(Boolean).map(token => ({ token, line: s.line, ...splitClass(token) }));
     if (!owner) {
-      result.push({ tag: null, tokens });
+      const template = byTemplate.get(s.outer);
+      if (template) {
+        template.tokens.push(...tokens);
+        continue;
+      }
+      const group = { tag: null, tokens };
+      if (s.quote === "`") byTemplate.set(s.index, group);
+      result.push(group);
       continue;
     }
     if (!byTag.has(owner)) {

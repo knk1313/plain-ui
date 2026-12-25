@@ -93,7 +93,7 @@ jsdom では、`fireEvent.click` が、`disabled` のチェックボックスで
 - [トークン入力](./components/token-input.md)（`TokenInput`）
 - [ツールチップ](./components/tooltip.md)（`Tooltip`）
 - [ツリービュー](./components/tree-view.md)（`TreeView`）
-- [保存していない変更の確認](./form/unsaved-changes.md)（`useUnsavedChanges`）。部品ではなくフックだが、`components/` から配るので、ここに挙げる
+- [保存していない変更の確認](./form/unsaved-changes.md)（`useUnsavedChanges`）。部品ではなくフック
 
 ### 選ぶ部品の使い分け
 
@@ -132,7 +132,7 @@ jsdom では、`fireEvent.click` が、`disabled` のチェックボックスで
 
 カードは、関連する情報や操作を1つにまとめる面として使う。ふだんの面の境目は、枠線か余白で示す。
 
-タブは、「コメント」「履歴」のように、同じ対象の表示する内容を切り替えるときに使う。開き直したり共有したりしたときに同じ内容を開けるように、選択中のタブはURLで復元できるようにする。タブの名前とパネルの見出しが同じなら、見出しは省く。
+タブは、「コメント」「履歴」のように、同じ対象の表示する内容を切り替えるときに使う。開き直しや共有のときに同じ内容を開けるように、選択中のタブはURLで復元できるようにする。タブの名前とパネルの見出しが同じなら、見出しは省く。
 
 アコーディオンは、よくある質問や詳しい設定のように、全体を見渡してから一部だけを読む項目を、縦に並べて畳むときに使う。タブとは、1つだけを見せて切り替えるか、並べたまま開くかで使い分ける。区画を切り替えて1つだけ見せ、選んだものをURLで復元したいならタブにする。項目の名前を並べて全体を見せ、いくつかを同時に開いて見比べたいとき、狭い幅で横に並べられないときはアコーディオンにする。すべての人が読む大事な情報は、畳まずに本文に書く。
 
@@ -150,6 +150,7 @@ jsdom では、`fireEvent.click` が、`disabled` のチェックボックスで
 
 - [アコーディオン](./components/accordion.md)（`Accordion`）
 - [ボタングループ](./components/button-group.md)（`ButtonGroup`）
+- [文字と操作の行](./components/action-row.md)（`ActionRow`）
 - [カルーセル](./components/carousel.md)（`Carousel`）
 - [メニュー](./components/menu.md)（`Menu`）
 - [ポップオーバー](./components/popover.md)（`Popover`）

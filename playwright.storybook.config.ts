@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 declare const process: { env: Record<string, string | undefined> };
 
 // Storybook の部品を描いて確かめる。pnpm screenshot:components でスクリーンショットを screenshots/components/ に書き出し、
-// pnpm check:alignment でアイコンと文字の縦のずれを測る
+// pnpm check:alignment でアイコンと文字の縦のずれと、ボタンの文言の折り返しを測る
 // 先に storybook-static/ へビルドしておく（どちらのコマンドもビルドしてから動かす）
 // 初めて使うときは、pnpm exec playwright install chromium でブラウザを入れる
 // 環境変数で、配るポート（PW_STORYBOOK_PORT、既定は 6007）と、使うブラウザ（PW_CHROME_PATH、既定は Playwright の Chromium）を変えられる

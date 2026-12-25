@@ -70,4 +70,14 @@ describe("RunWaterfall", () => {
     expect(formatDuration(2400)).toBe("2.4秒");
     expect(formatDuration(65000)).toBe("1分5秒");
   });
+
+  it("丸めて単位の上限に届いた時間は、上の単位に繰り上げる", () => {
+    // 「1000ミリ秒」「60.0秒」「1分60秒」と書かない
+    expect(formatDuration(999.4)).toBe("999ミリ秒");
+    expect(formatDuration(999.6)).toBe("1.0秒");
+    expect(formatDuration(59949)).toBe("59.9秒");
+    expect(formatDuration(59960)).toBe("1分0秒");
+    expect(formatDuration(119499)).toBe("1分59秒");
+    expect(formatDuration(119600)).toBe("2分0秒");
+  });
 });

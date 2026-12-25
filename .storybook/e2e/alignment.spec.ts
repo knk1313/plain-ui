@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // 横に並べたアイコンと文字が、縦にずれていないかを、ストーリーを実際に描いて測る。pnpm check:alignment で実行する
 // アイコンの中央と、隣の文字の1行目の中央を比べる（docs/layout/alignment.md の並びの揃え）。
 // items-center で1行の文字と揃えるときも、items-start で複数行の文字の1行目に揃えるときも、同じ比べ方で見られる
+// あわせて、ボタンの文言が2行以上に折り返していないかも、同じ幅で測る（docs/layout/alignment.md の LAYOUT-024）
 // 書体が字を上寄りに描くずれ（text-trim で直すもの）は、要素の位置では測れないので見ない
 
 interface StoryEntry {
@@ -108,30 +109,85 @@ function measureInPage(): Misalignment[] {
   return results;
 }
 
+// 文言が2行以上になっているボタンの文言を返す（page.evaluate に渡すので、外の変数を使わない）。
+// 測るのは、文言を中央に置いた button とリンクだけ。一覧の行のように、押せる範囲の中に文章を左から書くものは、折り返してよいので測らない
+function findWrappedButtonsInPage(): string[] {
+  const wrapped: string[] = [];
+  for (const button of document.querySelectorAll("#storybook-root :is(button, a), dialog[open] :is(button, a), :popover-open :is(button, a)")) {
+    const style = getComputedStyle(button);
+    const centered = style.display.includes("flex") ? style.justifyContent === "center" && style.flexDirection.startsWith("row") : button.tagName === "BUTTON" && style.textAlign === "center";
+    if (!centered || style.visibility === "hidden") continue;
+    const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      // 読み上げのためだけの文字（sr-only）は、1pxの箱の中で折り返すので数えない
+      if (!node.textContent?.trim() || node.parentElement!.getBoundingClientRect().width <= 1) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const tops = new Set([...range.getClientRects()].filter(rect => rect.width > 0).map(rect => Math.round(rect.top)));
+      if (tops.size > 1) wrapped.push(node.textContent.trim().slice(0, 30));
+    }
+  }
+  return wrapped;
+}
+
+// 画面を開き、描き終わるのを待つ
+async function openStory(page: Page, id: string) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: widths[0], height: 800 });
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  // ストーリーの描画と play（開く操作など）が終わるのを待つ。通信が止まるのを待つより速い
+  await page.waitForFunction(() => {
+    const phase = (window as { __STORYBOOK_PREVIEW__?: { currentRender?: { phase?: string } } }).__STORYBOOK_PREVIEW__?.currentRender?.phase;
+    return phase === "finished" || phase === "errored" || phase === "aborted";
+  });
+  await expect(page.locator("#storybook-root > *")).not.toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+// 幅を変え、その後の配置が決まるのを2フレーム待つ
+async function resize(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 800 });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
 for (const story of stories) {
   test(`${story.title} / ${story.name}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.setViewportSize({ width: widths[0], height: 800 });
-    await page.goto(`/iframe.html?id=${story.id}&viewMode=story`);
-    // ストーリーの描画と play（開く操作など）が終わるのを待つ。通信が止まるのを待つより速い
-    await page.waitForFunction(() => {
-      const phase = (window as { __STORYBOOK_PREVIEW__?: { currentRender?: { phase?: string } } }).__STORYBOOK_PREVIEW__?.currentRender?.phase;
-      return phase === "finished" || phase === "errored" || phase === "aborted";
-    });
-    await expect(page.locator("#storybook-root > *")).not.toHaveCount(0);
-    await page.evaluate(() => document.fonts.ready);
+    await openStory(page, story.id);
 
     // 同じページの幅を変えながら測る。幅ごとに開き直さない
     const found: Misalignment[] = [];
+    const wrapped: { width: number; text: string }[] = [];
     for (const width of widths) {
-      await page.setViewportSize({ width, height: 800 });
-      // 幅を変えた後の配置が決まるのを、2フレーム待つ
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await resize(page, width);
       found.push(...(await page.evaluate(measureInPage)).map(result => ({ width, ...result })));
+      wrapped.push(...(await page.evaluate(findWrappedButtonsInPage)).map(text => ({ width, text })));
     }
 
     const misaligned = found.filter(result => Math.abs(result.diff) > tolerance);
     // 正の値はアイコンが下に、負の値は上にずれている
     expect(misaligned, "アイコンの中央が、隣の文字の1行目の中央からずれている").toEqual([]);
+    expect(wrapped, "ボタンの文言が2行以上に折り返している（LAYOUT-024）").toEqual([]);
   });
 }
+
+// ActionRow は、文字の長さと幅で並びが変わる。クラス名だけでは確かめられないので、描いて位置を比べる
+test("ActionRow は、1行に収まるときだけ操作を横に並べる", async ({ page }) => {
+  // 見出しの下の端より上に操作があれば横、なければ下に送られている
+  const isBeside = () =>
+    page.evaluate(() => {
+      const heading = document.querySelector("#storybook-root h2")!.getBoundingClientRect();
+      const button = document.querySelector("#storybook-root button")!.getBoundingClientRect();
+      return button.top < heading.bottom && button.left >= heading.right;
+    });
+  const storyOf = (name: string) => stories.find(story => story.title.endsWith("/ActionRow") && story.name.startsWith(name))!.id;
+
+  await openStory(page, storyOf("短い見出し"));
+  await resize(page, 390);
+  expect(await isBeside(), "短い見出しは、390pxでも横に並ぶ").toBe(true);
+
+  await openStory(page, storyOf("長い見出し"));
+  expect(await isBeside(), "長い見出しも、1280pxでは横に並ぶ").toBe(true);
+  await resize(page, 390);
+  expect(await isBeside(), "長い見出しは、390pxでは操作が下に移る").toBe(false);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "横にはみ出さない").toBe(true);
+});

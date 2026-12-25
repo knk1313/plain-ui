@@ -12,7 +12,9 @@
 
 揃える要素は、`flex` の子として直に置く。`span` のような要素で包まない。包んだ要素の中の `inline-flex` は、文字のベースラインに合わせて置かれ、ほかの要素の中央からずれる。
 
-ボタンの文言は折り返さない（`whitespace-nowrap`）。並べたボタンが1行に収まらないときは、ボタンごと次の行に送る（`flex-wrap`）。
+ボタンの文言は折り返さない（`whitespace-nowrap`）。並べたボタンが1行に収まらないときは、ボタンごと次の行に送る（`flex-wrap`）。文言が2行になっていないかは、`pnpm check:alignment` で測れる。
+
+見出しや名前と、文言のあるボタンは、1行に収まるときだけ横に並べる。収まらないときは、ボタンを文字の下に送る。この並びは `ActionRow` で組む（[文字と操作の行](../components/action-row.md)）。
 
 ## 禁止事項
 
@@ -128,6 +130,25 @@
   <button className="whitespace-nowrap">キャンセル</button>
   <button className="whitespace-nowrap">ドキュメントを共有する</button>
 </div>
+```
+
+### 複数行の見出しや名前の横に、文言のあるボタンを並べない
+
+決まり：`LAYOUT-034`、検査：`review`
+
+見出しや名前が2行以上になる幅で、文言のあるボタンを横に残さない。ボタンが幅を取って文字の行がさらに増え、縦に長い文字の横に1行のボタンが浮いて見える。アイコンだけのボタンは幅を取らないので、横に残してよい。
+
+```tsx
+// NG：題が長いと、題だけが縮んで3行になる
+<div className="flex items-center justify-between gap-4">
+  <h2>{document.title}</h2>
+  <Button>共有する</Button>
+</div>
+
+// OK
+<ActionRow actions={<Button>共有する</Button>}>
+  <h2>{document.title}</h2>
+</ActionRow>
 ```
 
 ### 箱の中央に置く文字の箱を、そのままにしない

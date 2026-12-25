@@ -79,7 +79,7 @@ npmへの公開の手順は、[docs/publish.md](./docs/publish.md) に書く。
 | `pnpm check:visual` | 基準のブランチ（既定は `origin/main`）と、このツリーで、見本のページと部品の画像を撮って比べ、変わった画像を `visual-report/` に前・後・差分で出す（`--only playground|components`、`--grep`、`--base <ref>`。`--no-fail` で、違いがあっても終了コード0）。CI の「見た目の差分」が、PR で同じ検査を動かす。PR は止めない |
 | `pnpm screenshot` | 見本のページの画面を、Playwrightで `screenshots/` に撮る。並べて動かすときは `PW_PLAYGROUND_PORT=5201`（ドキュメントを管理するアプリ。既定は5174）、`PW_CHAT_PORT=5202`（チャットアプリ。既定は5175）、`PW_LANDING_PORT=5203`（ランディングページ。既定は5176）、`PW_SCREENS_PORT=5204`（画面の見本。既定は5177）のようにポートを変える。入っているChromeを使うときは `PW_CHROME_PATH` を付ける（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
 | `pnpm check:types` | 型を検査する（ストーリーと見本のページを含む） |
-| `pnpm check:alignment` | Storybookをビルドし、横に並べたアイコンと文字が縦にずれていないかを測る。ポートとブラウザは `pnpm screenshot:components` と同じ環境変数で変えられる（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
+| `pnpm check:alignment` | Storybookで、アイコンと文字のずれと、ボタンの文言の折り返しを測る。ポートとブラウザは `pnpm screenshot:components` と同じ環境変数で変えられる（付けないときは、初めに `pnpm exec playwright install chromium` が要る） |
 | `pnpm test` | コンポーネントの振る舞いのテスト、`lib/` の関数のテスト、部品の構成がそろっているかのテスト（`components/structure.test.tsx`）、見本のページの振る舞いのテスト（`playground/*/src/**/*.test.tsx`）を実行する |
 | `pnpm check:a11y` | Storybookをビルドし、すべてのストーリーを、ライトとダーク、1280pxと390pxで描いて、axe（WCAG 2.2 AA）で検査する。直せない違反は、`.storybook/e2e/a11y-allowlist.json` に理由つきで載せる |
 | `pnpm lint` | 部品と見本のページのコードが、`docs/` の決まりを守っているかを調べる（`pnpm lint:colors` のように分野を選べる）。例外は、理由を付けた `// lint-ignore <決まりの名前> <理由>` で書く。同じルールを、使う側では、パッケージの `plain-ui-lint` で走らせる（`scripts/plain-ui-lint.mjs`） |

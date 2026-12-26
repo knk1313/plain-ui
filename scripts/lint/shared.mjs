@@ -68,17 +68,37 @@ export function read(path) {
   return textCache.get(path);
 }
 
-// 位置（文字の番号）から行の番号（1から）を返す
+// 位置（文字の番号）から行の番号（1から）を返す。
+// 決まりごとに同じファイルを何度も調べるので、改行の位置は、本文ごとに1回だけ数えて覚えておく
+const newlineCache = new Map();
 export function lineAt(text, index) {
-  let line = 1;
-  for (let i = 0; i < index; i++) if (text.charCodeAt(i) === 10) line++;
-  return line;
+  let newlines = newlineCache.get(text);
+  if (!newlines) {
+    newlines = [];
+    for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) newlines.push(i);
+    newlineCache.set(text, newlines);
+  }
+  // index より前にある改行の数を、二分探索で求める
+  let low = 0;
+  let high = newlines.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (newlines[middle] < index) low = middle + 1;
+    else high = middle;
+  }
+  return low + 1;
 }
 
 // コメントを、同じ長さの空白に置き換える（行の番号を変えない）。文字列の中の // や /* は残す。
 // ' と " の文字列は、改行で終える。JSX の文の中の「Don't」や、正規表現の中の引用符を文字列の始まりと読んでも、
-// 読み違いをその行だけにとどめる（` のテンプレートは、改行をまたげる）
+// 読み違いをその行だけにとどめる（` のテンプレートは、改行をまたげる）。
+// 決まりごとに同じ本文を読むので、結果を覚えておく
+const strippedCache = new Map();
 export function stripComments(text) {
+  if (!strippedCache.has(text)) strippedCache.set(text, blankComments(text));
+  return strippedCache.get(text);
+}
+function blankComments(text) {
   let out = "";
   let i = 0;
   let quote = null;

@@ -109,8 +109,12 @@ export function AgentForm({
     if (errors[key]) setErrors(current => ({ ...current, [key]: validate(key, next) }));
   };
 
-  // 項目から離れたときに、その項目を確かめる
-  const leave = (key: TextKey) => () => setErrors(current => ({ ...current, [key]: validate(key, values) }));
+  // 項目から離れたときに、その項目を確かめる。確かめて通っても、出ているエラーは消さない。
+  // サーバーが返したエラー（同じ名前がある、など）は、ここでは確かめられず、値を変えるまで直っていないためである（消すのは changeText）
+  const leave = (key: TextKey) => () => {
+    const error = validate(key, values);
+    if (error) setErrors(current => ({ ...current, [key]: error }));
+  };
 
   const toggleTool = (value: string, checked: boolean) => {
     // 道具の並びは、tools の並びの順にそろえる

@@ -130,10 +130,12 @@ export function QuestionForm({ sections, onSubmit, submitLabel, pendingLabel = "
     if (errors[question.id]) setErrors(current => withError(current, question.id, validate(question, answer)));
   };
 
-  // 質問から離れたときに、その質問を確かめる。グループの中の選択肢どうしの移動では確かめない
+  // 質問から離れたときに、その質問を確かめる。グループの中の選択肢どうしの移動では確かめない。
+  // 確かめて通っても、出ているエラーは消さない。サーバーが返したエラーは、ここでは確かめられず、答えを変えるまで直っていないためである（消すのは change）
   const leave = (question: Question) => (event: FocusEvent<HTMLDivElement>) => {
     if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-    setErrors(current => withError(current, question.id, validate(question, answerOf(question))));
+    const error = validate(question, answerOf(question));
+    if (error) setErrors(current => withError(current, question.id, error));
   };
 
   // 送信したときのエラーを出す。画面の並びで最初のエラーの質問へフォーカスを移し、2つ以上ならまとめを出す（docs/form/submit-errors.md）

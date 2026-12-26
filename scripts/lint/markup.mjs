@@ -5,7 +5,7 @@
 
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
-import { classes, consumer, jsxAttrs, jsxChildrenText, jsxLiteral, jsxTags, lineAt, read, root, sets, splitClass, strings, stripComments } from "./shared.mjs";
+import { classes, consumer, jsxAttrs, jsxChildrenText, jsxLiteral, jsxTags, lineAt, read, root, sets, splitClass, strings, stringsIn, stripComments } from "./shared.mjs";
 
 // 属性の値が文字か文字だけの式なら、その文字にする（"number"、{"number"}、{1}）
 const literal = jsxLiteral;
@@ -237,7 +237,7 @@ export const rules = [
           if (!parts.has(tag.name)) return null;
           const value = attrs.get("className");
           if (value === undefined) return null;
-          const texts = String(value).startsWith("{") ? [...String(value).matchAll(/"([^"]*)"|'([^']*)'|`([^`]*)`/g)].map(m => (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, " ")) : [String(value)];
+          const texts = String(value).startsWith("{") ? stringsIn(String(value)).map(s => s.value) : [String(value)];
           const bad = texts.flatMap(t => t.split(/\s+/)).filter(token => token && overridesLook(splitClass(token).utility));
           return bad.length ? `<${tag.name} className="${bad.join(" ")}">：部品の見た目を className で上書きしない。variant と size で選ぶ` : null;
         });

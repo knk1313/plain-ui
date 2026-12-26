@@ -208,6 +208,31 @@ else {
   if (bad.status !== 1 || !bad.stderr.includes("COLOR-001") || !/node_modules[\\/]@knk1313[\\/]plain-ui[\\/]docs[\\/]/.test(bad.stderr)) {
     errors.push(`plain-ui-lint が、生のパレットの色を、パッケージの中のドキュメントの場所を付けて落とさない（終了コード ${bad.status}、${(bad.stderr || bad.stdout).trim()}）`);
   }
+  // テンプレートの ${…} の中のクラス、入れ子のテンプレート、Tailwind CSS v4 の終わりの !（bg-red-500!）も見落とさない。
+  // 外側のテンプレートで動きを止めた組（motion-reduce:transition-none）は、${…} の中の動きも守っているので落とさない
+  writeFileSync(
+    join(work, "src", "Bad.tsx"),
+    [
+      'import { Button } from "@knk1313/plain-ui/components";',
+      'const motion = (open: boolean) => `motion-reduce:transition-none ${open ? "transition-opacity" : "transition-transform"}`;',
+      "export function Bad({ open }: { open: boolean }) {",
+      "  return (",
+      "    <div className={motion(open)}>",
+      '      <p className={`p-4 ${open ? "bg-blue-500" : "bg-card"}`}>保存しました</p>',
+      '      <p className={`p-4 ${open ? `text-green-500 ${String({ open })}` : ""}`}>保存しました</p>',
+      '      <p className="bg-red-500!">保存しました</p>',
+      '      <Button className={`mt-4 ${open ? "bg-primary" : ""}`}>保存する</Button>',
+      "    </div>",
+      "  );",
+      "}",
+      "",
+    ].join("\n"),
+  );
+  const hidden = lint().stderr;
+  for (const found of ["Bad.tsx:6 bg-blue-500", "Bad.tsx:7 text-green-500", "Bad.tsx:8 bg-red-500", 'Bad.tsx:9 <Button className="bg-primary">']) {
+    if (!hidden.includes(found)) errors.push(`plain-ui-lint が ${found} を見落とす（${hidden.trim()}）`);
+  }
+  if (!hidden.includes("：4件の問題")) errors.push(`plain-ui-lint が、4か所のほかも落とす（${hidden.trim()}）`);
 }
 
 rmSync(work, { recursive: true, force: true });

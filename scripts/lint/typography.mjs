@@ -111,7 +111,7 @@ export const rules = [
         jsxTags(file)
           .filter(({ name, attrs }) => inputTags.has(name) && !noTextTypes.test(attrs))
           .flatMap(({ name, attrs, line }) =>
-            [...attrs.matchAll(/(?<=["'`\s])((?:[^\s"'`:]+:)*)(text-(?:xs|sm))(?=["'`\s/])/g)].map(m => ({ file, line, detail: `<${name}> の ${m[1]}${m[2]}（入力欄の文字は text-base にする）` })),
+            [...attrs.matchAll(/(?<=["'`\s])((?:[^\s"'`:]+:)*)(text-(?:xs|sm))(?=["'`\s/!])/g)].map(m => ({ file, line, detail: `<${name}> の ${m[1]}${m[2]}（入力欄の文字は text-base にする）` })),
           ),
       ),
   },

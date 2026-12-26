@@ -129,4 +129,35 @@ describe("ScatterChart", () => {
     });
     expect(isPopoverOpen(tooltip())).toBe(false);
   });
+
+  it("タッチの画面では、点を押したらツールチップを出し、図の外を押したら消す", () => {
+    render(<ScatterChart {...props} />);
+    const target = document.querySelector<SVGRectElement>('svg rect[fill="transparent"]')!;
+    const port = markers()[2] as SVGRectElement;
+    const clientX = Number(port.getAttribute("x")) + Number(port.getAttribute("width")) / 2;
+    const clientY = Number(port.getAttribute("y")) + Number(port.getAttribute("height")) / 2;
+    // 指を離した後の pointerleave では消さない
+    act(() => {
+      fireEvent.pointerDown(target, { clientX, clientY, pointerType: "touch" });
+      fireEvent.pointerUp(target, { clientX, clientY, pointerType: "touch" });
+      fireEvent.pointerLeave(target, { pointerType: "touch" });
+    });
+    expect(isPopoverOpen(tooltip())).toBe(true);
+    expect(tooltip()?.textContent).toContain("港店");
+    // 図の中でも、どの点からも離れた所を押すと消す
+    act(() => {
+      fireEvent.pointerDown(target, { clientX: 590, clientY: 230, pointerType: "touch" });
+      fireEvent.pointerUp(target, { clientX: 590, clientY: 230, pointerType: "touch" });
+    });
+    expect(isPopoverOpen(tooltip())).toBe(false);
+    act(() => {
+      fireEvent.pointerDown(target, { clientX, clientY, pointerType: "touch" });
+      fireEvent.pointerUp(target, { clientX, clientY, pointerType: "touch" });
+    });
+    expect(isPopoverOpen(tooltip())).toBe(true);
+    act(() => {
+      fireEvent.pointerDown(document.body, { pointerType: "touch" });
+    });
+    expect(isPopoverOpen(tooltip())).toBe(false);
+  });
 });

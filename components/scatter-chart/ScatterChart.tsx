@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useState, type PointerEvent } from "react";
 import { HorizontalValueAxis, ValueAxis, layoutScatterPlot } from "../chart/Axis.js";
 import { ChartLayout } from "../chart/ChartFrame.js";
 import { ChartTooltip } from "../chart/ChartTooltip.js";
 import { axisTitle, formatValue } from "../chart/format.js";
 import { PointSwatch, SeriesMarker } from "../chart/series.js";
+import { usePointerPick } from "../chart/useChartHover.js";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "../table/Table.js";
 
 /** 散布図の1つの点。横の値（x）と縦の値（y）の組に、名前を付ける。値のないときは null にする */
@@ -109,7 +109,7 @@ export function ScatterChart({ series, xLabel, xUnit, yLabel, yUnit, categoryLab
   );
 }
 
-// マウスから、この距離（px）までにある点を、乗せている点とする。点の印の大きさ（8px）の2倍にする
+// マウス（タッチでは押した所）から、この距離（px）までにある点を、乗せている点とする。点の印の大きさ（8px）の2倍にする
 const HIT_RADIUS = 16;
 
 interface PlottedPoint {
@@ -143,7 +143,7 @@ function ScatterPlot({ series, xName, yName, xUnit, yUnit, multiple, width, heig
     height,
   );
   const points: PlottedPoint[] = drawable.map(d => ({ ...d, x: xScale.x(d.point.x as number), y: yScale.y(d.point.y as number) }));
-  const hover = usePointHover(points);
+  const hover = usePointerPick((x, y) => nearestPoint(points, x, y));
   const active = hover.index === null ? null : points[hover.index];
 
   return (
@@ -157,7 +157,7 @@ function ScatterPlot({ series, xName, yName, xUnit, yUnit, multiple, width, heig
         ))}
         {/* マウスを乗せている点を、大きな塗りつぶしの印で、いちばん上に描く */}
         {active && <SeriesMarker index={active.series} x={active.x} y={active.y} size={10} />}
-        {/* マウスの位置を受け取る、透明な受け皿。描く領域の端の点にも乗せられるように、HIT_RADIUS だけ外へ広げる */}
+        {/* マウスの位置と、タッチで押した位置を受け取る、透明な受け皿。描く領域の端の点にも乗せられるように、HIT_RADIUS だけ外へ広げる */}
         <rect
           x={plot.left - HIT_RADIUS}
           y={plot.top - HIT_RADIUS}
@@ -197,36 +197,17 @@ function ScatterPlot({ series, xName, yName, xUnit, yUnit, multiple, width, heig
   );
 }
 
-// マウスの位置から、いちばん近い点を決める。HIT_RADIUS より遠ければ、どの点にも乗せていないとする。
-// タッチでは出さない（useChartHover とそろえる）。タッチの画面では、値の表で値を読む
-function usePointHover(points: readonly PlottedPoint[]) {
-  const [state, setState] = useState<{ index: number; position: { x: number; y: number } } | null>(null);
-  const dismiss = useCallback(() => setState(null), []);
-
-  function onPointerMove(e: PointerEvent<SVGRectElement>) {
-    if (e.pointerType === "touch") return;
-    const svg = e.currentTarget.ownerSVGElement;
-    if (!svg) return;
-    const box = svg.getBoundingClientRect();
-    const mx = e.clientX - box.left;
-    const my = e.clientY - box.top;
-    let index: number | null = null;
-    let best = HIT_RADIUS;
-    for (let k = 0; k < points.length; k++) {
-      const d = Math.hypot(points[k].x - mx, points[k].y - my);
-      // 同じ距離なら、後に描いた（上に重なっている）点を選ぶ
-      if (d <= best) {
-        best = d;
-        index = k;
-      }
+// マウス（タッチでは押した所）から、いちばん近い点の番号を返す。HIT_RADIUS より遠ければ、どの点にも乗せていないとする
+function nearestPoint(points: readonly PlottedPoint[], x: number, y: number): number | null {
+  let index: number | null = null;
+  let best = HIT_RADIUS;
+  for (let k = 0; k < points.length; k++) {
+    const d = Math.hypot(points[k].x - x, points[k].y - y);
+    // 同じ距離なら、後に描いた（上に重なっている）点を選ぶ
+    if (d <= best) {
+      best = d;
+      index = k;
     }
-    setState(index === null ? null : { index, position: { x: e.clientX, y: e.clientY } });
   }
-
-  function onPointerLeave(e: PointerEvent<SVGRectElement>) {
-    if (e.pointerType === "touch") return;
-    setState(null);
-  }
-
-  return { index: state?.index ?? null, position: state?.position ?? null, handlers: { onPointerMove, onPointerLeave }, dismiss };
+  return index;
 }

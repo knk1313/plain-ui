@@ -49,11 +49,13 @@ const barStyles: Record<RunStepStatus, string> = {
   cancelled: "bg-secondary border border-input",
 };
 
+// 単位は、丸めた後の値で選ぶ。丸める前の値で選ぶと、「1000ミリ秒」「60.0秒」「1分60秒」になる
 export function formatDuration(ms: number): string {
-  if (ms < 1000) return `${Math.round(ms)}ミリ秒`;
-  const s = ms / 1000;
-  if (s < 60) return `${s.toFixed(1)}秒`;
-  return `${Math.floor(s / 60)}分${Math.round(s % 60)}秒`;
+  if (Math.round(ms) < 1000) return `${Math.round(ms)}ミリ秒`;
+  const tenths = (ms / 1000).toFixed(1);
+  if (Number(tenths) < 60) return `${tenths}秒`;
+  const seconds = Math.round(ms / 1000);
+  return `${Math.floor(seconds / 60)}分${seconds % 60}秒`;
 }
 
 function depthOf(step: RunStep, byId: Map<string, RunStep>): number {

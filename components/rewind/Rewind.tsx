@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HistoryIcon } from "lucide-react";
 import { Badge } from "../badge/Badge.js";
 import { Button } from "../button/Button.js";
@@ -41,13 +41,31 @@ export function Rewind({ checkpoints, currentId, onRewind, disabled = false, cla
   const [targetId, setTargetId] = useState<string | undefined>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
+  const currentRowRef = useRef<HTMLLIElement>(null);
+  // 戻した地点の id。使う側が currentId を変えるまで覚えておく
+  const rewoundId = useRef<string | null>(null);
   const currentIndex = checkpoints.findIndex(c => c.id === currentId);
   const target = checkpoints.find(c => c.id === targetId);
   const targetIndex = checkpoints.findIndex(c => c.id === targetId);
   // 戻すと、その後の履歴が見えなくなる件数（いまの位置までの件数）
   const discarded = targetIndex >= 0 && currentIndex > targetIndex ? currentIndex - targetIndex : 0;
 
+  // 戻すと、押した「ここに戻す」が「現在」に替わって消え、ダイアログを閉じたときのフォーカスの戻し先がなくなる。
+  // フォーカスがどこにもないときだけ、戻した地点の行へ移す（docs/a11y.md の A11Y-006）
+  useEffect(() => {
+    if (targetId !== undefined || rewoundId.current !== currentId) return;
+    rewoundId.current = null;
+    const active = document.activeElement;
+    if (!active || active === document.body) currentRowRef.current?.focus();
+  }, [targetId, currentId]);
+
   if (checkpoints.length === 0) return <p className={cn("text-sm text-muted-foreground", className)}>戻れる地点はありません。</p>;
+
+  const open = (id: string) => {
+    // 前に開いたときの失敗を、別の地点の確認に残さない
+    setError(false);
+    setTargetId(id);
+  };
 
   const confirm = async () => {
     if (!target) return;
@@ -55,6 +73,7 @@ export function Rewind({ checkpoints, currentId, onRewind, disabled = false, cla
     setError(false);
     try {
       await onRewind(target.id);
+      rewoundId.current = target.id;
       setTargetId(undefined);
     } catch {
       // 失敗したときは、ダイアログを残して、もう一度押せるようにする
@@ -72,7 +91,14 @@ export function Rewind({ checkpoints, currentId, onRewind, disabled = false, cla
           // いまより後ろの地点は「やり直し」の対象にならない（未来の履歴は戻す先ではない）
           const canRewind = !current && i < currentIndex;
           return (
-            <li key={checkpoint.id} aria-current={current ? "step" : undefined} className="flex items-start gap-4 px-4 py-2 text-sm">
+            <li
+              key={checkpoint.id}
+              ref={current ? currentRowRef : undefined}
+              // 戻した後のフォーカスを受ける。Tab キーでは止まらない
+              tabIndex={current ? -1 : undefined}
+              aria-current={current ? "step" : undefined}
+              className="flex items-start gap-4 px-4 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            >
               <span className="flex h-lh shrink-0 items-center"><HistoryIcon aria-hidden="true" className="size-4 text-icon" /></span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{checkpoint.label}</p>
@@ -81,7 +107,7 @@ export function Rewind({ checkpoints, currentId, onRewind, disabled = false, cla
               {current ? (
                 <span className="self-center"><Badge variant="info">現在</Badge></span>
               ) : canRewind ? (
-                <Button size="sm" className="self-center" disabled={disabled} onClick={() => setTargetId(checkpoint.id)}>
+                <Button size="sm" className="self-center" disabled={disabled} onClick={() => open(checkpoint.id)}>
                   ここに戻す
                 </Button>
               ) : null}

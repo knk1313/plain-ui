@@ -5,6 +5,7 @@ import {
   isValidElement,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -79,6 +80,8 @@ export function SettingsModal({ open, onClose, title, value, onChange, pending =
   const listRef = useRef<HTMLDivElement>(null);
   // Button は ref を受け取らない（React 18 にも対応するため）ので、包む要素から「設定の一覧に戻る」を探す
   const backRef = useRef<HTMLDivElement>(null);
+  // 内容の側の、スクロールする入れ物
+  const contentRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>("list");
   // 一覧と内容を切り替えた後に、フォーカスを移す先。切り替えで隠れた要素にフォーカスを残さない
   const focusAfterSwitch = useRef<View | null>(null);
@@ -92,6 +95,12 @@ export function SettingsModal({ open, onClose, title, value, onChange, pending =
   useEffect(() => {
     if (open) setView("list");
   }, [open]);
+
+  // 内容の入れ物は、すべての項目で1つを使い回す。前の項目でスクロールした位置を残さず、選んだ項目を先頭から見せる。
+  // 途中から見えてから動かないように、画面に出す前に戻す
+  useLayoutEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [value]);
 
   // value がどの項目にも当たらないと、Tabキーで止まる項目がなくなる。value が変わったときだけ知らせる
   useEffect(() => {
@@ -201,7 +210,7 @@ export function SettingsModal({ open, onClose, title, value, onChange, pending =
                 );
               })}
             </div>
-            <div className={cn("min-w-0 flex-1 overflow-y-auto md:block", view === "list" ? "hidden" : "block")}>
+            <div ref={contentRef} className={cn("min-w-0 flex-1 overflow-y-auto md:block", view === "list" ? "hidden" : "block")}>
               {/* 768px未満で内容を見せている間だけ、一覧へ戻るボタンと、項目の名前を出す。
                   768px以上では一覧が隣に見えているので出さない（タブの名前を見出しで繰り返さない、COMPONENTS-013） */}
               <div ref={backRef} className="space-y-2 px-2 pt-2 md:hidden">

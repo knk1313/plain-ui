@@ -57,7 +57,7 @@ function Harness({
   const selection = selectable
     ? {
         rowLabel: (d: Doc) => d.title,
-        bulkActions: (s: { count: number; all: boolean }) => <Button>{s.all ? "すべてをゴミ箱に移動する" : `${s.count}件をゴミ箱に移動する`}</Button>,
+        bulkActions: (s: { count: number; all: boolean; clear: () => void }) => <Button onClick={s.clear}>{s.all ? "すべてをゴミ箱に移動する" : `${s.count}件をゴミ箱に移動する`}</Button>,
       }
     : {};
   return (
@@ -218,6 +218,37 @@ describe("DataTable", () => {
     fireEvent.click(screen.getByRole("button", { name: "選択を解除する" }));
     expect(screen.getByRole("status").textContent).toBe("");
     expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "ドキュメントを検索" }));
+  });
+
+  it("全件を選んで押したボタンが消えても、フォーカスを隣の「選択を解除する」に残す", () => {
+    render(<Harness selectable />);
+    fireEvent.click(within(table()).getByRole("checkbox", { name: "このページのすべてを選ぶ" }));
+    const selectAll = screen.getByRole("button", { name: "すべての60件を選ぶ" });
+    act(() => selectAll.focus());
+    fireEvent.click(selectAll);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "選択を解除する" }));
+  });
+
+  it("まとめての操作が selection.clear() で選択を外したら、消えたボタンのフォーカスを検索欄へ移す。ほかに移したフォーカスは奪わない", () => {
+    render(
+      <>
+        <Harness selectable />
+        <button type="button">ほかの操作</button>
+      </>,
+    );
+    const pick = () => fireEvent.click(within(table()).getByRole("checkbox", { name: "「議事録 1」を選ぶ" }));
+    pick();
+    const trash = screen.getByRole("button", { name: "1件をゴミ箱に移動する" });
+    act(() => trash.focus());
+    fireEvent.click(trash);
+    expect(screen.getByRole("status").textContent).toBe("");
+    expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "ドキュメントを検索" }));
+
+    pick();
+    const other = screen.getByRole("button", { name: "ほかの操作" });
+    act(() => other.focus());
+    fireEvent.click(screen.getByRole("button", { name: "1件をゴミ箱に移動する" }));
+    expect(document.activeElement).toBe(other);
   });
 
   it("並べ替えを変えたら、選択を外す", () => {

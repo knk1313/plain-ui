@@ -105,7 +105,8 @@ function pairLines(lines: DiffLine[]): { left?: DiffLine; right?: DiffLine }[] {
 }
 
 function Code({ line, side }: { line?: DiffLine; side: "old" | "new" }) {
-  if (!line) return <div className="bg-secondary" aria-hidden="true" />;
+  // 左右の表示で、組になる行がない側の空きの行。1行ぶんの高さを持たせ、続く行が反対側の行とずれないようにする（文字の大きさと行の高さは、下の行と同じにする）
+  if (!line) return <div data-diff-blank="" aria-hidden="true" className="h-lh bg-secondary font-mono text-sm leading-relaxed" />;
   const number = side === "old" ? line.oldNumber : line.newNumber;
   return (
     <div className={cn("flex font-mono text-sm leading-relaxed", lineStyles[line.type])}>

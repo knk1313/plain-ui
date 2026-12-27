@@ -106,6 +106,28 @@ describe("DiffReview", () => {
     expect(document.querySelector(".grid-cols-2")).not.toBeNull();
   });
 
+  it("左右の表示では、組になる行がない側に1行ぶんの空きを置き、同じ行を同じ高さに並べる", () => {
+    render(<Review defaultView="split" />);
+    const refund = hunk(/refund\(order\)/);
+    const rows = (name: string) => Array.from(within(refund).getByRole("group", { name }).firstElementChild!.children);
+    const left = rows("変更前のコード");
+    const right = rows("変更後のコード");
+    // 1行を消して3行を足した塊なので、左に2行の空きが入る
+    expect(left).toHaveLength(right.length);
+    const blanks = left.filter(row => row.hasAttribute("data-diff-blank"));
+    expect(blanks).toHaveLength(2);
+    // jsdom では高さを測れないので、空きの行が1行ぶんの高さ（h-lh）を、コードの行と同じ文字の大きさと行の高さで持つことを確かめる
+    for (const blank of blanks) {
+      expect(blank.classList.contains("h-lh")).toBe(true);
+      for (const name of ["font-mono", "text-sm", "leading-relaxed"]) {
+        expect(blank.classList.contains(name)).toBe(true);
+        expect(right[0]!.classList.contains(name)).toBe(true);
+      }
+    }
+    expect(left.at(-1)!.textContent).toContain("return review(order)");
+    expect(right.at(-1)!.textContent).toContain("return review(order)");
+  });
+
   it("差分がないときは、文だけを出す", () => {
     render(<Review files={[]} />);
     expect(screen.getByText("変更はありません。")).toBeTruthy();

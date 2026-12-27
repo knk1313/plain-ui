@@ -173,6 +173,23 @@ describe("SettingsModal", () => {
     expect(document.activeElement).toBe(tab("通知"));
   });
 
+  it("別の項目を選んだら、前の項目でスクロールした位置を残さず、内容を先頭から見せる。同じ項目の中の操作では動かさない", () => {
+    render(<SettingsExample />);
+    open();
+    const content = screen.getByRole("tabpanel", { name: "プロフィール" }).parentElement!;
+    expect(content.className).toContain("overflow-y-auto");
+    content.scrollTop = 320;
+    fireEvent.change(screen.getByRole("textbox", { name: "表示名" }), { target: { value: "山田" } });
+    expect(content.scrollTop).toBe(320);
+    fireEvent.click(tab("通知"));
+    expect(content.scrollTop).toBe(0);
+    // 矢印キーで移ったときも同じ
+    content.scrollTop = 320;
+    fireEvent.keyDown(tab("通知"), { key: "ArrowDown" });
+    expect(tab("表示").getAttribute("aria-selected")).toBe("true");
+    expect(content.scrollTop).toBe(0);
+  });
+
   it("開き直すと、768px未満では一覧から見せる", () => {
     render(<SettingsExample />);
     open();

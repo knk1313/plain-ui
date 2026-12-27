@@ -123,8 +123,9 @@ const FOCUSABLE = "input:not(:disabled), select:not(:disabled), button:not(:disa
 const toDirection = (sort: DataTableSort, key: string) =>
   sort.key !== key ? "none" : sort.order === "asc" ? "ascending" : "descending";
 
-// 押した直後に消える要素（チップの外すボタン、選択を解除する）から、フォーカスを移す先
-type PendingFocus = { target: "toolbar" | { chip: number }; waitFor?: string };
+// 押した直後に消える要素（チップの外すボタン、選択を解除する、すべての◯件を選ぶ、まとめての操作）から、フォーカスを移す先。
+// onlyIfLost のときは、押した要素と一緒にフォーカスが消えたときだけ移し、使う側がほかへ移したフォーカスを奪わない
+type PendingFocus = { target: "toolbar" | "clear" | { chip: number }; waitFor?: string; onlyIfLost?: boolean };
 
 // 読んで比べる・行ごとに操作する表。Table に、検索、絞り込み、並べ替え、複数選択とまとめての操作、件数と範囲、ページ送りを組み合わせる（docs/list.md）。
 // 状態はURLのクエリだけに持ち、部品はURLに触らない。読むクエリは searchParams で受け取り、変えたクエリは onNavigate で知らせる。
@@ -176,18 +177,32 @@ export function DataTable<T>(props: DataTableProps<T>) {
     const pending = pendingFocus.current;
     if (!pending || pending.waitFor === queryKey) return;
     pendingFocus.current = null;
+    const active = document.activeElement;
+    if (pending.onlyIfLost && active && active !== document.body) return;
     const visible = (el: HTMLElement) => el.checkVisibility?.() ?? true;
     const chips = [...(chipsRef.current?.querySelectorAll<HTMLElement>("button") ?? [])];
     const chip = typeof pending.target === "object" && chips.length > 0 ? chips[Math.min(pending.target.chip, chips.length - 1)] : undefined;
     const fallback = [...(toolbarRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].find(visible);
-    (chip ?? fallback)?.focus();
+    const clear = pending.target === "clear" ? toolbarRef.current?.querySelector<HTMLElement>("[data-clear-selection]") : undefined;
+    (chip ?? clear ?? fallback)?.focus();
   });
 
   const clearSelection = () => {
     pendingFocus.current = { target: "toolbar" };
     setSelection([]);
   };
-  const selection: DataTableSelection = { ids: selectedIds, all: current.all, count: selectedCount, clear: () => setSelection([]) };
+  // 全件を選ぶと、押したボタンは消える。続けて押しても選択を外すだけで済む、隣の「選択を解除する」へ移す。
+  // まとめての操作のボタンには移さない（Enterキーを押し続けたときに、そのまま実行しないため）
+  const selectAll = () => {
+    pendingFocus.current = { target: "clear" };
+    setSelection(pageIds, true);
+  };
+  // まとめての操作を終えた使う側が呼ぶ。押したボタンはバーごと消える
+  const clearFromAction = () => {
+    if (selecting) pendingFocus.current = { target: "toolbar", onlyIfLost: true };
+    setSelection([]);
+  };
+  const selection: DataTableSelection = { ids: selectedIds, all: current.all, count: selectedCount, clear: clearFromAction };
 
   const setFilter = (key: string, value: string) => {
     const next = { ...query.filters };
@@ -239,11 +254,11 @@ export function DataTable<T>(props: DataTableProps<T>) {
           <>
             {bulkActions(selection)}
             {pageSelected && !current.all && total > pageIds.length && (
-              <Button variant="muted" size="sm" onClick={() => setSelection(pageIds, true)}>
+              <Button variant="muted" size="sm" onClick={selectAll}>
                 {`すべての${formatNumber(total)}件を選ぶ`}
               </Button>
             )}
-            <Button variant="muted" size="sm" onClick={clearSelection}>
+            <Button data-clear-selection="" variant="muted" size="sm" onClick={clearSelection}>
               選択を解除する
             </Button>
           </>

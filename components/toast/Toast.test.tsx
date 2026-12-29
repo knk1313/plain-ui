@@ -153,6 +153,62 @@ describe("ToastProvider", () => {
     expect(messages()).toEqual([]);
   });
 
+  // ブラウザは、マウスを乗せた要素がページから消えたとき、その要素の pointerout を出さない。
+  // ここでも、閉じた後に pointerleave を起こさずに、同じ状態を作る
+  describe("マウスを乗せたトーストを閉じたとき", () => {
+    function closeByMouse(message: string) {
+      const item = screen.getByText(message).parentElement!;
+      act(() => fireEvent.pointerEnter(item.querySelector("p")!));
+      act(() => fireEvent.click(item.querySelector("[data-toast-close]")!));
+    }
+
+    it("後から出したトーストを、マウスを乗せていなければ5秒で消す", () => {
+      const toast = renderToast();
+      toast("1件目");
+      closeByMouse("1件目");
+      toast("2件目");
+      wait(4999);
+      expect(messages()).toEqual(["2件目"]);
+      wait(1);
+      expect(messages()).toEqual([]);
+    });
+
+    it("残っているトーストの時間を再開する", () => {
+      const toast = renderToast();
+      toast("1件目");
+      toast("2件目");
+      closeByMouse("2件目");
+      wait(5000);
+      expect(messages()).toEqual([]);
+    });
+
+    it("マウスの下に次のトーストが来たら時間を止め続け、離れたら再開する", () => {
+      const toast = renderToast();
+      toast("1件目");
+      toast("2件目");
+      closeByMouse("2件目");
+      const next = screen.getByText("1件目");
+      // Chrome は、消えた要素の親から次の要素へ移ったものとして pointerover を出す
+      act(() => fireEvent.pointerOver(next, { relatedTarget: next.parentElement!.parentElement }));
+      wait(10000);
+      expect(messages()).toEqual(["1件目"]);
+      act(() => fireEvent.pointerLeave(next));
+      wait(5000);
+      expect(messages()).toEqual([]);
+    });
+
+    it("マウスを乗せていないトーストが上限を超えて消えても、時間を止め続ける", () => {
+      const toast = renderToast();
+      toast("1件目");
+      toast("2件目");
+      toast("3件目");
+      act(() => fireEvent.pointerEnter(screen.getByText("3件目")));
+      toast("4件目");
+      wait(10000);
+      expect(messages()).toEqual(["4件目", "3件目", "2件目"]);
+    });
+  });
+
   it("フォーカスがある間は時間を止め、外れたら再開する", () => {
     const toast = renderToast();
     toast("保存しました。");

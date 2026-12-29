@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Button } from "../button/Button.js";
+import { ConfirmDialog } from "../dialog/ConfirmDialog.js";
 import { Drawer, type DrawerProps } from "./Drawer.js";
 import { installDialogPolyfill } from "../../test/dialog.js";
 
@@ -153,5 +154,35 @@ describe("Drawer", () => {
         restore();
       }
     });
+  });
+
+  it("中に置いた確認のダイアログをキャンセルしても、ドロワーは開いたままにし、中のボタンへフォーカスを戻す", () => {
+    function DeleteExample({ onClose }: { onClose: () => void }) {
+      const [confirming, setConfirming] = useState(false);
+      return (
+        <Drawer open onClose={onClose} title="メニュー">
+          <Button onClick={() => setConfirming(true)}>会話を削除する</Button>
+          <ConfirmDialog
+            open={confirming}
+            onClose={() => setConfirming(false)}
+            title="この会話を削除しますか？"
+            description="元に戻せません。"
+            confirmLabel="削除する"
+            confirmVariant="danger"
+            onConfirm={() => {}}
+          />
+        </Drawer>
+      );
+    }
+    const onClose = vi.fn();
+    render(<DeleteExample onClose={onClose} />);
+    const trigger = screen.getByRole("button", { name: "会話を削除する" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect((screen.getByRole("dialog") as HTMLDialogElement).open).toBe(true);
+    expect(document.activeElement).toBe(trigger);
   });
 });

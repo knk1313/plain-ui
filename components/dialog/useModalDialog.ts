@@ -80,9 +80,13 @@ export function useModalDialog({
     };
   }, [open]);
 
+  // onCancel と onClose には、中で起きた別の cancel と close も届く。中に置いた確認のダイアログを閉じたときと
+  // （React は、部品の親子の順に外側のハンドラーも呼ぶ）、<input type="file"> の窓を選ばずに閉じたとき（DOM の親へ伝わる）である。
+  // このダイアログを閉じる操作ではないので、<dialog> そのものに起きたときだけ受ける
   const handlers: DialogHandlers = {
     // Escキーやボタンで閉じたことを受け取り、使う側の open に伝える
     onCancel: event => {
+      if (event.target !== event.currentTarget) return;
       const active = document.activeElement;
       focusedOnCancel.current = active instanceof HTMLElement && event.currentTarget.contains(active) ? active : null;
       if (!dismissible) {
@@ -95,6 +99,7 @@ export function useModalDialog({
       }
     },
     onClose: event => {
+      if (event.target !== event.currentTarget) return;
       if (!open) return;
       // Chrome は、利用者の操作を挟まずに続けて押されたEscキーの cancel を取り消せず、閉じてしまう
       // （上に重ねた確認のダイアログのEscキーで、下のダイアログまで一緒に閉じることもある）。

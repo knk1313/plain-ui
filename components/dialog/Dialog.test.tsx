@@ -227,6 +227,65 @@ describe("Dialog", () => {
   });
 });
 
+// ダイアログの中に置いた確認や、ファイルを選ぶ窓を閉じたときに、外側まで閉じないこと。
+// React は、ダイアログの close と cancel を、部品の親子の順に外側のハンドラーへも届ける
+describe("ダイアログの中で、別のものを閉じたとき", () => {
+  function NestedExample({ onClose, dirty }: { onClose: () => void; dirty?: boolean }) {
+    const [confirming, setConfirming] = useState(true);
+    return (
+      <Dialog open onClose={onClose} title="設定" dirty={dirty}>
+        <ConfirmDialog
+          open={confirming}
+          onClose={() => setConfirming(false)}
+          title="この会話を削除しますか？"
+          description="元に戻せません。"
+          confirmLabel="削除する"
+          confirmVariant="danger"
+          onConfirm={() => {}}
+        />
+      </Dialog>
+    );
+  }
+
+  it.each([
+    ["キャンセルで閉じても", "キャンセル"],
+    ["実行して閉じても", "削除する"],
+  ])("中に置いた確認を%s、外側のダイアログは閉じない", (_, name) => {
+    const onClose = vi.fn();
+    render(<NestedExample onClose={onClose} />);
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect((screen.getByRole("dialog") as HTMLDialogElement).open).toBe(true);
+  });
+
+  it("中に置いた確認をEscキーで閉じても、外側のダイアログは閉じず、破棄の確認も出さない", () => {
+    const onClose = vi.fn();
+    render(<NestedExample onClose={onClose} dirty />);
+    // ブラウザは、いちばん手前のダイアログに cancel を起こしてから閉じる
+    const confirm = screen.getByRole<HTMLDialogElement>("alertdialog");
+    act(() => {
+      if (confirm.dispatchEvent(new Event("cancel", { cancelable: true }))) confirm.close();
+    });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect((screen.getByRole("dialog") as HTMLDialogElement).open).toBe(true);
+  });
+
+  it("ファイルを選ぶ窓を、選ばずに閉じても、破棄の確認を出さない", () => {
+    const onClose = vi.fn();
+    render(
+      <Dialog open onClose={onClose} title="申請する" dirty>
+        <input type="file" aria-label="添付ファイル" />
+      </Dialog>,
+    );
+    // <input type="file"> の cancel は、<dialog> の cancel と違い、DOM の親へも伝わる
+    fireEvent(screen.getByLabelText("添付ファイル"), new Event("cancel", { bubbles: true }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
 describe("Dialog の dirty", () => {
   function edit() {
     fireEvent.change(screen.getByRole("textbox", { name: "タイトル" }), { target: { value: "週次の定例" } });

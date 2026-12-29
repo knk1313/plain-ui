@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   type FocusEvent,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 import { Button } from "../button/Button.js";
@@ -96,6 +97,8 @@ export function ToastProvider({ children }: ToastProviderProps) {
   // 閉じたトーストからフォーカスを移す先を決めるのに使う
   const focusedId = useRef<number | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  // マウスが乗っているトーストの id。そのトーストが消えたことを知るのに使う
+  const hoveredId = useRef<number | null>(null);
   // 前の描画での並び。閉じたトーストが並びのどこにあったかを知るのに使う
   const previousToasts = useRef<ToastEntry[]>([]);
 
@@ -177,6 +180,28 @@ export function ToastProvider({ children }: ToastProviderProps) {
     setFocused(region.contains(region.ownerDocument.activeElement));
   }, [toasts]);
 
+  // マウスが乗っていたトーストが消えると、ブラウザは pointerout を出さず、onPointerLeave が呼ばれない。
+  // 止めたままにすると、残りのトーストも後から出したトーストも消えなくなるので、ここで再開する。
+  // マウスの下に次のトーストが来たときは、pointerover が届いて、また止まる
+  useEffect(() => {
+    if (hoveredId.current === null || toasts.some(toast => toast.id === hoveredId.current)) return;
+    hoveredId.current = null;
+    setHovering(false);
+  }, [toasts]);
+
+  // onPointerEnter は使わない。消えたトーストの下から次のトーストが現れたとき、React が呼ばないことがある
+  function handlePointerOver(e: PointerEvent<HTMLDivElement>) {
+    const item = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-toast-id]") : null;
+    if (!item) return;
+    hoveredId.current = Number(item.dataset.toastId);
+    setHovering(true);
+  }
+
+  function handlePointerLeave() {
+    hoveredId.current = null;
+    setHovering(false);
+  }
+
   function handleFocus(e: FocusEvent<HTMLDivElement>) {
     setFocused(true);
     // 外から入ってきたときだけ、戻す先を覚える
@@ -206,8 +231,8 @@ export function ToastProvider({ children }: ToastProviderProps) {
         ref={regionRef}
         popover="manual"
         role="status"
-        onPointerEnter={() => setHovering(true)}
-        onPointerLeave={() => setHovering(false)}
+        onPointerOver={handlePointerOver}
+        onPointerLeave={handlePointerLeave}
         onFocus={handleFocus}
         onBlur={handleBlur}
         // 最前面の層に出るので z- は付けない。popover の既定の枠、余白、地の色を外す。

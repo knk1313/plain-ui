@@ -158,6 +158,7 @@ Plain UIの決まりのドキュメントは、パッケージに入っている
 - 部品の見た目は `variant` と `size` のpropsで選ぶ。`className` には、外側の配置だけを渡す
 - 色は、トークンのクラス（`bg-card`、`text-danger-text` など）だけを使う。`gray-200` のようなTailwindの生カラーパレットや、`dark:` のクラスを書かない
 - 各ドキュメントの「禁止事項」に書かれた作り方をしない
+- Plain UIの版を上げたら、`versioning.md` の「版ごとの移行」を読む
 - `node_modules` の中のドキュメントを書き換えない。決まりに合わない作り方が要るときは、作る前に人間に確かめる
 
 ### 確かめること
@@ -167,7 +168,7 @@ Plain UIの決まりのドキュメントは、パッケージに入っている
 - 画面を開き、ライトとダーク、狭い幅での見え方を確かめる。`a11y.md` の「確かめ方」に沿って、キーボードでも操作する
 ```
 
-Claude Codeと、Codexのような `AGENTS.md` を読むエージェントを両方使うときは、文例を `AGENTS.md` に書き、`CLAUDE.md` から `@AGENTS.md` で取り込むと、1か所で管理できる。ファイルを置く場所や取り込みの書き方など、エージェントごとの設定の細かい書き方は、公式のドキュメントを見る。
+Claude Codeと、Codexのような `AGENTS.md` を読むエージェントを両方使うときは、文例を `AGENTS.md` に書き、`CLAUDE.md` から `@AGENTS.md` で取り込むと、1か所で管理できる。エージェントごとの書き方は、公式のドキュメントを見る。
 
 - Claude Code：[`CLAUDE.md` の書き方と読み込まれ方](https://code.claude.com/docs/en/memory)
 - Codex：[`AGENTS.md` の書き方と読み込まれ方](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
@@ -180,4 +181,4 @@ Claude Codeと、Codexのような `AGENTS.md` を読むエージェントを両
 - 決まりや部品を変えたときは、`node_modules/@knk1313/plain-ui/docs/log.md` の決まりで、このリポジトリの `LOG.md` に記録する
 ```
 
-記録は使う側のリポジトリに置く。`node_modules` の中に書いても、入れ直すと消える。
+記録は使う側のリポジトリに置く（`node_modules` の中は、入れ直すと消える）。

@@ -38,6 +38,7 @@
 | [a11y.md](./a11y.md) | `A11Y` |
 | [icon.md](./icon.md) | `ICON` |
 | [chart.md](./chart.md) | `CHART` |
+| [versioning.md](./versioning.md) | `VERSIONING` |
 | [log.md](./log.md) | `LOG` |
 | [rules.md](./rules.md) | `RULES` |
 
@@ -63,8 +64,8 @@
 | 書き方 | 意味 |
 | --- | --- |
 | `` `check:tokens` ``、`` `lint:colors` `` のようなコマンド名 | そのコマンド（`pnpm <コマンド名>`）が、決まりの全体を検査している |
-| `なし（lint の予定）` | まだ検査がない。コードを読む機械の検査（lint）で、決まりの全体を検出できる見込みがあり、作る予定である |
-| `なし` | まだ検査がない。機械で確かめられる見込みはあるが、lint では検出できず（`git` の履歴と比べるなど）、検査を作る予定もまだない |
+| `なし（lint の予定）` | まだ検査がない。lint で決まりの全体を検出できる見込みがあり、作る予定である |
+| `なし` | まだ検査がない。機械で確かめられそうだが、lint では検出できず（`git` の履歴と比べるなど）、作る予定もない |
 | `review` | 機械では検出できない。人か、AIのエージェントのレビューで確かめる |
 
 コマンド名は、`package.json` の `scripts` にあり、その決まりを本当に検査しているときだけに書く。今あるのは、`check:tokens`（`scripts/check-tokens.mjs`）、`check:package`（`scripts/check-package.mjs`）、`check:docs`（`scripts/check-docs.mjs`）、`check:alignment`（`.storybook/e2e/alignment.spec.ts`）と、分野ごとの `lint:<分野>`（`scripts/lint.mjs` と `scripts/lint/<分野>.mjs`）である。`pnpm check:docs` は、ここに書いたコマンドが `package.json` の `scripts` にあるかを確かめる。`check:alignment` は、Storybookのストーリーに描いた、横に並べたアイコンと隣の文字の1行目の組だけを測る。ストーリーのない組や、アイコンのない並びは測らないので、並びの揃えの決まりの検査には書かない（`review` にする）。決まりの一部だけを検査しているときは、コマンド名を書かない。残りを確かめる書き方（`なし（lint の予定）` か `review`）にする。

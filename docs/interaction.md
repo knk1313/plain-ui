@@ -14,6 +14,10 @@
 
 [interaction/pending.md](./interaction/pending.md) に書く。
 
+## 画面を離れても続く処理
+
+[interaction/background.md](./interaction/background.md) に書く。
+
 ## 結果と復帰
 
 [interaction/result.md](./interaction/result.md) に書く。

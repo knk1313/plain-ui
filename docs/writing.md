@@ -25,3 +25,7 @@
 ## 日付、数値、単位
 
 [writing/date-and-number.md](./writing/date-and-number.md) に書く。
+
+## 用字と表記
+
+[writing/notation.md](./writing/notation.md) に書く。

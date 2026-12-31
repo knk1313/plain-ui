@@ -71,7 +71,7 @@ hoverしたときに、`hover:scale-105` や `hover:-translate-y-1` で要素を
 
 決まり：`INTERACTION-013`、検査：`lint:interaction`
 
-`outline-none` だけを書いて、フォーカスの表示を消さない。消すなら、`ring` で代わりの表示を付ける。
+`outline-none` だけを書いて、フォーカスの表示を消さない。消すなら、`ring` で代わりの表示を付ける。CSSで書くときは、同じ要素か、その `::after` か、外側の箱に、`outline` か `box-shadow` で輪を描く。
 
 ```tsx
 // NG
@@ -79,6 +79,15 @@ hoverしたときに、`hover:scale-105` や `hover:-translate-y-1` で要素を
 
 // OK
 <button className="outline-none focus-visible:ring-2 focus-visible:ring-ring">保存する</button>
+```
+
+```css
+/* NG */
+.card a:focus-visible { outline: none; }
+
+/* OK：押せる範囲を広げた ::after に、輪を描く */
+.card a:focus-visible { outline: none; }
+.card a:focus-visible::after { outline: 2px solid var(--ring); }
 ```
 
 ### 状態で幅を変えない

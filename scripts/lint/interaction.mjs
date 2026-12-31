@@ -6,6 +6,7 @@
 // 変数に分けたクラスを、別の変数と組み合わせて要素に付けるときは、組を正しく作れない。
 // そのときは、行に lint-ignore を書き、どこで補っているかを理由に書く
 
+import { missingFocusRings } from "./css-focus.mjs";
 import { sets, read, jsxTags, strings, splitClass, stripComments, lineAt } from "./shared.mjs";
 
 // ファイルの中の、クラスの組。{ line, tag, tokens }
@@ -42,10 +43,20 @@ function groups(path) {
 
 const hasVariant = (t, re) => t.variants.some(v => re.test(v));
 
-// CSS の規則（選択子と宣言）を、行の番号つきで返す。@media の中の規則も返す
+// 位置 end を囲む @media の条件をつないだ文字列。なければ空
+function mediaAt(text, end) {
+  const open = [];
+  for (const [, head, brace] of text.slice(0, end).matchAll(/([^{};]*)([{};])/g)) {
+    if (brace === "{") open.push(head.trim());
+    else if (brace === "}") open.pop();
+  }
+  return open.filter(head => head.startsWith("@media")).join(" ");
+}
+
+// CSS の規則（選択子と宣言）を、行の番号と @media の条件つきで返す
 function cssRules(path) {
   const text = stripComments(read(path));
-  return [...text.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(m => ({ selector: m[1].trim(), body: m[2], line: lineAt(text, m.index + m[0].length - m[0].trimStart().length) }));
+  return [...text.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(m => ({ selector: m[1].trim(), body: m[2], line: lineAt(text, m.index + m[0].length - m[0].trimStart().length), media: mediaAt(text, m.index) }));
 }
 
 // CSS の時間（150ms、0.5s）を ms で返す
@@ -147,7 +158,7 @@ export const rules = [
     //   - 外側の箱か隣の要素が、代わりに輪を描く要素。同じファイルに has-[input:focus-visible]:ring-2、peer-focus-visible:ring-2 のような
     //     クラスがあれば、そのファイルの中の要素は通す（入力欄の箱、チェックボックス、セグメンテッドコントロールなど）。
     //     どの要素の輪かまでは結べないので、そのファイルで輪のない要素が増えても見つけられない
-    // CSS では、outline: none、outline: 0 を書いた規則に、box-shadow の輪がないもの
+    // CSS では、outline: none、outline: 0 を書いた規則に、代わりの輪がないもの（何を代わりとみなすかは css-focus.mjs に書く）
     id: "INTERACTION-013",
     check: () => [
       ...sets.code.flatMap(file => {
@@ -162,9 +173,7 @@ export const rules = [
         });
       }),
       ...sets.css.flatMap(file =>
-        cssRules(file)
-          .filter(r => /(?:^|;)\s*outline\s*:\s*(none|0)\b/.test(r.body) && !/box-shadow\s*:/.test(r.body))
-          .map(r => ({ file, line: r.line, detail: `${r.selector} の outline を消して、代わりの輪がない` })),
+        missingFocusRings(cssRules(file)).map(r => ({ file, line: r.line, detail: `${r.selector} の outline を消して、代わりの輪がない` })),
       ),
     ],
   },

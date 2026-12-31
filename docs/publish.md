@@ -20,7 +20,7 @@ Trusted Publisherの設定について、次の2点に気をつける。
 
 ## 2回目から
 
-1. `package.json` の `version` を上げるPRを出し、mainに入れる（`pnpm version patch --no-git-tag-version` など）。mainへのpushで、その版がまだnpmになければ公開する
+1. `package.json` の `version` を上げるPRを出し、mainに入れる（`pnpm version patch --no-git-tag-version` など）。パッチとマイナーのどちらを上げるかは、[versioning.md](./versioning.md) で決める。mainへのpushで、その版がまだnpmになければ公開する
 2. 記録のために、GitHubで `v` と `version` を続けたタグ（`v0.1.1` など）のリリースを作ってよい。リリースを公開したときもワークフローは動くが、その版がもうnpmにあれば何もしない。まだなければ、タグと `version` が合うときだけ公開する
 
 ワークフローは、`pnpm check:tokens`、`pnpm check:types`、`pnpm test`、`pnpm check:package` が通ってから、`npm publish` で公開する。provenance（どのコミットからビルドしたかの証明）は、npmが自動で付ける。コンポーネントのビルドは、`prepack`（`pnpm build:components`）が行う。配布する中身は、`package.json` の `files` に書いたもの（`tokens/tokens.css`、`tokens/tokens.values.json`、`icons`、`dist`、`docs`、リントの `scripts/lint.mjs`、`scripts/lint/`、`scripts/plain-ui-lint.mjs`）と、`README.md`、`LICENSE`、`package.json` である。手元で中身を確かめるときは、`npm pack --dry-run` を使う。

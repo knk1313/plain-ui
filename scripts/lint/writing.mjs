@@ -104,4 +104,16 @@ export const rules = [
       );
     },
   },
+  {
+    // docs/writing/notation.md でひらがなで書くと決めた語の、漢字の表記：下さい、致します、出来る、全て、又は、及び。
+    // 日本語の言い回しなので、文字列の値と JSX の中の文字のすべてを見る。
+    // 「一致します」「合致します」「出来事」「出来高」は、別の語なので通す
+    id: "WRITING-022",
+    check: () => {
+      const kanji = /下さい|(?<![一合])致し(?:ます|ません|ました)|出来(?:る|ます|ません|ました|ない|なかった|た(?!て))|全て|又は|及び/;
+      return sets.code.flatMap(file =>
+        [...strings(file), ...jsxTexts(file)].flatMap(({ value, line }) => (kanji.test(value) ? [{ file, line, detail: `「${value.match(kanji)[0]}」：ひらがなで書く` }] : [])),
+      );
+    },
+  },
 ];

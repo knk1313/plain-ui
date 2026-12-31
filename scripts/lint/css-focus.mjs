@@ -1,5 +1,5 @@
 // CSS で消したフォーカスの輪に、代わりの輪があるかを調べる（INTERACTION-013）。
-// ファイルを読まず、規則の配列（{ selector, body, line }）だけを受け取るので、テスト（test/css-focus.test.mjs）から直接呼べる。
+// ファイルを読まず、規則の配列（{ selector, body, line, media }）だけを受け取るので、テスト（test/css-focus.test.mjs）から直接呼べる。
 
 // 選択子の文字列を、括弧の外の区切りで分ける。区切りの文字も配列に入れて返す
 function splitOutside(text, isSeparator) {
@@ -26,10 +26,13 @@ function compounds(selector) {
 // 「a.item:hover::after」を a、.item、:hover、::after に分ける
 const simples = compound => compound.match(/::?[\w-]+(?:\((?:[^()]|\([^()]*\))*\))?|[.#][\w-]+|\[[^\]]*\]|\*|[\w-]+/g) ?? [];
 
-const isFocus = simple => simple === ":focus" || simple === ":focus-visible";
+const isFocus = simple => /^:focus(-visible)?$/.test(simple) || /^:(is|where)\(.*:focus(-visible)?\b(?!-within).*\)$/.test(simple);
 const isPseudoElement = simple => simple.startsWith("::") || simple === ":before" || simple === ":after";
 // 中の要素のフォーカスで、外側の箱に当たる選択子
 const isOuterFocus = simple => simple === ":focus-within" || /^:has\(.*:focus(-visible|-within)?\b/.test(simple);
+// 要素を選ぶ条件だけを残す（フォーカスの条件、疑似要素、* を除く）
+const conditions = compound => simples(compound).filter(s => !isFocus(s) && !isOuterFocus(s) && !isPseudoElement(s) && s !== "*");
+const includesAll = (compound, wanted) => wanted.every(s => simples(compound).includes(s));
 
 const declaration = (body, name) => [...body.matchAll(new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]+)`, "g"))].at(-1)?.[1].trim();
 // 輪が出ない値か。box-shadow の「0 0 0 2px red」の先頭の 0 は位置なので、none だけを見る
@@ -42,42 +45,72 @@ function drawsRing(body) {
   });
 }
 
+// 詳細度（[id、クラスと属性と疑似クラス、要素と疑似要素]）
+function specificity(selector) {
+  const total = [0, 0, 0];
+  for (const s of compounds(selector).items.flatMap(simples)) {
+    const args = s.match(/^:(is|not|has)\((.*)\)$/)?.[2];
+    if (s === "*" || s.startsWith(":where(")) continue;
+    if (args !== undefined) selectorList(args).map(specificity).sort(compare).at(-1).forEach((n, i) => (total[i] += n));
+    else if (s.startsWith("#")) total[0]++;
+    else if (/^[.[]/.test(s) || (s.startsWith(":") && !isPseudoElement(s))) total[1]++;
+    else total[2]++;
+  }
+  return total;
+}
+const compare = (a, b) => a.map((n, i) => n - b[i]).find(d => d !== 0) ?? 0;
+
+// 同じ要素の outline で、輪を描く規則が、消す規則に勝つか（!important、詳細度、書いた順）
+function wins(ringSelector, ring, target, erasing) {
+  const important = r => Number(/!\s*important/.test(declaration(r.body, "outline")));
+  return (important(ring) - important(erasing) || compare(specificity(ringSelector), specificity(target)) || ring.line - erasing.line) > 0;
+}
+
+// i 番目より前の要素（祖先と兄弟）の条件を、1つの文字列にする
+const before = ({ items, joints }, i) => items.slice(0, i).map((item, n) => item + joints[n]).join("");
+
 // 規則 ring の選択子の1つが、target（outline を消した選択子）に当たる要素のフォーカスで輪を描くか
 function covers(ringSelector, ring, target, erasing) {
+  // 印刷やハイコントラストのときだけの輪は、同じ条件で消したときだけ数える
+  if (ring.media && ring.media !== erasing.media) return false;
   const from = compounds(ringSelector);
   const to = compounds(target);
+  const last = to.items.length - 1;
+
+  // 外側の箱が描く輪：箱が、消した側の祖先か、同じ祖先の中にあるか、名前が箱の一部（.search と .search__input）のとき
+  const outer = from.items.findIndex(item => simples(item).some(isOuterFocus));
+  if (outer !== -1) {
+    const box = conditions(from.items[outer]);
+    if (box.length > 0 && to.items.slice(0, last).some(item => includesAll(item, box))) return true;
+    if (outer > 0 && before(to, last).startsWith(before(from, outer))) return true;
+    return box.some(s => s.startsWith(".") && simples(to.items[last]).some(t => t.startsWith(`${s}__`)));
+  }
+
   const at = from.items.findIndex(item => simples(item).some(isFocus));
   if (at === -1) return false;
   // 祖先の条件が付いた輪は、同じ祖先の要素だけに出る。outline を消した側にも同じ条件があるときだけ数える
-  const ancestors = ({ items, joints }, end) => items.slice(0, end).map((item, i) => item + joints[i]).join("");
-  if (at > 0 && ancestors(from, at) !== ancestors(to, to.items.length - 1)) return false;
+  if (at > 0 && before(from, at) !== before(to, last)) return false;
+  if (!includesAll(to.items[last], conditions(from.items[at]))) return false;
 
-  const focused = simples(from.items[at]);
-  const wanted = focused.filter(s => !isFocus(s) && !isPseudoElement(s));
-  const have = simples(to.items.at(-1));
-  if (wanted.length === 0 || !wanted.every(s => have.includes(s))) return false;
-
-  // 輪を、同じ要素の outline で描くときは、消す規則に負けないこと（後ろに書いてあるか、消す側がフォーカスの条件なし）
-  const sameElement = at === from.items.length - 1 && !focused.some(isPseudoElement);
+  const sameElement = at === from.items.length - 1 && !simples(from.items[at]).some(isPseudoElement);
   const outline = declaration(ring.body, "outline");
-  if (!sameElement || outline === undefined || erased("outline", outline)) return true;
-  return !have.some(isFocus) || ring.line > erasing.line;
+  const shadow = declaration(ring.body, "box-shadow");
+  if (!sameElement || (shadow !== undefined && !erased("box-shadow", shadow))) return true;
+  return outline !== undefined && wins(ringSelector, ring, target, erasing);
 }
 
 // outline を消していて、代わりの輪がない規則を返す。次のどれかなら、代わりがあるとみなす。
 //   - 同じ規則に、box-shadow の輪がある
-//   - 同じファイルの別の規則が、同じ要素か、その疑似要素（::after）か、中の要素に、フォーカスの輪を描く
-//   - 同じファイルに、外側の箱が輪を描く規則（:focus-within、:has(:focus-visible)）がある。
-//     どの要素の輪かまでは結べないので、そのファイルで輪のない要素が増えても見つけられない（クラスで書いたときと同じ）
+//   - 同じファイルの別の規則が、同じ要素か、その疑似要素（::after）か、中の要素か、外側の箱に、フォーカスの輪を描く
 //   - :focus:not(:focus-visible) だけで消している。キーボードで移したときの輪は消えない
+// 選択子だけを読むので、HTML を見ないと外側の箱だと分からない組は落とす。そのときは lint-ignore を書く
 export function missingFocusRings(rules) {
   const rings = rules.filter(r => drawsRing(r.body)).flatMap(r => selectorList(r.selector).map(selector => ({ selector, rule: r })));
-  const outer = rings.some(({ selector }) => compounds(selector).items.some(item => simples(item).some(isOuterFocus)));
   return rules.filter(rule => {
     const outline = declaration(rule.body, "outline");
     if (outline === undefined || !erased("outline", outline)) return false;
     const shadow = declaration(rule.body, "box-shadow");
-    if (outer || (shadow !== undefined && !erased("box-shadow", shadow))) return false;
+    if (shadow !== undefined && !erased("box-shadow", shadow)) return false;
     return selectorList(rule.selector).some(
       target => !target.includes(":not(:focus-visible)") && !rings.some(({ selector, rule: ring }) => covers(selector, ring, target, rule)),
     );

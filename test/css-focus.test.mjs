@@ -13,6 +13,9 @@ describe("CSS で消したフォーカスの輪", () => {
     ["中の要素の outline", ".map .pin:has(.name):focus-visible { outline: none } .pin:focus-visible .name { outline: 2px solid red }"],
     ["外側の箱の :has()", ".filter input:focus-visible { outline: none } .filter label:has(:focus-visible) { outline: 2px solid red }"],
     ["外側の箱の :focus-within", ".box input { outline: 0 } .box:focus-within { box-shadow: 0 0 0 2px red }"],
+    ["名前が箱の一部の要素と、箱の :focus-within", ".search__input { outline: none } .search:focus-within { box-shadow: 0 0 0 1px red }"],
+    ["すべての要素の輪", "button:focus { outline: none } :focus { outline: none } :focus-visible { outline: 2px solid red }"],
+    [":is() の中のフォーカス", ".a { outline: none } .a:is(:hover, :focus-visible) { outline: 2px solid red }"],
     ["マウスで押したときだけ消す", ".a:focus:not(:focus-visible) { outline: none }"],
     ["0 で始まる太さの outline", ".a { outline: 0.5px solid red }"],
     ["outline を消していない", ".a { color: red }"],
@@ -29,8 +32,18 @@ describe("CSS で消したフォーカスの輪", () => {
     ["位置だけを決めている", ".a { outline: none } .a:focus-visible::after { outline-offset: 2px }", ".a"],
     ["一部の祖先の中だけの輪", ".a { outline: none } .today .a:focus-visible::after { outline: 2px solid red }", ".a"],
     ["後ろの規則が消している", ".a:focus-visible { outline: 2px solid red } .a:focus-visible { outline: none }", ".a:focus-visible"],
+    ["詳細度で負ける輪", ".nav a:focus-visible { outline: none } a:focus-visible { outline: 2px solid red }", ".nav a:focus-visible"],
+    ["!important で消している", ".a { outline: none !important } .a:focus-visible { outline: 2px solid red }", ".a"],
+    ["関係のない箱の :focus-within", ".x { outline: none } .card:focus-within { box-shadow: 0 1px 2px #000 }", ".x"],
     ["並べた選択子の片方だけに輪がある", ".a, .b { outline: none } .a:focus-visible { outline: 2px solid red }", ".a, .b"],
   ])("代わりがなければ落とす：%s", (_, css, selector) => {
     expect(missing(css)).toEqual([selector]);
+  });
+
+  it("@media の中だけの輪は、同じ条件で消したときだけ、代わりとみなす", () => {
+    const erase = { selector: ".a", body: "outline: none", line: 1 };
+    const ring = { selector: ".a:focus-visible", body: "outline: 2px solid red", line: 2, media: "@media print" };
+    expect(missingFocusRings([erase, ring])).toEqual([erase]);
+    expect(missingFocusRings([{ ...erase, media: "@media print" }, ring])).toEqual([]);
   });
 });

@@ -43,10 +43,20 @@ function groups(path) {
 
 const hasVariant = (t, re) => t.variants.some(v => re.test(v));
 
-// CSS の規則（選択子と宣言）を、行の番号つきで返す。@media の中の規則も返す
+// 位置 end を囲む @media の条件をつないだ文字列。なければ空
+function mediaAt(text, end) {
+  const open = [];
+  for (const [, head, brace] of text.slice(0, end).matchAll(/([^{};]*)([{};])/g)) {
+    if (brace === "{") open.push(head.trim());
+    else if (brace === "}") open.pop();
+  }
+  return open.filter(head => head.startsWith("@media")).join(" ");
+}
+
+// CSS の規則（選択子と宣言）を、行の番号と @media の条件つきで返す
 function cssRules(path) {
   const text = stripComments(read(path));
-  return [...text.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(m => ({ selector: m[1].trim(), body: m[2], line: lineAt(text, m.index + m[0].length - m[0].trimStart().length) }));
+  return [...text.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(m => ({ selector: m[1].trim(), body: m[2], line: lineAt(text, m.index + m[0].length - m[0].trimStart().length), media: mediaAt(text, m.index) }));
 }
 
 // CSS の時間（150ms、0.5s）を ms で返す

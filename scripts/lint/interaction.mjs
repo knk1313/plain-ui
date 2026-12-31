@@ -6,6 +6,7 @@
 // 変数に分けたクラスを、別の変数と組み合わせて要素に付けるときは、組を正しく作れない。
 // そのときは、行に lint-ignore を書き、どこで補っているかを理由に書く
 
+import { missingFocusRings } from "./css-focus.mjs";
 import { sets, read, jsxTags, strings, splitClass, stripComments, lineAt } from "./shared.mjs";
 
 // ファイルの中の、クラスの組。{ line, tag, tokens }
@@ -147,7 +148,7 @@ export const rules = [
     //   - 外側の箱か隣の要素が、代わりに輪を描く要素。同じファイルに has-[input:focus-visible]:ring-2、peer-focus-visible:ring-2 のような
     //     クラスがあれば、そのファイルの中の要素は通す（入力欄の箱、チェックボックス、セグメンテッドコントロールなど）。
     //     どの要素の輪かまでは結べないので、そのファイルで輪のない要素が増えても見つけられない
-    // CSS では、outline: none、outline: 0 を書いた規則に、box-shadow の輪がないもの
+    // CSS では、outline: none、outline: 0 を書いた規則に、代わりの輪がないもの（何を代わりとみなすかは css-focus.mjs に書く）
     id: "INTERACTION-013",
     check: () => [
       ...sets.code.flatMap(file => {
@@ -162,9 +163,7 @@ export const rules = [
         });
       }),
       ...sets.css.flatMap(file =>
-        cssRules(file)
-          .filter(r => /(?:^|;)\s*outline\s*:\s*(none|0)\b/.test(r.body) && !/box-shadow\s*:/.test(r.body))
-          .map(r => ({ file, line: r.line, detail: `${r.selector} の outline を消して、代わりの輪がない` })),
+        missingFocusRings(cssRules(file)).map(r => ({ file, line: r.line, detail: `${r.selector} の outline を消して、代わりの輪がない` })),
       ),
     ],
   },

@@ -60,7 +60,7 @@ for (const path of listMarkdown(docsDir)) {
 
 /* 2. 分野とルール */
 const allAreas = readdirSync(lintDir)
-  .filter(f => f.endsWith(".mjs") && f !== "shared.mjs")
+  .filter(f => f.endsWith(".mjs") && !["shared.mjs", "css-focus.mjs"].includes(f)) // 分野ではない、共通の道具を除く
   .map(f => basename(f, ".mjs"))
   .sort();
 const asked = process.argv.slice(2);

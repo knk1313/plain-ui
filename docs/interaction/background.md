@@ -9,15 +9,15 @@
 | 場面 | 伝えること | 部品 |
 | --- | --- | --- |
 | 受け付けたとき | 受け付けたこと、画面を閉じてよいこと、結果を見る場所 | 押した場所の近くの `Banner`（`info`） |
-| 途中 | 何を処理しているか。量が分かるなら、済んだ量 | 結果を見る場所の `Progress` |
+| 途中 | 何を処理しているか。量が分かるなら、済んだ量 | 結果を見る場所の `Progress`。量が分からないときは、`Spinner` と「書き出し中」のような文言 |
 | 成功したとき | 何が終わったかと、結果を開くリンク | 通知センターの通知（`Notification`） |
-| 一部か全部が失敗したとき | 失敗した件数。開いた先で、失敗した項目と直し方 | 通知と、開いた先の `Banner`（一部なら `warning`、全部なら `danger`） |
+| 一部か全部が失敗したとき | 失敗した件数。開いた先で、失敗した項目と直し方 | 通知と `Banner`（一部なら `warning`、全部なら `danger`）。`Banner` は、開いた先と、頼んだ画面の両方に出す |
 
 受け付けの文言は「書き出しを受け付けました。」のように書き、終わったときの「書き出しました。」と区別する。
 
 途中の様子は、画面を開き直しても、別の端末で開いても見えるようにする。処理の状態は、画面ではなくサーバーが持つ。同じ処理を続けて頼めないようにするときは、ボタンを押せなくし、処理中であることを近くに書く（[states.md](./states.md) の「状態の見た目」）。
 
-終わったときに元の画面を開いている利用者には、受け付けのバナーを結果に替えて見せる。トーストを添えてもよい。
+頼んだ画面では、終わったら受け付けのバナーを結果のバナーに替える。失敗のバナーは、利用者がもう一度試すか閉じるまで残す。通知センターを開かない利用者は、通知だけでは失敗に気づけないためである（[components/notification.md](../components/notification.md) の「トーストとの使い分け」）。成功したときは、トーストを添えてもよい。
 
 ```tsx
 // 押した画面。処理の状態（job）はサーバーから取る
@@ -29,9 +29,19 @@
     </p>
   </Banner>
 )}
+{job?.status === "succeeded" && (
+  <Banner variant="success">
+    <p>128件のドキュメントを書き出しました。<TextLink href={`/exports/${job.id}`}>書き出したファイル</TextLink></p>
+  </Banner>
+)}
+{job?.status === "failed" && (
+  <Banner variant="danger">
+    <p>書き出しできませんでした。時間をおいてもう一度書き出してください。</p>
+  </Banner>
+)}
 
-// 通知センターに渡す、終わったときの通知
-{ id: job.id, title: "128件のドキュメントを書き出しました。", time: job.finishedAt, unread: true, href: `/exports/${job.id}` }
+// 通知センターに渡す、終わったときの通知。time は Date で渡す
+{ id: job.id, title: "128件のドキュメントを書き出しました。", time: new Date(job.finishedAt), unread: true, href: `/exports/${job.id}` }
 ```
 
 ## 一部だけ失敗したとき
@@ -68,7 +78,7 @@ onFinish(() => toast("128件のドキュメントを書き出しました。"));
 
 // OK：通知に残し、画面を開いている利用者にはトーストも出す
 onFinish(job => {
-  addNotification({ id: job.id, title: "128件のドキュメントを書き出しました。", time: job.finishedAt, unread: true, href: `/exports/${job.id}` });
+  addNotification({ id: job.id, title: "128件のドキュメントを書き出しました。", time: new Date(job.finishedAt), unread: true, href: `/exports/${job.id}` });
   toast("128件のドキュメントを書き出しました。");
 });
 ```
